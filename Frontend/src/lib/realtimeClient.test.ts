@@ -12,9 +12,9 @@ afterEach(() => {
 });
 
 describe("RealtimeClient", () => {
-  it("entra na sala assim que conecta", () => {
+  it("entra no canal do mundo assim que conecta", () => {
     const client = new RealtimeClient("ws://test/ws", fakeSocketFactory);
-    client.joinRoom("dev");
+    client.joinWorld("w1");
     client.connect();
 
     const socket = FakeSocket.latest();
@@ -22,38 +22,22 @@ describe("RealtimeClient", () => {
     socket.serverOpen();
 
     expect(client.getState()).toBe("open");
-    expect(socket.sent).toEqual([expect.objectContaining({ type: "JOIN_ROOM", payload: { roomId: "dev" } })]);
+    expect(socket.sent).toEqual([expect.objectContaining({ type: "JOIN_WORLD", payload: { worldId: "w1" } })]);
   });
 
-  it("se identifica antes de entrar na sala, inclusive ao reconectar", () => {
+  it("se identifica antes de entrar no mundo, inclusive ao reconectar", () => {
     const client = new RealtimeClient("ws://test/ws", fakeSocketFactory, "meu-token");
-    client.joinRoom("dev");
+    client.joinWorld("w1");
     client.connect();
     FakeSocket.latest().serverOpen();
 
-    expect(FakeSocket.latest().sent.map((m) => m.type)).toEqual(["AUTHENTICATE", "JOIN_ROOM"]);
+    expect(FakeSocket.latest().sent.map((m) => m.type)).toEqual(["AUTHENTICATE", "JOIN_WORLD"]);
     expect(FakeSocket.latest().sent[0].payload).toEqual({ token: "meu-token" });
 
     FakeSocket.latest().serverDrop();
     vi.advanceTimersByTime(1000);
     FakeSocket.latest().serverOpen();
-    expect(FakeSocket.latest().sent.map((m) => m.type)).toEqual(["AUTHENTICATE", "JOIN_ROOM"]);
-  });
-
-  it("reassina o canal da partida ao reconectar", () => {
-    const client = new RealtimeClient("ws://test/ws", fakeSocketFactory, "meu-token");
-    client.joinMatch("m1");
-    client.connect();
-    FakeSocket.latest().serverOpen();
-    expect(FakeSocket.latest().sent.map((m) => [m.type, m.payload])).toEqual([
-      ["AUTHENTICATE", { token: "meu-token" }],
-      ["JOIN_MATCH", { matchId: "m1" }],
-    ]);
-
-    FakeSocket.latest().serverDrop();
-    vi.advanceTimersByTime(1000);
-    FakeSocket.latest().serverOpen();
-    expect(FakeSocket.latest().sent.map((m) => m.type)).toEqual(["AUTHENTICATE", "JOIN_MATCH"]);
+    expect(FakeSocket.latest().sent.map((m) => m.type)).toEqual(["AUTHENTICATE", "JOIN_WORLD"]);
   });
 
   it("repassa mensagens válidas e ignora as inválidas", () => {
@@ -72,11 +56,11 @@ describe("RealtimeClient", () => {
     expect(received).toEqual([{ type: "ROOM_STATE", id: "m1", roomId: "dev", payload: { counter: 1 } }]);
   });
 
-  it("reconecta com espera crescente e volta para a sala", () => {
+  it("reconecta com espera crescente e volta para o mundo", () => {
     const client = new RealtimeClient("ws://test/ws", fakeSocketFactory);
     const states: string[] = [];
     client.onStateChange((state) => states.push(state));
-    client.joinRoom("dev");
+    client.joinWorld("w1");
     client.connect();
     FakeSocket.latest().serverOpen();
 
@@ -95,7 +79,7 @@ describe("RealtimeClient", () => {
 
     const socket = FakeSocket.latest();
     socket.serverOpen();
-    expect(socket.sent).toEqual([expect.objectContaining({ type: "JOIN_ROOM", payload: { roomId: "dev" } })]);
+    expect(socket.sent).toEqual([expect.objectContaining({ type: "JOIN_WORLD", payload: { worldId: "w1" } })]);
     expect(states).toEqual(["closed", "connecting", "open", "reconnecting", "open"]);
   });
 

@@ -52,6 +52,7 @@ export function ScenarioMap({ scenario, selectedId, onSelect, overlay }: Props) 
           if (province.id === selectedId) classes.push("selected");
           if (neighbours.has(province.id)) classes.push("neighbour");
           if (province.id === hoveredId) classes.push("hovered");
+          if (overlay?.markedId === province.id) classes.push("marked");
           return (
             <path
               key={province.id}
