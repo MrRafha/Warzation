@@ -70,14 +70,16 @@ export type ScenarioResponse = {
   geometry: GeometryCollection;
 };
 
-/** Dados de partida desenhados sobre o mapa. Sem overlay, o mapa mostra só o cenário. */
+/** Dados do mundo desenhados sobre o mapa. Sem overlay, o mapa mostra só o cenário. */
 export type ProvinceDetails = {
   owner: { label: string; color: string } | null;
-  units: Array<{ label: string; quantity: number; neutral: boolean }>;
-  stock: Array<{ label: string; amount: number }>;
+  /** Linhas extras do painel (ex.: "Você está aqui"). */
+  facts: Array<{ label: string; value: string }>;
 };
 
 export type MapOverlay = {
   details: Map<string, ProvinceDetails>;
   legend: Array<{ label: string; color: string }>;
+  /** Província destacada no mapa (onde o jogador está). */
+  markedId?: string | null;
 };
