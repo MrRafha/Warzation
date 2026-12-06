@@ -7,6 +7,9 @@
 
 Este documento transforma a visão do jogo em um plano de execução. Ele define os marcos de entrega, o escopo do protótipo técnico, o escopo da primeira versão completa jogável, os critérios de aceitação e as prioridades para a equipe.
 
+> **Aviso (06/12/2026):** as eras e a interface rica descritas aqui foram
+> substituídas por `05_PIVO_SISTEMAS_ESTILO_DIPLOMACIA.md`. Este documento será revisado.
+
 ---
 
 ## 1. Objetivo do desenvolvimento

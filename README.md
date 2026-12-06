@@ -9,6 +9,11 @@ diplomacia em um mundo compartilhado.
 > **Princípio central:** não basta conquistar o mundo; é preciso conseguir
 > governá-lo.
 
+> **Atualização (06/12/2026):** o projeto pivotou para um jogo focado em
+> sistemas, no estilo Diplomacia: interface de painéis, sem eras históricas e
+> progressão militar por custo e capacidade do quartel. Veja
+> [`Docs/05_PIVO_SISTEMAS_ESTILO_DIPLOMACIA.md`](Docs/05_PIVO_SISTEMAS_ESTILO_DIPLOMACIA.md).
+
 ## Visão do produto
 
 Cada jogador escolhe uma nação das Américas, desenvolve suas províncias,
