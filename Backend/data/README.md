@@ -194,6 +194,11 @@ impede a subida e é listado no log.
 
 | Campo | Significado |
 |---|---|
+| `world.seasonDays` | Duração da temporada de um mundo, em dias (v0: 45). |
+| `world.registrationDays` | Dias de cadastro aberto desde a abertura do mundo (v0: 15). |
+| `world.maxPlayers` | Vagas por mundo (v0: 300). |
+| `world.startingMoney` | Dinheiro de quem entra num mundo (v0: R$ 5.000). |
+| `world.maxHp` | HP máximo do jogador (v0: 100). |
 | `economy.cycleMinutes` | Duração do ciclo econômico (60 = produção horária). |
 | `economy.maxCatchUpCycles` | Quantos ciclos perdidos o servidor recupera depois de ficar desligado. |
 | `economy.foodDemandPerProvince` | Comida consumida por ciclo em cada província com dono. |

@@ -1,0 +1,82 @@
+package com.warzation.domain.world;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.OffsetDateTime;
+import java.util.UUID;
+
+/** Entrada do log de eventos do mundo. {@code data} é JSON e nunca contém tokens. */
+@Entity
+@Table(name = "world_events")
+public class WorldEvent {
+
+    public static final String WORLD_CREATED = "WORLD_CREATED";
+    public static final String PLAYER_JOINED = "PLAYER_JOINED";
+    public static final String PLAYER_LEFT = "PLAYER_LEFT";
+
+    @Id
+    @Column(name = "id", nullable = false)
+    private UUID id;
+
+    @Column(name = "world_id", nullable = false, length = 36)
+    private String worldId;
+
+    @Column(name = "seq", nullable = false)
+    private long seq;
+
+    @Column(name = "event_type", nullable = false, length = 40)
+    private String eventType;
+
+    @Column(name = "account_id", length = 50)
+    private String accountId;
+
+    @Column(name = "command_id")
+    private UUID commandId;
+
+    @Column(name = "occurred_at", nullable = false, updatable = false)
+    private OffsetDateTime occurredAt;
+
+    @Column(name = "data", nullable = false, length = 4000)
+    private String data;
+
+    protected WorldEvent() {
+    }
+
+    public WorldEvent(String worldId, long seq, String eventType, String accountId, UUID commandId,
+            OffsetDateTime occurredAt, String data) {
+        this.id = UUID.randomUUID();
+        this.worldId = worldId;
+        this.seq = seq;
+        this.eventType = eventType;
+        this.accountId = accountId;
+        this.commandId = commandId;
+        this.occurredAt = occurredAt;
+        this.data = data;
+    }
+
+    public long getSeq() {
+        return seq;
+    }
+
+    public String getEventType() {
+        return eventType;
+    }
+
+    public String getAccountId() {
+        return accountId;
+    }
+
+    public UUID getCommandId() {
+        return commandId;
+    }
+
+    public OffsetDateTime getOccurredAt() {
+        return occurredAt;
+    }
+
+    public String getData() {
+        return data;
+    }
+}

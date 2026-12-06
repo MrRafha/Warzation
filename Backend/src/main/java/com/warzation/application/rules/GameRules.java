@@ -105,6 +105,15 @@ public class GameRules implements InitializingBean {
         }
     }
 
+    public GameRulesFile.World world() {
+        return file.world();
+    }
+
+    /** Duração real de {@code days} dias de temporada, já com a velocidade aplicada. */
+    public Duration seasonDuration(int days) {
+        return Duration.ofDays(days).dividedBy(speed);
+    }
+
     public GameRulesFile.Economy economy() {
         return file.economy();
     }

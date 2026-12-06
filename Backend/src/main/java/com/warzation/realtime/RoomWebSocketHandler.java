@@ -14,6 +14,9 @@ import com.warzation.application.match.MatchService;
 import com.warzation.application.match.MatchSnapshot;
 import com.warzation.application.player.Player;
 import com.warzation.application.player.PlayerDirectory;
+import com.warzation.application.world.WorldRuleException;
+import com.warzation.application.world.WorldService;
+import com.warzation.application.world.WorldSnapshot;
 import java.io.IOException;
 import java.util.Map;
 import java.util.Optional;
@@ -44,6 +47,7 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
     private final RoomCommandMapper commandMapper;
     private final PlayerDirectory players;
     private final MatchService matchService;
+    private final WorldService worldService;
 
     public RoomWebSocketHandler(
             ObjectMapper objectMapper,
@@ -52,7 +56,8 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
             RoomCommandService commandService,
             RoomCommandMapper commandMapper,
             PlayerDirectory players,
-            MatchService matchService) {
+            MatchService matchService,
+            WorldService worldService) {
         this.objectMapper = objectMapper;
         this.registry = registry;
         this.sender = sender;
@@ -60,6 +65,7 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
         this.commandMapper = commandMapper;
         this.players = players;
         this.matchService = matchService;
+        this.worldService = worldService;
     }
 
     @Override
@@ -100,7 +106,7 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
         switch (type) {
             case "AUTHENTICATE" -> authenticate(session, messageId, payload);
             case "PING" -> sender.send(session, ServerMessage.of(ServerMessage.Types.PONG, messageId, null, null));
-            case "JOIN_ROOM", "LEAVE_ROOM", "COMMAND", "JOIN_MATCH" -> {
+            case "JOIN_ROOM", "LEAVE_ROOM", "COMMAND", "JOIN_MATCH", "JOIN_WORLD" -> {
                 Optional<Player> player = registry.playerOf(session.getId());
                 if (player.isEmpty()) {
                     reject(session, messageId, "UNAUTHENTICATED",
@@ -109,6 +115,7 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
                 }
                 switch (type) {
                     case "JOIN_MATCH" -> joinMatch(session, messageId, player.get(), payload);
+                    case "JOIN_WORLD" -> joinWorld(session, messageId, player.get(), payload);
                     case "JOIN_ROOM" -> joinRoom(session, messageId, payload);
                     case "LEAVE_ROOM" -> leaveRoom(session, messageId);
                     default -> executeCommand(session, messageId, player.get(), payload);
@@ -172,6 +179,25 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
         } catch (ResourceNotFoundException exception) {
             reject(session, messageId, "MATCH_NOT_FOUND", exception.getMessage(), Map.of());
         } catch (MatchRuleException exception) {
+            reject(session, messageId, exception.getReason().name(), exception.getMessage(), Map.of());
+        }
+    }
+
+    /** Entra no canal de um mundo; só jogadores ativos. Responde com mundo + mapa. */
+    private void joinWorld(WebSocketSession session, String messageId, Player player, JsonNode payload) {
+        Optional<String> worldId = payload == null ? Optional.empty() : textField(payload, "worldId");
+        if (worldId.isEmpty()) {
+            reject(session, messageId, "INVALID_MESSAGE", "JOIN_WORLD exige payload.worldId",
+                    Map.of("payload.worldId", "obrigatório"));
+            return;
+        }
+        try {
+            WorldSnapshot snapshot = worldService.snapshotFor(player, worldId.get());
+            registry.join(session.getId(), WorldStateBroadcaster.channel(worldId.get()));
+            sender.send(session, ServerMessage.of(ServerMessage.Types.WORLD_STATE, messageId, worldId.get(), snapshot));
+        } catch (ResourceNotFoundException exception) {
+            reject(session, messageId, "WORLD_NOT_FOUND", exception.getMessage(), Map.of());
+        } catch (WorldRuleException exception) {
             reject(session, messageId, exception.getReason().name(), exception.getMessage(), Map.of());
         }
     }

@@ -45,6 +45,13 @@ public class ScenarioStore {
                         "o conteúdo do cenário mudou, mas ele já é usado por " + usedBy + " partida(s); "
                                 + "publique as mudanças com um novo id de cenário"));
             }
+            Integer worldsUsing = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM worlds WHERE scenario_id = ?", Integer.class, file.id());
+            if (worldsUsing != null && worldsUsing > 0) {
+                throw new ScenarioValidationException("data/scenarios/" + file.id(), List.of(
+                        "o conteúdo do cenário mudou, mas ele já é usado por " + worldsUsing + " mundo(s); "
+                                + "publique as mudanças com um novo id de cenário"));
+            }
             jdbc.update("DELETE FROM scenarios WHERE id = ?", file.id());
         }
 
