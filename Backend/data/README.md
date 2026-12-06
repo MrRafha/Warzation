@@ -123,6 +123,8 @@ cenário menos as divisas com estados de fora do Nordeste.
 
 ### Nações de teste
 
+> Desenho antigo. Na Etapa 0, as 2 nações dão lugar aos 9 estados como países.
+
 | Nação | Capital | Províncias iniciais | Perfil |
 |---|---|---|---|
 | Nação do Parnaíba | Teresina | Teresina, Parnaíba, Floriano (todo o Piauí) | Pedra e metal médios; comida em Parnaíba |
@@ -180,6 +182,10 @@ com costa e conexões calculadas, que devem ser copiadas para o
 `scenario.json`. O `derived.json` é descartável e não fica no repositório.
 
 ## Regras de economia e construções
+
+> Desenho antigo (eras, comida e construções como Fazenda e Celeiro). Na
+> Etapa 0, o conteúdo dá lugar às regras v0 de `Docs/01_CONTEXTO_DO_PROJETO.md`;
+> a leitura e a validação do arquivo continuam.
 
 `rules/game-rules.json` guarda os números da economia e das construções. Os
 valores são **provisórios para teste** (aprovados na issue #30) e mudam sem
