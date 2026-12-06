@@ -4,12 +4,14 @@ Este guia prepara o ambiente para o desenvolvimento do Warzation sem Docker.
 
 > **Atualizado em 06/12/2026.** A preparação do ambiente (Java, Node, PostgreSQL
 > ou Neon, modo leve, testes e CI) continua valendo. Os roteiros de
-> verificação no fim testam o modelo de mundos da Etapa 0 (ver
+> verificação no fim testam o modelo de mundos da Etapa A0 (ver
 > `02_DIRECAO_DE_DESENVOLVIMENTO.md`). Regras do jogo em `01`, telas em `05`.
 >
-> **Banco local de antes da Etapa 0:** a migration `V11` apaga partidas, a sala
+> **Banco local de antes da Etapa A0:** a migration `V11` apaga partidas, a sala
 > de teste e os mundos criados antes dela (o cenário mudou para ter capitais).
 > As contas ficam. Se o banco aplicou a antiga `V9` (comida), recrie-o.
+> Mundos criados antes da `V13` mantêm a temporada que tinham; os novos não
+> têm temporada (Fase A).
 
 ## Pré-requisitos
 
@@ -112,8 +114,8 @@ alteradas. O arquivo `.env` também é ignorado pelo Git.
 
 Para testar sem esperar horas, defina `GAME_SPEED` antes de subir o
 Backend (ex.: `$env:GAME_SPEED = "1440"` no PowerShell): todos os prazos ficam
-1440 vezes mais rápidos. Hoje isso vale para a temporada, o cadastro e a
-virada do dia (com 1440, o dia dura 1 minuto e a temporada, 45 minutos); nas
+1440 vezes mais rápidos. Hoje isso vale para a virada do dia (com 1440, o dia
+dura 1 minuto), a regeneração do HP, a espera das pílulas e a viagem; nas
 próximas etapas vale também para upgrades, eleições e guerras. O padrão é 1 e
 o máximo, 86400.
 
@@ -242,14 +244,14 @@ as ordens são recusadas com `401`.
 No Frontend, digite o token no campo **Token do jogador de teste**. Cada aba
 guarda o próprio jogador, então duas abas podem ser os dois jogadores.
 
-### Mundo com dois jogadores (portão da Etapa 0)
+### Mundo com dois jogadores (portão da Etapa A0)
 
 1. Com os tokens configurados, suba o Backend (com `GAME_SPEED=1440`, se quiser
-   ver o dia da temporada andar a cada minuto) e o Frontend.
+   ver o dia do mundo andar a cada minuto) e o Frontend.
 2. Abra `http://localhost:5173` em duas abas e entre como Jogador 1 numa e
    Jogador 2 na outra.
 3. Na aba do Jogador 1, clique em **Abrir mundo novo**. Escolha o **Piauí** e
-   clique em **Entrar**: a tela do mundo abre com o dia da temporada, o cartão
+   clique em **Entrar**: a tela do mundo abre com o dia do mundo, o cartão
    do jogador e o mapa colorido pelos 9 países, com Teresina (a capital)
    destacada.
 4. Na aba do Jogador 2, clique em **Atualizar**, escolha a **Bahia** e entre. A

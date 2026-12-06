@@ -5,6 +5,7 @@ import { MapScreen } from "../map/MapScreen";
 import type { Scenario } from "../map/types";
 import { getMe, getWorld, getWorldMap, leaveWorld } from "./worldApi";
 import { buildWorldOverlay } from "./worldOverlay";
+import { dayLabel } from "./types";
 import type { PlayerView, WorldMapView, WorldSnapshot, WorldView } from "./types";
 
 type Props = {
@@ -105,7 +106,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       <h2 id="world-title">{world?.name ?? "Mundo"}</h2>
       {world && (
         <p className="muted">
-          dia {world.day}/{world.seasonDays} · {world.players}/{world.maxPlayers} jogadores
+          {dayLabel(world)} · {world.players}/{world.maxPlayers} jogadores
         </p>
       )}
       {live && <p className={`realtime-status ${live}`}>{REALTIME_LABEL[live]}</p>}

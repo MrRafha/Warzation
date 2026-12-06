@@ -17,7 +17,8 @@ public record WorldView(
         int players,
         int maxPlayers,
         int day,
-        int seasonDays,
+        /** Nulo em mundo sem temporada, como o mundo único da Fase A. */
+        Integer seasonDays,
         OffsetDateTime opensAt,
         OffsetDateTime registrationEndsAt,
         OffsetDateTime endsAt,

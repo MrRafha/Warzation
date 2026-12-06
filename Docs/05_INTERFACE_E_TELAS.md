@@ -43,7 +43,7 @@ O Warzation segue a mesma ideia de cartões e barra inferior, com outra identida
 
 ### 3.1 Cabeçalho fixo
 
-Nome, nível e barra de XP, HP com contador, dinheiro, sino de notificações e avatar (abre o Perfil). Mostra também o mundo e o dia da temporada ("Mundo 3 · dia 12/45").
+Nome, nível e barra de XP, HP com contador, dinheiro, sino de notificações e avatar (abre o Perfil). Mostra também o mundo e o dia ("Mundo 1 · dia 12"; com temporada, na Fase B, "dia 12/45").
 
 ### 3.2 Barra inferior
 
@@ -64,11 +64,11 @@ Perfil, mensagens, configurações e hall da fama abrem pelo cabeçalho.
 
 Cada tela lista o conteúdo, as ações (comandos) e a etapa em que nasce.
 
-### 4.1 Lobby de mundos — Etapa 0
+### 4.1 Lobby de mundos — Etapa A0
 
-- Lista de mundos com status, dia da temporada, jogadores/limite e data de fim.
+- Lista de mundos com status, dia, jogadores/limite (e data de fim, na Fase B).
 - Ação: entrar escolhendo o país (lista com população e bônus de entrada).
-- Mundo encerrado: link para o hall da fama.
+- (Fase B) Mundo encerrado: link para o hall da fama.
 
 ### 4.2 Início — Etapas 0 a 2
 
@@ -77,30 +77,30 @@ Cada tela lista o conteúdo, as ações (comandos) e a etapa em que nasce.
 - Atalhos: trabalhar, upgrade em andamento, votar.
 - Chat do país, anúncio do chefe de Estado, eventos do mundo.
 
-### 4.3 Trabalho — Etapa 1
+### 4.3 Trabalho — Etapa A1
 
 - Fábrica onde o jogador trabalha: dono, recurso, salário, caixa.
 - Ganho esperado do turno: salário líquido, produção, XP.
 - HP, cota restante da província para o recurso.
 - Ação: trabalhar. Trocar de fábrica (lista das fábricas da província, ordenadas por salário).
 
-### 4.4 Minhas fábricas — Etapa 1
+### 4.4 Minhas fábricas — Etapa A1
 
 - Lista das fábricas do jogador com caixa, nível, salário, trabalhadores do dia.
 - Ações: abrir fábrica (mostra requisito de Cientista e depósito), depositar no caixa, mudar salário, subir nível.
 
-### 4.5 Habilidades — Etapa 1
+### 4.5 Habilidades — Etapa A1
 
 - As quatro habilidades com nível, efeito atual e efeito do próximo nível.
 - Upgrade em andamento com contador.
 - Ação: iniciar upgrade (mostra custo e tempo).
 
-### 4.6 Mapa — Etapa 0
+### 4.6 Mapa — Etapa A0
 
 - SVG do cenário, cores por país, legenda, província do jogador destacada.
 - Toque numa província abre o painel dela.
 
-### 4.7 Província — Etapas 0 e 1
+### 4.7 Província — Etapas A0 e A1
 
 - País dono, governador, felicidade, imposto, litoral, depósitos.
 - Índices (Educação, Militar, Desenvolvimento, Saúde) e prédios.
@@ -108,75 +108,75 @@ Cada tela lista o conteúdo, as ações (comandos) e a etapa em que nasce.
 - Fábricas da província.
 - Ações: viajar até aqui (custo e tempo), pedir obra (governador).
 
-### 4.8 Mercado — Etapa 4
+### 4.8 Mercado — Etapa A4
 
 - Abas por recurso: ofertas ordenadas por preço, preço médio, gráfico de 2 em 2 horas.
 - Minha oferta ativa.
 - Ações: comprar (quantidade parcial), criar ou cancelar oferta.
 
-### 4.9 País — Etapa 2
+### 4.9 País — Etapa A2
 
 - Forma de governo, chefe de Estado, gabinete, tesouro, impostos, fronteira, felicidade.
 - Províncias e cidadãos.
 - Leis em votação e histórico de leis.
 - Ação: pedir cidadania.
 
-### 4.10 Parlamento — Etapa 2
+### 4.10 Parlamento — Etapa A2
 
 - Cadeiras por partido (gráfico de barras simples).
 - Leis em votação com prazo e placar.
 - Ações: propor lei (formulário por tipo), votar.
 
-### 4.11 Eleição — Etapa 2
+### 4.11 Eleição — Etapa A2
 
 - Listas por partido, prazo, regra (direta ou parlamentar).
 - Ação: votar. Depois do fim: resultado e distribuição de cadeiras.
 
-### 4.12 Partido — Etapa 2
+### 4.12 Partido — Etapa A2
 
 - Nome, país, ideologia, membros, cargos, tesouro.
 - Chat do partido.
 - Ações: fundar, entrar, sair, nomear cargos, montar lista eleitoral.
 
-### 4.13 Quartel — Etapa 3
+### 4.13 Quartel — Etapa A3
 
 - Vagas usadas/total, poder total, dano por ataque.
 - Unidades com quantidade; unidades bloqueadas mostram o nível de Quartel que falta.
 - Ações: recrutar (custo e vagas), desmontar.
 
-### 4.14 Guerras — Etapa 3
+### 4.14 Guerras — Etapa A3
 
 - Guerras abertas do mundo, com lado do meu país em destaque.
 - Placar de cada guerra (dano por lado, tempo restante, maiores contribuintes).
 - Ação: atacar (custo de HP, dano previsto).
 
-### 4.15 Imprensa — Etapa 4
+### 4.15 Imprensa — Etapa A4
 
 - Abas: hoje, semana, meus artigos, jornais.
 - Cartão do artigo: título, autor, categoria, pontos, comentários.
 - Editor: título, categoria, texto com negrito e imagem por link, contador de caracteres e de tempo até o próximo artigo.
 - Ações: publicar, votar, comentar.
 
-### 4.16 Mensagens — Etapa 2
+### 4.16 Mensagens — Etapa A2
 
 - Conversas privadas e canais (mundo, país, partido).
 - Ações: enviar, denunciar.
 
-### 4.17 Perfil — Etapas 1 e 5
+### 4.17 Perfil — Etapas A1 e A5
 
 - Do mundo: nível, habilidades, quartel, artigos, histórico de cargos.
-- Global: temporadas jogadas, títulos, medalhas.
+- Global (Fase B): temporadas jogadas, títulos, medalhas.
 
-### 4.18 Missões diárias — Etapa 5
+### 4.18 Missões diárias — Etapa A5
 
 - Lista de missões com progresso e recompensa.
 - Ação: resgatar.
 
-### 4.19 Hall da fama — Etapa 5
+### 4.19 Hall da fama — Fase B
 
 - País vencedor, rankings de país, partido e jogador.
 
-### 4.20 Admin — Etapa 6
+### 4.20 Admin — depois da Fase A
 
 - Busca de jogador, log de eventos, fila de antiabuso.
 - Ações: silenciar, suspender.
@@ -210,5 +210,5 @@ Cada tela lista o conteúdo, as ações (comandos) e a etapa em que nasce.
 
 - `features/map` (`MapScreen`, `ProvincePanel`, `projection`, `labels`): base do mapa SVG.
 - `lib/realtimeClient`, `lib/apiClient`, `lib/playerSession`: conexão, reconexão e token.
-- `features/world` (`WorldLobby`, `WorldScreen`): lobby e tela do mundo da Etapa 0, nascidos do antigo lobby de partidas.
-- `features/match` e `features/devRoom` saíram na Etapa 0.
+- `features/world` (`WorldLobby`, `WorldScreen`): lobby e tela do mundo da Etapa A0, nascidos do antigo lobby de partidas.
+- `features/match` e `features/devRoom` saíram na Etapa A0.

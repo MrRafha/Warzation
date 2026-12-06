@@ -31,6 +31,9 @@ public final class GameRulesValidator {
             problems.add("world é obrigatório");
             return;
         }
+        if (world.seasonEnabled() == null) {
+            problems.add("world.seasonEnabled é obrigatório");
+        }
         atLeast("world.seasonDays", world.seasonDays(), 1, problems);
         atLeast("world.registrationDays", world.registrationDays(), 1, problems);
         if (world.seasonDays() != null && world.registrationDays() != null

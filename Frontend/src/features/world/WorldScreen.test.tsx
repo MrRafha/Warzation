@@ -44,7 +44,7 @@ describe("WorldScreen", () => {
     await renderScreen();
 
     expect(screen.getByRole("heading", { name: "Mundo de teste" })).toBeInTheDocument();
-    expect(screen.getByText(/dia 3\/45 · 2\/300 jogadores/)).toBeInTheDocument();
+    expect(screen.getByText(/dia 3 · 2\/300 jogadores/)).toBeInTheDocument();
     const card = within(screen.getByRole("list", { name: "Seu jogador" }));
     expect(card.getByText(/100\/100/)).toBeInTheDocument();
     expect(card.getByText(/R\$\s?5\.000/)).toBeInTheDocument();

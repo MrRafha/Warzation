@@ -133,8 +133,9 @@ uma caiu. Exemplos:
 - gás da Bacia do Parnaíba em Caxias.
 
 A abundância é **provisória para teste** e pode ser ajustada no balanceamento
-sem mexer nas fronteiras. Na Etapa 1, o depósito de petróleo é exigido para
-abrir fábrica de petróleo, e o de metal aumenta a produção de aço (`Docs/01`, 5.2).
+sem mexer nas fronteiras. Os recursos do jogo passaram a ser os do Diplomacia
+(diamante, couro, TRM, petróleo e ouro; `Docs/01`, 5.2); como os depósitos
+afetam as fábricas é a levantar na Etapa A1.
 
 ### Geometria: fontes e processamento
 
@@ -173,22 +174,25 @@ com costa e conexões calculadas, que devem ser copiadas para o
 mudam sem alterar código. O Backend lê e valida o arquivo no startup: qualquer
 problema (campo desconhecido, número ausente ou fora do limite) impede a subida
 e é listado no log. Cada etapa acrescenta a sua seção (trabalho e habilidades
-na Etapa 1, política na 2, guerra na 3).
+na Etapa A1, política na A2, guerra na A3). Na Fase A os números vêm do
+Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
+`Docs/01`.
 
 | Campo | Significado |
 |---|---|
 | `formatVersion` | Versão do formato; hoje `2` (a versão 1 tinha eras, comida e construções). |
 | `provisional` | `true` enquanto os números forem de teste. |
-| `world.seasonDays` | Duração da temporada de um mundo, em dias (v0: 45). |
-| `world.registrationDays` | Dias de cadastro aberto desde a abertura do mundo (v0: 15). |
-| `world.maxPlayers` | Vagas por mundo (v0: 300). |
-| `world.startingMoney` | Dinheiro de quem entra num mundo (v0: R$ 5.000). |
-| `world.maxHp` | HP máximo do jogador (v0: 100). |
+| `world.seasonEnabled` | Liga a temporada. `false` na Fase A: mundo sem fim e cadastro sempre aberto. |
+| `world.seasonDays` | Duração da temporada, em dias, quando ligada (Fase B: 45). |
+| `world.registrationDays` | Dias de cadastro aberto desde a abertura, quando a temporada está ligada (Fase B: 15). |
+| `world.maxPlayers` | Vagas por mundo (provisório: 300; a levantar). |
+| `world.startingMoney` | Dinheiro de quem entra num mundo (provisório: R$ 5.000; a levantar). |
+| `world.maxHp` | HP máximo do jogador (Diplomacia: 100). |
 | `clock.maxCatchUpDays` | Quantas viradas do dia perdidas o servidor recupera depois de ficar desligado (v0: 3). |
-| `player.xpPerLevel` | XP para subir do nível n = este valor × n (v0: 50). |
-| `player.hpRegenPerTick` / `player.hpTickMinutes` | Regeneração do HP: 5 HP a cada 6 minutos de jogo (v0). |
-| `player.pillCooldownMinutes` | Espera entre usos de pílulas, em minutos de jogo (v0: 10). |
-| `travel.costPerHop` / `travel.minutesPerHop` | Custo e tempo por fronteira cruzada numa viagem (v0: R$ 200 e 10 min). |
+| `player.xpPerLevel` | XP para subir do nível n = este valor × n (provisório: 50; curva a levantar). |
+| `player.hpRegenPerTick` / `player.hpTickMinutes` | Regeneração do HP a cada 6 minutos de jogo. Diplomacia: 3 a 7 conforme o índice de Saúde; provisório 5 até o índice existir. |
+| `player.pillCooldownMinutes` | Espera entre usos de pílulas, em minutos de jogo (Diplomacia: 10). |
+| `travel.costPerHop` / `travel.minutesPerHop` | Custo e tempo por fronteira cruzada numa viagem (provisório: R$ 200 e 10 min; a levantar). |
 
 `GET /api/v1/rules` devolve esses valores e a duração do dia em segundos.
 

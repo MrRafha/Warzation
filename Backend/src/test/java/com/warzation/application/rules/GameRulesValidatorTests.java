@@ -19,6 +19,7 @@ class GameRulesValidatorTests {
     void theShippedRulesAreValid() throws Exception {
         GameRulesFile file = JSON.readValue(Path.of("data/rules/game-rules.json").toFile(), GameRulesFile.class);
         assertThat(GameRulesValidator.validate(file)).isEmpty();
+        assertThat(file.world().seasonEnabled()).isFalse();
         assertThat(file.world().seasonDays()).isEqualTo(45);
         assertThat(file.world().maxPlayers()).isEqualTo(300);
     }
@@ -37,6 +38,12 @@ class GameRulesValidatorTests {
     void rejectsRegistrationLongerThanTheSeason() throws Exception {
         assertThat(problemsAfter(rules -> section(rules, "world").put("registrationDays", 46)))
                 .contains("world.registrationDays não pode passar de world.seasonDays");
+    }
+
+    @Test
+    void requiresTheSeasonSwitch() throws Exception {
+        assertThat(problemsAfter(rules -> section(rules, "world").remove("seasonEnabled")))
+                .contains("world.seasonEnabled é obrigatório");
     }
 
     @Test

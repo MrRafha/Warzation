@@ -10,12 +10,13 @@ export type WorldView = {
   acceptingPlayers: boolean;
   players: number;
   maxPlayers: number;
-  /** Dia da temporada, a partir de 0. */
+  /** Dia do mundo, a partir de 0. */
   day: number;
-  seasonDays: number;
+  /** Nulos em mundo sem temporada (Fase A, mundo único como no Diplomacia). */
+  seasonDays: number | null;
   opensAt: string;
-  registrationEndsAt: string;
-  endsAt: string;
+  registrationEndsAt: string | null;
+  endsAt: string | null;
   createdBy: string;
   countries: Array<{ id: string; name: string; players: number; provinces: number }>;
 };
@@ -53,3 +54,8 @@ export type AccountView = { id: string; name: string; activeWorldId: string | nu
 
 /** Payload de WORLD_STATE no WebSocket. */
 export type WorldSnapshot = { world: WorldView; map: WorldMapView };
+
+/** "dia 3" sem temporada; "dia 3/45" com temporada. */
+export function dayLabel(world: Pick<WorldView, "day" | "seasonDays">): string {
+  return world.seasonDays == null ? `dia ${world.day}` : `dia ${world.day}/${world.seasonDays}`;
+}

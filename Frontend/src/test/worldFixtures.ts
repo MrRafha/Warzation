@@ -10,10 +10,10 @@ export function worldView(overrides: Partial<WorldView> = {}): WorldView {
     players: 2,
     maxPlayers: 300,
     day: 3,
-    seasonDays: 45,
+    seasonDays: null,
     opensAt: "2026-12-06T12:00:00Z",
-    registrationEndsAt: "2026-12-21T12:00:00Z",
-    endsAt: "2027-01-20T12:00:00Z",
+    registrationEndsAt: null,
+    endsAt: null,
     createdBy: "jogador-1",
     countries: [
       { id: "PI", name: "Piauí", players: 1, provinces: 3 },

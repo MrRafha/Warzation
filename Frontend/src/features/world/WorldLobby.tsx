@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ApiError, type ApiClient } from "../../lib/apiClient";
 import { DEFAULT_SCENARIO_ID } from "../map/scenario";
 import { createWorld, joinWorld, listWorlds } from "./worldApi";
+import { dayLabel } from "./types";
 import type { WorldStatus, WorldView } from "./types";
 
 export const LOBBY_REFRESH_MS = 10_000;
@@ -100,7 +101,7 @@ export function WorldLobby({ api, accountId, activeWorldId, onOpen }: Props) {
                 <strong>{world.name}</strong>
                 <span className="muted">
                   {" "}
-                  · {STATUS_LABEL[world.status]} · dia {world.day}/{world.seasonDays} · {world.players}/
+                  · {STATUS_LABEL[world.status]} · {dayLabel(world)} · {world.players}/
                   {world.maxPlayers} jogadores
                 </span>
               </p>
