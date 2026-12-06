@@ -2,6 +2,12 @@
 
 Este guia prepara o ambiente para o desenvolvimento do Warzation sem Docker.
 
+> **Atualizado em 06/12/2026.** A preparação do ambiente (Java, Node, PostgreSQL
+> ou Neon, modo leve, testes e CI) continua valendo. Os **roteiros de
+> verificação** no fim deste guia testam o protótipo de partidas que existe hoje
+> no código; eles serão trocados pelos roteiros de mundo ao fim da Etapa 0
+> (ver `02_DIRECAO_DE_DESENVOLVIMENTO.md`). Regras do jogo em `01`, telas em `05`.
+
 ## Pré-requisitos
 
 - Java 21 (JDK);
@@ -101,9 +107,11 @@ Copy-Item Frontend\.env.example Frontend\.env
 avisa qual variável falta. Ajuste os valores somente se as portas locais forem
 alteradas. O arquivo `.env` também é ignorado pelo Git.
 
-Para testar a economia sem esperar horas, defina `GAME_SPEED` antes de subir o
-Backend (ex.: `$env:GAME_SPEED = "60"` no PowerShell): o ciclo de 1 h passa a
-durar 1 minuto e as obras ficam 60 vezes mais rápidas. O padrão é 1.
+Para testar sem esperar horas, defina `GAME_SPEED` antes de subir o
+Backend (ex.: `$env:GAME_SPEED = "60"` no PowerShell): todos os prazos ficam
+60 vezes mais rápidos. Hoje isso vale para o ciclo econômico e as obras; a
+partir da Etapa 0 vale também para upgrades, eleições, guerras e para a
+temporada inteira (45 dias viram 18 horas). O padrão é 1.
 
 Se o Frontend rodar em outra origem (outra porta ou `127.0.0.1`), libere-a no
 Backend com a variável `CORS_ALLOWED_ORIGINS`, separando várias origens por
@@ -209,6 +217,16 @@ Rotas, formato de erro, comandos e mensagens do WebSocket estão em
 [03_ARQUITETURA_E_STACK.md](./03_ARQUITETURA_E_STACK.md).
 
 ## Roteiros de verificação
+
+### Roteiro alvo da Etapa 0 (ainda não implementado)
+
+1. Suba o Backend com `GAME_SPEED=60` e o Frontend.
+2. Abra duas abas, entre como Jogador 1 e Jogador 2.
+3. No lobby, entre no mundo de teste: Jogador 1 escolhe o Piauí, Jogador 2 a Bahia.
+4. As duas abas mostram o mapa colorido pelos 9 países e o painel da província ao clicar.
+5. Reinicie o Backend: as abas reconectam e mostram o mesmo estado.
+
+Os roteiros abaixo testam o protótipo atual.
 
 ### Jogadores de teste
 
