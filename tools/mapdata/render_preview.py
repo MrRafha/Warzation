@@ -15,16 +15,17 @@ from matplotlib.patches import Patch
 from shapely.geometry import shape
 from shapely.ops import unary_union
 
-PALETTE = ["#3f8f73", "#c78a3b", "#5b7fc7", "#b0566a", "#8a6fc2", "#6b9e3a"]
+PALETTE = ["#3f8f73", "#c78a3b", "#5b7fc7", "#b0566a", "#8a6fc2", "#6b9e3a", "#c2603f", "#3f9bb0", "#a8923a"]
 NEUTRAL = "#4a5560"
 
 directory = Path(sys.argv[1])
 scenario = json.loads((directory / "scenario.json").read_text(encoding="utf-8"))
 geometry = json.loads((directory / scenario["geometryFile"]).read_text(encoding="utf-8"))
 
-colors = {n["id"]: PALETTE[i % len(PALETTE)] for i, n in enumerate(scenario["nations"])}
-owner = {p: n["id"] for n in scenario["nations"] for p in n["startingProvinces"]}
-capitals = {n["capital"] for n in scenario["nations"]}
+# Cada estado vira um país no mundo: cor por estado, capital marcada com ★.
+colors = {s["id"]: PALETTE[i % len(PALETTE)] for i, s in enumerate(scenario["states"])}
+owner = {p["id"]: p["state"] for p in scenario["provinces"]}
+capitals = {s["capital"] for s in scenario["states"]}
 provinces = {p["id"]: p for p in scenario["provinces"]}
 shapes = {f["properties"]["id"]: shape(f["geometry"]) for f in geometry["features"]}
 
@@ -54,8 +55,7 @@ for pid in shapes:
     ax.text(city["lon"], city["lat"] + 0.1, label, color="white", ha="center", va="bottom", fontsize=7,
             weight="bold", bbox={"facecolor": "#101820", "alpha": 0.55, "pad": 1, "lw": 0})
 
-legend = [Patch(color=colors[n["id"]], label=n["name"]) for n in scenario["nations"]]
-legend.append(Patch(color=NEUTRAL, label="Neutra"))
+legend = [Patch(color=colors[s["id"]], label=s["name"]) for s in scenario["states"]]
 ax.legend(handles=legend, loc="lower left", facecolor="#172b31", labelcolor="white", fontsize=8)
 ax.set_aspect("equal")
 ax.axis("off")

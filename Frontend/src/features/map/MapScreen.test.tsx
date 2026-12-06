@@ -39,12 +39,12 @@ describe("MapScreen", () => {
     expect(mapProvince(/^Petrolina/)).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("marca as capitais do cenário", async () => {
+  it("marca as capitais dos estados", async () => {
     await renderMap();
 
     fireEvent.click(mapProvince(/^Teresina/));
 
-    expect(panel().getByText(/capital no cenário/)).toBeInTheDocument();
+    expect(panel().getByText(/capital do estado/)).toBeInTheDocument();
   });
 
   it("destaca os vizinhos no mapa e permite navegar por eles", async () => {

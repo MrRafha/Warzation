@@ -6,7 +6,6 @@ import com.warzation.application.map.MapQueryService;
 import com.warzation.application.map.ScenarioCatalog;
 import com.warzation.application.map.ScenarioFile;
 import java.util.List;
-import java.util.Map;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,11 +30,8 @@ public class MapController {
     public record ScenarioSummary(String id, String name, boolean provisional, int provinces, int connections) {
     }
 
-    /**
-     * Cenário completo: o conteúdo de scenario.json, os espaços de construção
-     * por província (regra do jogo) e a geometria em GeoJSON.
-     */
-    public record ScenarioResponse(ScenarioFile scenario, Map<String, Integer> buildingSlots, JsonNode geometry) {
+    /** Cenário completo: o conteúdo de scenario.json e a geometria em GeoJSON. */
+    public record ScenarioResponse(ScenarioFile scenario, JsonNode geometry) {
     }
 
     public record ProvinceSummary(String id, String name, String state) {
@@ -61,7 +57,7 @@ public class MapController {
         return ResponseEntity.ok()
                 .eTag('"' + scenario.contentHash() + '"')
                 .cacheControl(CacheControl.noCache())
-                .body(new ScenarioResponse(scenario.file(), scenario.buildingSlots(), scenario.geometry()));
+                .body(new ScenarioResponse(scenario.file(), scenario.geometry()));
     }
 
     @GetMapping("/{scenarioId}/provinces/{provinceId}/neighbours")

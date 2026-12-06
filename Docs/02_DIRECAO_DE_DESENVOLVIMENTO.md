@@ -60,7 +60,7 @@ A versão para teste fechado (fim da Fase 6) contém:
 
 Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se começa a próxima com o portão aberto.
 
-### Etapa 0 — Fundação do modelo novo
+### Etapa 0 — Fundação do modelo novo (concluída)
 
 Objetivo: trocar o modelo de partidas pelo de mundo persistente, reaproveitando a base (ver `03`, seção Migração).
 
@@ -71,6 +71,7 @@ Objetivo: trocar o modelo de partidas pelo de mundo persistente, reaproveitando 
 - Remover sala de desenvolvimento, eras e construções antigas; `game-rules.json` com as regras v0.
 - Mapa SVG colorido pelo país dono, com painel da província.
 - **Portão:** criar um mundo, entrar com duas contas em países diferentes, ver o mapa colorido e abrir uma província; reiniciar o Backend e ver o mesmo estado.
+- **Entregue:** PRs #43 (Backend), #44 (Frontend) e o da limpeza. Além do previsto, o relógio do #38 virou a virada do dia de cada mundo (`DayClock`), base da Etapa 1. O portão é coberto por `WorldPersistenceAfterRestartTests` e pelo smoke com PostgreSQL do CI.
 
 ### Etapa 1 — Núcleo econômico
 

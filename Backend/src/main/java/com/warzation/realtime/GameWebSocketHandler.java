@@ -3,15 +3,7 @@ package com.warzation.realtime;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.warzation.application.CommandConflictException;
-import com.warzation.application.CommandResult;
-import com.warzation.application.InvalidCommandException;
 import com.warzation.application.ResourceNotFoundException;
-import com.warzation.application.RoomCommandService;
-import com.warzation.application.RoomState;
-import com.warzation.application.match.MatchRuleException;
-import com.warzation.application.match.MatchService;
-import com.warzation.application.match.MatchSnapshot;
 import com.warzation.application.player.Player;
 import com.warzation.application.player.PlayerDirectory;
 import com.warzation.application.world.WorldRuleException;
@@ -33,38 +25,29 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
  * {@code Docs/03_ARQUITETURA_E_STACK.md}, seção "Contrato do WebSocket".
  */
 @Component
-public class RoomWebSocketHandler extends TextWebSocketHandler {
+public class GameWebSocketHandler extends TextWebSocketHandler {
 
     static final int MAX_MESSAGE_CHARS = 8 * 1024;
     static final int MAX_FAILED_AUTHENTICATIONS = 3;
 
-    private static final Logger log = LoggerFactory.getLogger(RoomWebSocketHandler.class);
+    private static final Logger log = LoggerFactory.getLogger(GameWebSocketHandler.class);
 
     private final ObjectMapper objectMapper;
-    private final RoomSessionRegistry registry;
+    private final SessionRegistry registry;
     private final RealtimeSender sender;
-    private final RoomCommandService commandService;
-    private final RoomCommandMapper commandMapper;
     private final PlayerDirectory players;
-    private final MatchService matchService;
     private final WorldService worldService;
 
-    public RoomWebSocketHandler(
+    public GameWebSocketHandler(
             ObjectMapper objectMapper,
-            RoomSessionRegistry registry,
+            SessionRegistry registry,
             RealtimeSender sender,
-            RoomCommandService commandService,
-            RoomCommandMapper commandMapper,
             PlayerDirectory players,
-            MatchService matchService,
             WorldService worldService) {
         this.objectMapper = objectMapper;
         this.registry = registry;
         this.sender = sender;
-        this.commandService = commandService;
-        this.commandMapper = commandMapper;
         this.players = players;
-        this.matchService = matchService;
         this.worldService = worldService;
     }
 
@@ -106,20 +89,14 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
         switch (type) {
             case "AUTHENTICATE" -> authenticate(session, messageId, payload);
             case "PING" -> sender.send(session, ServerMessage.of(ServerMessage.Types.PONG, messageId, null, null));
-            case "JOIN_ROOM", "LEAVE_ROOM", "COMMAND", "JOIN_MATCH", "JOIN_WORLD" -> {
+            case "JOIN_WORLD" -> {
                 Optional<Player> player = registry.playerOf(session.getId());
                 if (player.isEmpty()) {
                     reject(session, messageId, "UNAUTHENTICATED",
                             "Envie AUTHENTICATE com o token do jogador antes de " + type, Map.of());
                     return;
                 }
-                switch (type) {
-                    case "JOIN_MATCH" -> joinMatch(session, messageId, player.get(), payload);
-                    case "JOIN_WORLD" -> joinWorld(session, messageId, player.get(), payload);
-                    case "JOIN_ROOM" -> joinRoom(session, messageId, payload);
-                    case "LEAVE_ROOM" -> leaveRoom(session, messageId);
-                    default -> executeCommand(session, messageId, player.get(), payload);
-                }
+                joinWorld(session, messageId, player.get(), payload);
             }
             default -> reject(session, messageId, "UNKNOWN_TYPE", "Tipo de mensagem desconhecido: " + type, Map.of());
         }
@@ -148,41 +125,6 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
         sender.send(session, ServerMessage.of(ServerMessage.Types.AUTHENTICATED, messageId, null, player.get()));
     }
 
-    private void joinRoom(WebSocketSession session, String messageId, JsonNode payload) {
-        Optional<String> roomId = payload == null ? Optional.empty() : textField(payload, "roomId");
-        if (roomId.isEmpty()) {
-            reject(session, messageId, "INVALID_MESSAGE", "JOIN_ROOM exige payload.roomId",
-                    Map.of("payload.roomId", "obrigatório"));
-            return;
-        }
-        try {
-            RoomState state = commandService.getState(roomId.get());
-            registry.join(session.getId(), state.roomId());
-            sender.send(session, ServerMessage.of(ServerMessage.Types.ROOM_STATE, messageId, state.roomId(), state));
-        } catch (ResourceNotFoundException exception) {
-            reject(session, messageId, "ROOM_NOT_FOUND", exception.getMessage(), Map.of());
-        }
-    }
-
-    /** Entra no canal de uma partida; só participantes. Responde com o estado completo. */
-    private void joinMatch(WebSocketSession session, String messageId, Player player, JsonNode payload) {
-        Optional<String> matchId = payload == null ? Optional.empty() : textField(payload, "matchId");
-        if (matchId.isEmpty()) {
-            reject(session, messageId, "INVALID_MESSAGE", "JOIN_MATCH exige payload.matchId",
-                    Map.of("payload.matchId", "obrigatório"));
-            return;
-        }
-        try {
-            MatchSnapshot snapshot = matchService.snapshotFor(player, matchId.get());
-            registry.join(session.getId(), MatchStateBroadcaster.channel(matchId.get()));
-            sender.send(session, ServerMessage.of(ServerMessage.Types.MATCH_STATE, messageId, matchId.get(), snapshot));
-        } catch (ResourceNotFoundException exception) {
-            reject(session, messageId, "MATCH_NOT_FOUND", exception.getMessage(), Map.of());
-        } catch (MatchRuleException exception) {
-            reject(session, messageId, exception.getReason().name(), exception.getMessage(), Map.of());
-        }
-    }
-
     /** Entra no canal de um mundo; só jogadores ativos. Responde com mundo + mapa. */
     private void joinWorld(WebSocketSession session, String messageId, Player player, JsonNode payload) {
         Optional<String> worldId = payload == null ? Optional.empty() : textField(payload, "worldId");
@@ -199,34 +141,6 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
             reject(session, messageId, "WORLD_NOT_FOUND", exception.getMessage(), Map.of());
         } catch (WorldRuleException exception) {
             reject(session, messageId, exception.getReason().name(), exception.getMessage(), Map.of());
-        }
-    }
-
-    private void leaveRoom(WebSocketSession session, String messageId) {
-        String roomId = registry.leave(session.getId()).orElse(null);
-        sender.send(session, ServerMessage.of(ServerMessage.Types.LEFT_ROOM, messageId, roomId, null));
-    }
-
-    private void executeCommand(WebSocketSession session, String messageId, Player player, JsonNode payload) {
-        Optional<String> roomId = registry.roomOf(session.getId());
-        if (roomId.isEmpty()) {
-            reject(session, messageId, "NOT_IN_ROOM", "Entre em uma sala com JOIN_ROOM antes de enviar comandos",
-                    Map.of());
-            return;
-        }
-        try {
-            CommandResult result = commandService.execute(roomId.get(), player.id(), commandMapper.toCommand(payload));
-            sender.send(session, ServerMessage.of(ServerMessage.Types.COMMAND_RESULT, messageId, roomId.get(), result));
-        } catch (InvalidCommandException exception) {
-            reject(session, messageId, "INVALID_COMMAND", exception.getMessage(), exception.getFields());
-        } catch (CommandConflictException exception) {
-            reject(session, messageId, "COMMAND_CONFLICT", exception.getMessage(), Map.of());
-        } catch (ResourceNotFoundException exception) {
-            reject(session, messageId, "ROOM_NOT_FOUND", exception.getMessage(), Map.of());
-        } catch (RuntimeException exception) {
-            log.error("Erro inesperado ao processar comando da sessão {}", session.getId(), exception);
-            sender.send(session, ServerMessage.of(ServerMessage.Types.ERROR, messageId, roomId.get(),
-                    ErrorPayload.of("INTERNAL_ERROR", "Ocorreu um erro interno. Tente novamente.")));
         }
     }
 

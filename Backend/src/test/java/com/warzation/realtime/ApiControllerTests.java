@@ -41,6 +41,15 @@ class ApiControllerTests {
     }
 
     @Test
+    void unknownRoutesReturnNotFound() throws Exception {
+        mockMvc.perform(get("/api/v1/rooms/dev"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code", equalTo("NOT_FOUND")));
+        mockMvc.perform(get("/api/v1/matches"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void invalidMetadataReturnsStructuredValidationError() throws Exception {
         mockMvc.perform(post("/api/v1/metadata")
                         .contentType(MediaType.APPLICATION_JSON)

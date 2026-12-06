@@ -12,10 +12,10 @@ public class RealtimeConfiguration implements WebSocketConfigurer {
 
     public static final String ENDPOINT = "/ws";
 
-    private final RoomWebSocketHandler handler;
+    private final GameWebSocketHandler handler;
     private final WebProperties webProperties;
 
-    public RealtimeConfiguration(RoomWebSocketHandler handler, WebProperties webProperties) {
+    public RealtimeConfiguration(GameWebSocketHandler handler, WebProperties webProperties) {
         this.handler = handler;
         this.webProperties = webProperties;
     }

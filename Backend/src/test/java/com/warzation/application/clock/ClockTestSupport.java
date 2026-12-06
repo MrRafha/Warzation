@@ -1,6 +1,6 @@
-package com.warzation.application.economy;
+package com.warzation.application.clock;
 
-import com.warzation.domain.match.Match;
+import com.warzation.domain.world.World;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -13,11 +13,11 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
-/** Relógio controlado e etapa que registra os ciclos, para testar o relógio econômico. */
+/** Relógio controlado e etapa que registra as viradas, para testar o relógio do mundo. */
 @TestConfiguration(proxyBeanMethods = false)
-public class EconomyTestSupport {
+public class ClockTestSupport {
 
-    /** Início fixo das partidas nos testes. */
+    /** Abertura fixa dos mundos nos testes. */
     public static final Instant T0 = Instant.parse("2026-11-16T12:00:00Z");
 
     @Bean
@@ -68,21 +68,21 @@ public class EconomyTestSupport {
         }
     }
 
-    public record AppliedCycle(String matchId, long cycle, Instant at) {
+    public record AppliedDay(String worldId, long day, Instant at) {
     }
 
-    /** Registra cada ciclo aplicado, para conferir número e momento. */
-    public static class RecordingStep implements EconomyCycleStep {
+    /** Registra cada virada aplicada, para conferir número e momento. */
+    public static class RecordingStep implements DayStep {
 
-        private final List<AppliedCycle> applied = new CopyOnWriteArrayList<>();
+        private final List<AppliedDay> applied = new CopyOnWriteArrayList<>();
 
         @Override
-        public void apply(Match match, long cycle, OffsetDateTime at) {
-            applied.add(new AppliedCycle(match.getId(), cycle, at.toInstant()));
+        public void apply(World world, long day, OffsetDateTime at) {
+            applied.add(new AppliedDay(world.getId(), day, at.toInstant()));
         }
 
-        public List<AppliedCycle> appliedTo(String matchId) {
-            return applied.stream().filter(a -> a.matchId().equals(matchId)).toList();
+        public List<AppliedDay> appliedTo(String worldId) {
+            return applied.stream().filter(a -> a.worldId().equals(worldId)).toList();
         }
     }
 }

@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.warzation.domain.Room;
-import com.warzation.domain.RoomRepository;
+import com.warzation.application.player.Player;
+import com.warzation.application.world.WorldService;
 import java.net.URI;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -18,7 +18,6 @@ import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -31,12 +30,14 @@ import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
 /**
- * Prova da issue #9: dois clientes reais conectados ao servidor recebem a mesma
- * atualização, mensagens inválidas são rejeitadas e o estado continua no backend.
+ * Segurança e contrato do gateway WebSocket: identificação obrigatória,
+ * mensagens inválidas rejeitadas, origem conferida no handshake. O canal do
+ * mundo em si é testado em {@link WorldRealtimeTests}.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "spring.datasource.url=jdbc:h2:mem:game-websocket;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
 @ActiveProfiles("test")
-class RoomWebSocketTests {
+class GameWebSocketTests {
 
     private static final String ALLOWED_ORIGIN = "http://localhost:5173";
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
@@ -48,16 +49,9 @@ class RoomWebSocketTests {
     private ObjectMapper objectMapper;
 
     @Autowired
-    private RoomRepository roomRepository;
+    private WorldService worldService;
 
     private final List<TestClient> clients = new ArrayList<>();
-    private String roomId;
-
-    @BeforeEach
-    void createRoom() {
-        roomId = "ws-" + UUID.randomUUID().toString().substring(0, 8);
-        roomRepository.save(new Room(roomId));
-    }
 
     @AfterEach
     void closeClients() throws Exception {
@@ -67,49 +61,7 @@ class RoomWebSocketTests {
     }
 
     @Test
-    void twoClientsInTheSameRoomReceiveTheSameUpdate() throws Exception {
-        TestClient alice = connectAs(TOKEN_1);
-        TestClient bob = connectAs(TOKEN_2);
-
-        alice.send("JOIN_ROOM", "join-a", Map.of("roomId", roomId));
-        bob.send("JOIN_ROOM", "join-b", Map.of("roomId", roomId));
-        assertThat(alice.next("ROOM_STATE").path("payload").path("counter").asLong()).isZero();
-        assertThat(bob.next("ROOM_STATE").path("replyTo").asText()).isEqualTo("join-b");
-
-        String commandId = UUID.randomUUID().toString();
-        alice.send("COMMAND", "cmd-1", RoomControllerTests.command(commandId, "INCREMENT_COUNTER", 2));
-
-        JsonNode result = alice.next("COMMAND_RESULT");
-        assertThat(result.path("replyTo").asText()).isEqualTo("cmd-1");
-        assertThat(result.path("payload").path("status").asText()).isEqualTo("APPLIED");
-        assertThat(result.path("payload").path("playerId").asText()).isEqualTo("jogador-1");
-
-        JsonNode aliceUpdate = alice.next("ROOM_STATE");
-        JsonNode bobUpdate = bob.next("ROOM_STATE");
-        assertThat(aliceUpdate.path("payload").path("counter").asLong()).isEqualTo(2);
-        assertThat(bobUpdate.path("payload")).isEqualTo(aliceUpdate.path("payload"));
-        assertThat(bobUpdate.path("roomId").asText()).isEqualTo(roomId);
-    }
-
-    @Test
-    void duplicateCommandOverWebSocketIsNotReapplied() throws Exception {
-        TestClient alice = connect();
-        alice.send("JOIN_ROOM", "join", Map.of("roomId", roomId));
-        alice.next("ROOM_STATE");
-
-        Map<String, Object> command = RoomControllerTests.command(UUID.randomUUID().toString(), "INCREMENT_COUNTER", 1);
-        alice.send("COMMAND", "first", command);
-        assertThat(alice.next("COMMAND_RESULT").path("payload").path("status").asText()).isEqualTo("APPLIED");
-        alice.send("COMMAND", "again", command);
-        JsonNode duplicate = alice.next("COMMAND_RESULT");
-        assertThat(duplicate.path("payload").path("status").asText()).isEqualTo("DUPLICATE");
-        assertThat(duplicate.path("payload").path("room").path("counter").asLong()).isEqualTo(1);
-
-        assertThat(roomRepository.findById(roomId).orElseThrow().getCounterValue()).isEqualTo(1);
-    }
-
-    @Test
-    void invalidMessagesAreRejectedAndDoNotChangeState() throws Exception {
+    void invalidMessagesAreRejected() throws Exception {
         TestClient alice = connect();
 
         alice.sendRaw("{ isto não é json");
@@ -118,66 +70,37 @@ class RoomWebSocketTests {
         alice.send("FAZER_QUALQUER_COISA", "x", Map.of());
         assertThat(alice.next("ERROR").path("payload").path("code").asText()).isEqualTo("UNKNOWN_TYPE");
 
-        alice.send("COMMAND", "sem-sala", RoomControllerTests.command(UUID.randomUUID().toString(), "INCREMENT_COUNTER", 1));
-        assertThat(alice.next("ERROR").path("payload").path("code").asText()).isEqualTo("NOT_IN_ROOM");
-
-        alice.send("JOIN_ROOM", "join-x", Map.of("roomId", "sala-inexistente"));
-        assertThat(alice.next("ERROR").path("payload").path("code").asText()).isEqualTo("ROOM_NOT_FOUND");
-
-        alice.send("JOIN_ROOM", "join", Map.of("roomId", roomId));
-        alice.next("ROOM_STATE");
-        alice.send("COMMAND", "ruim", RoomControllerTests.command("nao-e-uuid", "INCREMENT_COUNTER", 1));
+        alice.send("JOIN_WORLD", "sem-id", Map.of());
         JsonNode error = alice.next("ERROR");
-        assertThat(error.path("replyTo").asText()).isEqualTo("ruim");
-        assertThat(error.path("payload").path("code").asText()).isEqualTo("INVALID_COMMAND");
-        assertThat(error.path("payload").path("fields").has("commandId")).isTrue();
+        assertThat(error.path("replyTo").asText()).isEqualTo("sem-id");
+        assertThat(error.path("payload").path("code").asText()).isEqualTo("INVALID_MESSAGE");
 
-        assertThat(roomRepository.findById(roomId).orElseThrow().getCounterValue()).isZero();
+        alice.send("JOIN_WORLD", "inexistente", Map.of("worldId", "mundo-que-nao-existe"));
+        assertThat(alice.next("ERROR").path("payload").path("code").asText()).isEqualTo("WORLD_NOT_FOUND");
     }
 
     @Test
-    void reconnectingClientReceivesTheOfficialStateFromTheServer() throws Exception {
+    void theOldRoomAndMatchMessagesNoLongerExist() throws Exception {
         TestClient alice = connect();
-        alice.send("JOIN_ROOM", "join", Map.of("roomId", roomId));
-        alice.next("ROOM_STATE");
-        alice.send("COMMAND", "cmd", RoomControllerTests.command(UUID.randomUUID().toString(), "INCREMENT_COUNTER", 7));
-        alice.next("COMMAND_RESULT");
-        alice.close();
-
-        TestClient aliceAgain = connect();
-        aliceAgain.send("JOIN_ROOM", "rejoin", Map.of("roomId", roomId));
-        JsonNode state = aliceAgain.next("ROOM_STATE");
-        assertThat(state.path("payload").path("counter").asLong()).isEqualTo(7);
-        assertThat(state.path("payload").path("version").asLong()).isEqualTo(1);
+        for (String type : List.of("JOIN_ROOM", "LEAVE_ROOM", "COMMAND", "JOIN_MATCH")) {
+            alice.send(type, type, Map.of());
+            JsonNode error = alice.next("ERROR");
+            assertThat(error.path("replyTo").asText()).isEqualTo(type);
+            assertThat(error.path("payload").path("code").asText()).isEqualTo("UNKNOWN_TYPE");
+        }
     }
 
     @Test
-    void unauthenticatedSessionCannotJoinOrSendCommands() throws Exception {
+    void unauthenticatedSessionCannotJoinAWorld() throws Exception {
+        String worldId = worldService.create(new Player("jogador-1", "Jogador 1"), UUID.randomUUID(),
+                "nordeste-teste", null).world().id();
         TestClient anonymous = connect(ALLOWED_ORIGIN);
 
-        anonymous.send("JOIN_ROOM", "join", Map.of("roomId", roomId));
-        assertThat(anonymous.next("ERROR").path("payload").path("code").asText()).isEqualTo("UNAUTHENTICATED");
-        anonymous.send("COMMAND", "cmd",
-                RoomControllerTests.command(UUID.randomUUID().toString(), "INCREMENT_COUNTER", 1));
+        anonymous.send("JOIN_WORLD", "join", Map.of("worldId", worldId));
         assertThat(anonymous.next("ERROR").path("payload").path("code").asText()).isEqualTo("UNAUTHENTICATED");
 
         anonymous.send("AUTHENTICATE", "auth", Map.of("token", "token-que-nao-existe-123"));
         assertThat(anonymous.next("ERROR").path("payload").path("code").asText()).isEqualTo("UNAUTHENTICATED");
-
-        assertThat(roomRepository.findById(roomId).orElseThrow().getCounterValue()).isZero();
-    }
-
-    @Test
-    void identityInTheMessageBodyIsIgnored() throws Exception {
-        TestClient alice = connectAs(TOKEN_1);
-        alice.send("JOIN_ROOM", "join", Map.of("roomId", roomId));
-        alice.next("ROOM_STATE");
-
-        Map<String, Object> command = RoomControllerTests.command(UUID.randomUUID().toString(), "INCREMENT_COUNTER", 1);
-        command.put("playerId", "jogador-2");
-        alice.send("COMMAND", "cmd", command);
-
-        assertThat(alice.next("COMMAND_RESULT").path("payload").path("playerId").asText()).isEqualTo("jogador-1");
     }
 
     @Test

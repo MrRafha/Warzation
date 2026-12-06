@@ -37,17 +37,18 @@ class MapControllerTests {
     }
 
     @Test
-    void returnsTheWholeScenarioWithGeometryAndBuildingSlots() throws Exception {
+    void returnsTheWholeScenarioWithGeometryAndCapitals() throws Exception {
         mockMvc.perform(get(BASE + "/nordeste-teste"))
                 .andExpect(status().isOk())
                 .andExpect(header().exists("ETag"))
                 .andExpect(jsonPath("$.scenario.id", equalTo("nordeste-teste")))
                 .andExpect(jsonPath("$.scenario.provinces", hasSize(24)))
                 .andExpect(jsonPath("$.scenario.connections", hasSize(53)))
-                .andExpect(jsonPath("$.scenario.nations", hasSize(2)))
-                .andExpect(jsonPath("$.geometry.features", hasSize(24)))
-                .andExpect(jsonPath("$.buildingSlots['pi-teresina']", equalTo(4)))
-                .andExpect(jsonPath("$.buildingSlots['pe-recife']", equalTo(3)));
+                .andExpect(jsonPath("$.scenario.states", hasSize(9)))
+                .andExpect(jsonPath("$.scenario.states[?(@.id == 'PI')].capital", contains("pi-teresina")))
+                .andExpect(jsonPath("$.scenario.nations").doesNotExist())
+                .andExpect(jsonPath("$.buildingSlots").doesNotExist())
+                .andExpect(jsonPath("$.geometry.features", hasSize(24)));
     }
 
     @Test

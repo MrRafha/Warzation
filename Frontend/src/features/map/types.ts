@@ -1,4 +1,4 @@
-/** Formato de Backend/data/scenarios/<id>/scenario.json (versão 1). */
+/** Formato de Backend/data/scenarios/<id>/scenario.json (versão 2). */
 
 export type Abundance = "BAIXA" | "MEDIA" | "ALTA";
 export type Resource = "PEDRA" | "METAL" | "PETROLEO";
@@ -18,24 +18,17 @@ export type Province = {
   deposits: Deposit[];
 };
 
-export type Nation = {
-  id: string;
-  name: string;
-  capital: string;
-  startingProvinces: string[];
-};
-
 export type ScenarioData = {
   formatVersion: number;
   id: string;
   name: string;
   provisional: boolean;
   geometryFile: string;
-  states: Array<{ id: string; name: string }>;
+  /** Cada estado vira um país no mundo; a capital é onde o jogador começa. */
+  states: Array<{ id: string; name: string; capital: string }>;
   terrains: Array<{ id: string; name: string; description: string }>;
   provinces: Province[];
   connections: Array<[string, string]>;
-  nations: Nation[];
 };
 
 export type Ring = Array<[number, number]>;
@@ -59,14 +52,11 @@ export type Scenario = {
   stateNames: Map<string, string>;
   terrainNames: Map<string, string>;
   capitals: Set<string>;
-  /** Espaços de construção por província, definidos pelo servidor. */
-  buildingSlots: Map<string, number>;
 };
 
 /** Resposta de GET /api/v1/scenarios/{id}. */
 export type ScenarioResponse = {
   scenario: ScenarioData;
-  buildingSlots: Record<string, number>;
   geometry: GeometryCollection;
 };
 

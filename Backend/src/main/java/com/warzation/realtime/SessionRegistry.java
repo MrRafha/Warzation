@@ -12,11 +12,11 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator;
 
 /**
- * Sessões WebSocket conectadas e a sala em que cada uma está. Guarda apenas
+ * Sessões WebSocket conectadas e o canal (mundo) em que cada uma está. Guarda apenas
  * quem deve receber atualizações; nenhum estado de jogo fica aqui.
  */
 @Component
-public class RoomSessionRegistry {
+public class SessionRegistry {
 
     private static final int SEND_TIME_LIMIT_MS = 5_000;
     private static final int BUFFER_SIZE_LIMIT_BYTES = 256 * 1024;

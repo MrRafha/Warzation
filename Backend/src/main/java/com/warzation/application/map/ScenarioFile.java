@@ -3,7 +3,7 @@ package com.warzation.application.map;
 import java.util.List;
 
 /**
- * Formato de {@code data/scenarios/<id>/scenario.json}, versão 1. Documentado em
+ * Formato de {@code data/scenarios/<id>/scenario.json}, versão 2. Documentado em
  * {@code Backend/data/README.md}. Campos desconhecidos são rejeitados na leitura.
  */
 public record ScenarioFile(
@@ -15,10 +15,10 @@ public record ScenarioFile(
         List<State> states,
         List<Terrain> terrains,
         List<Province> provinces,
-        List<List<String>> connections,
-        List<Nation> nations) {
+        List<List<String>> connections) {
 
-    public record State(String id, String name) {
+    /** Estado do cenário; vira um país em cada mundo. A capital é onde o jogador começa. */
+    public record State(String id, String name, String capital) {
     }
 
     public record Terrain(String id, String name, String description) {
@@ -38,9 +38,6 @@ public record ScenarioFile(
     }
 
     public record Deposit(Resource resource, Abundance abundance) {
-    }
-
-    public record Nation(String id, String name, String capital, List<String> startingProvinces) {
     }
 
     public enum Resource {

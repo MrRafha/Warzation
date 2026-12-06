@@ -38,13 +38,6 @@ public class ScenarioStore {
         }
         boolean existed = !hashes.isEmpty();
         if (existed) {
-            Integer usedBy = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM matches WHERE scenario_id = ?", Integer.class, file.id());
-            if (usedBy != null && usedBy > 0) {
-                throw new ScenarioValidationException("data/scenarios/" + file.id(), List.of(
-                        "o conteúdo do cenário mudou, mas ele já é usado por " + usedBy + " partida(s); "
-                                + "publique as mudanças com um novo id de cenário"));
-            }
             Integer worldsUsing = jdbc.queryForObject(
                     "SELECT COUNT(*) FROM worlds WHERE scenario_id = ?", Integer.class, file.id());
             if (worldsUsing != null && worldsUsing > 0) {
@@ -64,10 +57,10 @@ public class ScenarioStore {
         for (ScenarioFile.Province p : file.provinces()) {
             jdbc.update("""
                     INSERT INTO scenario_provinces
-                        (scenario_id, id, name, state_id, main_city, city_lon, city_lat, terrain, coastal, building_slots)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        (scenario_id, id, name, state_id, main_city, city_lon, city_lat, terrain, coastal)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                     file.id(), p.id(), p.name(), p.state(), p.mainCity().name(), p.mainCity().lon(),
-                    p.mainCity().lat(), p.terrain(), p.coastal(), scenario.buildingSlots().get(p.id()));
+                    p.mainCity().lat(), p.terrain(), p.coastal());
             for (ScenarioFile.Deposit deposit : p.deposits() == null ? List.<ScenarioFile.Deposit>of() : p.deposits()) {
                 jdbc.update("""
                         INSERT INTO scenario_province_deposits (scenario_id, province_id, resource, abundance)
@@ -83,18 +76,6 @@ public class ScenarioStore {
                     file.id(), a, b);
         }
 
-        for (ScenarioFile.Nation nation : file.nations()) {
-            jdbc.update("""
-                    INSERT INTO scenario_nations (scenario_id, id, name, capital_province_id)
-                    VALUES (?, ?, ?, ?)""",
-                    file.id(), nation.id(), nation.name(), nation.capital());
-            for (String province : nation.startingProvinces()) {
-                jdbc.update("""
-                        INSERT INTO scenario_nation_provinces (scenario_id, nation_id, province_id)
-                        VALUES (?, ?, ?)""",
-                        file.id(), nation.id(), province);
-            }
-        }
         return existed ? SyncResult.REPLACED : SyncResult.INSERTED;
     }
 }

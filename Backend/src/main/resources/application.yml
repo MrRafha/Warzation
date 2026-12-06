@@ -23,7 +23,7 @@ server:
 application:
   rules:
     # Acelera o ciclo econômico e as obras para testes manuais (1 = tempo real).
-    # Ex.: GAME_SPEED=60 faz o ciclo de 1 h durar 1 min e uma Fazenda (2 h) ficar pronta em 2 min.
+    # Ex.: GAME_SPEED=1440 faz o dia do mundo durar 1 min e a temporada de 45 dias, 45 min.
     speed: ${GAME_SPEED:1}
   web:
     # Origens do navegador autorizadas na API HTTP e no WebSocket (separadas por vírgula, sem '*').

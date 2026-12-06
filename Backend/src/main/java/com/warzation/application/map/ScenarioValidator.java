@@ -18,12 +18,11 @@ import java.util.Set;
  */
 public final class ScenarioValidator {
 
-    public static final int SUPPORTED_FORMAT = 1;
+    public static final int SUPPORTED_FORMAT = 2;
     public static final int MIN_PROVINCES = 8;
     public static final int MAX_PROVINCES = 30;
     public static final int MIN_PROVINCES_PER_STATE = 2;
     public static final int MAX_PROVINCES_PER_STATE = 3;
-    public static final int STARTING_PROVINCES = 3;
 
     private static final String ID_PATTERN = "^[a-z0-9]+(-[a-z0-9]+)*$";
 
@@ -128,31 +127,18 @@ public final class ScenarioValidator {
             problems.add("o grafo de províncias não é conexo");
         }
 
-        Map<String, String> claimed = new HashMap<>();
-        ids(scenario.nations(), ScenarioFile.Nation::id, "nação", problems);
-        for (ScenarioFile.Nation nation : nonNull(scenario.nations())) {
-            String where = "nação " + nation.id();
-            List<String> start = nonNull(nation.startingProvinces());
-            if (start.size() != STARTING_PROVINCES || new HashSet<>(start).size() != STARTING_PROVINCES) {
-                problems.add(where + ": precisa de exatamente " + STARTING_PROVINCES
-                        + " províncias iniciais distintas");
-            }
-            if (!start.contains(nation.capital())) {
-                problems.add(where + ": a capital precisa estar entre as províncias iniciais");
-            }
-            boolean allKnown = true;
-            for (String province : start) {
-                if (!provinces.contains(province)) {
-                    problems.add(where + ": província inexistente " + province);
-                    allKnown = false;
-                } else if (claimed.containsKey(province)) {
-                    problems.add(where + ": " + province + " já pertence a " + claimed.get(province));
-                } else {
-                    claimed.put(province, nation.id());
-                }
-            }
-            if (allKnown && !start.isEmpty() && !graph.isConnectedSubset(start)) {
-                problems.add(where + ": as províncias iniciais precisam ser contíguas");
+        Map<String, String> stateOf = new HashMap<>();
+        for (ScenarioFile.Province p : nonNull(scenario.provinces())) {
+            stateOf.put(p.id(), p.state());
+        }
+        for (ScenarioFile.State state : nonNull(scenario.states())) {
+            String where = "estado " + state.id();
+            if (isBlank(state.capital())) {
+                problems.add(where + ": capital ausente");
+            } else if (!provinces.contains(state.capital())) {
+                problems.add(where + ": capital é província inexistente " + state.capital());
+            } else if (!state.id().equals(stateOf.get(state.capital()))) {
+                problems.add(where + ": a capital " + state.capital() + " é de outro estado");
             }
         }
 

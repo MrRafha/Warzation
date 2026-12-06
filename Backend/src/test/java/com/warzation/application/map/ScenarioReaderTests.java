@@ -30,9 +30,8 @@ class ScenarioReaderTests {
         assertThat(scenario.file().provinces()).hasSize(24);
         assertThat(scenario.graph().provinces()).hasSize(24);
         assertThat(scenario.geometry().get("features")).hasSize(24);
-        assertThat(scenario.capitals()).containsExactlyInAnyOrder("pi-teresina", "ba-salvador");
-        assertThat(scenario.buildingSlots()).containsEntry("pi-teresina", 4).containsEntry("pe-recife", 3);
-        assertThat(scenario.buildingSlots().values()).allMatch(slots -> slots == 3 || slots == 4);
+        assertThat(scenario.capitals()).hasSize(9).contains("pi-teresina", "ba-salvador", "pe-recife");
+        assertThat(scenario.capitalOf("PI")).isEqualTo("pi-teresina");
         assertThat(scenario.contentHash()).hasSize(64);
     }
 
@@ -41,7 +40,7 @@ class ScenarioReaderTests {
         LoadedScenario scenario = read(s -> { });
 
         assertThat(scenario.graph().route("p1", "p8")).hasValueSatisfying(route -> assertThat(route).hasSize(8));
-        assertThat(scenario.buildingSlots()).containsEntry("p1", 4).containsEntry("p2", 3).containsEntry("p8", 4);
+        assertThat(scenario.capitals()).containsExactlyInAnyOrder("p1", "p3", "p5", "p7");
     }
 
     @Test

@@ -33,7 +33,7 @@ export function ProvincePanel({ scenario, provinceId, onSelect, details }: Props
         <dt>Cidade principal</dt>
         <dd>
           {province.mainCity.name}
-          {isCapital && " (capital no cenário)"}
+          {isCapital && " (capital do estado)"}
         </dd>
 
         <dt>País</dt>

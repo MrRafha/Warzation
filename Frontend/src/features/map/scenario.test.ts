@@ -11,7 +11,9 @@ describe("cenário nordeste-teste", () => {
     expect(scenario.data.id).toBe("nordeste-teste");
     expect(scenario.provinces.size).toBe(24);
     expect(scenario.geometries.size).toBe(24);
-    expect(scenario.capitals).toEqual(new Set(["pi-teresina", "ba-salvador"]));
+    expect(scenario.capitals.size).toBe(9);
+    expect(scenario.capitals).toContain("pi-teresina");
+    expect(scenario.capitals).toContain("pe-recife");
   });
 
   it("monta vizinhanças simétricas a partir das conexões", async () => {
@@ -35,24 +37,21 @@ describe("buildScenario", () => {
       connections: [],
       states: [],
       terrains: [],
-      nations: [],
     } as unknown as ScenarioData;
     const geometry: GeometryCollection = { type: "FeatureCollection", features: [] };
 
-    expect(() => buildScenario(data, geometry, {})).toThrow(/x/);
+    expect(() => buildScenario(data, geometry)).toThrow(/x/);
   });
 });
 
 describe("loadScenarioFromApi", () => {
-  it("busca o cenário pela API e usa os espaços de construção do servidor", async () => {
+  it("busca o cenário pela API", async () => {
     const response = scenarioResponseFixture();
-    response.buildingSlots["pe-recife"] = 5;
     const api = { get: vi.fn().mockResolvedValue(response), post: vi.fn() };
 
     const scenario = await loadScenarioFromApi(api);
 
     expect(api.get).toHaveBeenCalledWith("/api/v1/scenarios/nordeste-teste", expect.anything());
     expect(scenario.provinces.size).toBe(24);
-    expect(scenario.buildingSlots.get("pe-recife")).toBe(5);
   });
 });

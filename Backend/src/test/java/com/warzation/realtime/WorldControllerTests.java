@@ -118,7 +118,8 @@ class WorldControllerTests {
                 .andExpect(jsonPath("$.money", equalTo(5000)))
                 .andExpect(jsonPath("$.citizenship.id", equalTo("PI")))
                 .andExpect(jsonPath("$.citizenship.name", equalTo("Piauí")))
-                .andExpect(jsonPath("$.location.id", equalTo("pi-parnaiba")));
+                .andExpect(jsonPath("$.location.id", equalTo("pi-teresina")))
+                .andExpect(jsonPath("$.location.name", equalTo("Teresina")));
 
         mockMvc.perform(get("/api/v1/accounts/me").header("Authorization", PLAYER_2))
                 .andExpect(jsonPath("$.activeWorldId", equalTo(worldId)));
@@ -131,12 +132,12 @@ class WorldControllerTests {
                 .andExpect(jsonPath("$.provinces[?(@.id == 'ba-salvador')].countryId", hasItem("BA")))
                 .andExpect(jsonPath("$.provinces[?(@.id == 'pi-teresina')].countryId", hasItem("PI")));
 
-        mockMvc.perform(get("/api/v1/worlds/{id}/provinces/{p}", worldId, "pi-parnaiba"))
+        mockMvc.perform(get("/api/v1/worlds/{id}/provinces/{p}", worldId, "pi-teresina"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name", equalTo("Parnaíba")))
+                .andExpect(jsonPath("$.name", equalTo("Teresina")))
                 .andExpect(jsonPath("$.countryId", equalTo("PI")))
                 .andExpect(jsonPath("$.countryName", equalTo("Piauí")))
-                .andExpect(jsonPath("$.coastal", equalTo(true)))
+                .andExpect(jsonPath("$.coastal", equalTo(false)))
                 .andExpect(jsonPath("$.playersHere", equalTo(1)));
         mockMvc.perform(get("/api/v1/worlds/{id}/provinces/{p}", worldId, "nao-existe"))
                 .andExpect(status().isNotFound());
