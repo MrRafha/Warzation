@@ -1,263 +1,371 @@
-# WARZATION — CONTEXTO DO PROJETO
+# WARZATION — CONTEXTO DO PROJETO E REGRAS DO JOGO
 
 **Versão:** 3.0  
 **Última atualização:** 6 de dezembro de 2026  
-**Status:** Pivô aprovado: jogo de sistemas políticos e econômicos em mundos com temporada. Números são **v0, provisórios para teste**.  
-**Finalidade:** Fonte única das regras do jogo para todos os membros da equipe — pessoas e ferramentas de desenvolvimento. Roadmap e portões ficam em `02_DIRECAO_DE_DESENVOLVIMENTO.md`; arquitetura e stack em `03_ARQUITETURA_E_STACK.md`.
+**Status:** Regras consolidadas após o pivô para um jogo focado em sistemas. Números marcados como **v0** são provisórios e vivem em `Backend/data/rules/game-rules.json`.  
+**Finalidade:** fonte única das regras do jogo. Escopo e etapas ficam em `02_DIRECAO_DE_DESENVOLVIMENTO.md`; arquitetura em `03_ARQUITETURA_E_STACK.md`; telas em `05_INTERFACE_E_TELAS.md`.
 
-> **Pivô de 06/12/2026.** A versão 2.x descrevia um jogo de partidas entre nações, com eras históricas, comida, abastecimento e exércitos andando no mapa. Esse desenho foi abandonado. A análise que originou a mudança está em `Docs/Warzation — Análise do Diplomacia e plano de implementação.md`.
+---
+
+## 0. Histórico de decisões
+
+| Data | Decisão |
+|---|---|
+| 15/11/2026 | Versão 2.1: jogo de partidas com quatro eras, movimento de tropas em tempo real e logística de comida. |
+| 06/12/2026 | **Pivô (v3.0):** o jogo passa a ser um mundo persistente por temporadas, no estilo do Diplomacia (Targan Labs). Saem as eras, a interface rica e o movimento de tropas; entram jogadores individuais, política com partidos e eleições, imprensa e mercado. A guerra evolui por custo, requisitos e capacidade do quartel. |
+
+O motivo do pivô: o que prende o jogador num jogo de estratégia de navegador é a camada social e econômica (governar, votar, escrever, negociar), não a parte gráfica. Painéis custam muito menos para construir e manter e deixam o tempo do time nas regras.
 
 ---
 
 ## 1. Visão geral
 
-O Warzation é um jogo multiplayer de navegador, persistente, em que **cada jogador é uma pessoa** dentro de um país. Os jogadores trabalham, sobem habilidades, fundam partidos, disputam eleições, votam leis, escrevem na imprensa e lutam em guerras que acumulam dano ao longo de 24 horas.
+Warzation é um jogo de estratégia política multiplayer para navegador. Cada jogador é **um cidadão** de um país num mapa real dividido em províncias. Ele trabalha, investe, sobe habilidades, entra num partido, vota, se candidata, escreve na imprensa e luta nas guerras do seu país. Os países são governados pelos próprios jogadores.
 
-O jogo roda em **mundos separados (servidores) com início e fim**. Cada mundo é uma temporada de 45 dias; quem chega num mundo novo encontra o mapa aberto, e não um mundo já dominado por veteranos.
+O diferencial em relação ao Diplomacia: o jogo roda em **mundos (servidores) com temporada de duração fixa**. Ninguém cai num mapa já dominado por veteranos com anos de vantagem; todo mundo começa igual quando um mundo abre.
 
 **Princípio central: não basta conquistar o mundo; é preciso conseguir governá-lo.**
 
-### 1.1 Referência
+### 1.1 Pilares
 
-O desenho parte dos sistemas do Diplomacia (jogo de navegador de política e guerra). A referência orienta os sistemas e o ritmo; o Warzation não copia conteúdo, interface nem números, e corrige os problemas que vêm do mundo único e sem fim (seção 12).
+1. **Economia:** trabalhar, abrir fábricas, produzir recursos e negociar no mercado.
+2. **Política:** partidos, eleições, parlamento, leis e governo.
+3. **Guerra:** quartel, unidades, conquista, rebelião e independência.
+4. **Opinião:** imprensa com votos ponderados e chat.
 
-### 1.2 Interface
+### 1.2 Referência
 
-- **Painéis, listas e formulários**, não interface rica.
-- **Um mapa SVG simples** do Nordeste, com províncias clicáveis e coloridas pelo país dono.
-- Sem animação e sem unidades andando no mapa.
-
----
-
-## 2. Mundo e mapa
-
-- O mapa é o **Nordeste**: os 9 estados viram os **9 países** do mundo, cada um com 2 ou 3 províncias, **24 províncias** no total (cenário `nordeste-teste`).
-- As fronteiras seguem divisas municipais reais (ver `Backend/data/README.md`). Balanceamento é feito por recursos e regras, nunca inventando fronteiras.
-- Províncias litorâneas (`coastal`) são as únicas onde se usam navios.
-- Cada mundo aceita até **300 jogadores**.
+O Diplomacia (diplomacia.com.tr) é a referência de sistemas. Os números dele, levantados na wiki oficial e nas telas do jogo em dezembro de 2026, servem de ponto de partida, não de cópia. Interface, textos e conteúdo são próprios.
 
 ---
 
-## 3. Sistemas
+## 2. Mundo e temporada
 
-| Sistema | O que o jogador faz | Fase |
-|---|---|---|
-| Economia (fábricas) | Trabalha em fábrica gastando HP; ganha dinheiro e recursos | 1 |
-| Habilidades | Sobe 4 habilidades com dinheiro, uma por vez, com timer | 1 |
-| Províncias e índices | Governo constrói Escola, Base Militar, Estrada e Hospital | 1 |
-| Política | Partidos, eleições, parlamento, leis e gabinete | 2 |
-| Comunicação | Chats de mundo, país e partido; mensagens privadas | 2 |
-| Militar | Treina 5 tipos de unidade no quartel, limitado por vagas | 3 |
-| Guerra | Conquista, rebelião e independência com 24 h de dano acumulado | 3 |
-| Imprensa | Artigos, votos ponderados por nível, prêmio diário, jornais | 4 |
-| Mercado | Livro de ofertas por recurso, sem taxa, embargo entre países | 4 |
-| Temporadas e retenção | Fim de mundo, hall da fama, missões diárias | 5 |
+### 2.1 Mundos
+
+- Um **mundo** é uma instância do jogo com mapa, países, jogadores e economia próprios.
+- Uma conta tem **um mundo ativo por vez**.
+- Cada mundo aceita até **300 jogadores** (v0) no mapa de teste. Quando passa de 80% de ocupação, o sistema agenda a abertura do próximo.
+- Conta, perfil, títulos e medalhas são globais. Todo o resto pertence ao mundo.
+
+### 2.2 Calendário da temporada (v0: 45 dias)
+
+| Período | O que acontece |
+|---|---|
+| Dia 0 | Mundo abre. Cadastro aberto até o dia 15. |
+| Dias 0–3 — Fundação | Paz total. Países sob governo provisório do sistema (imposto fixo de 10%). Jogadores escolhem cidadania e fundam partidos. |
+| Dia 3 | Primeira eleição em todos os países (24 horas). |
+| Dias 4–7 | Governos eleitos operam. Guerra bloqueada. |
+| Dia 7 em diante | Guerras, rebeliões e independências liberadas. Eleições a cada 8 dias. |
+| Dia 43 | Nenhuma guerra nova pode ser declarada. |
+| Dia 45 | Mundo congela, gera o hall da fama e fica só leitura por 30 dias. |
+
+### 2.3 Entrada
+
+- Na entrada, o jogador escolhe o país de cidadania. Países com menos jogadores dão bônus de dinheiro inicial.
+- Quem entra depois do dia 7 recebe bônus de XP decrescente.
+
+### 2.4 Fim e vitória
+
+- **Fim normal:** no dia 45 vence o país com mais províncias. Desempate: tesouro, depois poder militar total.
+- **Fim antecipado:** um país com 60% das províncias por 72 horas seguidas encerra o mundo.
+- **Hall da fama:** rankings de país, partido e jogador (dano, imprensa, riqueza, XP).
+
+### 2.5 O que passa para o próximo mundo
+
+- Perfil, histórico de temporadas, títulos, medalhas e cosméticos.
+- **Nada mecânico:** dinheiro, habilidades, nível, unidades, itens e diamantes ficam no mundo.
 
 ---
 
-## 4. Jogador, energia e trabalho
+## 3. Mapa
 
-- O jogador tem **nível, XP, HP, dinheiro, diamantes, cidadania e localização** (sempre está numa província).
-- **HP:** máximo 100; regenera 5 a cada 6 min (3 a 7, conforme o índice de Saúde da província). O HP é calculado na leitura, sem tick.
-- **Trabalho:** um turno custa 100 HP (até ~12 turnos por dia), rende 20 XP e produz `10 × (1 + Cientista × 0,5%)` unidades do recurso da fábrica.
-- **Fábricas:** têm dono, província, tipo, nível, salário e caixa. O dono escolhe o salário (mínimo R$ 500 por turno).
-- **Cota diária por província e por recurso**, dividida entre todos que trabalham nela. Esgotou, ninguém produz até a virada do dia.
-- **XP:** próximo nível exige `50 × nível atual`. Votar a partir do nível 3; fundar partido e ser eleito a partir do nível 5.
-- **Dinheiro inicial:** R$ 5.000.
+### 3.1 Cenário de teste: Nordeste
 
-### 4.1 Recursos e fábricas
+- 24 províncias em 9 estados (2 ou 3 por estado), nomeadas pelas principais cidades. Arquivo: `Backend/data/scenarios/nordeste-teste`.
+- Fronteiras reais. Províncias são nós de um grafo; fronteiras terrestres são arestas.
+- **15 províncias são litorâneas** (`coastal`), o que importa para navios.
+- Depósitos de recursos (`deposits`, com abundância BAIXA, MEDIA ou ALTA) definem onde cada recurso rende mais.
 
-| Recurso | Fábrica exige | Abrir fábrica |
-|---|---|---|
-| Aço | Nada | R$ 20.000 |
-| Petróleo | Cientista 25 e depósito de petróleo na província | R$ 60.000 |
-| Eletrônicos | Cientista 50 | R$ 150.000 |
+### 3.2 Países iniciais
+
+- Cada um dos **9 estados é um país** no começo do mundo, com suas províncias e capital na província da capital estadual.
+- O mapa muda durante a temporada por guerra, transferência por lei e independência.
 
 ---
 
-## 5. Habilidades
+## 4. Jogador
+
+### 4.1 Atributos
+
+- Nível e XP, HP (energia), dinheiro, diamantes, pílulas.
+- **Cidadania** (país) e **localização** (província onde está).
+- Partido (opcional), cargo de governo (opcional).
+- Quatro habilidades, quartel com unidades.
+
+### 4.2 Nível e XP (v0)
+
+| Regra | Valor |
+|---|---|
+| XP para o próximo nível | 50 × nível atual |
+| XP por turno de trabalho | 20 |
+| Outras fontes | artigo publicado, votos recebidos, dano em guerra, missões diárias |
+| Votar | nível 3 (~1 dia de jogo) |
+| Fundar partido e ser candidato | nível 5 (~2 dias de jogo) |
+
+### 4.3 Energia (HP) e pílulas
+
+- HP máximo 100. Regenera 5 HP a cada 6 minutos, de 3 a 7 conforme o índice de Saúde da província onde o jogador está.
+- O HP não é guardado a cada minuto: é calculado na leitura a partir do último valor salvo e do tempo passado.
+- Pílulas recarregam HP na hora (1 pílula = 1 HP), com espera de 10 minutos entre usos. Pílulas vêm de missões diárias e prêmios; não são vendidas por dinheiro real.
+
+---
+
+## 5. Economia
+
+### 5.1 Trabalho
+
+- Um turno de trabalho custa **100 HP**: até 12 turnos por dia sem pílula.
+- O jogador trabalha numa fábrica **da província onde está**, dele ou de outro jogador.
+- Cada turno produz 10 unidades × (1 + Cientista × 0,5%) × multiplicador do depósito, e paga o salário.
+- O dono define o salário por turno (mínimo R$ 500) e paga do caixa da fábrica.
+- Dinheiro inicial: R$ 5.000.
+
+### 5.2 Recursos e fábricas (v0)
+
+| Recurso | Uso | Fábrica exige | Abrir fábrica | Depósito |
+|---|---|---|---|---|
+| Dinheiro | Tudo | — | — | — |
+| Aço | Unidades médias, prédios | Nada | R$ 20.000 | Metal aumenta a produção (×0,5 / ×1 / ×1,5) |
+| Petróleo | Navios, caças, mísseis | Cientista 25 | R$ 60.000 | **Só em províncias com depósito de petróleo** |
+| Eletrônicos | Caças, mísseis | Cientista 50 | R$ 150.000 | — |
+
+- Cada fábrica tem nível; subir de nível aumenta a produção (custos de nível: a calibrar na Etapa 1).
+- **Cota diária por recurso em cada província**, dividida entre todos que trabalham nela. Esgotou, ninguém produz aquele recurso ali até a virada do dia. O valor é calibrado no teste da Fase 1.
+
+### 5.3 Impostos
+
+- **Imposto de renda** do país: porcentagem do salário, vai para o tesouro do país.
+- **Imposto de província**: porcentagem da produção, vai para o tesouro do país.
+- Impostos afetam a felicidade (ver 8.3).
+
+### 5.4 Mercado
+
+- Livro de ofertas por recurso. Uma oferta ativa por recurso por jogador, até 40.000 unidades. Compra parcial.
+- **Sem taxa.**
+- Preço exibido = média ponderada das 10 ofertas mais baratas; histórico com um ponto a cada 2 horas.
+- Embargo entre países esconde as ofertas do país embargado.
+- Transferência direta de dinheiro entre jogadores tem limite diário (v0: R$ 50.000).
+
+---
+
+## 6. Habilidades
+
+Quatro habilidades, de 1 até o teto da temporada:
 
 | Habilidade | Efeito por nível |
 |---|---|
-| Quartel | +0,3% de poder e +2 vagas de unidade |
-| Técnicas de Guerra | +0,5% de dano |
-| Cientista | +0,5% de produção; libera fábricas |
-| Suprimento | +0,25% de XP e −0,05% no custo de tropas |
+| **Quartel** | +0,3% de poder militar e +2 vagas no quartel; libera unidades |
+| **Técnicas de Guerra** | +0,5% de dano |
+| **Cientista** | +0,5% de produção; libera fábricas de petróleo e eletrônicos |
+| **Suprimento** | +0,25% de XP e −0,05% no custo de unidades |
 
-- Só **uma** sobe por vez.
-- Custo para o nível `n`: `R$ 500 × n`. Tempo: `0,2 × n²` minutos (nível 10: 20 min; 50: ~8 h; 100: ~33 h).
-- **Teto de 100 por temporada**, com retorno decrescente acima de 80.
-- Régua de balanceamento: um jogador ativo leva uma habilidade a ~100 ou as quatro a ~60 em 45 dias.
+| Regra (v0) | Valor |
+|---|---|
+| Custo para subir ao nível n | R$ 500 × n |
+| Tempo para subir ao nível n | 0,2 × n² minutos (nível 10: 20 min; 50: ~8 h; 100: ~33 h) |
+| Upgrades simultâneos | 1 por jogador |
+| Teto por temporada | 100, com retorno decrescente acima de 80 |
 
----
-
-## 6. Províncias, prédios e índices
-
-- Quatro prédios: **Escola, Base Militar, Estrada e Hospital**, pagos pelo tesouro do país: R$ 50.000 + 200 aço cada; o preço sobe 10% a cada 25 prédios do mesmo tipo no país.
-- O índice de 0 a 10 de cada tipo é um **ranking dentro do mundo** pela contagem de prédios: Educação reduz o tempo de habilidade, Militar aumenta o dano, Desenvolvimento aumenta a renda das fábricas, Saúde acelera o HP.
-- Felicidade da província = `100 − impostos da província × 0,5`. Abaixo de 70, ou com índices somando menos de 15, abre declaração de independência.
+Calibragem: um jogador ativo, em 45 dias, leva uma habilidade a ~100 ou as quatro a ~60.
 
 ---
 
-## 7. Militar e guerra
+## 7. Províncias, prédios e índices
 
-### 7.1 Unidades e vagas
+### 7.1 Prédios
 
-| Unidade | Poder | Quartel mínimo | Custo |
-|---|---|---|---|
-| Infantaria | 1 | 1 | R$ 1.000 |
-| Tanque | 2 | 10 | R$ 3.000 + 10 aço |
-| Navio (só no litoral) | 3 | 20 | R$ 6.000 + 20 aço + 10 petróleo |
-| Caça | 4 | 40 | R$ 12.000 + 30 petróleo + 10 eletrônicos |
-| Míssil teleguiado | 5 | 70 | R$ 20.000 + 20 petróleo + 30 eletrônicos |
+| Prédio | Índice | Efeito do índice |
+|---|---|---|
+| Escola | Educação | Reduz o tempo das habilidades |
+| Base Militar | Militar | Aumenta o dano |
+| Estrada | Desenvolvimento | Aumenta a renda das fábricas |
+| Hospital | Saúde | Acelera a regeneração de HP |
 
-- **Não há eras.** A guerra evolui porque unidades fortes são caras e exigem Quartel alto e recursos de fábricas com Cientista alto.
-- **Vagas no quartel: 20 + 2 por nível de Quartel** (nível 100 = 220). Com vagas sobrando, a infantaria tem o melhor preço por ponto; com vagas cheias, só dá para crescer trocando por caças e mísseis.
-- As unidades ficam no quartel do jogador; não se movem pelo mapa.
+- Custo v0: R$ 50.000 + 200 aço por prédio, pago pelo **tesouro do país**. O preço sobe 10% a cada 25 prédios do mesmo tipo no país.
+- O **índice de 0 a 10** é um ranking dentro do mundo pela contagem de prédios do tipo. É recalculado na virada do dia.
 
-### 7.2 Dano
+### 7.2 Governador
 
-```
-dano = poder bruto × (1 + bônus aditivos) × (1 + índice militar) × (1 + classe) × (1 + QG do partido)
-```
-
-### 7.3 Guerras
-
-- **Conquista:** exige lei de autorização de guerra e fronteira entre a província atacante e o alvo; 30 min de preparação e **24 h de luta**; vence quem somar mais dano. Quem conquista leva a província, o tesouro dela e 30% do valor dos prédios; metade dos prédios é destruída.
-- **Rebelião:** abre quando a felicidade do país cai abaixo de 50%. Felicidade do país = `100 − impostos × 0,2 − 20 por guerra atacando − 10 por guerra defendendo`. Rebelião exige jogadores sem cargo no governo nos últimos dias.
-- **Independência:** assinaturas de jogadores presentes na província; o dano cai com a distância.
-- **Operações militares:** o jogador entra e causa dano automático a cada hora por 24 h. Por ora, luta-se de qualquer lugar.
+- O chefe de Estado nomeia um governador por província. O governador pede obras ao tesouro e define o imposto da província dentro do limite da lei.
 
 ---
 
 ## 8. Política
 
-- **Países** têm forma de governo, tesouro, impostos, felicidade (calculada) e fronteiras.
-- **Formas de governo:** república, república parlamentarista, monarquia constitucional e ditadura (sem eleições).
-- **Eleições:** votação de 24 h a cada 8 dias; candidatura só por partido; cadeiras pelo método Hamilton. Voto imutável e público.
-- **Parlamento:** leis de imposto, orçamento, fronteira, transferência de província, forma de governo, autorização de guerra etc. Maioria simples na maioria; 70% para independência; 80% para ditadura. A regra de maioria vem do tipo da lei.
-- **Transferência de província por lei:** 24 h de votação no país que entrega + 1 h de aprovação no que recebe; nada é destruído.
-- **Gabinete:** cargos com poderes próprios (Defesa declara guerra, Economia define impostos, Interior aprova cidadania).
-- **Partidos:** cargos, tesouro, prédios de partido e salários. **Um partido pode ter no máximo um chefe de Estado no mesmo mundo.**
-- **Fronteira fechada:** só cidadãos entram; custa ao país uma taxa por província que sobe conforme mais países fecham.
+### 8.1 Países e formas de governo
+
+- Formas: república, república parlamentarista, monarquia constitucional e ditadura (sem eleições).
+- Todo país começa como **república sob governo provisório** do sistema até a primeira eleição (dia 3).
+- Trocar a forma de governo é uma lei; virar ditadura exige 80% do parlamento.
+
+### 8.2 Partidos
+
+- Fundação a partir do nível 5. Um partido é registrado num país; só cidadãos desse país podem ser membros.
+- Cinco cargos internos (presidente, vice, tesoureiro, secretário, porta-voz), tesouro próprio e salários pagos pelo tesouro do partido.
+- **Um partido pode ter no máximo um chefe de Estado no mesmo mundo.**
+
+### 8.3 Felicidade
+
+- **País:** 100 − (imposto de renda × 0,2) − 20 por guerra em que ataca − 10 por guerra em que defende. Abaixo de 50%, abre rebelião.
+- **Província:** 100 − (imposto da província × 0,5). Abaixo de 70, ou com os índices somando menos de 15, abre independência.
+
+### 8.4 Eleições
+
+- Votação de 24 horas a cada 8 dias. Candidatura só por partido. Voto a partir do nível 3, secreto até o fim e imutável.
+- Parlamento de 20 a 100 cadeiras (proporcional aos cidadãos), distribuídas pelo **método Hamilton** entre membros nível 5+ das listas.
+- Na república, o chefe de Estado é eleito por voto direto; na república parlamentarista e na monarquia constitucional, o primeiro-ministro sai do parlamento.
+
+### 8.5 Parlamento e leis
+
+- Cada lei tem votação com prazo (v0: 12 horas) e regra de maioria definida pelo tipo.
+- Leis básicas (Fase 2): imposto de renda, imposto de província, orçamento, fronteiras abertas ou fechadas, transferência de província, embargo.
+- Leis da Fase 3: autorização de guerra, paz, cessar-fogo, aliança.
+- Maioria simples na maioria das leis; 70% para independência; 80% para ditadura.
+
+### 8.6 Gabinete
+
+Oito cargos nomeados pelo chefe de Estado, cada um com poderes próprios: Defesa (declara guerra autorizada), Economia (impostos dentro da lei), Interior (aprova cidadania), Exterior (alianças), Educação, Saúde, Infraestrutura e Comunicação.
+
+### 8.7 Transferência de província por lei
+
+- 24 horas de votação no país que entrega + 1 hora de aprovação no que recebe. Nada é destruído.
+
+### 8.8 Fronteiras
+
+- Fronteira fechada: só cidadãos entram nas províncias do país.
+- Fechar custa ao país uma taxa diária por província, que **sobe conforme mais países fecham**.
 
 ---
 
-## 9. Viagem e cidadania
+## 9. Militar e guerra
 
-- O jogador **trabalha e abre fábrica onde está**; vota, escreve e luta de qualquer lugar.
-- Viajar para uma província vizinha custa R$ 200 e leva 10 min por salto.
-- Trocar de cidadania: pedido aprovado pelo ministro do Interior (automático se o cargo estiver vago por 24 h), com 7 dias entre trocas. Quem troca perde o cargo e sai do partido de outro país.
+### 9.1 Unidades (v0)
+
+| Unidade | Poder | Quartel mínimo | Custo | Custo aprox. por ponto |
+|---|---|---|---|---|
+| Infantaria | 1 | 1 | R$ 1.000 | R$ 1.000 |
+| Tanque | 2 | 10 | R$ 3.000 + 10 aço | ~R$ 1.750 |
+| Navio | 3 | 20 | R$ 6.000 + 20 aço + 10 petróleo | ~R$ 2.800 |
+| Caça | 4 | 40 | R$ 12.000 + 30 petróleo + 10 eletrônicos | ~R$ 5.100 |
+| Míssil teleguiado | 5 | 70 | R$ 20.000 + 20 petróleo + 30 eletrônicos | ~R$ 7.000 |
+
+Custo por ponto calculado com aço a R$ 50, petróleo a R$ 150 e eletrônicos a R$ 400.
+
+### 9.2 Vagas no quartel
+
+- Capacidade = 20 + 2 × nível de Quartel (nível 100 = 220 vagas). Cada unidade ocupa uma vaga.
+- Com vagas sobrando, a infantaria é a mais eficiente por ponto. Com vagas cheias, só dá para crescer trocando unidades fracas por fortes. **É isso que leva o fim de jogo para caças e mísseis.** Sem esse limite, todo mundo faria só a unidade mais barata.
+- Unidades podem ser desmontadas para liberar vaga, sem reembolso.
+- Navios só contam no dano de guerras em que a província disputada é litorânea.
+
+### 9.3 Dano
+
+```text
+dano = poder bruto × (1 + bônus aditivos) × (1 + índice militar) × (1 + bônus de classe)
+poder bruto = soma do poder das unidades × (1 + Quartel × 0,3%)
+bônus aditivos = Técnicas de Guerra × 0,5% + itens
+```
+
+O jogador ataca gastando HP (v0: 10 HP por ataque) e causa o dano inteiro do seu quartel. As unidades não morrem.
+
+### 9.4 Conquista
+
+- Exige lei de autorização de guerra contra o país alvo.
+- A província atacante precisa fazer fronteira com o alvo.
+- 30 minutos de preparação e **24 horas de luta**. Vence quem somar mais dano.
+- Quem conquista leva a província, o tesouro dela e 30% do valor dos prédios; metade dos prédios é destruída.
+- Província conquistada fica em paz por 24 horas.
+
+### 9.5 Rebelião
+
+- Abre quando a felicidade do país fica abaixo de 50%.
+- Rebeldes lutam contra o governo por 24 horas; se vencerem, o rebelde que mais causou dano vira chefe de Estado até a próxima eleição.
+- Só podem ser rebeldes jogadores sem cargo de governo nos últimos 7 dias.
+
+### 9.6 Independência
+
+- Abre quando a felicidade da província fica abaixo de 70 ou os índices somam menos de 15.
+- Exige 3 assinaturas de jogadores nível 5+ presentes na província, 100 diamantes cada (v0).
+- Se vencer, a província vira um país novo. O dano dos rebeldes cai com a distância à capital (até −70%).
+
+### 9.7 Paz e cessar-fogo
+
+- Paz é uma lei aprovada nos dois países. Cessar-fogo encerra as guerras abertas sem trocar província.
 
 ---
 
-## 10. Imprensa, mercado e comunicação
+## 10. Imprensa
 
-- **Artigos:** um a cada 60 min, de 10 a 5.000 caracteres. Voto de 1 a 10 pontos conforme o nível do eleitor. O artigo do dia em cada idioma ganha diamantes. Jornais com dono, editores e repórteres.
-- **Mercado:** uma oferta ativa por recurso por jogador, compra parcial, **sem taxa**; preço exibido = média ponderada das 10 ofertas mais baratas; embargo esconde as ofertas do país embargado.
-- **Transferência direta de dinheiro** tem limite diário; o resto passa pelo mercado.
-- **Chats:** mundo, país, partido e mensagem privada, com moderação (denúncia, silenciar 24 h, filtro, modo lento, histórico de 30 dias).
-- **Notificações no jogo:** upgrade pronto, HP cheio, guerra, eleição, lei em votação, oferta vendida, mensagem e menção.
+- Artigo pessoal a cada 60 minutos, de 10 a 5.000 caracteres, título até 80, com categoria (notícia, análise, opinião, guia).
+- Voto vale de 1 a 10 pontos conforme o nível de quem vota; a soma vira reputação do autor e XP.
+- Todo dia, à meia-noite do servidor, o artigo com mais pontos em cada idioma ganha diamantes.
+- Jornais com dono, editores e repórteres, assinantes e comentários.
 
 ---
 
-## 11. Ciclo de vida de um mundo
+## 11. Viagem
 
-| Período | O que acontece |
+- Viajar para uma província vizinha custa R$ 200 e leva 10 minutos por salto.
+- O jogador trabalha e abre fábrica onde está; vota, escreve e luta de qualquer lugar.
+- Assinar independência exige estar na província.
+- **Trocar de cidadania:** aprovada pelo ministro do Interior (ou automática com o cargo vago por 24 horas), com espera de 7 dias entre trocas. Quem troca perde o cargo de governo e sai do partido se o partido for de outro país.
+
+---
+
+## 12. Comunicação
+
+- Canais: mundo, país, partido e mensagem privada. Comentários ficam nos artigos.
+- Notificações no jogo: upgrade pronto, HP cheio, guerra contra o seu país, eleição aberta e resultado, lei em votação, oferta vendida, mensagem e menção.
+- Moderação: denúncia, silenciar por 24 horas, filtro de palavras, modo lento no chat do mundo, histórico de 30 dias.
+
+---
+
+## 13. Retenção e monetização
+
+- **Missões diárias:** trabalhar 1, 3 e 5 vezes, atacar numa guerra, votar em 5 artigos. Pagam dinheiro, XP, pílulas e diamantes.
+- **Diamantes:** ganhos em missões e prêmios da imprensa. Usados em pílulas extras e assinaturas de independência. Não são vendidos por dinheiro real.
+- **Premium:** cosméticos (bandeira, moldura, cores, selos) e conforto (fila de um próximo upgrade, estatísticas, push). Não vende dinheiro, diamante, pílula, item de combate, aceleração nem trabalho automático.
+
+---
+
+## 14. Regras de integridade
+
+- Uma conta por pessoa por mundo. Login com Google ou e-mail verificado.
+- Proibido bot, script ou automação de ações.
+- Sinais de multiconta (mesmo IP ou dispositivo, transferências num só sentido, votos sempre iguais) vão para revisão manual.
+- Limite de ações por minuto por conta.
+
+---
+
+## 15. Glossário
+
+| Termo | Significado |
 |---|---|
-| Dia 0 | Mundo abre. Cadastro aberto até o dia 15. |
-| Dias 0–3 — Fundação | Paz total. Governo provisório do sistema em cada país (imposto fixo de 10%). Jogadores escolhem cidadania e fundam partidos. |
-| Dia 3 | Primeira eleição em todos os países. |
-| Dias 4–7 | Governos eleitos operam. Guerra bloqueada. |
-| Dia 7 em diante | Guerras, rebeliões e independências liberadas. Eleições a cada 8 dias. |
-| Dia 43 | Nenhuma guerra nova; as abertas terminam normalmente. |
-| Dia 45 | Mundo congela, gera o hall da fama e fica só leitura por 30 dias. |
-
-- **Uma conta tem um mundo ativo por vez.**
-- Na entrada, países com menos jogadores dão bônus de dinheiro inicial. Quem entra depois do dia 7 ganha bônus de XP decrescente.
-- Passando de 80% de ocupação, o sistema agenda a abertura do próximo mundo.
-- **Vitória:** no dia 45 vence o país com mais províncias (desempate por tesouro e depois por poder militar). Se um país controlar 60% das províncias por 72 h seguidas, o mundo termina na hora.
-- **Hall da fama:** país, partido e jogador (dano, imprensa, riqueza, XP).
-- **O que passa para o próximo mundo:** conta, perfil, histórico, títulos, medalhas e cosméticos. **Nada mecânico** (dinheiro, habilidades, nível, itens, diamantes).
+| Mundo | Instância do jogo com temporada própria. |
+| Temporada | Período de vida de um mundo (v0: 45 dias). |
+| País | Unidade política governada por jogadores; dono de províncias e tesouro. |
+| Província | Nó do mapa; tem dono, prédios, índices e cotas. |
+| Cidadania | País ao qual o jogador pertence politicamente. |
+| Localização | Província onde o jogador está fisicamente. |
+| Virada do dia | Processamento à meia-noite do servidor: cotas, índices, prêmios. |
+| Vaga | Espaço no quartel ocupado por uma unidade. |
+| Portão | Teste que fecha uma etapa de desenvolvimento. |
 
 ---
 
-## 12. O que não copiar do Diplomacia
+## 16. Orientações para a equipe e ferramentas de IA
 
-| Problema | Solução no Warzation |
-|---|---|
-| Mundo único e permanente | Temporadas de duração fixa e novos mundos |
-| Habilidades até 999 | Teto de 100 por temporada com retorno decrescente |
-| Guerras combinadas entre aliados para farmar XP | XP de guerra limitado por par de países |
-| Um partido governando vários países | Um chefe de Estado por partido por mundo |
-| Rebeliões encenadas pela elite | Rebelião exige jogadores sem cargo recente |
-| Itens de baú de 1 a 3 dias | Itens cosméticos ou que duram a temporada |
-| Contas secundárias | Uma conta por pessoa por mundo |
-
----
-
-## 13. Monetização e antiabuso
-
-- **Premium vende só cosmético e conforto:** bandeira, moldura, cor de perfil, selos; fila de **um** próximo upgrade (não acelera), estatísticas e push.
-- **Não vende:** dinheiro, diamante, pílula, item de combate, aceleração de timer nem trabalho automático. Diamantes e pílulas só vêm de missões diárias e do prêmio da imprensa.
-- Login com Google ou e-mail verificado; uma conta por pessoa por mundo.
-- Sinais de multiconta (mesmo IP/dispositivo, transferências num só sentido, votos sempre iguais) viram fila de revisão do admin, sem banimento automático.
-- Limite de ações por minuto e token de sessão curto.
-- Todo evento importante (trabalho, transferência, voto, dano) vai para o log de eventos do mundo.
-
----
-
-## 14. Glossário
-
-| Termo | Definição |
-|---|---|
-| **Mundo** | Servidor de jogo com início e fim; uma temporada de 45 dias. |
-| **Jogador** | Personagem de uma conta dentro de um mundo. |
-| **País** | Um dos 9 estados do Nordeste, com governo, tesouro e cidadãos. |
-| **Província** | Região controlada por um país; tem índices, prédios, fábricas e cotas. |
-| **Cota diária** | Limite de produção de um recurso numa província, zerado na virada do dia. |
-| **Virada do dia** | Processo diário que zera cotas, paga salários, recalcula índices e premia o artigo do dia. |
-| **Vagas** | Quantidade de unidades que o quartel de um jogador comporta. |
-| **Dano acumulado** | Soma do dano de cada lado ao longo das 24 h de uma guerra. |
-
----
-
-## 15. Estado das decisões
-
-### 15.1 Decisões confirmadas
-
-- Jogo de painéis com mapa SVG simples; sem animação nem unidades no mapa.
-- Mundos separados com temporada de 45 dias; uma conta, um mundo ativo.
-- Mapa do Nordeste: 9 países, 24 províncias.
-- Sem eras; progressão militar por custo, requisitos e vagas do quartel.
-- Navios só em províncias litorâneas.
-- Quatro habilidades com teto de 100 por temporada; uma sobe por vez.
-- Um chefe de Estado por partido por mundo.
-- Nada mecânico atravessa temporadas.
-- Premium só cosmético e de conforto.
-- Stack: Java 21 + Spring Boot, React + TypeScript + Vite, PostgreSQL e WebSocket; servidor autoritativo.
-
-### 15.2 Pendências
-
-- Valor da cota diária por província (calibrar na Fase 1).
-- Quais províncias têm depósito de petróleo.
-- Se a guerra exige estar perto da frente ou pode ser de qualquer lugar (hoje: qualquer lugar).
-- Preço do premium.
-- Lista completa de leis, cargos do gabinete e prédios de partido.
-- Regras detalhadas de independência (assinaturas, custo, queda de dano por distância).
-- Quantidade e recompensas das missões diárias.
-
-Quando um valor for necessário antes da decisão definitiva, usar parâmetro configurável em `Backend/data/rules/game-rules.json`, marcado como **provisório para teste**.
-
----
-
-## 16. Orientações para membros da equipe e ferramentas de IA
-
-1. Leia este documento, `02_DIRECAO_DE_DESENVOLVIMENTO.md` e `03_ARQUITETURA_E_STACK.md` antes de propor mudanças de mecânica ou arquitetura.
-2. Não reintroduza eras, comida, abastecimento, movimento de unidades no mapa ou partidas de 3 a 6 nações: são do desenho antigo.
-3. Todo dado de jogo pertence a um mundo (`world_id`); conta, perfil e conquistas são globais.
-4. Diferencie **decisão confirmada**, **parâmetro provisório (v0)** e **pendência**.
-5. Não implemente nada que venda vantagem mecânica.
-6. Mantenha economia, guerra, votos e eleições sob autoridade do servidor; o cliente só envia intenções.
-7. Use dados configuráveis para custos, tempos, limites e fórmulas.
-8. Atualize documentação e testes sempre que uma regra confirmada mudar.
+- Este documento manda nas regras. Se o código divergir, abra uma issue antes de mudar qualquer um dos dois.
+- Números v0 vivem em `game-rules.json`; não os espalhe pelo código.
+- Não reintroduza eras, movimento de tropas ou logística de comida sem uma decisão registrada na seção 0.

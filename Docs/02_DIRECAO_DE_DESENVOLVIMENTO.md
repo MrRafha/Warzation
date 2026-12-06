@@ -2,205 +2,256 @@
 
 **Versão:** 3.0  
 **Última atualização:** 6 de dezembro de 2026  
-**Status:** Roadmap do pivô para mundos com temporada (estilo Diplomacia).  
-**Documentos de referência:** `01_CONTEXTO_DO_PROJETO.md` (regras) e `03_ARQUITETURA_E_STACK.md` (arquitetura). Origem da decisão: `Warzation — Análise do Diplomacia e plano de implementação.md`.
+**Status:** Plano de execução após o pivô para jogo focado em sistemas.  
+**Documentos de referência:** `01_CONTEXTO_DO_PROJETO.md` (regras), `03_ARQUITETURA_E_STACK.md` (arquitetura) e `05_INTERFACE_E_TELAS.md` (telas).
 
-Este documento transforma as regras em um plano de execução: etapas, portões de saída, testes, parâmetros configuráveis e riscos.
+Este documento transforma as regras em etapas de entrega, com critérios de aceitação, testes e riscos.
 
 ---
 
-## 1. Objetivo do desenvolvimento
+## 1. Objetivo
 
-Construir um jogo de navegador em que o ciclo principal seja:
+Entregar um jogo de estratégia política para navegador em que o ciclo principal seja:
 
-**entrar num mundo → escolher um país → trabalhar e subir habilidades → entrar na política → governar, legislar e guerrear → terminar a temporada no hall da fama → recomeçar num mundo novo.**
+**entrar num mundo → escolher um país → trabalhar e investir → subir habilidades → entrar num partido e votar → governar, legislar e escrever → lutar pelas províncias → terminar a temporada no hall da fama → entrar num mundo novo.**
 
 ### 1.1 Princípios
 
-- **Servidor autoritativo:** o cliente envia intenções; o servidor valida e decide.
-- **Tempo persistente sem loop por segundo:** tudo que tem prazo guarda um `termina_em`; o agendador aplica o que venceu. HP é calculado na leitura.
-- **Tudo por mundo:** todo dado de jogo leva `world_id`; abrir um mundo novo não mexe nos outros.
-- **Dados configuráveis:** números v0 em `Backend/data/rules/game-rules.json`.
-- **Idempotência:** toda ação do jogador tem `commandId`; clique duplo ou reenvio não duplica efeito.
-- **Auditável:** eventos importantes vão para o log de eventos do mundo.
-- **Interface de painéis:** telas de lista e formulário e um mapa SVG simples.
+- **Servidor autoritativo:** o cliente envia comandos; o servidor valida e decide.
+- **Tempo persistente:** prazos avançam sem jogadores conectados.
+- **Dados configuráveis:** custos, tempos e limiares ficam em `game-rules.json`.
+- **Sistemas antes de conteúdo:** cada sistema fecha com testes antes do próximo.
+- **Painéis antes de gráficos:** toda funcionalidade nasce como painel; o mapa SVG é a única tela gráfica.
+- **Rastreabilidade:** todo evento importante entra no log do mundo.
 
 ---
 
-## 2. Roadmap
+## 2. Escopo do beta fechado
 
-Sete etapas, em ordem. Cada uma termina num **portão**: um teste que prova que ela funciona antes de começar a próxima. Tudo roda no mapa do Nordeste com os números v0.
+A versão para teste fechado (fim da Fase 6) contém:
+
+| Sistema | Escopo |
+|---|---|
+| Mundos | Lobby, temporada de 45 dias, abertura automática, hall da fama |
+| Mapa | Nordeste com 24 províncias, mapa SVG clicável |
+| Jogador | Conta, nível e XP, HP, cidadania, localização, viagem |
+| Economia | Trabalho, fábricas, aço, petróleo e eletrônicos, cotas, impostos |
+| Habilidades | Quartel, Técnicas de Guerra, Cientista, Suprimento |
+| Províncias | Quatro prédios, índices, governador |
+| Política | Partidos, eleições, parlamento, leis básicas e de guerra, gabinete |
+| Guerra | Cinco unidades, vagas, conquista, rebelião, independência, paz |
+| Imprensa | Artigos, votos ponderados, prêmio diário, jornais |
+| Mercado | Livro de ofertas, embargo, transferência com limite |
+| Comunicação | Chats, mensagens, notificações, moderação |
+| Retenção | Missões diárias, diamantes, pílulas, premium cosmético |
+| Integridade | Antiabuso e painel de admin |
+
+### 2.1 Fora do escopo do beta
+
+- Eras, árvore de pesquisa e marcos de era.
+- Movimento de tropas no mapa, estradas como conexões, logística de comida, cercos.
+- Cenário das Américas inteiras (vem depois do beta, com o mesmo motor).
+- Aplicativo nativo; o jogo é web responsivo.
+- Itens de combate temporários e baús.
+
+---
+
+## 3. Etapas
+
+Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se começa a próxima com o portão aberto.
 
 ### Etapa 0 — Fundação do modelo novo
 
-- Criar `Account`, `World`, `Player` e `Province` com `world_id`, a partir das tabelas de partida (seção 3).
-- Lobby de mundos: listar, entrar, sair (um mundo ativo por conta).
-- Remover sala, eras, construções antigas (Fazenda, Celeiro, Mina, Porto, Curral, Acampamento, Biblioteca, Banco), comida e movimento de unidades; trocar o `game-rules.json` pelas regras v0.
-- Cenário com os 9 estados como países, no lugar das 2 nações de teste.
+Objetivo: trocar o modelo de partidas pelo de mundo persistente, reaproveitando a base (ver `03`, seção Migração).
+
+- `Account` (conta global) e `World` (a partir de `Match`), com status `SCHEDULED`, `OPEN`, `RUNNING`, `FINISHED`, `ARCHIVED`.
+- `Player` (a partir de `MatchParticipant`): um por conta por mundo, com cidadania e localização.
+- `Country` criado a partir dos estados do cenário; `Province` com país dono.
+- Lobby de mundos: listar, entrar escolhendo país, sair.
+- Remover sala de desenvolvimento, eras e construções antigas; `game-rules.json` com as regras v0.
 - Mapa SVG colorido pelo país dono, com painel da província.
-- **Portão:** criar um mundo, entrar com duas contas, ver o mapa e abrir uma província.
+- **Portão:** criar um mundo, entrar com duas contas em países diferentes, ver o mapa colorido e abrir uma província; reiniciar o Backend e ver o mesmo estado.
 
-### Fase 1 — Núcleo econômico
+### Etapa 1 — Núcleo econômico
 
-- HP calculado na leitura, turno de trabalho, fábricas com salário, cota diária por província.
-- Recursos aço, petróleo e eletrônicos, com os requisitos de Cientista.
+- HP calculado na leitura; pílulas.
+- Fábricas: abrir, salário, caixa, nível; turno de trabalho com produção e salário.
+- Aço, petróleo e eletrônicos com requisitos de Cientista e depósito.
+- Cota diária por província.
 - Quatro habilidades com timer, XP e nível.
 - Viagem entre províncias.
-- Prédios e índices, pagos por um tesouro de país provisório.
-- Virada do dia (zera cotas, paga, recalcula índices) e notificações básicas.
-- Telas: Perfil, Trabalho, Habilidades, Província, Fábrica.
-- **Portão:** 20 jogadores de teste trabalham, sobem habilidade e constroem por 7 dias sem bug de economia.
+- Prédios e índices pagos pelo tesouro provisório do país.
+- Virada do dia: zera cotas, recalcula índices.
+- Notificações básicas (upgrade pronto, HP cheio).
+- Telas: Início, Trabalho, Habilidades, Província, Fábrica, Perfil.
+- **Portão:** 20 jogadores de teste trabalham, sobem habilidade e constroem por 7 dias sem bug de economia (nenhum saldo negativo, nenhuma produção acima da cota, nenhum upgrade duplicado).
 
-### Fase 2 — Política e comunicação
+### Etapa 2 — Política e comunicação
 
-- Os 9 países com governo provisório, cidadania e troca de cidadania.
-- Partidos, eleições com Hamilton, parlamento com as leis básicas (imposto, orçamento, fronteira, transferência de província), gabinete.
-- Calendário de fundação dos dias 0 a 7.
-- Chats de mundo, país e partido, mensagem privada e moderação.
+- Governo provisório, calendário de fundação (dias 0 a 7).
+- Cidadania e troca de cidadania.
+- Partidos com cargos e tesouro.
+- Eleições com Hamilton; formas de governo.
+- Parlamento com as leis básicas; gabinete.
+- Impostos de renda e de província; felicidade.
+- Chats de mundo, país e partido; mensagem privada; moderação.
 - Telas: País, Partido, Parlamento, Eleição, Mensagens.
-- **Portão:** um mundo novo passa pela fundação, elege governo em todos os países e aprova uma lei de imposto.
+- **Portão:** um mundo novo passa pela fundação, elege governo em todos os países e aprova uma lei de imposto que muda o salário líquido.
 
-### Fase 3 — Guerra
+### Etapa 3 — Guerra
 
-- Quartel, cinco unidades, vagas e navios só no litoral.
-- Conquista com 24 horas de dano acumulado, saque e destruição de prédios.
-- Felicidade, rebelião e independência; paz e cessar-fogo.
+- Quartel, cinco unidades, vagas, desmontar.
+- Leis de autorização de guerra, paz, cessar-fogo e aliança.
+- Conquista com 24 horas de dano acumulado; saque e destruição de prédios.
+- Rebelião e independência.
 - Limite de um chefe de Estado por partido.
-- Telas: Quartel, Guerras, Guerra (placar ao vivo).
-- **Portão:** uma província troca de dono por guerra e outra por lei, sem erro de tesouro ou prédios.
+- Telas: Quartel, Guerras, Guerra (placar).
+- **Portão:** uma província troca de dono por guerra e outra por lei, sem erro de tesouro ou de prédios; uma rebelião troca o chefe de Estado.
 
-### Fase 4 — Imprensa e mercado
+### Etapa 4 — Imprensa e mercado
 
-- Artigos com voto ponderado, prêmio diário, jornais e comentários.
-- Livro de ofertas por recurso, sem taxa, com embargo entre países.
-- Transferência de dinheiro com limite diário.
-- **Portão:** o artigo do dia é pago sozinho à meia-noite e uma oferta é comprada em partes.
+- Artigos, votos ponderados, comentários, prêmio diário.
+- Jornais com equipe e assinantes.
+- Livro de ofertas, embargo, histórico de preço.
+- Transferência de dinheiro com limite.
+- Telas: Imprensa, Artigo, Editor, Jornal, Mercado.
+- **Portão:** o artigo do dia é pago sozinho à meia-noite; uma oferta é comprada em partes por dois jogadores ao mesmo tempo sem vender mais do que existe.
 
-### Fase 5 — Temporadas e retenção
+### Etapa 5 — Temporadas e retenção
 
-- Fim normal e antecipado, vitória, hall da fama e mundo só leitura.
+- Calendário completo, fim normal e antecipado, hall da fama, modo só leitura.
 - Abertura automática de mundos por ocupação.
 - Perfil global com títulos, medalhas e histórico.
-- Missões diárias, diamantes e pílulas; premium só cosmético e de conforto.
-- **Portão:** um mundo termina, gera o hall da fama e os jogadores entram num mundo novo.
+- Missões diárias, diamantes e premium cosmético.
+- **Portão:** um mundo acelerado termina, gera o hall da fama e os jogadores entram num mundo novo com tudo zerado, menos o perfil global.
 
-### Fase 6 — Beta fechado
+### Etapa 6 — Beta fechado
 
-- Antiabuso (fila de multiconta, limites de ação) e painel de admin.
-- Teste de carga com 300 jogadores num mundo.
+- Antiabuso: fila de multiconta, limites de ação.
+- Painel de admin: buscar jogador, ver log, silenciar, suspender.
+- Teste de carga com 300 jogadores simulados num mundo.
 - Ajuste dos números v0 com dados reais; push no navegador.
 - **Portão:** uma temporada completa de 45 dias com jogadores reais, sem perda de dados.
 
 ---
 
-## 3. Migração do código atual
+## 4. Critérios de aceitação por sistema
 
-O repositório hoje é um jogo de **partidas** (sala, nações, mapa, posição inicial, relógio econômico). O modelo novo é de **mundo persistente com jogadores individuais**. A migração é a Etapa 0, antes de qualquer sistema novo.
+### 4.1 Mundo e jogador
 
-| Hoje | O que fazer | Vira |
-|---|---|---|
-| Cenário, `scenario_provinces`, `tools/mapdata`, `nordeste-regions.json` | Reaproveitar | Mapa do mundo |
-| Tela de mapa (`MapScreen`, `ProvincePanel`, `projection`) | Reaproveitar e simplificar | Mapa SVG clicável |
-| WebSocket (`RealtimeSender`, broadcasters) | Reaproveitar | Notificações e chat |
-| `ProcessedCommand` (comandos idempotentes) | Reaproveitar | Proteção contra clique duplo em todas as ações |
-| `EconomyClock` e `EconomyScheduler` | Reaproveitar | Agendador da virada do dia e dos prazos |
-| `MatchEventLog` | Reaproveitar | Log de eventos do mundo |
-| Leitura e validação do `game-rules.json` (`GameRules`, `GameRulesValidator`) | Reaproveitar | Regras v0 |
-| `Match` | Transformar | `World` (status, início, fim) |
-| `MatchParticipant` | Transformar | `Player` (um por conta por mundo) |
-| `MatchProvince` | Transformar | `Province` (país dono, índices, cotas) |
-| `MatchProvinceStock` | Transformar | Cota diária da província |
-| `Room`, `RoomCommand`, sala `dev` | Descartar | Lobby de mundos |
-| `MatchUnit` com movimento | Descartar | Unidades no quartel do jogador |
-| Nações de teste, construções antigas e eras no `game-rules.json` | Descartar | — |
+- Uma conta não entra em dois mundos ativos.
+- Um mundo cheio recusa entradas com erro explícito.
+- HP nunca passa de 100 nem fica negativo; o valor lido é o mesmo antes e depois de reiniciar.
 
-A produção, o consumo e a falta de comida por província (PR #39) já foram revertidos.
+### 4.2 Economia
 
----
+- Trabalhar sem 100 HP é recusado.
+- A soma produzida numa província num dia nunca passa da cota.
+- O salário sai do caixa da fábrica; fábrica sem caixa não aceita trabalho.
+- Fábrica de petróleo só abre com Cientista 25 em província com depósito.
 
-## 4. Estratégia de testes
+### 4.3 Habilidades
 
-### 4.1 Testes funcionais
+- Só um upgrade ativo por jogador; o segundo é recusado.
+- O upgrade termina no horário salvo, mesmo com o servidor desligado no meio.
+- O custo é cobrado uma vez, mesmo com comando reenviado.
 
-- **Mundo:** criação, entrada, saída, um mundo ativo por conta, isolamento por `world_id`.
-- **Energia e trabalho:** HP calculado pelo tempo, custo do turno, cota esgotada, salário pago.
-- **Habilidades:** custo, timer, um upgrade por vez, teto e retorno decrescente.
-- **Prédios e índices:** custo crescente, ranking recalculado na virada do dia.
-- **Política:** Hamilton, voto único e imutável, maioria por tipo de lei, calendário de fundação.
-- **Guerra:** soma de dano, vencedor, saque, destruição de prédios, felicidade.
-- **Mercado:** compra parcial, oferta única por recurso, embargo.
-- **Temporada:** fim normal, fim antecipado por 60% em 72 h, hall da fama, nada mecânico levado adiante.
-- **Persistência:** reinício do servidor no meio de prazos (upgrade, guerra, eleição, virada do dia).
+### 4.4 Política
 
-### 4.2 Testes de abuso
+- Voto duplicado é recusado; voto é imutável.
+- A distribuição de cadeiras bate com o método Hamilton em casos de teste com empate.
+- Lei só tem efeito depois de aprovada e no horário do fim da votação.
+- Trocar de cidadania remove cargo e partido conforme a regra.
 
-- trabalhar duas vezes com o mesmo HP por requisições simultâneas;
-- subir duas habilidades ao mesmo tempo;
-- votar duas vezes ou depois do fechamento;
-- comprar a mesma oferta em paralelo além da quantidade;
-- transferir dinheiro acima do limite diário em várias requisições;
-- causar dano em guerra encerrada ou antes da preparação terminar;
-- eleger dois chefes de Estado do mesmo partido;
-- entrar em dois mundos com a mesma conta;
-- reenviar o mesmo `commandId` com outra intenção.
+### 4.5 Guerra
+
+- Guerra sem lei de autorização é recusada.
+- Província sem fronteira com o alvo não pode atacar.
+- Ataque sem vagas preenchidas causa dano zero, não erro.
+- O vencedor é decidido pela soma de dano no fim das 24 horas, mesmo com o servidor reiniciado durante a guerra.
+
+### 4.6 Imprensa e mercado
+
+- Segundo artigo antes de 60 minutos é recusado.
+- Voto de nível 1 vale 1; de nível 50, vale 10.
+- Compra de mais unidades do que a oferta tem compra só o que existe.
+
+### 4.7 Persistência
+
+- Todo estado sobrevive a reinício.
+- Prazos vencidos durante o desligamento são processados na volta, na ordem.
 
 ---
 
-## 5. Parâmetros configuráveis
+## 5. Estratégia de testes
 
-Ficam em `game-rules.json`, nunca fixos no código:
+### 5.1 Testes automatizados
 
-- HP máximo, regeneração e custo do turno;
-- produção por turno, salário mínimo, XP por turno e curva de nível;
-- níveis para votar, fundar partido e ser eleito;
-- custo e tempo de habilidade, teto e início do retorno decrescente;
-- recursos, requisitos e custo de abertura de fábricas;
-- cota diária por província e recurso;
-- custo e escala de preço dos prédios;
-- unidades (poder, Quartel mínimo, custo) e fórmula de vagas;
-- durações de guerra, preparação, eleição e votação de lei;
-- limiares de felicidade, rebelião e independência;
-- calendário da temporada (fundação, primeira eleição, liberação de guerra, fim);
-- condições de vitória (60% por 72 h);
-- limite de jogadores por mundo e ocupação para abrir o próximo;
-- custo e tempo de viagem;
-- limite diário de transferência.
+- Unidade: fórmulas (HP, dano, felicidade, Hamilton, custo de habilidade).
+- Integração: comandos com banco H2, incluindo reenvio e concorrência.
+- Tempo: relógio controlado para upgrades, virada do dia, eleições e guerras.
+- WebSocket: dois clientes recebem a mesma notificação.
 
----
+### 5.2 Testes de abuso
 
-## 6. Riscos e medidas preventivas
+- Clique duplo e reenvio em todo comando que gasta dinheiro.
+- Duas compras simultâneas da mesma oferta.
+- Dois votos simultâneos do mesmo jogador.
+- Trabalho em província onde o jogador não está.
+- Comando com `playerId` forjado no corpo.
+- Transferências acima do limite diário em várias chamadas.
 
-| Risco | Consequência | Medida |
-|---|---|---|
-| Migração longa demais | Nenhum sistema novo avança | Etapa 0 com portão pequeno e bem definido |
-| Economia inflacionada | Dinheiro perde valor no meio da temporada | Cotas diárias, salário mínimo e preços configuráveis; portão de 7 dias na Fase 1 |
-| Mundo vazio | Política não acontece | Limite de 300 jogadores, abertura por ocupação, bônus para países vazios |
-| Dominação por um grupo | Novatos desistem | Um chefe de Estado por partido, teto de habilidade, temporadas |
-| Multiconta | Votos e economia manipulados | Login verificado, fila de revisão, limite de transferência |
-| Prazos perdidos em reinício | Guerras ou eleições sem resultado | `termina_em` persistido e agendador com recuperação |
-| Pay-to-win percebido | Comunidade rejeita o jogo | Premium só cosmético e de conforto |
+### 5.3 Modo acelerado
+
+`GAME_SPEED` acelera todos os prazos (upgrades, virada do dia, eleições, guerras, temporada) para testar uma temporada em horas.
 
 ---
 
-## 7. Documentação
+## 6. Parâmetros configuráveis
 
-- `README.md` — visão rápida, estrutura e links;
-- `Docs/01_CONTEXTO_DO_PROJETO.md` — regras do jogo, decisões e pendências;
-- `Docs/02_DIRECAO_DE_DESENVOLVIMENTO.md` — roadmap, portões, testes e riscos;
-- `Docs/03_ARQUITETURA_E_STACK.md` — stack, arquitetura multi-mundo, contratos e segurança;
-- `Docs/04_GUIA_DESENVOLVIMENTO_LOCAL.md` — instalação, execução e testes;
-- `Docs/05_PIVO_SISTEMAS_ESTILO_DIPLOMACIA.md` — levantamento dos sistemas de referência (em elaboração);
-- `Docs/Warzation — Análise do Diplomacia e plano de implementação.md` — análise que originou o pivô.
+Todos em `game-rules.json`:
 
-Toda mudança de regra atualiza primeiro o `01`, depois os portões e testes deste documento.
+- calendário da temporada e limite de jogadores por mundo;
+- HP, regeneração, custo de trabalho, produção base, salário mínimo;
+- XP por ação e curva de nível; níveis para votar e fundar partido;
+- custo e tempo de habilidades, teto e retorno decrescente;
+- recursos, requisitos de fábrica, custo de abertura, cotas;
+- custo e efeito de prédios, cálculo de índice;
+- unidades, vagas, custo de ataque;
+- prazos de eleição, lei, guerra, preparação, paz;
+- fórmulas de felicidade e limiares de rebelião e independência;
+- imprensa: intervalo de artigo, peso do voto, prêmio;
+- mercado: limite de oferta, limite de transferência;
+- viagem: custo e tempo.
 
 ---
 
-## 8. Orientação final à equipe
+## 7. Riscos
 
-1. Migrar para o modelo de mundos antes de qualquer sistema novo.
-2. Provar a economia com jogadores de verdade antes da política.
-3. Provar a política antes da guerra: guerra depende de leis e de governo.
-4. Só abrir o beta com uma temporada inteira testada do começo ao fim.
+| Risco | Prevenção |
+|---|---|
+| Mundo vazio no começo, política sem gente | Limite de 300 por mundo; só abrir mundo novo com o anterior a 80%; beta com grupo fechado |
+| Economia inflacionada | Cotas por província, salário do caixa da fábrica, testes de 7 dias no portão da Etapa 1 |
+| Um partido dominar o mundo | Um chefe de Estado por partido; temporada com fim |
+| Multicontas | Login verificado, fila de revisão, limites de transferência |
+| Escopo crescer de novo | Seção 2.1; qualquer volta de era ou movimento exige decisão em `01`, seção 0 |
+| Prazos perdidos com servidor desligado | Tudo por `termina_em`, processado na volta (ver `03`) |
 
-**Direção central:** o jogo é feito pelas decisões dos jogadores (quem governa, quais leis passam, quem entra em guerra), não pela quantidade de conteúdo. Cada fase deve deixar essas decisões mais possíveis e mais visíveis.
+---
+
+## 8. Documentação
+
+- Regras novas ou alteradas entram primeiro em `01`.
+- Rotas e mensagens novas entram em `03`.
+- Telas novas entram em `05`.
+- Cada PR que muda regra cita a seção do `01`.
+
+---
+
+## 9. Decisões pendentes
+
+- Valor da cota diária por província (Etapa 1).
+- Custo de subir nível de fábrica (Etapa 1).
+- Se o ataque exige estar perto da frente (hoje: qualquer lugar).
+- Preço do premium (Etapa 5).
+- Idiomas da imprensa no beta (proposta: só português).

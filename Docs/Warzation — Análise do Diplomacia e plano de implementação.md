@@ -25,7 +25,7 @@ O plano abaixo mapeia os sistemas do jogo, descreve as regras levantadas na wiki
 | Caça | 4 | Quartel alto | Fim de jogo |
 | Míssil teleguiado | 5 | Quartel muito alto | Endgame; melhor poder por vaga |
 
-A decisão está registrada no repositório em `Docs/05_PIVO_SISTEMAS_ESTILO_DIPLOMACIA.md`.
+As regras ficam em `Docs/01_CONTEXTO_DO_PROJETO.md` e o roadmap em `Docs/02_DIRECAO_DE_DESENVOLVIMENTO.md`.
 
 ## Sistemas do Diplomacia
 

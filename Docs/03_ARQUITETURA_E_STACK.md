@@ -1,144 +1,217 @@
-# Warzation — Arquitetura e stack
+# WARZATION — ARQUITETURA E STACK
 
-> **Pivô de 06/12/2026.** O jogo passou a ser de mundos com temporada e
-> jogadores individuais (ver `01_CONTEXTO_DO_PROJETO.md`). A seção
-> **Arquitetura multi-mundo** descreve o alvo. As seções de partidas, salas e
-> relógio econômico descrevem o **código atual**, que será migrado na Etapa 0
-> (`02_DIRECAO_DE_DESENVOLVIMENTO.md`, seção 3).
+**Versão:** 3.0  
+**Última atualização:** 6 de dezembro de 2026  
+**Status:** Arquitetura alvo do mundo persistente por temporadas. A seção 9 descreve o protótipo de partidas que existe hoje no código e será migrado na Etapa 0.
 
-## Stack aprovada
+---
+
+## 1. Stack
 
 | Área | Tecnologia |
 |---|---|
 | Backend | Java 21 + Spring Boot + Maven instalado localmente |
 | Frontend | React + TypeScript + Vite |
-| Banco de dados | PostgreSQL |
-| Comunicação em tempo real | WebSocket |
-| Editor | VS Code |
-| Versionamento | Git + GitHub |
+| Banco de dados | PostgreSQL (local ou Neon); H2 só nos testes |
+| Migrations | Flyway |
+| Tempo real | WebSocket |
+| Versionamento | Git + GitHub, CI no GitHub Actions |
 | Ambiente | Instalação local, sem Docker |
 
-## Responsabilidades
+---
 
-### Backend
+## 2. Princípios
 
-O backend será o servidor autoritativo do jogo. Ele deverá:
+- **Servidor autoritativo:** o cliente envia comandos; o servidor valida e decide saldo, propriedade, conclusão e vencedor.
+- **Comandos idempotentes:** todo comando tem `commandId`; reenvio devolve o resultado gravado sem reaplicar.
+- **Tempo por prazo:** tudo que tem prazo guarda um `termina_em`; um agendador processa o que venceu. Não existe loop por segundo nem processo por jogador conectado.
+- **Valores derivados na leitura:** HP, felicidade e preço exibido são calculados quando lidos, a partir do último valor salvo e do tempo passado.
+- **Dados fora do código:** regras em `Backend/data/rules/game-rules.json`, mapa em `Backend/data/scenarios`.
+- **Log de eventos:** toda mudança importante grava um evento na mesma transação.
 
-- validar todas as ordens recebidas do cliente;
-- aplicar regras de mundo, economia, habilidades, províncias, política,
-  guerra, imprensa, mercado e temporada;
-- persistir o estado no PostgreSQL;
-- processar eventos temporizados mesmo sem jogadores conectados;
-- publicar atualizações e eventos pelo WebSocket;
-- garantir idempotência e registrar operações críticas.
+---
 
-### Frontend
+## 3. Multi-mundo
 
-O frontend será responsável pela apresentação e interação:
+Um mundo é uma linha na tabela `world`, e **toda tabela de jogo leva `world_id`**. Abrir um servidor novo é criar o registro e copiar o mapa do cenário.
 
-- renderizar os painéis e o mapa SVG simples, colorido pelo país dono;
-- apresentar estado recebido do servidor;
-- enviar ordens e exibir validações e resultados;
-- manter componentes organizados por funcionalidade;
-- não decidir saldo, propriedade, conclusão, combate ou vencedor.
+Escolhemos coluna em vez de um schema por mundo porque:
 
-### Banco de dados
+- as migrations do Flyway rodam uma vez só;
+- o JPA não precisa trocar de schema por requisição;
+- o código atual já funciona assim com `match_id`;
+- consultas entre mundos (perfil global, hall da fama) ficam simples.
 
-O PostgreSQL será a fonte persistente do estado do mundo. O modelo deve
-preservar timestamps de ações, eventos importantes e dados suficientes para
-retomar o processamento após reinicializações.
+Índices compostos começam por `world_id`. Se um dia um mundo precisar de isolamento físico, dá para particionar as tabelas grandes por `world_id` sem mudar o código.
 
-### Comunicação
+Tabelas **globais** (sem `world_id`): `account`, `world`, `account_title`, `season_result`.
 
-O WebSocket será usado para sincronização bidirecional entre servidor e
-clientes, para que a interface receba atualizações sem recarregar a página. Mensagens devem ter contratos explícitos, validação no servidor e
-identificação suficiente para evitar processamento duplicado.
+---
 
-### Mapa
-
-O mapa é servido pelo backend, persistido no PostgreSQL e consumido pelo frontend. Províncias são nós de um grafo e fronteiras terrestres navegáveis são arestas. Geometrias e conteúdo cartográfico ficam em dados estruturados, nunca embutidos nos componentes da interface.
-
-## Arquitetura lógica
-
-Separar responsabilidades mantém o projeto testável.
-
-### Módulos de domínio
+## 4. Módulos
 
 | Módulo | Responsabilidade |
 |---|---|
-| **Accounts** | Contas, login, perfil global, títulos e medalhas (globais, fora dos mundos). |
-| **Worlds** | Lobby, criação, status, calendário da temporada, fim e hall da fama. |
-| **Map/Provinces** | Províncias, fronteiras, litoral, índices, prédios e cotas diárias. |
-| **Players** | Jogador por mundo: nível, XP, HP, dinheiro, cidadania e localização. |
-| **Economy** | Trabalho, fábricas, salários, recursos e virada do dia. |
-| **Skills** | Quatro habilidades, upgrade único com timer, teto da temporada. |
-| **Politics** | Países, partidos, eleições, parlamento, leis e gabinete. |
-| **Military/War** | Quartel, unidades, vagas, guerras, dano acumulado, rebelião e independência. |
-| **Press** | Artigos, votos ponderados, jornais e prêmio diário. |
-| **Market** | Ofertas por recurso, compra parcial, embargo e transferências. |
-| **Chat/Notifications** | Canais, mensagens, moderação e notificações. |
-| **Realtime Gateway** | Sincronização de estado e notificações para os clientes. |
+| **Accounts** | Conta, login, perfil global, títulos, medalhas |
+| **Worlds** | Ciclo de vida do mundo, calendário, entrada e saída, hall da fama |
+| **Map** | Cenário, províncias, adjacência, litoral, depósitos |
+| **Players** | Jogador no mundo, nível, XP, HP, cidadania, localização, viagem |
+| **Economy** | Fábricas, trabalho, recursos, cotas, impostos, tesouros |
+| **Skills** | Habilidades, fila de upgrade |
+| **Provinces** | Prédios, índices, governador, felicidade da província |
+| **Politics** | Países, formas de governo, partidos, eleições, parlamento, leis, gabinete |
+| **Military** | Quartel, unidades, vagas, guerras, ataques, rebelião, independência |
+| **Press** | Artigos, votos, jornais, comentários, prêmio diário |
+| **Market** | Ofertas, compras, embargo, histórico, transferências |
+| **Social** | Chats, mensagens, notificações, moderação |
+| **Scheduler** | Prazos vencidos, virada do dia, recuperação após desligamento |
+| **Realtime** | WebSocket, canais por mundo, país, partido e jogador |
+| **Admin** | Log, fila de antiabuso, sanções |
 
-## Arquitetura multi-mundo (alvo)
+---
 
-Um mundo é uma linha na tabela `world`, e **todo dado de jogo leva uma coluna
-`world_id`**: abrir um servidor novo é criar o registro e copiar o mapa, sem
-mexer nos outros. Coluna em vez de schema por mundo porque as migrações do
-Flyway rodam uma vez só, o JPA não precisa trocar de schema e o código atual
-já funciona assim com `match_id`. Contas, perfil e conquistas ficam em tabelas
-globais e acompanham o jogador entre temporadas.
+## 5. Modelo de dados
 
-O cliente fala com o lobby para escolher o mundo e depois com a API daquele
-mundo; o agendador roda as regras de tempo (virada do dia, fim de guerra,
-eleições).
-
-### Modelo de dados por mundo
+Todas as tabelas abaixo, exceto as globais, têm `world_id`.
 
 | Tabela | Campos principais | Observação |
 |---|---|---|
-| `world` | id, nome, início, fim, status | Global; um registro por temporada |
-| `player` | id, account_id, nível, xp, hp, dinheiro, diamantes, cidadania, localização | Um por conta por mundo |
-| `skill` | player_id, tipo, nível, upgrade_termina_em | Só um upgrade ativo por jogador |
-| `province` | id, nome, país, índices, cotas do dia, paz_até | 24 províncias do Nordeste |
-| `building` | province_id, tipo, quantidade | Índice recalculado na virada do dia |
-| `factory` | id, dono, província, tipo, nível, salário, caixa | Cota da província limita a produção |
-| `country` | id, nome, forma de governo, tesouro, impostos, felicidade, fronteiras | Felicidade calculada |
-| `party`, `party_member` | ideologia, cargos, tesouro, prédios | Um chefe de Estado por partido |
-| `election`, `vote` | tipo, abre_em, fecha_em; eleitor, candidato | Voto imutável e público |
-| `law`, `law_vote` | tipo, parâmetros (JSON), regra de maioria, fecha_em | Maioria vem do tipo da lei |
-| `war`, `war_hit` | atacante, defensor, província, tipo, fim; jogador, lado, dano | Vencedor = maior soma de dano |
-| `article`, `article_vote` | autor, idioma, texto; eleitor, peso | Peso pelo nível do eleitor |
-| `market_listing` | vendedor, recurso, preço, quantidade | Uma oferta ativa por recurso |
+| `account` | id, nome, e-mail, provedor, criado_em | Global |
+| `world` | id, nome, cenário, status, abre_em, termina_em, max_jogadores | Global |
+| `player` | id, account_id, nível, xp, hp, hp_em, dinheiro, diamantes, pílulas, cidadania, localização, partido | Único por (`world_id`, `account_id`) |
+| `skill` | player_id, tipo, nível | 4 linhas por jogador |
+| `skill_upgrade` | player_id, tipo, nível_alvo, termina_em | Único por jogador: só um ativo |
+| `country` | id, nome, forma de governo, tesouro, impostos, fronteira aberta, chefe de Estado | Nasce dos estados do cenário |
+| `province` | id, país, governador, imposto, paz_até | Copiada do cenário ao abrir o mundo |
+| `province_quota` | province_id, recurso, dia, usado, limite | Zera na virada do dia |
+| `building` | province_id, tipo, quantidade | Índice recalculado na virada |
+| `province_index` | province_id, tipo, valor | Ranking 0–10 dentro do mundo |
+| `factory` | id, dono, província, recurso, nível, salário, caixa | |
+| `inventory` | player_id, recurso, quantidade | |
+| `party`, `party_member` | nome, país, ideologia, tesouro; cargo | |
+| `election`, `ballot`, `election_vote` | tipo, país, abre_em, termina_em; listas; eleitor, escolha | Voto imutável |
+| `seat` | país, player_id, partido, eleição | |
+| `law`, `law_vote` | tipo, país, parâmetros (JSON), maioria, termina_em; voto | |
+| `cabinet_post` | país, cargo, player_id | |
+| `unit_stack` | player_id, tipo, quantidade | Vagas = soma das quantidades |
+| `war`, `war_hit` | tipo, atacante, defensor, província, prepara_até, termina_em; jogador, lado, dano | Vencedor pela soma no fim |
+| `article`, `article_vote`, `article_comment` | autor, jornal, idioma, título, texto; eleitor, peso | |
+| `newspaper`, `newspaper_member` | dono, nome; cargo | |
+| `market_listing`, `market_trade` | vendedor, recurso, preço, quantidade; comprador | Uma oferta ativa por recurso por jogador |
+| `embargo` | país, país_alvo | |
+| `chat_message`, `private_message` | canal, autor, texto | Guardado 30 dias |
+| `notification` | player_id, tipo, dados, lida | |
+| `world_event` | seq, tipo, dados, criado_em | Log de eventos (hoje `match_events`) |
+| `processed_command` | command_id, player_id, tipo, resultado | Idempotência |
 
-### Como os ticks funcionam
+---
 
-- Tudo que tem prazo guarda um `termina_em`; o agendador busca o que venceu e
-  aplica a regra, em vez de rodar um loop por segundo.
-- A virada do dia zera cotas, paga salários, recalcula índices e escolhe o
-  artigo do dia, numa única transação por mundo.
-- O HP não precisa de tick: é calculado na leitura a partir do último valor
-  salvo e do tempo passado.
+## 6. Tempo e agendador
 
-### Tempo, eventos e idempotência
+### 6.1 Prazos
 
-Evitar depender de um processo contínuo por jogador conectado.
+Tudo que termina no futuro grava `termina_em`: upgrade de habilidade, viagem, eleição, lei, preparação e fim de guerra, paz da província, calendário do mundo.
 
-- Persistir timestamps de início e conclusão de ações.
-- Persistir o último instante de produção/consumo aplicado.
-- Ao processar uma entidade, calcular o tempo transcorrido e aplicar somente os efeitos ainda não processados.
-- Usar tarefas agendadas para ações que precisam ser resolvidas no horário.
-- Registrar eventos críticos de forma transacional sempre que possível.
-- Garantir idempotência: executar novamente um evento não pode duplicar produção, cobrança, movimento, combate ou recompensa.
+- Uma tarefa agendada busca, a cada minuto, o que venceu, em ordem de `termina_em`.
+- Cada prazo é processado na própria transação, com a linha bloqueada (`FOR UPDATE SKIP LOCKED`), então duas instâncias nunca aplicam o mesmo prazo.
+- O efeito usa o horário em que venceu, não o do processamento.
+- Depois de o servidor ficar desligado, tudo que venceu é processado na ordem certa na volta.
+- Toda leitura do jogador também verifica os próprios prazos vencidos, para a tela nunca mostrar um upgrade "atrasado".
 
-### Segurança e autoridade
+### 6.2 Virada do dia
 
-- Cliente nunca define saldo, propriedade, conclusão ou vencedor.
-- Validar toda ordem no servidor: mundo, dono, saldo, HP, cota, nível, cargo, prazo e fase da temporada.
-- Proteger operações simultâneas de estoque para impedir gastos duplicados.
-- Registrar histórico de operações econômicas, militares e diplomáticas.
-- Não confiar em timers ou relógios enviados pelo navegador.
+À meia-noite do servidor (UTC−3), para cada mundo em andamento, numa transação por mundo:
 
-## Contrato da API HTTP
+1. zera as cotas das províncias;
+2. recalcula os índices pelo ranking de prédios;
+3. cobra a taxa de fronteira fechada;
+4. paga o prêmio da imprensa;
+5. reinicia as missões diárias;
+6. avança o calendário da temporada.
+
+A reutilização vem de `EconomyClock` e `EconomyScheduler`, que já implementam ciclos com recuperação.
+
+### 6.3 Valores derivados
+
+- **HP:** `min(100, hp_salvo + regen × minutos_desde(hp_em) / 6)`. Gravado só quando muda por ação.
+- **Felicidade:** calculada das leis de imposto e das guerras abertas.
+- **Preço exibido:** média das 10 ofertas mais baratas, com cache curto.
+
+### 6.4 Velocidade de teste
+
+`GAME_SPEED` divide todos os prazos. Com `GAME_SPEED=60`, uma temporada de 45 dias roda em 18 horas.
+
+---
+
+## 7. Segurança e autoridade
+
+- O jogador vem sempre do token, nunca do corpo da mensagem.
+- Toda ordem é validada no servidor: dinheiro, HP, localização, cidadania, cargo, prazo, lei.
+- Operações que gastam saldo bloqueiam a linha do jogador (`FOR UPDATE`) e gravam o efeito e o `processed_command` na mesma transação.
+- Compras no mercado bloqueiam a oferta.
+- Limite de comandos por minuto por conta.
+- O cliente não envia horários; o servidor usa o `Clock` próprio.
+
+---
+
+## 8. Contratos alvo
+
+### 8.1 HTTP
+
+Todas as rotas sob `/api/v1`, JSON, com o mesmo formato de erro da seção 9. Rotas de mundo levam o id no caminho.
+
+| Rota | Uso |
+|---|---|
+| `GET /worlds` | Lista mundos (abertos, em andamento, encerrados) |
+| `POST /worlds/{w}/join` | Entra escolhendo país |
+| `GET /worlds/{w}/me` | Estado do jogador (HP já calculado) |
+| `GET /worlds/{w}/map` | Donos das províncias e geometria (com `ETag`) |
+| `GET /worlds/{w}/provinces/{p}` | Painel da província |
+| `POST /worlds/{w}/commands` | Todo comando de jogo: `{ commandId, type, payload }` |
+| `GET /worlds/{w}/countries/{c}` | País, governo, leis em votação |
+| `GET /worlds/{w}/wars` | Guerras abertas e placar |
+| `GET /worlds/{w}/press` | Artigos por idioma e período |
+| `GET /worlds/{w}/market/{recurso}` | Ofertas e histórico |
+| `GET /worlds/{w}/events` | Log de eventos público |
+
+Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_UPGRADE`, `TRAVEL`, `BUILD` (Etapa 1); `FOUND_PARTY`, `JOIN_PARTY`, `VOTE`, `PROPOSE_LAW`, `VOTE_LAW`, `APPOINT`, `REQUEST_CITIZENSHIP` (Etapa 2); `RECRUIT`, `DISBAND`, `ATTACK`, `SIGN_INDEPENDENCE` (Etapa 3); `PUBLISH_ARTICLE`, `VOTE_ARTICLE`, `CREATE_LISTING`, `BUY`, `TRANSFER` (Etapa 4).
+
+### 8.2 WebSocket
+
+- `AUTHENTICATE` e depois `JOIN_WORLD { worldId }`.
+- O servidor inscreve a conexão nos canais do jogador: mundo, país, partido e pessoal.
+- Mensagens do servidor: `PLAYER_STATE`, `NOTIFICATION`, `CHAT_MESSAGE`, `MAP_CHANGED`, `WAR_SCORE`, `COMMAND_RESULT`.
+- Reconexão igual à de hoje: espera crescente e novo `JOIN_WORLD`.
+
+---
+
+## 9. Implementação atual (protótipo de partidas)
+
+> O que segue descreve o código que existe hoje: salas de teste, partidas com 2 a 6 nações e relógio econômico em ciclos, ainda sem etapas (a produção e a falta de comida do PR #39 foram revertidas). Continua válido até a Etapa 0 terminar. Ao migrar, atualize esta seção.
+
+### 9.1 Migração para o modelo novo
+
+| Hoje | O que fazer | Vira |
+|---|---|---|
+| Cenário, `scenario_*`, `tools/mapdata` | Reaproveitar | Mapa do mundo |
+| `MapScreen`, `ProvincePanel`, `projection` | Reaproveitar e simplificar | Mapa SVG clicável |
+| `RealtimeSender`, broadcasters, `RoomSessionRegistry` | Reaproveitar | Canais por mundo, país, partido e jogador |
+| `ProcessedCommand` | Reaproveitar | Idempotência de todos os comandos |
+| `EconomyClock`, `EconomyScheduler`, `EconomyCycleStep` | Reaproveitar | Virada do dia e agendador de prazos |
+| `MatchEventLog`, `match_events` | Reaproveitar | `world_event` |
+| Validação do `game-rules.json` | Reaproveitar | Regras v0 |
+| Tokens de jogador de teste | Manter até a Etapa 5 | `account` com login real |
+| `Match` | Transformar | `World` |
+| `MatchParticipant` | Transformar | `Player` |
+| `MatchProvince` | Transformar | `Province` com `country` |
+| `MatchProvinceStock` | Transformar | `province_quota` |
+| `Room`, `RoomCommand`, `devRoom` | Descartar | Lobby de mundos |
+| `MatchUnit` (pilhas no mapa) | Descartar | `unit_stack` no quartel do jogador |
+| Nações de teste, eras e construções antigas do `game-rules.json` | Descartar | — |
+
+Migrations novas não editam as antigas: criam as tabelas novas e removem as descartadas.
+
+### Contrato da API HTTP
 
 Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 
@@ -194,7 +267,7 @@ O CORS libera apenas as origens de `CORS_ALLOWED_ORIGINS` (padrão
 `http://localhost:5173`), nos métodos `GET` e `POST`. Coringas (`*`) são
 recusados no startup.
 
-## Cenários (mapa)
+### Cenários (mapa)
 
 No startup, `ScenarioCatalog` lê todos os `data/scenarios/*/scenario.json` do
 classpath (o Maven copia `Backend/data` para dentro do jar), valida cada um e
@@ -216,9 +289,7 @@ grava a definição nas tabelas `scenario_*` (migration `V3`).
 Quando partidas passarem a referenciar províncias (#18), substituir um cenário
 usado por partidas exigirá um novo `id` de cenário.
 
-## Partidas (código atual)
-
-> Vira `World`/`Player`/`Province` na Etapa 0.
+### Partidas
 
 Uma partida é criada a partir de um cenário carregado e tem estado próprio
 (tabelas `matches`, `match_participants`, `match_commands`, migration `V5`).
@@ -262,9 +333,7 @@ Uma partida é criada a partir de um cenário carregado e tem estado próprio
   partidas, o Backend **não sobe** e pede um novo `id` de cenário, porque as
   partidas dependem das províncias e nações originais.
 
-### Relógio econômico
-
-> Será reaproveitado como agendador da virada do dia e dos prazos.
+#### Relógio econômico
 
 A economia avança em ciclos (60 min, de `game-rules.json`), processados pelo
 servidor com ou sem jogadores conectados.
@@ -277,7 +346,7 @@ servidor com ou sem jogadores conectados.
   dois processamentos simultâneos, mesmo em instâncias diferentes, nunca
   aplicam o mesmo ciclo duas vezes.
 - Cada ciclo aplicado recebe o horário em que venceu, não o do processamento.
-  Cada etapa implementa `EconomyCycleStep`; hoje nenhuma está registrada.
+  As etapas (produção, consumo, obras) implementam `EconomyCycleStep`.
 - Depois de o servidor ficar desligado, recupera até `maxCatchUpCycles` (24)
   ciclos perdidos; os mais antigos são descartados e contados em
   `economy.skippedCycles`.
@@ -286,7 +355,7 @@ servidor com ou sem jogadores conectados.
 - Todo cálculo de tempo usa o `Clock` do servidor, e os testes o substituem
   por um relógio controlado.
 
-## Identificação de jogadores (provisória)
+### Identificação de jogadores (provisória)
 
 O protótipo **não tem contas**. Existem jogadores de teste configurados no
 Backend (`application.players.test-players`), cada um com um token definido
@@ -314,7 +383,7 @@ tokens fixos, usados pelos testes automatizados.
 Quando houver contas de verdade, `PlayerDirectory` e `CurrentPlayerArgumentResolver`
 são os pontos a substituir.
 
-## Comandos e idempotência
+### Comandos e idempotência
 
 O cliente nunca grava estado: ele envia **comandos** (intenções) e o servidor
 decide o resultado. Não existe rota que altere o estado de uma sala
@@ -340,7 +409,7 @@ diretamente, e campos extras no comando (por exemplo `counter`) são ignorados.
   Sprint 1. O único comando por enquanto é `INCREMENT_COUNTER`, com `amount`
   inteiro entre 1 e 100.
 
-## Contrato do WebSocket
+### Contrato do WebSocket
 
 Endpoint: `ws://<host>:8080/ws` (`VITE_WS_URL` no Frontend). O handshake só é
 aceito das origens de `CORS_ALLOWED_ORIGINS`. Mensagens são JSON com no máximo
@@ -395,7 +464,8 @@ cliente. Comandos enviados por HTTP também disparam `ROOM_STATE` para a sala.
 `ROOM_STATE` recebido. O servidor não guarda estado de jogo na sessão; ela
 serve apenas para saber quem recebe as atualizações.
 
-## Ambiente local
+
+## 10. Ambiente e organização
 
 O projeto roda localmente, sem Docker, com Java 21, Node.js e npm. O banco
 pode ser um PostgreSQL local ou um PostgreSQL gerenciado (Neon, com a conexão
@@ -408,7 +478,7 @@ Para máquinas com pouca memória, o perfil `dev-leve` e os scripts em
 pool de conexões pequeno. O passo a passo está em
 `04_GUIA_DESENVOLVIMENTO_LOCAL.md`.
 
-## Organização inicial
+### Organização inicial
 
 - `Backend/`: aplicação Spring Boot, domínio, persistência e WebSocket.
 - `Frontend/`: aplicação React/Vite, componentes, telas e cliente WebSocket.
@@ -426,9 +496,3 @@ do PostgreSQL continua versionada separadamente em `src/main/resources`.
 As migrations do schema são gerenciadas pelo Flyway. O Backend não deve criar
 ou alterar tabelas automaticamente via Hibernate.
 
-## Portão da Etapa 0
-
-1. Criar um mundo pelo lobby.
-2. Entrar nele com duas contas diferentes.
-3. Ver o mapa SVG colorido pelo país dono.
-4. Abrir o painel de uma província.
