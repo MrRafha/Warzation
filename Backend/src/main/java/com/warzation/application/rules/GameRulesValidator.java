@@ -35,9 +35,26 @@ public final class GameRulesValidator {
         if (file.provisional() == null) {
             problems.add("provisional é obrigatório (true enquanto os valores forem de teste)");
         }
+        validateWorld(file.world(), problems);
         validateEconomy(file.economy(), problems);
         validateBuildings(file.buildings(), knownTerrains, problems);
         return problems;
+    }
+
+    private static void validateWorld(GameRulesFile.World world, List<String> problems) {
+        if (world == null) {
+            problems.add("world é obrigatório");
+            return;
+        }
+        atLeast("world.seasonDays", world.seasonDays(), 1, problems);
+        atLeast("world.registrationDays", world.registrationDays(), 1, problems);
+        if (world.seasonDays() != null && world.registrationDays() != null
+                && world.registrationDays() > world.seasonDays()) {
+            problems.add("world.registrationDays não pode passar de world.seasonDays");
+        }
+        atLeast("world.maxPlayers", world.maxPlayers(), 1, problems);
+        atLeast("world.startingMoney", world.startingMoney(), 0, problems);
+        atLeast("world.maxHp", world.maxHp(), 1, problems);
     }
 
     private static void validateEconomy(GameRulesFile.Economy economy, List<String> problems) {

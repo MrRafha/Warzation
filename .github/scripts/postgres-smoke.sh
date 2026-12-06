@@ -77,6 +77,14 @@ expect_eq "$(post_as "$PLAYER_2_TOKEN" "/api/v1/matches/$MATCH_ID/participants" 
 expect_eq "$(post_as "$PLAYER_1_TOKEN" "/api/v1/matches/$MATCH_ID/start" \
   "{\"commandId\":\"$(cat /proc/sys/kernel/random/uuid)\"}")" "201" "partida iniciada com a posição inicial"
 
+# Portão da Etapa 0: um mundo com duas contas em países diferentes.
+expect_eq "$(post_as "$PLAYER_1_TOKEN" /api/v1/worlds   "{\"commandId\":\"$(cat /proc/sys/kernel/random/uuid)\",\"scenarioId\":\"nordeste-teste\",\"name\":\"Mundo smoke\"}")"   "201" "mundo aberto"
+WORLD_ID=$(jq -r .world.id /tmp/resp.json)
+WORLD_JOIN_BODY="{\"commandId\":\"$(cat /proc/sys/kernel/random/uuid)\",\"countryId\":\"PI\"}"
+expect_eq "$(post_as "$PLAYER_1_TOKEN" "/api/v1/worlds/$WORLD_ID/join" "$WORLD_JOIN_BODY")" "201" "jogador 1 entrou no mundo"
+expect_eq "$(post_as "$PLAYER_2_TOKEN" "/api/v1/worlds/$WORLD_ID/join"   "{\"commandId\":\"$(cat /proc/sys/kernel/random/uuid)\",\"countryId\":\"BA\"}")" "201" "jogador 2 entrou no mundo"
+WORLD_MAP_BEFORE=$(curl -fsS "$API/api/v1/worlds/$WORLD_ID/map")
+
 # O relógio econômico roda sem nenhum cliente conectado.
 sleep 4
 CYCLES_BEFORE=$(curl -fsS "$API/api/v1/matches/$MATCH_ID" | jq .economy.cycles)
@@ -117,6 +125,11 @@ expect_eq "$(post_as "$PLAYER_1_TOKEN" "/api/v1/matches/$MATCH_ID/participants" 
 expect_eq "$(jq -r .status /tmp/resp.json)" "DUPLICATE" "entrada reenviada não duplica o participante"
 expect_eq "$(curl -fsS -H "Authorization: Bearer $PLAYER_1_TOKEN" "$API/api/v1/matches/$MATCH_ID/events" | jq length)" "4" \
   "reenvio não gera evento"
+expect_eq "$(curl -fsS "$API/api/v1/worlds/$WORLD_ID" | jq .players)" "2" "jogadores do mundo persistiram após reinício"
+expect_eq "$(curl -fsS "$API/api/v1/worlds/$WORLD_ID/map")" "$WORLD_MAP_BEFORE" "mapa do mundo igual após reinício"
+expect_eq "$(curl -fsS -H "Authorization: Bearer $PLAYER_2_TOKEN" "$API/api/v1/worlds/$WORLD_ID/me" | jq -r .citizenship.id)"   "BA" "cidadania do jogador 2 persistiu"
+expect_eq "$(post_as "$PLAYER_1_TOKEN" "/api/v1/worlds/$WORLD_ID/join" "$WORLD_JOIN_BODY")" "200"   "reenvio da entrada no mundo após reinício"
+expect_eq "$(jq -r .status /tmp/resp.json)" "DUPLICATE" "entrada no mundo reenviada não duplica"
 expect_eq "$(grep -c 'Cenário nordeste-teste carregado.*UNCHANGED' backend.log)" "1" \
   "recarga do cenário no reinício não regrava o banco"
 stop_backend

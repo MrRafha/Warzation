@@ -27,6 +27,25 @@ class GameRulesValidatorTests {
     }
 
     @Test
+    void requiresTheWorldSection() throws Exception {
+        assertThat(problemsAfter(rules -> rules.remove("world"))).contains("world é obrigatório");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void rejectsRegistrationLongerThanTheSeason() throws Exception {
+        assertThat(problemsAfter(rules -> ((Map<String, Object>) rules.get("world")).put("registrationDays", 46)))
+                .contains("world.registrationDays não pode passar de world.seasonDays");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void rejectsWorldWithoutPlayers() throws Exception {
+        assertThat(problemsAfter(rules -> ((Map<String, Object>) rules.get("world")).put("maxPlayers", 0)))
+                .contains("world.maxPlayers precisa ser no mínimo 1");
+    }
+
+    @Test
     void rejectsBuildTimesOver24Hours() throws Exception {
         assertThat(problemsAfter(rules -> building(rules, 0).put("buildMinutes", 24 * 60 + 1)))
                 .anyMatch(p -> p.contains("FAZENDA") && p.contains("buildMinutes") && p.contains("24 h"));

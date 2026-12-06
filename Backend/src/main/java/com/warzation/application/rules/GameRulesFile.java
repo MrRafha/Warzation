@@ -11,8 +11,18 @@ import java.util.Map;
 public record GameRulesFile(
         Integer formatVersion,
         Boolean provisional,
+        World world,
         Economy economy,
         List<Building> buildings) {
+
+    /** Temporada e entrada de jogadores (Docs/01, seção 2). */
+    public record World(
+            Integer seasonDays,
+            Integer registrationDays,
+            Integer maxPlayers,
+            Integer startingMoney,
+            Integer maxHp) {
+    }
 
     public record Economy(
             Integer cycleMinutes,

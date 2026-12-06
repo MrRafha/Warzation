@@ -1,6 +1,13 @@
 {
   "formatVersion": 1,
   "provisional": true,
+  "world": {
+    "seasonDays": 45,
+    "registrationDays": 15,
+    "maxPlayers": 300,
+    "startingMoney": 5000,
+    "maxHp": 100
+  },
   "economy": {
     "cycleMinutes": 60,
     "maxCatchUpCycles": 24,

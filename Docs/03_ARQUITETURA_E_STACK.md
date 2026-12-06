@@ -180,7 +180,7 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 - `AUTHENTICATE` e depois `JOIN_WORLD { worldId }`.
 - O servidor inscreve a conexão nos canais do jogador: mundo, país, partido e pessoal.
-- Mensagens do servidor: `PLAYER_STATE`, `NOTIFICATION`, `CHAT_MESSAGE`, `MAP_CHANGED`, `WAR_SCORE`, `COMMAND_RESULT`.
+- Mensagens do servidor: `WORLD_STATE`, `PLAYER_STATE`, `NOTIFICATION`, `CHAT_MESSAGE`, `MAP_CHANGED`, `WAR_SCORE`, `COMMAND_RESULT`.
 - Reconexão igual à de hoje: espera crescente e novo `JOIN_WORLD`.
 
 ---
@@ -224,6 +224,16 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/rooms/{roomId}/commands` | Envia um comando para a sala (exige identificação). | `201` aplicado, `200` reenvio |
 | `GET /api/v1/rooms/{roomId}/commands/{commandId}` | Consulta o resultado de um comando. | `200` |
 | `GET /api/v1/players/me` | Jogador do token enviado (exige identificação). | `200` com `id`, `name` |
+| `GET /api/v1/accounts/me` | Conta do token e o mundo ativo dela (exige identificação). | `200` com `id`, `name`, `activeWorldId` |
+| `GET /api/v1/worlds?status=OPEN` | Lista mundos (filtro opcional por status), do mais novo ao mais antigo. | `200` |
+| `GET /api/v1/worlds/{id}` | Mundo com dia da temporada, vagas e população de cada país. | `200` |
+| `POST /api/v1/worlds` | Abre mundo: `{ commandId, scenarioId, name? }` (exige identificação; provisório até o admin). | `201` aberto, `200` reenvio |
+| `POST /api/v1/worlds/{id}/join` | Entra com cidadania: `{ commandId, countryId }` (exige identificação). | `201` entrou, `200` reenvio |
+| `POST /api/v1/worlds/{id}/leave` | Sai do mundo: `{ commandId }` (exige identificação). | `201` saiu, `200` reenvio |
+| `GET /api/v1/worlds/{id}/me` | Estado do próprio jogador (só jogadores ativos). | `200` |
+| `GET /api/v1/worlds/{id}/map` | País dono de cada província; a geometria vem de `/scenarios/{id}`. | `200` |
+| `GET /api/v1/worlds/{id}/provinces/{provinceId}` | Painel da província: país, terreno, litoral, depósitos, jogadores nela. | `200` |
+| `GET /api/v1/worlds/{id}/events` | Log de eventos do mundo, público. | `200` |
 | `GET /api/v1/matches?status=OPEN` | Lista partidas (filtro opcional por `OPEN`, `STARTED`, `FINISHED`). | `200` |
 | `GET /api/v1/matches/{id}` | Partida com participantes e nações (livres ou de quem). | `200` |
 | `POST /api/v1/matches` | Cria partida: `{ commandId, scenarioId, name? }` (exige identificação). | `201` criada, `200` reenvio |
@@ -259,6 +269,8 @@ Erros seguem sempre o mesmo formato e nunca expõem stack traces:
 | 405 | `METHOD_NOT_ALLOWED` | Método HTTP não suportado na rota. |
 | 422 | `NO_ROUTE` | Não existe rota terrestre entre as províncias pedidas. |
 | 403 | `NOT_MATCH_CREATOR`, `NOT_PARTICIPANT` | Ação reservada a quem criou ou leitura reservada a participantes. |
+| 403 | `NOT_IN_WORLD` | Ação ou leitura reservada a jogadores ativos do mundo. |
+| 409 | `WORLD_NOT_OPEN`, `REGISTRATION_CLOSED`, `WORLD_FULL`, `ALREADY_JOINED`, `ACTIVE_IN_OTHER_WORLD`, `CITIZENSHIP_LOCKED` | Regra do mundo impede a entrada. |
 | 409 | `NATION_TAKEN`, `MATCH_FULL`, `MATCH_NOT_OPEN`, `ALREADY_JOINED`, `NOT_ENOUGH_PLAYERS` | Regra da partida impede a ação. |
 | 409 | `COMMAND_CONFLICT`, `CONFLICT` | `commandId` reutilizado com outra intenção ou conflito de gravação. |
 | 500 | `INTERNAL_ERROR` | Erro inesperado; o detalhe fica só no log do servidor. |
@@ -288,6 +300,34 @@ grava a definição nas tabelas `scenario_*` (migration `V3`).
 
 Quando partidas passarem a referenciar províncias (#18), substituir um cenário
 usado por partidas exigirá um novo `id` de cenário.
+
+### Mundos (Etapa 0, em andamento)
+
+Convivem com as partidas até elas serem removidas. Tabelas em `V10__create_worlds.sql`:
+`accounts`, `worlds`, `world_countries`, `world_provinces`, `world_players`,
+`world_commands` e `world_events`.
+
+- **Contas:** por enquanto, uma por jogador de teste, criada no primeiro
+  comando. `accounts.active_world_id` garante **um mundo ativo por conta**; a
+  linha da conta é bloqueada (`FOR UPDATE`) em toda entrada e saída.
+- **Abrir mundo:** cada estado do cenário vira um país, dono das suas
+  províncias. Vagas, duração da temporada e do cadastro vêm da seção `world`
+  do `game-rules.json`. Com `GAME_SPEED`, as datas encolhem na mesma proporção;
+  o dia da temporada é calculado das datas gravadas.
+- **Entrar:** só com o mundo `OPEN` e antes de `registrationEndsAt`, com vaga
+  livre. O jogador começa no nível 1, com HP máximo e o dinheiro inicial, na
+  primeira província do país (até o cenário ter capitais por estado). O mundo é
+  bloqueado durante a entrada, então duas entradas simultâneas não estouram as
+  vagas.
+- **Sair e voltar:** sair libera a conta para outro mundo e guarda o
+  personagem. Quem volta ao mesmo mundo recupera o personagem e precisa manter
+  a cidadania (`CITIZENSHIP_LOCKED`).
+- **Idempotência e histórico:** criar, entrar e sair são comandos com
+  `commandId` (`world_commands`), e cada mudança grava um evento em
+  `world_events` (`WORLD_CREATED`, `PLAYER_JOINED`, `PLAYER_LEFT`).
+- **Tempo real:** `JOIN_WORLD { worldId }` (só jogadores ativos) responde
+  `WORLD_STATE` com `{ world, map }`, que é reenviado a todo o canal depois de
+  cada entrada ou saída confirmada.
 
 ### Partidas
 
@@ -426,6 +466,7 @@ Cliente → servidor:
 | `AUTHENTICATE` | `{ "token" }` | Identifica a conexão e recebe `AUTHENTICATED` com `{ "id", "name" }`. Precisa vir antes das mensagens abaixo. |
 | `JOIN_ROOM` | `{ "roomId" }` | Entra na sala (sai da anterior) e recebe `ROOM_STATE`. |
 | `JOIN_MATCH` | `{ "matchId" }` | Entra no canal da partida (só participantes) e recebe `MATCH_STATE`. |
+| `JOIN_WORLD` | `{ "worldId" }` | Entra no canal do mundo (só jogadores ativos) e recebe `WORLD_STATE`. |
 | `LEAVE_ROOM` | — | Sai da sala e recebe `LEFT_ROOM`. |
 | `COMMAND` | comando da seção anterior | Executa na sala atual e recebe `COMMAND_RESULT`. |
 | `PING` | — | Recebe `PONG`. |
@@ -443,6 +484,7 @@ Servidor → cliente:
 | `AUTHENTICATED` | Resposta a `AUTHENTICATE` com token válido. | `{ "id", "name" }` do jogador |
 | `ROOM_STATE` | Resposta a `JOIN_ROOM` e a **todos** da sala após cada mudança confirmada no banco. | estado da sala |
 | `COMMAND_RESULT` | Resposta a `COMMAND`, só para quem enviou. | mesmo corpo do resultado HTTP |
+| `WORLD_STATE` | Resposta a `JOIN_WORLD` e, a **todos** no canal, após cada entrada ou saída confirmada. `roomId` é o id do mundo. | `{ "world", "map" }` |
 | `MATCH_STATE` | Resposta a `JOIN_MATCH` e, a **todos** os participantes conectados, após cada mudança confirmada. `roomId` é o id da partida. | `{ "match", "state" }` |
 | `LEFT_ROOM` | Resposta a `LEAVE_ROOM`. | — |
 | `PONG` | Resposta a `PING`. | — |
@@ -451,6 +493,7 @@ Servidor → cliente:
 Códigos de `ERROR`: `UNAUTHENTICATED` (sem `AUTHENTICATE` ou token inválido),
 `ALREADY_AUTHENTICATED` (tentativa de trocar o jogador da conexão),
 `NOT_PARTICIPANT` e `MATCH_NOT_FOUND` (em `JOIN_MATCH`),
+`NOT_IN_WORLD` e `WORLD_NOT_FOUND` (em `JOIN_WORLD`),
 `INVALID_MESSAGE` (JSON inválido ou sem `type`),
 `UNKNOWN_TYPE`, `NOT_IN_ROOM`, `ROOM_NOT_FOUND`, `INVALID_COMMAND`,
 `COMMAND_CONFLICT`, `INTERNAL_ERROR`. Toda rejeição é registrada no log com o

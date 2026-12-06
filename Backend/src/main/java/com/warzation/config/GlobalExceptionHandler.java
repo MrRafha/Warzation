@@ -5,6 +5,7 @@ import com.warzation.application.InvalidCommandException;
 import com.warzation.application.ResourceNotFoundException;
 import com.warzation.application.map.NoRouteException;
 import com.warzation.application.match.MatchRuleException;
+import com.warzation.application.world.WorldRuleException;
 import com.warzation.application.player.UnauthenticatedException;
 import org.springframework.http.HttpHeaders;
 import jakarta.servlet.http.HttpServletRequest;
@@ -85,6 +86,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MatchRuleException.class)
     public ResponseEntity<ApiErrorResponse> handleMatchRule(MatchRuleException exception, HttpServletRequest request) {
+        HttpStatus status = exception.getReason().isForbidden() ? HttpStatus.FORBIDDEN : HttpStatus.CONFLICT;
+        return response(status, exception.getReason().name(), exception.getMessage(), request, Map.of());
+    }
+
+    @ExceptionHandler(WorldRuleException.class)
+    public ResponseEntity<ApiErrorResponse> handleWorldRule(WorldRuleException exception, HttpServletRequest request) {
         HttpStatus status = exception.getReason().isForbidden() ? HttpStatus.FORBIDDEN : HttpStatus.CONFLICT;
         return response(status, exception.getReason().name(), exception.getMessage(), request, Map.of());
     }

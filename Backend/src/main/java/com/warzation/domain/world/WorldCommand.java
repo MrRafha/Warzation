@@ -1,0 +1,63 @@
+package com.warzation.domain.world;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.OffsetDateTime;
+import java.util.Objects;
+import java.util.UUID;
+
+/** Comando de mundo já aplicado; garante que reenvios não repitam o efeito. */
+@Entity
+@Table(name = "world_commands")
+public class WorldCommand {
+
+    public static final String CREATE_WORLD = "CREATE_WORLD";
+    public static final String JOIN_WORLD = "JOIN_WORLD";
+    public static final String LEAVE_WORLD = "LEAVE_WORLD";
+
+    @Id
+    @Column(name = "command_id", nullable = false)
+    private UUID commandId;
+
+    @Column(name = "account_id", nullable = false, length = 50)
+    private String accountId;
+
+    @Column(name = "command_type", nullable = false, length = 30)
+    private String commandType;
+
+    @Column(name = "world_id", nullable = false, length = 36)
+    private String worldId;
+
+    @Column(name = "country_id", length = 10)
+    private String countryId;
+
+    @Column(name = "processed_at", nullable = false, updatable = false)
+    private OffsetDateTime processedAt;
+
+    protected WorldCommand() {
+    }
+
+    public WorldCommand(UUID commandId, String accountId, String commandType, String worldId, String countryId,
+            OffsetDateTime processedAt) {
+        this.commandId = commandId;
+        this.accountId = accountId;
+        this.commandType = commandType;
+        this.worldId = worldId;
+        this.countryId = countryId;
+        this.processedAt = processedAt;
+    }
+
+    /** {@code worldId} nulo significa "qualquer mundo" (criação, em que o id nasce no servidor). */
+    public boolean sameIntent(String accountId, String commandType, String worldId, String countryId) {
+        return this.accountId.equals(accountId)
+                && this.commandType.equals(commandType)
+                && (worldId == null || this.worldId.equals(worldId))
+                && Objects.equals(this.countryId, countryId);
+    }
+
+    public String getWorldId() {
+        return worldId;
+    }
+}
