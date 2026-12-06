@@ -1,0 +1,270 @@
+package com.warzation.application.world;
+
+import com.warzation.application.CommandConflictException;
+import com.warzation.application.InvalidCommandException;
+import com.warzation.application.ResourceNotFoundException;
+import com.warzation.application.map.LoadedScenario;
+import com.warzation.application.map.NoRouteException;
+import com.warzation.application.map.ScenarioCatalog;
+import com.warzation.application.map.ScenarioFile;
+import com.warzation.application.player.Player;
+import com.warzation.application.rules.GameRules;
+import com.warzation.application.rules.GameRulesFile;
+import com.warzation.domain.world.Energy;
+import com.warzation.domain.world.Progression;
+import com.warzation.domain.world.World;
+import com.warzation.domain.world.WorldCommand;
+import com.warzation.domain.world.WorldCommandRepository;
+import com.warzation.domain.world.WorldCountry;
+import com.warzation.domain.world.WorldCountryRepository;
+import com.warzation.domain.world.WorldEvent;
+import com.warzation.domain.world.WorldPlayer;
+import com.warzation.domain.world.WorldPlayerKey;
+import com.warzation.domain.world.WorldPlayerRepository;
+import com.warzation.domain.world.WorldRepository;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Ações e leitura do próprio jogador dentro de um mundo: HP, pílulas, nível e
+ * viagem (Docs/01, seções 4 e 11). O jogador é bloqueado em cada ação, então
+ * cliques duplos com commandIds diferentes também não gastam duas vezes.
+ */
+@Service
+public class PlayerService {
+
+    private final WorldRepository worlds;
+    private final WorldCountryRepository countries;
+    private final WorldPlayerRepository players;
+    private final WorldCommandRepository commands;
+    private final WorldEventLog eventLog;
+    private final ScenarioCatalog scenarios;
+    private final GameRules rules;
+    private final Clock clock;
+
+    public PlayerService(
+            WorldRepository worlds,
+            WorldCountryRepository countries,
+            WorldPlayerRepository players,
+            WorldCommandRepository commands,
+            WorldEventLog eventLog,
+            ScenarioCatalog scenarios,
+            GameRules rules,
+            Clock clock) {
+        this.worlds = worlds;
+        this.countries = countries;
+        this.players = players;
+        this.commands = commands;
+        this.eventLog = eventLog;
+        this.scenarios = scenarios;
+        this.rules = rules;
+        this.clock = clock;
+    }
+
+    /** Estado do próprio jogador; só para quem está ativo no mundo. */
+    @Transactional(readOnly = true)
+    public PlayerView me(Player player, String worldId) {
+        World world = require(worldId);
+        WorldPlayer me = players.findById(new WorldPlayerKey(worldId, player.id()))
+                .filter(WorldPlayer::isActive)
+                .orElseThrow(PlayerService::notInWorld);
+        return view(world, player, me, OffsetDateTime.now(clock));
+    }
+
+    /** Usa pílulas: 1 pílula = 1 HP, até completar o HP, com espera entre usos. */
+    @Transactional
+    public PlayerCommandResult usePills(Player player, UUID commandId, String worldId, int amount) {
+        String argument = Integer.toString(amount);
+        Optional<PlayerCommandResult> duplicate = duplicate(player, commandId, WorldCommand.USE_PILLS, worldId, argument);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = require(worldId);
+        WorldPlayer me = lockActive(player, worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        settle(me, now);
+
+        int maxHp = rules.world().maxHp();
+        if (amount < 1) {
+            throw new InvalidCommandException("Comando inválido", Map.of("amount", "precisa ser ao menos 1"));
+        }
+        if (me.getHp() >= maxHp) {
+            throw new WorldRuleException(WorldRuleException.Reason.HP_FULL, "Seu HP já está cheio");
+        }
+        if (amount > maxHp - me.getHp()) {
+            throw new InvalidCommandException("Comando inválido",
+                    Map.of("amount", "no máximo " + (maxHp - me.getHp()) + " (o que falta para o HP cheio)"));
+        }
+        if (amount > me.getPills()) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_PILLS,
+                    "Você tem " + me.getPills() + " pílula(s)");
+        }
+        OffsetDateTime readyAt = pillReadyAt(me);
+        if (readyAt != null && now.isBefore(readyAt)) {
+            throw new WorldRuleException(WorldRuleException.Reason.PILL_COOLDOWN,
+                    "Aguarde até " + readyAt + " para usar pílulas de novo");
+        }
+
+        me.usePills(amount, maxHp, now);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.USE_PILLS, worldId, argument, now));
+        eventLog.record(worldId, WorldEvent.PILLS_USED, player.id(), commandId, now, Map.of("amount", amount));
+        return new PlayerCommandResult(commandId, WorldCommandResult.Status.APPLIED, view(world, player, me, now));
+    }
+
+    /** Quanto custa e quanto demora ir de onde o jogador está até {@code provinceId}. */
+    @Transactional(readOnly = true)
+    public TravelQuote quote(Player player, String worldId, String provinceId) {
+        World world = require(worldId);
+        WorldPlayer me = players.findById(new WorldPlayerKey(worldId, player.id()))
+                .filter(WorldPlayer::isActive)
+                .orElseThrow(PlayerService::notInWorld);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        return quote(world, me.locationAt(now), provinceId, me.getMoney());
+    }
+
+    /**
+     * Viaja pela menor rota terrestre até {@code provinceId}. O custo é pago na
+     * partida; a localização muda só na chegada, e até lá não dá para começar
+     * outra viagem.
+     */
+    @Transactional
+    public PlayerCommandResult travel(Player player, UUID commandId, String worldId, String provinceId) {
+        Optional<PlayerCommandResult> duplicate = duplicate(player, commandId, WorldCommand.TRAVEL, worldId, provinceId);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = require(worldId);
+        WorldPlayer me = lockActive(player, worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        settle(me, now);
+
+        if (me.isTravelingAt(now)) {
+            throw new WorldRuleException(WorldRuleException.Reason.ALREADY_TRAVELING,
+                    "Você já está viajando; chega em " + me.getTravelArrivesAt());
+        }
+        String from = me.getLocationProvinceId();
+        if (from.equals(provinceId)) {
+            throw new WorldRuleException(WorldRuleException.Reason.ALREADY_THERE, "Você já está nesta província");
+        }
+        TravelQuote quote = quote(world, from, provinceId, me.getMoney());
+        if (!quote.affordable()) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_MONEY,
+                    "A viagem custa R$ " + quote.cost() + " e você tem R$ " + me.getMoney());
+        }
+
+        OffsetDateTime arrivesAt = now.plusSeconds(quote.seconds());
+        me.startTravel(provinceId, arrivesAt, quote.cost());
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.TRAVEL, worldId, provinceId, now));
+        eventLog.record(worldId, WorldEvent.PLAYER_TRAVELED, player.id(), commandId, now, Map.of(
+                "from", from, "to", provinceId, "hops", quote.hops(), "cost", quote.cost(),
+                "arrivesAt", arrivesAt.toString()));
+        return new PlayerCommandResult(commandId, WorldCommandResult.Status.APPLIED, view(world, player, me, now));
+    }
+
+    private TravelQuote quote(World world, String from, String to, long money) {
+        LoadedScenario scenario = scenarios.get(world.getScenarioId());
+        if (scenario.province(to).isEmpty()) {
+            throw new ResourceNotFoundException("Província não encontrada: " + to);
+        }
+        List<String> route = scenario.graph().route(from, to).orElseThrow(() -> new NoRouteException(from, to));
+        int hops = route.size() - 1;
+        GameRulesFile.Travel travel = rules.travel();
+        long cost = (long) travel.costPerHop() * hops;
+        Duration duration = rules.gameMinutes((long) travel.minutesPerHop() * hops);
+        return new TravelQuote(place(scenario, from), place(scenario, to),
+                route.stream().map(id -> place(scenario, id)).toList(), hops, cost,
+                Math.max(1, duration.toSeconds()), money >= cost);
+    }
+
+    private void settle(WorldPlayer me, OffsetDateTime now) {
+        GameRulesFile.Player p = rules.player();
+        me.settle(now, rules.world().maxHp(), p.hpRegenPerTick(), tick());
+    }
+
+    private Duration tick() {
+        return rules.gameMinutes(rules.player().hpTickMinutes());
+    }
+
+    private OffsetDateTime pillReadyAt(WorldPlayer me) {
+        return me.getPillUsedAt() == null ? null
+                : me.getPillUsedAt().plus(rules.gameMinutes(rules.player().pillCooldownMinutes()));
+    }
+
+    private PlayerView view(World world, Player player, WorldPlayer me, OffsetDateTime now) {
+        LoadedScenario scenario = scenarios.get(world.getScenarioId());
+        GameRulesFile.Player p = rules.player();
+        int maxHp = rules.world().maxHp();
+        Duration tick = tick();
+        Energy.State energy = me.energyAt(now, maxHp, p.hpRegenPerTick(), tick);
+        boolean full = energy.hp() >= maxHp;
+        Map<String, String> countryNames = countries.findByWorldId(world.getId()).stream()
+                .collect(Collectors.toMap(WorldCountry::getId, WorldCountry::getName));
+        OffsetDateTime readyAt = pillReadyAt(me);
+        PlayerView.Travel travel = me.isTravelingAt(now)
+                ? new PlayerView.Travel(place(scenario, me.getTravelToProvinceId()), me.getTravelArrivesAt())
+                : null;
+        return new PlayerView(
+                world.getId(),
+                me.getAccountId(),
+                player.name(),
+                me.getLevel(),
+                me.getXp(),
+                Progression.xpToNext(me.getLevel(), p.xpPerLevel()),
+                energy.hp(),
+                maxHp,
+                new PlayerView.Regen(p.hpRegenPerTick(), Math.max(1, tick.toSeconds()),
+                        full ? null : energy.since().plus(tick),
+                        Energy.fullAt(energy, maxHp, p.hpRegenPerTick(), tick)),
+                me.getMoney(),
+                me.getDiamonds(),
+                me.getPills(),
+                readyAt != null && readyAt.isAfter(now) ? readyAt : null,
+                new PlayerView.Place(me.getCitizenshipCountryId(), countryNames.get(me.getCitizenshipCountryId())),
+                place(scenario, me.locationAt(now)),
+                travel,
+                me.getJoinedAt());
+    }
+
+    private static PlayerView.Place place(LoadedScenario scenario, String provinceId) {
+        return new PlayerView.Place(provinceId,
+                scenario.province(provinceId).map(ScenarioFile.Province::name).orElse(provinceId));
+    }
+
+    private Optional<PlayerCommandResult> duplicate(Player player, UUID commandId, String type, String worldId,
+            String argument) {
+        Optional<WorldCommand> previous = commands.findById(commandId);
+        if (previous.isEmpty()) {
+            return Optional.empty();
+        }
+        if (!previous.get().sameAction(player.id(), type, worldId, argument)) {
+            throw new CommandConflictException("O commandId " + commandId + " já foi usado por outro comando");
+        }
+        World world = require(worldId);
+        WorldPlayer me = players.findById(new WorldPlayerKey(worldId, player.id())).orElseThrow();
+        return Optional.of(new PlayerCommandResult(commandId, WorldCommandResult.Status.DUPLICATE,
+                view(world, player, me, OffsetDateTime.now(clock))));
+    }
+
+    private WorldPlayer lockActive(Player player, String worldId) {
+        return players.findByIdForUpdate(worldId, player.id())
+                .filter(WorldPlayer::isActive)
+                .orElseThrow(PlayerService::notInWorld);
+    }
+
+    private World require(String worldId) {
+        return worlds.findById(worldId)
+                .orElseThrow(() -> new ResourceNotFoundException("Mundo não encontrado: " + worldId));
+    }
+
+    private static WorldRuleException notInWorld() {
+        return new WorldRuleException(WorldRuleException.Reason.NOT_IN_WORLD, "Você não está neste mundo");
+    }
+}

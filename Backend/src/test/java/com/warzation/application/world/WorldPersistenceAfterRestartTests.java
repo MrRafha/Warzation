@@ -42,7 +42,7 @@ class WorldPersistenceAfterRestartTests {
             assertThat(recovered.name()).isEqualTo("Persistente");
             assertThat(recovered.players()).isEqualTo(2);
             assertThat(worlds.map(worldId)).isEqualTo(mapBefore);
-            assertThat(worlds.me(TWO, worldId).citizenship().id()).isEqualTo("BA");
+            assertThat(secondRun.getBean(PlayerService.class).me(TWO, worldId).citizenship().id()).isEqualTo("BA");
             assertThat(worlds.account(ONE).activeWorldId()).isEqualTo(worldId);
             assertThat(worlds.events(worldId)).extracting(WorldEventView::type)
                     .containsExactly("WORLD_CREATED", "PLAYER_JOINED", "PLAYER_JOINED");

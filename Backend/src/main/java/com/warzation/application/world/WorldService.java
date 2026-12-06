@@ -256,8 +256,9 @@ public class WorldService {
         ScenarioFile.Province definition = scenarios.get(world.getScenarioId()).province(provinceId).orElseThrow();
         WorldCountry country = countries.findById(
                 new WorldKey(worldId, province.getCountryId())).orElseThrow();
+        OffsetDateTime now = OffsetDateTime.now(clock);
         long here = players.findActive(worldId).stream()
-                .filter(p -> p.getLocationProvinceId().equals(provinceId))
+                .filter(p -> p.locationAt(now).equals(provinceId))
                 .count();
         List<ProvinceView.Deposit> deposits = definition.deposits() == null ? List.of()
                 : definition.deposits().stream()
@@ -265,31 +266,6 @@ public class WorldService {
                         .toList();
         return new ProvinceView(provinceId, definition.name(), country.getId(), country.getName(),
                 definition.terrain(), Boolean.TRUE.equals(definition.coastal()), deposits, (int) here);
-    }
-
-    /** Estado do próprio jogador; só para quem está ativo no mundo. */
-    @Transactional(readOnly = true)
-    public PlayerView me(Player player, String worldId) {
-        World world = require(worldId);
-        WorldPlayer me = requireActive(player, worldId);
-        Map<String, String> countryNames = countries.findByWorldId(worldId).stream()
-                .collect(Collectors.toMap(WorldCountry::getId, WorldCountry::getName));
-        String locationName = scenarios.get(world.getScenarioId()).province(me.getLocationProvinceId())
-                .map(ScenarioFile.Province::name).orElse(me.getLocationProvinceId());
-        return new PlayerView(
-                worldId,
-                me.getAccountId(),
-                player.name(),
-                me.getLevel(),
-                me.getXp(),
-                me.getHp(),
-                rules.world().maxHp(),
-                me.getMoney(),
-                me.getDiamonds(),
-                me.getPills(),
-                new PlayerView.Place(me.getCitizenshipCountryId(), countryNames.get(me.getCitizenshipCountryId())),
-                new PlayerView.Place(me.getLocationProvinceId(), locationName),
-                me.getJoinedAt());
     }
 
     /** Log de eventos do mundo, em ordem. É público e nunca contém tokens. */

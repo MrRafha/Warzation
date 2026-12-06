@@ -100,6 +100,19 @@ public class GameRules implements InitializingBean {
         return Duration.ofDays(days).dividedBy(speed);
     }
 
+    public GameRulesFile.Player player() {
+        return file.player();
+    }
+
+    public GameRulesFile.Travel travel() {
+        return file.travel();
+    }
+
+    /** Duração real de {@code minutes} minutos de jogo, já com a velocidade aplicada. */
+    public Duration gameMinutes(long minutes) {
+        return Duration.ofMinutes(minutes).dividedBy(speed);
+    }
+
     /** Duração real de um dia do mundo (intervalo entre viradas do dia). */
     public Duration dayDuration() {
         return seasonDuration(1);

@@ -10,5 +10,15 @@
   },
   "clock": {
     "maxCatchUpDays": 3
+  },
+  "player": {
+    "xpPerLevel": 50,
+    "hpRegenPerTick": 5,
+    "hpTickMinutes": 6,
+    "pillCooldownMinutes": 10
+  },
+  "travel": {
+    "costPerHop": 200,
+    "minutesPerHop": 10
   }
 }
