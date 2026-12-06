@@ -1,13 +1,14 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ConnectionStatus } from "./features/connection/ConnectionStatus";
 import { useBackendHealth } from "./features/connection/useBackendHealth";
-import { DevRoomPanel } from "./features/devRoom/DevRoomPanel";
 import { MapScreen } from "./features/map/MapScreen";
 import { loadScenarioFromApi } from "./features/map/scenario";
 import { PlayerBar } from "./features/player/PlayerBar";
-import { usePlayerSession, type PlayerSession } from "./features/player/usePlayerSession";
-import { MatchLobby } from "./features/match/MatchLobby";
-import { MatchScreen } from "./features/match/MatchScreen";
+import { usePlayerSession } from "./features/player/usePlayerSession";
+import type { AccountView } from "./features/world/types";
+import { getAccount } from "./features/world/worldApi";
+import { WorldLobby } from "./features/world/WorldLobby";
+import { WorldScreen } from "./features/world/WorldScreen";
 import { createApiClient } from "./lib/apiClient";
 import { readConfig, type AppConfig } from "./lib/config";
 import { readStoredToken } from "./lib/playerSession";
@@ -38,41 +39,79 @@ function ConnectedApp({ config }: { config: AppConfig }) {
   const { health, retry } = useBackendHealth(api);
   const { session, login, logout } = usePlayerSession(api);
   const online = health.status === "online";
-  const playerId = session.status === "authenticated" ? session.player.id : null;
-  const [openMatchId, setOpenMatchId] = useState<string | null>(null);
   const token = session.status === "authenticated" ? session.token : null;
-  const matchRealtime = useMemo(
-    () => (openMatchId && token ? new RealtimeClient(config.wsUrl, undefined, token) : null),
-    [config.wsUrl, openMatchId, token],
+  const [account, setAccount] = useState<AccountView | null>(null);
+  const [openWorldId, setOpenWorldId] = useState<string | null>(null);
+
+  // Conta da aba e o mundo ativo dela; quem já está num mundo cai direto nele.
+  useEffect(() => {
+    setAccount(null);
+    setOpenWorldId(null);
+    if (!token) {
+      return;
+    }
+    let cancelled = false;
+    getAccount(api)
+      .then((found) => {
+        if (!cancelled) {
+          setAccount(found);
+          setOpenWorldId(found.activeWorldId);
+        }
+      })
+      .catch(() => {
+        // sem a conta, o lobby continua funcionando só para leitura
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [api, token]);
+
+  const worldRealtime = useMemo(
+    () => (openWorldId && token ? new RealtimeClient(config.wsUrl, undefined, token) : null),
+    [config.wsUrl, openWorldId, token],
   );
+
+  function enterWorld(worldId: string) {
+    setAccount((current) => (current ? { ...current, activeWorldId: worldId } : current));
+    setOpenWorldId(worldId);
+  }
+
+  function leftWorld() {
+    setAccount((current) => (current ? { ...current, activeWorldId: null } : current));
+    setOpenWorldId(null);
+  }
 
   return (
     <Layout
       status={
         <div className="status-column">
           <ConnectionStatus health={health} onRetry={retry} />
-          {online && (
-            <PlayerArea session={session} onLogin={login} onLogout={logout} wsUrl={config.wsUrl} />
-          )}
+          {online && <PlayerBar session={session} onLogin={login} onLogout={logout} />}
         </div>
       }
       main={
         online ? (
-          openMatchId && playerId ? (
-            <MatchScreen
-              key={`${openMatchId}:${playerId}`}
+          openWorldId && account ? (
+            <WorldScreen
+              key={`${openWorldId}:${account.id}`}
               api={api}
-              matchId={openMatchId}
-              playerId={playerId}
+              worldId={openWorldId}
               loadScenario={loadScenario}
-              onBack={() => setOpenMatchId(null)}
-              realtime={matchRealtime}
+              onBack={() => setOpenWorldId(null)}
+              onLeft={leftWorld}
+              realtime={worldRealtime}
             />
           ) : (
             <MapScreen
               loadScenario={loadScenario}
               aside={
-                <MatchLobby key={playerId ?? "anonimo"} api={api} playerId={playerId} onOpen={setOpenMatchId} />
+                <WorldLobby
+                  key={account?.id ?? "anonimo"}
+                  api={api}
+                  accountId={account?.id ?? null}
+                  activeWorldId={account?.activeWorldId ?? null}
+                  onOpen={enterWorld}
+                />
               }
             />
           )
@@ -86,39 +125,12 @@ function ConnectedApp({ config }: { config: AppConfig }) {
   );
 }
 
-type PlayerAreaProps = {
-  session: PlayerSession;
-  onLogin: (token: string) => void;
-  onLogout: () => void;
-  wsUrl: string;
-};
-
-/** Jogador da aba e ferramentas que dependem dele. */
-function PlayerArea({ session, onLogin, onLogout, wsUrl }: PlayerAreaProps) {
-  const token = session.status === "authenticated" ? session.token : null;
-  const realtime = useMemo(() => (token ? new RealtimeClient(wsUrl, undefined, token) : null), [wsUrl, token]);
-
-  return (
-    <>
-      <PlayerBar session={session} onLogin={onLogin} onLogout={onLogout} />
-      <details className="dev-tools">
-        <summary>Ferramentas de desenvolvimento</summary>
-        {realtime ? (
-          <DevRoomPanel key={token} client={realtime} />
-        ) : (
-          <p className="muted">Entre como jogador de teste para usar a sala de teste.</p>
-        )}
-      </details>
-    </>
-  );
-}
-
 function Layout({ status, main }: { status: ReactNode; main?: ReactNode }) {
   return (
     <main className="app-shell">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Grand strategy multiplayer</p>
+          <p className="eyebrow">Política, economia e guerra</p>
           <h1>Warzation</h1>
         </div>
         {status}

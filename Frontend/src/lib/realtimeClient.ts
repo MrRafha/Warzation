@@ -3,7 +3,7 @@
  * `Docs/03_ARQUITETURA_E_STACK.md`, seção "Contrato do WebSocket".
  *
  * O cliente nunca guarda estado de jogo como verdade: ao reconectar, ele
- * volta para a sala e aguarda o ROOM_STATE oficial enviado pelo servidor.
+ * volta para o canal do mundo e aguarda o estado oficial enviado pelo servidor.
  */
 
 export type ServerMessage = {
@@ -39,7 +39,7 @@ export class RealtimeClient {
   private readonly createSocket: SocketFactory;
   private readonly token: string | null;
   private socket: SocketLike | null = null;
-  /** Canal a (re)assinar a cada conexão: sala de teste ou partida. */
+  /** Canal a (re)assinar a cada conexão: o mundo aberto. */
   private subscription: { type: string; payload: unknown } | null = null;
   private retryMs = INITIAL_RETRY_MS;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -50,7 +50,7 @@ export class RealtimeClient {
 
   /**
    * @param token token do jogador; enviado em AUTHENTICATE a cada conexão,
-   *   antes de entrar na sala. O servidor processa as mensagens em ordem.
+   *   antes de entrar no canal. O servidor processa as mensagens em ordem.
    */
   constructor(
     url: string,
@@ -79,14 +79,9 @@ export class RealtimeClient {
     this.setState("closed");
   }
 
-  /** Entra na sala agora (se conectado) e de novo a cada reconexão. */
-  joinRoom(roomId: string): string | null {
-    return this.subscribe("JOIN_ROOM", { roomId });
-  }
-
-  /** Entra no canal da partida agora (se conectado) e de novo a cada reconexão. */
-  joinMatch(matchId: string): string | null {
-    return this.subscribe("JOIN_MATCH", { matchId });
+  /** Entra no canal do mundo agora (se conectado) e de novo a cada reconexão. */
+  joinWorld(worldId: string): string | null {
+    return this.subscribe("JOIN_WORLD", { worldId });
   }
 
   private subscribe(type: string, payload: unknown): string | null {

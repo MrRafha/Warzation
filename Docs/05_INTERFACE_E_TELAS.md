@@ -210,5 +210,5 @@ Cada tela lista o conteúdo, as ações (comandos) e a etapa em que nasce.
 
 - `features/map` (`MapScreen`, `ProvincePanel`, `projection`, `labels`): base do mapa SVG.
 - `lib/realtimeClient`, `lib/apiClient`, `lib/playerSession`: conexão, reconexão e token.
-- `features/match/MatchLobby`: base do lobby de mundos.
-- `features/devRoom`: sai na Etapa 0.
+- `features/world` (`WorldLobby`, `WorldScreen`): lobby e tela do mundo da Etapa 0, nascidos do antigo lobby de partidas.
+- `features/match` e `features/devRoom` saíram na Etapa 0.
