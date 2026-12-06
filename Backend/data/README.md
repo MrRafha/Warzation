@@ -9,7 +9,7 @@ Cada cenário fica em `scenarios/<id>/` com dois arquivos:
 
 | Arquivo | Conteúdo |
 |---|---|
-| `scenario.json` | Províncias, terrenos, depósitos, conexões e nações. |
+| `scenario.json` | Estados (com capital), províncias, terrenos, depósitos e conexões. |
 | `provinces.geojson` | Uma geometria (`Polygon` ou `MultiPolygon`, WGS84, lon/lat) por província, com `properties.id` igual ao `id` da província. |
 | `municipalities.json` | Códigos IBGE dos municípios que formam cada província (rastreabilidade; o jogo não precisa ler). |
 
@@ -24,17 +24,19 @@ O CI roda essa validação em todo PR. O Backend também valida os cenários no
 startup e não sobe se algum for inválido; a validação geométrica fina
 (fronteiras batendo com a geometria) fica só no script Python.
 
-### Formato de `scenario.json` (versão 1)
+### Formato de `scenario.json` (versão 2)
 
 ```jsonc
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "id": "nordeste-teste",              // identificador estável do cenário
   "name": "...",
   "provisional": true,                 // valores de balanceamento são provisórios para teste
   "geometryFile": "provinces.geojson",
   "states": [
-    { "id": "PI", "name": "Piauí" }    // agrupamento visual; cada estado tem 2 ou 3 províncias
+    { "id": "PI", "name": "Piauí", "capital": "pi-teresina" }
+    // cada estado vira um país em cada mundo e tem 2 ou 3 províncias;
+    // a capital é uma província do próprio estado, onde o jogador do país começa
   ],
   "terrains": [
     { "id": "CAATINGA", "name": "Caatinga", "description": "..." }
@@ -52,15 +54,7 @@ startup e não sobe se algum for inválido; a validação geométrica fina
       ]
     }
   ],
-  "connections": [["pi-teresina", "pi-floriano"]], // fronteira terrestre; cada par aparece uma vez e vale nos dois sentidos
-  "nations": [
-    {
-      "id": "parnaiba",
-      "name": "Nação do Parnaíba",
-      "capital": "pi-teresina",
-      "startingProvinces": ["pi-teresina", "pi-parnaiba", "pi-floriano"]  // capital + duas províncias contíguas
-    }
-  ]
+  "connections": [["pi-teresina", "pi-floriano"]] // fronteira terrestre; cada par aparece uma vez e vale nos dois sentidos
 }
 ```
 
@@ -68,10 +62,11 @@ O que **não** entra no cenário, de propósito:
 
 - **construções e estradas:** toda província começa vazia, e o validador rejeita
   esses campos;
-- **espaços de construção:** são regra do jogo (3 por província comum, 4 por
-  capital), não dado do mapa;
-- **unidades, estoques e guarnições neutras:** são estado inicial da partida,
-  definidos na issue de posição inicial.
+- **países, jogadores, prédios e cotas:** são estado de cada mundo, criados
+  quando o mundo abre (`world_*` no banco).
+
+A versão 1 tinha `nations` (nações de teste com províncias iniciais); ela saiu
+na Etapa 0, quando os 9 estados passaram a ser os países.
 
 ## Cenário `nordeste-teste`
 
@@ -86,17 +81,20 @@ A prévia é gerada por `python tools/mapdata/render_preview.py
 Backend/data/scenarios/nordeste-teste` (requer `matplotlib`); regenere-a ao
 mudar o cenário.
 
-| Estado | Províncias |
-|---|---|
-| Maranhão | São Luís, Imperatriz, Caxias |
-| Piauí | Parnaíba, Teresina, Floriano |
-| Ceará | Fortaleza, Sobral, Juazeiro do Norte |
-| Rio Grande do Norte | Natal, Mossoró |
-| Paraíba | João Pessoa, Campina Grande, Patos |
-| Pernambuco | Recife, Caruaru, Petrolina |
-| Alagoas | Maceió, Arapiraca |
-| Sergipe | Aracaju, Itabaiana |
-| Bahia | Salvador, Vitória da Conquista, Barreiras |
+| Estado (país) | Capital | Outras províncias |
+|---|---|---|
+| Maranhão | São Luís | Imperatriz, Caxias |
+| Piauí | Teresina | Parnaíba, Floriano |
+| Ceará | Fortaleza | Sobral, Juazeiro do Norte |
+| Rio Grande do Norte | Natal | Mossoró |
+| Paraíba | João Pessoa | Campina Grande, Patos |
+| Pernambuco | Recife | Caruaru, Petrolina |
+| Alagoas | Maceió | Arapiraca |
+| Sergipe | Aracaju | Itabaiana |
+| Bahia | Salvador | Vitória da Conquista, Barreiras |
+
+A capital de cada estado é a capital real; é nela que nasce quem escolhe aquele
+país.
 
 ### Como as províncias foram desenhadas
 
@@ -121,20 +119,6 @@ fronteiras reais, e a menor fronteira compartilhada tem cerca de 30 km, então
 nenhuma conexão é só um ponto de contato. O litoral é o contorno externo do
 cenário menos as divisas com estados de fora do Nordeste.
 
-### Nações de teste
-
-> Desenho antigo. Na Etapa 0, as 2 nações dão lugar aos 9 estados como países.
-
-| Nação | Capital | Províncias iniciais | Perfil |
-|---|---|---|---|
-| Nação do Parnaíba | Teresina | Teresina, Parnaíba, Floriano (todo o Piauí) | Pedra e metal médios; comida em Parnaíba |
-| Nação do São Francisco | Salvador | Salvador, Vitória da Conquista, Barreiras (toda a Bahia) | Metal alto e petróleo; comida em Salvador e pastagem em Vitória da Conquista |
-
-As outras 18 províncias começam neutras. A frente entre as nações é a divisa
-Floriano–Barreiras/Salvador, e as capitais ficam distantes. Cada nação tem
-saída para o mar por apenas uma província (Parnaíba e Salvador/Vitória da
-Conquista).
-
 ### Terrenos e depósitos
 
 O terreno é o **predominante, simplificado** para o jogo. Os depósitos partem
@@ -149,7 +133,8 @@ uma caiu. Exemplos:
 - gás da Bacia do Parnaíba em Caxias.
 
 A abundância é **provisória para teste** e pode ser ajustada no balanceamento
-sem mexer nas fronteiras. O petróleo só tem uso a partir da Era Industrial.
+sem mexer nas fronteiras. Na Etapa 1, o depósito de petróleo é exigido para
+abrir fábrica de petróleo, e o de metal aumenta a produção de aço (`Docs/01`, 5.2).
 
 ### Geometria: fontes e processamento
 
@@ -181,40 +166,27 @@ O gerador grava `provinces.geojson`, `municipalities.json` e um `derived.json`
 com costa e conexões calculadas, que devem ser copiadas para o
 `scenario.json`. O `derived.json` é descartável e não fica no repositório.
 
-## Regras de economia e construções
+## Regras do jogo
 
-> Desenho antigo (eras, comida e construções como Fazenda e Celeiro). Na
-> Etapa 0, o conteúdo dá lugar às regras v0 de `Docs/01_CONTEXTO_DO_PROJETO.md`;
-> a leitura e a validação do arquivo continuam.
-
-`rules/game-rules.json` guarda os números da economia e das construções. Os
-valores são **provisórios para teste** (aprovados na issue #30) e mudam sem
-alterar código. O Backend lê e valida o arquivo no startup: qualquer problema
-impede a subida e é listado no log.
+`rules/game-rules.json` guarda os números das regras v0 de
+`Docs/01_CONTEXTO_DO_PROJETO.md`. Os valores são **provisórios para teste** e
+mudam sem alterar código. O Backend lê e valida o arquivo no startup: qualquer
+problema (campo desconhecido, número ausente ou fora do limite) impede a subida
+e é listado no log. Cada etapa acrescenta a sua seção (trabalho e habilidades
+na Etapa 1, política na 2, guerra na 3).
 
 | Campo | Significado |
 |---|---|
+| `formatVersion` | Versão do formato; hoje `2` (a versão 1 tinha eras, comida e construções). |
+| `provisional` | `true` enquanto os números forem de teste. |
 | `world.seasonDays` | Duração da temporada de um mundo, em dias (v0: 45). |
 | `world.registrationDays` | Dias de cadastro aberto desde a abertura do mundo (v0: 15). |
 | `world.maxPlayers` | Vagas por mundo (v0: 300). |
 | `world.startingMoney` | Dinheiro de quem entra num mundo (v0: R$ 5.000). |
 | `world.maxHp` | HP máximo do jogador (v0: 100). |
-| `economy.cycleMinutes` | Duração do ciclo econômico (60 = produção horária). |
-| `economy.maxCatchUpCycles` | Quantos ciclos perdidos o servidor recupera depois de ficar desligado. |
-| `economy.foodDemandPerProvince` | Comida consumida por ciclo em cada província com dono. |
-| `economy.baseFoodCapacity` | Capacidade de comida de uma província sem Celeiro. |
-| `economy.cancelRefundPercent` | Parte do custo devolvida ao cancelar uma obra. |
-| `economy.abundanceMultipliers` | Multiplicador da extração por abundância do depósito (`BAIXA`, `MEDIA`, `ALTA`). |
-| `buildings[].cost` | Recursos debitados da própria província ao iniciar a obra. |
-| `buildings[].buildMinutes` | Tempo da obra; no máximo 1440 (24 h). |
-| `buildings[].requiredTechnology` | Tecnologia exigida. Até a Fase 3, as da Era Antiga ficam liberadas. |
-| `buildings[].production` | Produção por ciclo sem depósito, com `terrainMultipliers` por terreno (1 quando o terreno não aparece). |
-| `buildings[].extraction` | Extração por ciclo que exige depósito de um dos `resources` na província. |
-| `buildings[].foodCapacityBonus` | Capacidade de comida somada à província. |
+| `clock.maxCatchUpDays` | Quantas viradas do dia perdidas o servidor recupera depois de ficar desligado (v0: 3). |
 
-Construções sem `production`, `extraction` nem `foodCapacityBonus`
-(Acampamento, Biblioteca) só ocupam o espaço até as fases que lhes dão efeito.
+`GET /api/v1/rules` devolve esses valores e a duração do dia em segundos.
 
-Para testar a economia sem esperar horas, suba o Backend com `GAME_SPEED`
-(ex.: `GAME_SPEED=60`): o ciclo e as obras ficam 60 vezes mais rápidos.
-
+Para testar sem esperar dias, suba o Backend com `GAME_SPEED` (ex.:
+`GAME_SPEED=1440`): o dia do mundo dura 1 minuto e a temporada, 45 minutos.

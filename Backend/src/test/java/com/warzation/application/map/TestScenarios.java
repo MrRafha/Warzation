@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * Cenário mínimo válido: 4 estados com 2 províncias cada (p1..p8) numa linha
- * p1-p2-...-p8, e duas nações nas pontas. Os testes alteram o mapa devolvido
+ * p1-p2-...-p8; a capital de cada estado é a primeira província dele. Os testes alteram o mapa devolvido
  * para provocar cada erro.
  */
 final class TestScenarios {
@@ -23,14 +23,16 @@ final class TestScenarios {
 
     static Map<String, Object> valid() {
         Map<String, Object> scenario = new LinkedHashMap<>();
-        scenario.put("formatVersion", 1);
+        scenario.put("formatVersion", 2);
         scenario.put("id", "teste");
         scenario.put("name", "Cenário de teste");
         scenario.put("provisional", true);
         scenario.put("geometryFile", "provinces.geojson");
         scenario.put("states", new ArrayList<>(List.of(
-                Map.of("id", "AA", "name", "A"), Map.of("id", "BB", "name", "B"),
-                Map.of("id", "CC", "name", "C"), Map.of("id", "DD", "name", "D"))));
+                new LinkedHashMap<>(Map.of("id", "AA", "name", "A", "capital", "p1")),
+                new LinkedHashMap<>(Map.of("id", "BB", "name", "B", "capital", "p3")),
+                new LinkedHashMap<>(Map.of("id", "CC", "name", "C", "capital", "p5")),
+                new LinkedHashMap<>(Map.of("id", "DD", "name", "D", "capital", "p7")))));
         scenario.put("terrains", new ArrayList<>(List.of(
                 Map.of("id", "CERRADO", "name", "Cerrado", "description", "-"))));
         List<Map<String, Object>> provinces = new ArrayList<>();
@@ -52,11 +54,6 @@ final class TestScenarios {
             connections.add(new ArrayList<>(List.of("p" + i, "p" + (i + 1))));
         }
         scenario.put("connections", connections);
-        scenario.put("nations", new ArrayList<>(List.of(
-                new LinkedHashMap<>(Map.of("id", "oeste", "name", "Oeste", "capital", "p1",
-                        "startingProvinces", new ArrayList<>(List.of("p1", "p2", "p3")))),
-                new LinkedHashMap<>(Map.of("id", "leste", "name", "Leste", "capital", "p8",
-                        "startingProvinces", new ArrayList<>(List.of("p6", "p7", "p8")))))));
         return scenario;
     }
 
@@ -82,8 +79,8 @@ final class TestScenarios {
     }
 
     @SuppressWarnings("unchecked")
-    static List<Map<String, Object>> nations(Map<String, Object> scenario) {
-        return (List<Map<String, Object>>) scenario.get("nations");
+    static List<Map<String, Object>> states(Map<String, Object> scenario) {
+        return (List<Map<String, Object>>) scenario.get("states");
     }
 
     /** Grava o cenário em dir/<id>/ e devolve o caminho do scenario.json. */

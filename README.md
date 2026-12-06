@@ -37,8 +37,8 @@ todo mundo começa igual, e ninguém cai num mapa já dominado.
 
 > **Pivô (06/12/2026):** o projeto deixou de ser um jogo de partidas com eras
 > e movimento de tropas e passou a ser focado em sistemas, no estilo do
-> Diplomacia. O código atual ainda é o protótipo de partidas; a migração é a
-> Etapa 0 do roadmap.
+> Diplomacia. A Etapa 0 trocou o protótipo de partidas pelo modelo de mundos
+> com temporada.
 
 ## Escopo do beta
 
@@ -105,18 +105,14 @@ GitHub para versionamento, em instalação local sem Docker.
 Os detalhes e responsabilidades da stack estão em
 [03_ARQUITETURA_E_STACK.md](Docs/03_ARQUITETURA_E_STACK.md).
 
-A fundação técnica da Sprint 1 está implementada: persistência no PostgreSQL
-com Flyway, API HTTP com erros padronizados e CORS restrito, WebSocket em
-`/ws` com salas, e comandos validados pelo servidor e idempotentes, que
-sobrevivem a reinicializações.
-
-A Sprint 2 entregou o mapa de teste do Nordeste (24 províncias) servido pela
-API, jogadores de teste identificados, partidas com escolha de nação, posição
-inicial, sincronização da partida em tempo real e histórico de eventos.
+Etapa 0 concluída: contas, mundos com temporada de 45 dias, os 9 estados do
+Nordeste como países, jogadores com cidadania que começam na capital do
+estado, lobby de mundos, mapa SVG colorido por país com painel da província,
+tempo real por WebSocket e virada do dia no servidor. Tudo persiste no
+PostgreSQL (Flyway), com comandos idempotentes e log de eventos por mundo.
 
 ## Próximo passo
 
-Etapa 0 do roadmap: migrar o protótipo de partidas para o modelo de mundo
-persistente (`World`, `Player`, `Country`, `Province` com `world_id`), com lobby
-de mundos e mapa SVG colorido pelos 9 países. Detalhes em
+Etapa 1 do roadmap: núcleo econômico (HP, fábricas, trabalho, cotas,
+habilidades, viagem e prédios), com as etapas da virada do dia. Detalhes em
 [`02_DIRECAO_DE_DESENVOLVIMENTO.md`](Docs/02_DIRECAO_DE_DESENVOLVIMENTO.md).

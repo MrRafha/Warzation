@@ -12,21 +12,14 @@ public record LoadedScenario(
         ScenarioFile file,
         JsonNode geometry,
         ProvinceGraph graph,
-        Map<String, Integer> buildingSlots,
         Set<String> capitals,
         String contentHash) {
 
     public static LoadedScenario of(ScenarioFile file, JsonNode geometry, String contentHash) {
         ProvinceGraph graph = new ProvinceGraph(
                 file.provinces().stream().map(ScenarioFile.Province::id).toList(), file.connections());
-        Set<String> capitals = file.nations().stream().map(ScenarioFile.Nation::capital).collect(Collectors.toSet());
-        Map<String, Integer> slots = file.provinces().stream()
-                .collect(Collectors.toMap(
-                        ScenarioFile.Province::id,
-                        province -> BuildingSlots.forProvince(capitals.contains(province.id())),
-                        (a, b) -> a,
-                        java.util.LinkedHashMap::new));
-        return new LoadedScenario(file, geometry, graph, Map.copyOf(slots), Set.copyOf(capitals), contentHash);
+        Set<String> capitals = file.states().stream().map(ScenarioFile.State::capital).collect(Collectors.toSet());
+        return new LoadedScenario(file, geometry, graph, Set.copyOf(capitals), contentHash);
     }
 
     public String id() {
@@ -35,6 +28,15 @@ public record LoadedScenario(
 
     public Optional<ScenarioFile.Province> province(String provinceId) {
         return file.provinces().stream().filter(p -> p.id().equals(provinceId)).findFirst();
+    }
+
+    /** Capital do estado: onde o jogador daquele país começa. */
+    public String capitalOf(String stateId) {
+        return file.states().stream()
+                .filter(state -> state.id().equals(stateId))
+                .map(ScenarioFile.State::capital)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Estado desconhecido: " + stateId));
     }
 
     public Map<String, ScenarioFile.Province> provincesById() {

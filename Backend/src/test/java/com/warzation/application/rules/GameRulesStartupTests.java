@@ -24,11 +24,11 @@ class GameRulesStartupTests {
     void invalidRulesStopTheApplication() throws Exception {
         String valid = Files.readString(Path.of("data/rules/game-rules.json"));
         Path rules = dir.resolve("game-rules.json");
-        Files.writeString(rules, valid.replace("\"buildMinutes\": 120", "\"buildMinutes\": 2000"));
+        Files.writeString(rules, valid.replace("\"registrationDays\": 15", "\"registrationDays\": 60"));
 
         FailureAnalysis analysis = failureFor("--application.rules.location=file:" + rules.toAbsolutePath());
 
-        assertThat(analysis.getDescription()).contains("game-rules.json").contains("FAZENDA").contains("24 h");
+        assertThat(analysis.getDescription()).contains("game-rules.json").contains("world.registrationDays");
         assertThat(analysis.getAction()).contains("Backend/data/rules/game-rules.json");
     }
 
@@ -36,11 +36,11 @@ class GameRulesStartupTests {
     void unknownFieldIsReportedWithItsPath() throws Exception {
         String valid = Files.readString(Path.of("data/rules/game-rules.json"));
         Path rules = dir.resolve("game-rules.json");
-        Files.writeString(rules, valid.replace("\"cycleMinutes\": 60", "\"cycleMinutes\": 60, \"ciclo\": 1"));
+        Files.writeString(rules, valid.replace("\"maxCatchUpDays\": 3", "\"maxCatchUpDays\": 3, \"ciclo\": 1"));
 
         FailureAnalysis analysis = failureFor("--application.rules.location=file:" + rules.toAbsolutePath());
 
-        assertThat(analysis.getDescription()).contains("ciclo").contains("$.economy");
+        assertThat(analysis.getDescription()).contains("ciclo").contains("$.clock");
     }
 
     @Test
@@ -56,12 +56,11 @@ class GameRulesStartupTests {
     }
 
     @Test
-    void speedScalesCycleAndBuildDurations() {
-        try (ConfigurableApplicationContext context = run("speed-ok", "--application.rules.speed=60")) {
+    void speedScalesTheDayAndTheSeason() {
+        try (ConfigurableApplicationContext context = run("speed-ok", "--application.rules.speed=1440")) {
             GameRules rules = context.getBean(GameRules.class);
-            assertThat(rules.cycleDuration()).isEqualTo(Duration.ofMinutes(1));
-            assertThat(rules.buildDuration(rules.building("FAZENDA"))).isEqualTo(Duration.ofMinutes(2));
-            assertThat(rules.buildDuration(rules.building("BIBLIOTECA"))).isEqualTo(Duration.ofMinutes(6));
+            assertThat(rules.dayDuration()).isEqualTo(Duration.ofMinutes(1));
+            assertThat(rules.seasonDuration(45)).isEqualTo(Duration.ofMinutes(45));
         }
     }
 

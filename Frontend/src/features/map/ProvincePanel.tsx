@@ -5,14 +5,11 @@ type Props = {
   scenario: Scenario;
   provinceId: string | null;
   onSelect: (provinceId: string) => void;
-  /** Dados da partida; sem eles, dono, unidades e estoque aparecem vazios. */
+  /** Dados do mundo; sem eles, o dono aparece como indefinido em vez de inventado. */
   details?: ProvinceDetails;
 };
 
-/**
- * Dados de uma província. Dono, construções e estoque são estado de partida;
- * sem partida ativa, aparecem vazios em vez de inventados.
- */
+/** Dados de uma província: o que vem do cenário e, dentro de um mundo, o país dono. */
 export function ProvincePanel({ scenario, provinceId, onSelect, details }: Props) {
   const province = provinceId ? scenario.provinces.get(provinceId) : undefined;
 
@@ -25,7 +22,6 @@ export function ProvincePanel({ scenario, provinceId, onSelect, details }: Props
   }
 
   const isCapital = scenario.capitals.has(province.id);
-  const spaces = scenario.buildingSlots.get(province.id);
   const neighbours = scenario.neighbours.get(province.id) ?? [];
 
   return (
@@ -37,24 +33,18 @@ export function ProvincePanel({ scenario, provinceId, onSelect, details }: Props
         <dt>Cidade principal</dt>
         <dd>
           {province.mainCity.name}
-          {isCapital && " (capital no cenário)"}
+          {isCapital && " (capital do estado)"}
         </dd>
 
-        <dt>Dono</dt>
-        <dd>{details ? (details.owner?.label ?? "Neutra") : "Neutra (sem partida ativa)"}</dd>
+        <dt>País</dt>
+        <dd>{details ? (details.owner?.label ?? "Sem dono") : "— (entre num mundo)"}</dd>
 
-        {details && (
-          <>
-            <dt>Unidades</dt>
-            <dd>
-              {details.units.length === 0
-                ? "Nenhuma"
-                : details.units
-                    .map((unit) => `${unit.quantity}× ${unit.label}${unit.neutral ? " (guarnição neutra)" : ""}`)
-                    .join(", ")}
-            </dd>
-          </>
-        )}
+        {details?.facts.map((fact) => (
+          <div key={fact.label} className="fact-row">
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
 
         <dt>Terreno</dt>
         <dd>{scenario.terrainNames.get(province.terrain) ?? province.terrain}</dd>
@@ -69,21 +59,6 @@ export function ProvincePanel({ scenario, provinceId, onSelect, details }: Props
             : province.deposits
                 .map((deposit) => `${resourceLabel[deposit.resource]} (${abundanceLabel[deposit.abundance]})`)
                 .join(", ")}
-        </dd>
-
-        <dt>Espaços de construção</dt>
-        <dd>{spaces === undefined ? "—" : `0 de ${spaces} ocupados`}</dd>
-
-        <dt>Construções</dt>
-        <dd>Nenhuma</dd>
-
-        <dt>Estoque</dt>
-        <dd>
-          {!details
-            ? "— (definido na partida)"
-            : details.stock.length === 0
-              ? "Vazio"
-              : details.stock.map((item) => `${item.label} ${item.amount}`).join(", ")}
         </dd>
       </dl>
 

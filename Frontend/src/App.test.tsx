@@ -32,8 +32,11 @@ async function onlineBackend(url: string, init?: RequestInit): Promise<Response>
   if (url.endsWith("/api/v1/scenarios/nordeste-teste")) {
     return Response.json(scenarioResponseFixture());
   }
-  if (url.includes("/api/v1/matches")) {
+  if (url.endsWith("/api/v1/worlds")) {
     return Response.json([]);
+  }
+  if (url.endsWith("/api/v1/accounts/me")) {
+    return Response.json({ id: "jogador-1", name: "Jogador 1", activeWorldId: null });
   }
   if (url.endsWith("/api/v1/players/me")) {
     const auth = (init?.headers as Record<string, string> | undefined)?.Authorization;
@@ -69,7 +72,6 @@ it("mostra o Backend offline sem quebrar quando a API não responde", async () =
 
   expect(await screen.findByText("Backend offline")).toBeVisible();
   expect(screen.getByText(/Não foi possível alcançar o Backend/)).toBeVisible();
-  expect(screen.queryByText("Sala de teste")).not.toBeInTheDocument();
   expect(screen.getByText("O mapa aparece quando o Backend estiver conectado.")).toBeVisible();
 });
 
@@ -83,7 +85,8 @@ it("carrega o mapa pela API quando o Backend está conectado", async () => {
   expect(fetchMock).toHaveBeenCalledWith("http://api.test/api/v1/scenarios/nordeste-teste", expect.anything());
 
   fireEvent.click(map.querySelector('[data-province-id="ba-salvador"]')!);
-  expect(screen.getByText("0 de 4 ocupados")).toBeInTheDocument();
+  expect(screen.getByText("— (entre num mundo)")).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Mundos" })).toBeInTheDocument();
 });
 
 it("mostra erro se o mapa não vier da API", async () => {
@@ -124,48 +127,53 @@ it("avisa quando as variáveis de ambiente não foram configuradas", () => {
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-it("mostra o estado oficial da sala de teste e envia comandos pelo WebSocket", async () => {
-  mockFetch(onlineBackend);
+it("abre direto o mundo ativo da conta e entra no canal dele", async () => {
+  const world = {
+    id: "w1",
+    name: "Mundo 1",
+    scenarioId: "nordeste-teste",
+    status: "OPEN",
+    acceptingPlayers: true,
+    players: 1,
+    maxPlayers: 300,
+    day: 2,
+    seasonDays: 45,
+    opensAt: "",
+    registrationEndsAt: "",
+    endsAt: "",
+    createdBy: "jogador-1",
+    countries: [{ id: "PI", name: "Piauí", players: 1, provinces: 3 }],
+  };
+  mockFetch(async (url, init) => {
+    if (url.endsWith("/api/v1/accounts/me")) {
+      return Response.json({ id: "jogador-1", name: "Jogador 1", activeWorldId: "w1" });
+    }
+    if (url.endsWith("/api/v1/worlds/w1")) {
+      return Response.json(world);
+    }
+    if (url.endsWith("/api/v1/worlds/w1/map")) {
+      return Response.json({ worldId: "w1", scenarioId: "nordeste-teste", countries: [{ id: "PI", name: "Piauí" }], provinces: [{ id: "pi-teresina", countryId: "PI" }] });
+    }
+    if (url.endsWith("/api/v1/worlds/w1/me")) {
+      return Response.json({
+        worldId: "w1", accountId: "jogador-1", name: "Jogador 1", level: 1, xp: 0, hp: 100, maxHp: 100,
+        money: 5000, diamonds: 0, pills: 0, citizenship: { id: "PI", name: "Piauí" },
+        location: { id: "pi-teresina", name: "Teresina" }, joinedAt: "",
+      });
+    }
+    return onlineBackend(url, init);
+  });
   render(<App />);
-  expect(await screen.findByText("Entre como jogador de teste para usar a sala de teste.")).toBeInTheDocument();
 
   await loginAs(PLAYER_TOKEN);
-  await screen.findByText("Sala de teste");
-  // O socket nasce no efeito do painel; em máquinas lentas ele vem depois do texto.
+
+  expect(await screen.findByRole("heading", { name: "Mundo 1" })).toBeInTheDocument();
+  expect(await screen.findByText(/dia 2\/45/)).toBeInTheDocument();
   await waitFor(() => expect(FakeSocket.instances).not.toHaveLength(0));
-
   const socket = FakeSocket.latest();
-  expect(socket.url).toBe("ws://api.test/ws");
   act(() => socket.serverOpen());
-  expect(socket.sent[0]).toMatchObject({ type: "AUTHENTICATE", payload: { token: PLAYER_TOKEN } });
-  expect(socket.sent[1]).toMatchObject({ type: "JOIN_ROOM", payload: { roomId: "dev" } });
-
-  act(() =>
-    socket.serverSend({
-      type: "ROOM_STATE",
-      id: "s1",
-      roomId: "dev",
-      payload: { roomId: "dev", counter: 4, version: 4, updatedAt: "2026-11-15T12:00:00Z" },
-    }),
-  );
-  expect(screen.getByTestId("room-counter")).toHaveTextContent("4");
-
-  fireEvent.click(screen.getByRole("button", { name: "+1" }));
-  const command = socket.sent.at(-1);
-  expect(command).toMatchObject({ type: "COMMAND", payload: { type: "INCREMENT_COUNTER", payload: { amount: 1 } } });
-  expect(command).not.toHaveProperty("payload.playerId");
-
-  // O contador só muda quando o servidor publica o novo estado.
-  expect(screen.getByTestId("room-counter")).toHaveTextContent("4");
-  act(() =>
-    socket.serverSend({
-      type: "ROOM_STATE",
-      id: "s2",
-      roomId: "dev",
-      payload: { roomId: "dev", counter: 5, version: 5, updatedAt: "2026-11-15T12:00:01Z" },
-    }),
-  );
-  expect(screen.getByTestId("room-counter")).toHaveTextContent("5");
+  expect(socket.sent.map((m) => m.type)).toEqual(["AUTHENTICATE", "JOIN_WORLD"]);
+  expect(socket.sent[1]).toMatchObject({ payload: { worldId: "w1" } });
 });
 
 it("entra como jogador de teste validando o token no servidor", async () => {

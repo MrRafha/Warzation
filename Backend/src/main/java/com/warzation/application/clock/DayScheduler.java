@@ -1,0 +1,51 @@
+package com.warzation.application.clock;
+
+import com.warzation.application.rules.GameRules;
+import java.time.Duration;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.SchedulingConfigurer;
+import org.springframework.scheduling.config.ScheduledTaskRegistrar;
+
+/**
+ * Dispara o {@link DayClock} periodicamente: a cada minuto, ou a cada dia do
+ * mundo se ele for mais curto (GAME_SPEED alto). Desligado nos testes
+ * automatizados, que avançam o tempo e chamam o relógio diretamente.
+ */
+@Configuration
+@EnableScheduling
+@ConditionalOnProperty(name = "application.clock.scheduler-enabled", havingValue = "true", matchIfMissing = true)
+public class DayScheduler implements SchedulingConfigurer {
+
+    static final Duration MAX_TICK = Duration.ofMinutes(1);
+    private static final Logger log = LoggerFactory.getLogger(DayScheduler.class);
+
+    private final DayClock days;
+    private final GameRules rules;
+
+    public DayScheduler(DayClock days, GameRules rules) {
+        this.days = days;
+        this.rules = rules;
+    }
+
+    @Override
+    public void configureTasks(ScheduledTaskRegistrar registrar) {
+        Duration tick = tick(rules.dayDuration());
+        log.info("Relógio do mundo verificando viradas do dia a cada {}", tick);
+        registrar.addFixedDelayTask(this::run, tick);
+    }
+
+    static Duration tick(Duration day) {
+        return day.compareTo(MAX_TICK) < 0 ? day : MAX_TICK;
+    }
+
+    private void run() {
+        long applied = days.processDue();
+        if (applied > 0) {
+            log.debug("{} viradas do dia aplicadas", applied);
+        }
+    }
+}

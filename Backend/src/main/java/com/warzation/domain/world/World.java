@@ -6,6 +6,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -52,6 +53,18 @@ public class World {
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
+    /** Quando vence a próxima virada do dia; nulo em mundos anteriores ao relógio. */
+    @Column(name = "next_day_at")
+    private OffsetDateTime nextDayAt;
+
+    /** Viradas do dia já aplicadas. */
+    @Column(name = "days_processed", nullable = false)
+    private long daysProcessed;
+
+    /** Viradas descartadas por excederem a recuperação máxima após o servidor ficar desligado. */
+    @Column(name = "days_skipped", nullable = false)
+    private long daysSkipped;
+
     protected World() {
     }
 
@@ -73,6 +86,36 @@ public class World {
 
     public boolean acceptsPlayersAt(OffsetDateTime now) {
         return status == WorldStatus.OPEN && now.isBefore(registrationEndsAt);
+    }
+
+    /** Agenda a próxima virada do dia. */
+    public void scheduleNextDay(OffsetDateTime at) {
+        this.nextDayAt = at;
+    }
+
+    /** Descarta {@code count} viradas vencidas, avançando a agenda sem aplicá-las. */
+    public void skipDays(long count, Duration day) {
+        this.nextDayAt = nextDayAt.plus(day.multipliedBy(count));
+        this.daysProcessed += count;
+        this.daysSkipped += count;
+    }
+
+    /** Registra a virada aplicada e agenda a seguinte. */
+    public void dayApplied(Duration day) {
+        this.nextDayAt = nextDayAt.plus(day);
+        this.daysProcessed++;
+    }
+
+    public OffsetDateTime getNextDayAt() {
+        return nextDayAt;
+    }
+
+    public long getDaysProcessed() {
+        return daysProcessed;
+    }
+
+    public long getDaysSkipped() {
+        return daysSkipped;
     }
 
     public void touch(OffsetDateTime at) {

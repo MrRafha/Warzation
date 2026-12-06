@@ -3,10 +3,13 @@
 Este guia prepara o ambiente para o desenvolvimento do Warzation sem Docker.
 
 > **Atualizado em 06/12/2026.** A preparação do ambiente (Java, Node, PostgreSQL
-> ou Neon, modo leve, testes e CI) continua valendo. Os **roteiros de
-> verificação** no fim deste guia testam o protótipo de partidas que existe hoje
-> no código; eles serão trocados pelos roteiros de mundo ao fim da Etapa 0
-> (ver `02_DIRECAO_DE_DESENVOLVIMENTO.md`). Regras do jogo em `01`, telas em `05`.
+> ou Neon, modo leve, testes e CI) continua valendo. Os roteiros de
+> verificação no fim testam o modelo de mundos da Etapa 0 (ver
+> `02_DIRECAO_DE_DESENVOLVIMENTO.md`). Regras do jogo em `01`, telas em `05`.
+>
+> **Banco local de antes da Etapa 0:** a migration `V11` apaga partidas, a sala
+> de teste e os mundos criados antes dela (o cenário mudou para ter capitais).
+> As contas ficam. Se o banco aplicou a antiga `V9` (comida), recrie-o.
 
 ## Pré-requisitos
 
@@ -108,10 +111,11 @@ avisa qual variável falta. Ajuste os valores somente se as portas locais forem
 alteradas. O arquivo `.env` também é ignorado pelo Git.
 
 Para testar sem esperar horas, defina `GAME_SPEED` antes de subir o
-Backend (ex.: `$env:GAME_SPEED = "60"` no PowerShell): todos os prazos ficam
-60 vezes mais rápidos. Hoje isso vale para o ciclo econômico e as obras; a
-partir da Etapa 0 vale também para upgrades, eleições, guerras e para a
-temporada inteira (45 dias viram 18 horas). O padrão é 1.
+Backend (ex.: `$env:GAME_SPEED = "1440"` no PowerShell): todos os prazos ficam
+1440 vezes mais rápidos. Hoje isso vale para a temporada, o cadastro e a
+virada do dia (com 1440, o dia dura 1 minuto e a temporada, 45 minutos); nas
+próximas etapas vale também para upgrades, eleições e guerras. O padrão é 1 e
+o máximo, 86400.
 
 Se o Frontend rodar em outra origem (outra porta ou `127.0.0.1`), libere-a no
 Backend com a variável `CORS_ALLOWED_ORIGINS`, separando várias origens por
@@ -203,7 +207,8 @@ Todo push na `main` e todo pull request rodam `.github/workflows/ci.yml`:
 
 - **Backend (testes):** `mvn verify`, com o H2 do perfil `test`;
 - **Backend (smoke com PostgreSQL):** sobe a aplicação contra um PostgreSQL 16,
-  aplica um comando, reinicia e confere persistência e idempotência
+  abre um mundo com dois jogadores, reinicia e confere persistência,
+  idempotência e a virada do dia
   (`.github/scripts/postgres-smoke.sh`);
 - **Dados do mapa:** valida os cenários de `Backend/data/scenarios`
   (`tools/mapdata/validate_scenario.py`);
@@ -217,16 +222,6 @@ Rotas, formato de erro, comandos e mensagens do WebSocket estão em
 [03_ARQUITETURA_E_STACK.md](./03_ARQUITETURA_E_STACK.md).
 
 ## Roteiros de verificação
-
-### Roteiro alvo da Etapa 0 (ainda não implementado)
-
-1. Suba o Backend com `GAME_SPEED=60` e o Frontend.
-2. Abra duas abas, entre como Jogador 1 e Jogador 2.
-3. No lobby, entre no mundo de teste: Jogador 1 escolhe o Piauí, Jogador 2 a Bahia.
-4. As duas abas mostram o mapa colorido pelos 9 países e o painel da província ao clicar.
-5. Reinicie o Backend: as abas reconectam e mostram o mesmo estado.
-
-Os roteiros abaixo testam o protótipo atual.
 
 ### Jogadores de teste
 
@@ -247,66 +242,57 @@ as ordens são recusadas com `401`.
 No Frontend, digite o token no campo **Token do jogador de teste**. Cada aba
 guarda o próprio jogador, então duas abas podem ser os dois jogadores.
 
-### Dois clientes em tempo real
+### Mundo com dois jogadores (portão da Etapa 0)
 
-1. Inicie o PostgreSQL, o Backend e o Frontend.
-2. Abra `http://localhost:5173` em duas abas (ou dois navegadores).
-3. Entre como Jogador 1 em uma aba e como Jogador 2 na outra. Abra
-   "Ferramentas de desenvolvimento" e confirme "Tempo real conectado".
-4. Clique em **+1** em uma aba: o contador oficial muda nas duas.
-5. Clique em **Reenviar último comando**: a aba mostra "duplicado, não
-   reaplicado" e o contador não muda.
-6. Pare o Backend: as abas mostram "Reconectando...". Suba de novo: elas
-   voltam sozinhas com o mesmo contador.
+1. Com os tokens configurados, suba o Backend (com `GAME_SPEED=1440`, se quiser
+   ver o dia da temporada andar a cada minuto) e o Frontend.
+2. Abra `http://localhost:5173` em duas abas e entre como Jogador 1 numa e
+   Jogador 2 na outra.
+3. Na aba do Jogador 1, clique em **Abrir mundo novo**. Escolha o **Piauí** e
+   clique em **Entrar**: a tela do mundo abre com o dia da temporada, o cartão
+   do jogador e o mapa colorido pelos 9 países, com Teresina (a capital)
+   destacada.
+4. Na aba do Jogador 2, clique em **Atualizar**, escolha a **Bahia** e entre. A
+   aba do Jogador 1 passa a mostrar 2 jogadores sem recarregar.
+5. Clique numa província para ver o país dono no painel.
+6. Reinicie o Backend: as abas mostram "reconectando..." e voltam sozinhas com
+   o mesmo estado. Recarregar a página abre direto o mundo ativo.
+7. **Sair do mundo** volta ao lobby e libera a conta para outro mundo.
 
-O teste automatizado equivalente é `RoomWebSocketTests`.
-
-### Partida com dois jogadores
-
-1. Com os tokens configurados, abra o Frontend em duas abas.
-2. Entre como Jogador 1 em uma e como Jogador 2 na outra.
-3. Na aba do Jogador 1, crie uma partida em **Partidas abertas** e clique em
-   **Entrar** ao lado da Nação do Parnaíba.
-4. Na aba do Jogador 2, clique em **Atualizar** e entre com a Nação do São
-   Francisco. Tentar a Nação do Parnaíba mostra que ela já foi escolhida.
-5. Nas duas abas, clique em **Abrir partida**. Os dois veem "ao vivo".
-6. Na aba do Jogador 1, que criou a partida, clique em **Iniciar partida**. As
-   duas abas passam a mostrar o mapa colorido pelos donos, sem recarregar:
-   Piauí e Bahia com 2 infantarias por província e o restante neutro.
-7. Clique numa província para ver dono, unidades e estoque, e confira o
-   **Histórico**.
-8. Reinicie o Backend: as abas mostram "reconectando..." e voltam sozinhas
-   com o mesmo estado.
-
-A lista de partidas se atualiza sozinha a cada 10 s. Os testes automatizados
-equivalentes são `MatchControllerTests`, `MatchStartTests`,
-`MatchRealtimeTests` (dois clientes WebSocket), `MatchEventsTests` e
-`MatchPersistenceAfterRestartTests`.
+A lista de mundos se atualiza sozinha a cada 10 s. Os testes automatizados
+equivalentes são `WorldControllerTests`, `WorldRealtimeTests` e
+`WorldPersistenceAfterRestartTests`, e no Frontend `WorldLobby.test.tsx` e
+`WorldScreen.test.tsx`.
 
 ### Persistência após reinicialização
 
 Com o Backend rodando (PowerShell):
 
 ```powershell
-$id = [guid]::NewGuid().ToString()
-$cmd = @{ commandId = $id; type = "INCREMENT_COUNTER"; payload = @{ amount = 1 } } | ConvertTo-Json
 $auth = @{ Authorization = "Bearer $env:PLAYER_1_TOKEN" }
-Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/v1/rooms/dev/commands `
-  -ContentType "application/json" -Headers $auth -Body $cmd
-Invoke-RestMethod http://localhost:8080/api/v1/rooms/dev
+$abrir = @{ commandId = [guid]::NewGuid().ToString(); scenarioId = "nordeste-teste" } | ConvertTo-Json
+$mundo = (Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/v1/worlds `
+  -ContentType "application/json" -Headers $auth -Body $abrir).world.id
+$entrar = @{ commandId = [guid]::NewGuid().ToString(); countryId = "PI" } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/v1/worlds/$mundo/join" `
+  -ContentType "application/json" -Headers $auth -Body $entrar
+Invoke-RestMethod "http://localhost:8080/api/v1/worlds/$mundo"
 ```
 
-1. Anote `counter` e `version`.
+1. Anote `players` e `clock.daysProcessed`.
 2. Pare o Backend (`Ctrl+C`) e inicie de novo com `mvn spring-boot:run`.
-3. Rode `Invoke-RestMethod http://localhost:8080/api/v1/rooms/dev`: os valores
-   são os mesmos.
-4. Reenvie o mesmo `$cmd` (com `-Headers $auth`): a resposta vem com `status: DUPLICATE` e o
-   contador não muda.
-5. Consulte `http://localhost:8080/api/v1/rooms/dev/commands/$id` para ver o
-   resultado gravado.
+3. Rode de novo `Invoke-RestMethod "http://localhost:8080/api/v1/worlds/$mundo"`:
+   os jogadores são os mesmos, e com `GAME_SPEED` alto `daysProcessed` continua
+   subindo (até 3 viradas perdidas são recuperadas na volta).
+4. Reenvie o mesmo `$entrar` (com `-Headers $auth`): a resposta vem com
+   `status: DUPLICATE` e o mundo não ganha jogador nem evento.
+5. Consulte `http://localhost:8080/api/v1/worlds/$mundo/events` para ver o
+   histórico gravado.
 
-O teste automatizado equivalente é `PersistenceAfterRestartTests`, que sobe a
-aplicação três vezes sobre o mesmo banco H2 em arquivo.
+Os testes automatizados equivalentes são `WorldPersistenceAfterRestartTests` e
+`DayClockRestartTests`, que sobem a aplicação mais de uma vez sobre o mesmo
+banco H2 em arquivo. O CI faz o mesmo contra um PostgreSQL real
+(`.github/scripts/postgres-smoke.sh`).
 
 ## Problemas comuns
 

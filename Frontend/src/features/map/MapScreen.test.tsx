@@ -35,18 +35,16 @@ describe("MapScreen", () => {
     expect(panel().getByText("Pernambuco")).toBeInTheDocument();
     expect(panel().getByText("Caatinga")).toBeInTheDocument();
     expect(panel().getByText("Pedra (alta)")).toBeInTheDocument();
-    expect(panel().getByText("Neutra (sem partida ativa)")).toBeInTheDocument();
-    expect(panel().getByText("0 de 3 ocupados")).toBeInTheDocument();
+    expect(panel().getByText("— (entre num mundo)")).toBeInTheDocument();
     expect(mapProvince(/^Petrolina/)).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("dá 4 espaços às capitais do cenário", async () => {
+  it("marca as capitais dos estados", async () => {
     await renderMap();
 
     fireEvent.click(mapProvince(/^Teresina/));
 
-    expect(panel().getByText("0 de 4 ocupados")).toBeInTheDocument();
-    expect(panel().getByText(/capital no cenário/)).toBeInTheDocument();
+    expect(panel().getByText(/capital do estado/)).toBeInTheDocument();
   });
 
   it("destaca os vizinhos no mapa e permite navegar por eles", async () => {

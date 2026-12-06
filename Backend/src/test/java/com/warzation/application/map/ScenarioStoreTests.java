@@ -29,14 +29,6 @@ class ScenarioStoreTests {
     void startupPersistsTheNordesteScenario() {
         assertThat(count("scenario_provinces")).isEqualTo(24);
         assertThat(count("scenario_connections")).isEqualTo(53);
-        assertThat(count("scenario_nations")).isEqualTo(2);
-        assertThat(count("scenario_nation_provinces")).isEqualTo(6);
-        assertThat(jdbc.queryForObject(
-                "SELECT building_slots FROM scenario_provinces WHERE scenario_id = 'nordeste-teste' AND id = ?",
-                Integer.class, "ba-salvador")).isEqualTo(4);
-        assertThat(jdbc.queryForObject(
-                "SELECT COUNT(*) FROM scenario_provinces WHERE scenario_id = 'nordeste-teste' AND building_slots = 3",
-                Integer.class)).isEqualTo(22);
     }
 
     @Test
@@ -49,7 +41,7 @@ class ScenarioStoreTests {
         assertThat(counts()).isEqualTo(before);
 
         LoadedScenario changed = new LoadedScenario(scenario.file(), scenario.geometry(), scenario.graph(),
-                scenario.buildingSlots(), scenario.capitals(), "outro-hash");
+                scenario.capitals(), "outro-hash");
         assertThat(store.sync(changed)).isEqualTo(ScenarioStore.SyncResult.REPLACED);
         assertThat(counts()).isEqualTo(before);
 
@@ -61,9 +53,7 @@ class ScenarioStoreTests {
                 "scenarios", count("scenarios"),
                 "provinces", count("scenario_provinces"),
                 "deposits", count("scenario_province_deposits"),
-                "connections", count("scenario_connections"),
-                "nations", count("scenario_nations"),
-                "nationProvinces", count("scenario_nation_provinces"));
+                "connections", count("scenario_connections"));
     }
 
     private int count(String table) {

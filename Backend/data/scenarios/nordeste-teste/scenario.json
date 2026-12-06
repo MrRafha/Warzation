@@ -1,19 +1,19 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "id": "nordeste-teste",
   "name": "Nordeste (mapa de teste do protótipo)",
   "provisional": true,
   "geometryFile": "provinces.geojson",
   "states": [
-    {"id": "MA", "name": "Maranhão"},
-    {"id": "PI", "name": "Piauí"},
-    {"id": "CE", "name": "Ceará"},
-    {"id": "RN", "name": "Rio Grande do Norte"},
-    {"id": "PB", "name": "Paraíba"},
-    {"id": "PE", "name": "Pernambuco"},
-    {"id": "AL", "name": "Alagoas"},
-    {"id": "SE", "name": "Sergipe"},
-    {"id": "BA", "name": "Bahia"}
+    {"id": "MA", "name": "Maranhão", "capital": "ma-sao-luis"},
+    {"id": "PI", "name": "Piauí", "capital": "pi-teresina"},
+    {"id": "CE", "name": "Ceará", "capital": "ce-fortaleza"},
+    {"id": "RN", "name": "Rio Grande do Norte", "capital": "rn-natal"},
+    {"id": "PB", "name": "Paraíba", "capital": "pb-joao-pessoa"},
+    {"id": "PE", "name": "Pernambuco", "capital": "pe-recife"},
+    {"id": "AL", "name": "Alagoas", "capital": "al-maceio"},
+    {"id": "SE", "name": "Sergipe", "capital": "se-aracaju"},
+    {"id": "BA", "name": "Bahia", "capital": "ba-salvador"}
   ],
   "terrains": [
     {"id": "PLANICIE_FERTIL", "name": "Planície fértil", "description": "Favorece Fazendas e a produção de comida."},
@@ -102,9 +102,5 @@
     ["ba-salvador", "ba-vitoria-da-conquista"],
     ["ba-salvador", "ba-barreiras"],
     ["ba-vitoria-da-conquista", "ba-barreiras"]
-  ],
-  "nations": [
-    {"id": "parnaiba", "name": "Nação do Parnaíba", "capital": "pi-teresina", "startingProvinces": ["pi-teresina", "pi-parnaiba", "pi-floriano"]},
-    {"id": "sao-francisco", "name": "Nação do São Francisco", "capital": "ba-salvador", "startingProvinces": ["ba-salvador", "ba-vitoria-da-conquista", "ba-barreiras"]}
   ]
 }

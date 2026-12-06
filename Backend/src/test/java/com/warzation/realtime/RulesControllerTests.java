@@ -1,8 +1,6 @@
 package com.warzation.realtime;
 
-import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -23,20 +21,18 @@ class RulesControllerTests {
     private MockMvc mockMvc;
 
     @Test
-    void exposesTheApprovedRulesWithTimesInSeconds() throws Exception {
+    void exposesTheV0RulesWithTheDayInSeconds() throws Exception {
         mockMvc.perform(get("/api/v1/rules"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.provisional", equalTo(true)))
                 .andExpect(jsonPath("$.speed", equalTo(1)))
-                .andExpect(jsonPath("$.economy.cycleSeconds", equalTo(3600)))
-                .andExpect(jsonPath("$.economy.foodDemandPerProvince", equalTo(2)))
-                .andExpect(jsonPath("$.economy.baseFoodCapacity", equalTo(200)))
-                .andExpect(jsonPath("$.economy.cancelRefundPercent", equalTo(50)))
-                .andExpect(jsonPath("$.buildings", hasSize(6)))
-                .andExpect(jsonPath("$.buildings[?(@.id == 'FAZENDA')].buildSeconds", contains(7200)))
-                .andExpect(jsonPath("$.buildings[?(@.id == 'FAZENDA')].cost.PEDRA", contains(20)))
-                .andExpect(jsonPath("$.buildings[?(@.id == 'CELEIRO')].foodCapacityBonus", contains(300)))
-                .andExpect(jsonPath("$.buildings[?(@.id == 'MINA')].extraction.resources[0]", contains("PEDRA")))
-                .andExpect(jsonPath("$.buildings[?(@.id == 'BIBLIOTECA')].buildSeconds", contains(21600)));
+                .andExpect(jsonPath("$.daySeconds", equalTo(86400)))
+                .andExpect(jsonPath("$.world.seasonDays", equalTo(45)))
+                .andExpect(jsonPath("$.world.registrationDays", equalTo(15)))
+                .andExpect(jsonPath("$.world.maxPlayers", equalTo(300)))
+                .andExpect(jsonPath("$.world.startingMoney", equalTo(5000)))
+                .andExpect(jsonPath("$.clock.maxCatchUpDays", equalTo(3)))
+                .andExpect(jsonPath("$.buildings").doesNotExist())
+                .andExpect(jsonPath("$.economy").doesNotExist());
     }
 }

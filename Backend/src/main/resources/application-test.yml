@@ -12,8 +12,8 @@ spring:
 
 application:
   version: test
-  economy:
-    # Os testes avançam o tempo com um relógio controlado e chamam o EconomyClock.
+  clock:
+    # Os testes avançam o tempo com um relógio controlado e chamam o DayClock.
     scheduler-enabled: false
   players:
     # Tokens fixos só para os testes automatizados.

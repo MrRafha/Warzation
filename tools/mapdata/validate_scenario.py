@@ -126,23 +126,16 @@ def main(directory: Path) -> int:
     if not connected(id_set, edges):
         fail("o grafo de províncias não é conexo")
 
-    claimed: dict[str, str] = {}
-    for nation in scenario["nations"]:
-        where = f"nação {nation['id']}"
-        start = nation["startingProvinces"]
-        if len(start) != 3 or len(set(start)) != 3:
-            fail(f"{where}: precisa de exatamente três províncias iniciais distintas")
-        if nation["capital"] not in start:
-            fail(f"{where}: a capital precisa estar entre as províncias iniciais")
-        for province in start:
-            if province not in id_set:
-                fail(f"{where}: província inexistente {province}")
-            elif province in claimed:
-                fail(f"{where}: {province} já pertence a {claimed[province]}")
-            claimed[province] = nation["id"]
-        inner = {e for e in edges if e <= set(start)}
-        if set(start) <= id_set and not connected(set(start), inner):
-            fail(f"{where}: as províncias iniciais precisam ser contíguas")
+    state_of = {p["id"]: p.get("state") for p in provinces}
+    for state in scenario.get("states", []):
+        where = f"estado {state['id']}"
+        capital = state.get("capital")
+        if not capital:
+            fail(f"{where}: capital ausente")
+        elif capital not in id_set:
+            fail(f"{where}: capital é província inexistente {capital}")
+        elif state_of[capital] != state["id"]:
+            fail(f"{where}: a capital {capital} é de outro estado")
 
     geometry = json.loads((directory / scenario["geometryFile"]).read_text(encoding="utf-8"))
     shapes = {}
@@ -179,7 +172,7 @@ def main(directory: Path) -> int:
             print(f"  - {message}")
         return 1
     print(f"{directory}: ok ({len(id_set)} províncias em {len(states)} estados, {len(edges)} conexões, "
-          f"{len(scenario['nations'])} nações)")
+          f"{len(states)} capitais)")
     return 0
 
 

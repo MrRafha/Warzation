@@ -4,7 +4,6 @@ import com.warzation.application.CommandConflictException;
 import com.warzation.application.InvalidCommandException;
 import com.warzation.application.ResourceNotFoundException;
 import com.warzation.application.map.NoRouteException;
-import com.warzation.application.match.MatchRuleException;
 import com.warzation.application.world.WorldRuleException;
 import com.warzation.application.player.UnauthenticatedException;
 import org.springframework.http.HttpHeaders;
@@ -24,6 +23,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -73,6 +73,14 @@ public class GlobalExceptionHandler {
         return response(HttpStatus.NOT_FOUND, "NOT_FOUND", exception.getMessage(), request, Map.of());
     }
 
+    /** Rota inexistente (ex.: as rotas de partida e de sala removidas na Etapa 0). */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleUnknownRoute(
+            NoResourceFoundException exception,
+            HttpServletRequest request) {
+        return response(HttpStatus.NOT_FOUND, "NOT_FOUND", "Rota não encontrada", request, Map.of());
+    }
+
     @ExceptionHandler(UnauthenticatedException.class)
     public ResponseEntity<ApiErrorResponse> handleUnauthenticated(
             UnauthenticatedException exception,
@@ -82,12 +90,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
                 .body(body);
-    }
-
-    @ExceptionHandler(MatchRuleException.class)
-    public ResponseEntity<ApiErrorResponse> handleMatchRule(MatchRuleException exception, HttpServletRequest request) {
-        HttpStatus status = exception.getReason().isForbidden() ? HttpStatus.FORBIDDEN : HttpStatus.CONFLICT;
-        return response(status, exception.getReason().name(), exception.getMessage(), request, Map.of());
     }
 
     @ExceptionHandler(WorldRuleException.class)

@@ -4,11 +4,7 @@ import type { GeometryCollection, Scenario, ScenarioData, ScenarioResponse } fro
 export const DEFAULT_SCENARIO_ID = "nordeste-teste";
 
 /** Indexa o cenário e confere se dados e geometrias batem. */
-export function buildScenario(
-  data: ScenarioData,
-  geometry: GeometryCollection,
-  buildingSlots: Record<string, number>,
-): Scenario {
+export function buildScenario(data: ScenarioData, geometry: GeometryCollection): Scenario {
   const provinces = new Map(data.provinces.map((province) => [province.id, province]));
   const geometries = new Map(geometry.features.map((feature) => [feature.properties.id, feature.geometry]));
 
@@ -33,8 +29,7 @@ export function buildScenario(
     neighbours,
     stateNames: new Map(data.states.map((state) => [state.id, state.name])),
     terrainNames: new Map(data.terrains.map((terrain) => [terrain.id, terrain.name])),
-    capitals: new Set(data.nations.map((nation) => nation.capital)),
-    buildingSlots: new Map(Object.entries(buildingSlots)),
+    capitals: new Set(data.states.map((state) => state.capital)),
   };
 }
 
@@ -43,5 +38,5 @@ export async function loadScenarioFromApi(api: ApiClient, scenarioId = DEFAULT_S
   const response = await api.get<ScenarioResponse>(`/api/v1/scenarios/${encodeURIComponent(scenarioId)}`, {
     timeoutMs: 15_000,
   });
-  return buildScenario(response.scenario, response.geometry, response.buildingSlots);
+  return buildScenario(response.scenario, response.geometry);
 }

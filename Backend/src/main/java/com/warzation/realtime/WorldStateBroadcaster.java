@@ -21,11 +21,11 @@ public class WorldStateBroadcaster {
         return "world:" + worldId;
     }
 
-    private final RoomSessionRegistry registry;
+    private final SessionRegistry registry;
     private final RealtimeSender sender;
     private final WorldService worldService;
 
-    public WorldStateBroadcaster(RoomSessionRegistry registry, RealtimeSender sender, WorldService worldService) {
+    public WorldStateBroadcaster(SessionRegistry registry, RealtimeSender sender, WorldService worldService) {
         this.registry = registry;
         this.sender = sender;
         this.worldService = worldService;

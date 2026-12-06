@@ -119,7 +119,7 @@ public class WorldService {
 
         OffsetDateTime now = OffsetDateTime.now(clock);
         GameRulesFile.World season = rules.world();
-        World world = worlds.save(new World(
+        World created = new World(
                 scenario.id(),
                 finalName,
                 season.maxPlayers(),
@@ -127,7 +127,9 @@ public class WorldService {
                 now,
                 now.plus(rules.seasonDuration(season.registrationDays())),
                 now.plus(rules.seasonDuration(season.seasonDays())),
-                player.id()));
+                player.id());
+        created.scheduleNextDay(now.plus(rules.dayDuration()));
+        World world = worlds.save(created);
         countries.saveAll(scenario.file().states().stream()
                 .map(state -> new WorldCountry(world.getId(), state.id(), state.name()))
                 .toList());
@@ -191,7 +193,7 @@ public class WorldService {
             back.rejoin();
         } else {
             GameRulesFile.World season = rules.world();
-            players.save(new WorldPlayer(worldId, player.id(), countryId, firstProvinceOf(world, countryId),
+            players.save(new WorldPlayer(worldId, player.id(), countryId, startingProvinceOf(world, countryId),
                     season.startingMoney(), season.maxHp(), now));
         }
         account.enterWorld(worldId);
@@ -357,17 +359,9 @@ public class WorldService {
                 .orElseThrow(() -> new ResourceNotFoundException("Mundo não encontrado: " + worldId));
     }
 
-    /** Primeira província do país, na ordem do cenário. */
-    private String firstProvinceOf(World world, String countryId) {
-        List<String> owned = provinces.findByWorldId(world.getId()).stream()
-                .filter(p -> p.getCountryId().equals(countryId))
-                .map(WorldProvince::getId)
-                .toList();
-        return scenarios.get(world.getScenarioId()).file().provinces().stream()
-                .map(ScenarioFile.Province::id)
-                .filter(owned::contains)
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("País sem províncias: " + countryId));
+    /** Onde o jogador começa: a capital do estado que deu origem ao país (Docs/01, seção 3). */
+    private String startingProvinceOf(World world, String countryId) {
+        return scenarios.get(world.getScenarioId()).capitalOf(countryId);
     }
 
     private WorldMapView mapOf(World world) {
@@ -411,7 +405,8 @@ public class WorldService {
                 world.getRegistrationEndsAt(),
                 world.getEndsAt(),
                 world.getCreatedBy(),
-                countryViews);
+                countryViews,
+                new WorldView.Clock(world.getDaysProcessed(), world.getDaysSkipped(), world.getNextDayAt()));
     }
 
     /** Países na ordem dos estados do cenário, para respostas estáveis. */

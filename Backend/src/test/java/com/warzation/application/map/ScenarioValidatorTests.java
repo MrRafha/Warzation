@@ -49,8 +49,6 @@ class ScenarioValidatorTests {
         assertThat(problems(s -> {
             TestScenarios.provinces(s).remove(7);
             TestScenarios.connections(s).remove(6);
-            TestScenarios.nations(s).get(1).put("startingProvinces", new ArrayList<>(List.of("p5", "p6", "p7")));
-            TestScenarios.nations(s).get(1).put("capital", "p7");
         }, 7))
                 .anyMatch(p -> p.contains("8 a 30 províncias; há 7"))
                 .anyMatch(p -> p.contains("estado DD: precisa de 2 a 3 províncias; há 1"));
@@ -67,24 +65,17 @@ class ScenarioValidatorTests {
     }
 
     @Test
-    void enforcesNationRules() {
+    void everyStateNeedsACapitalInsideIt() {
         List<String> problems = problems(s -> {
-            Map<String, Object> west = TestScenarios.nations(s).get(0);
-            west.put("startingProvinces", new ArrayList<>(List.of("p1", "p2", "p6")));
-            west.put("capital", "p5");
+            TestScenarios.states(s).get(0).remove("capital");
+            TestScenarios.states(s).get(1).put("capital", "p5");
+            TestScenarios.states(s).get(2).put("capital", "p99");
         }, 8);
 
         assertThat(problems)
-                .anyMatch(p -> p.contains("capital precisa estar entre as províncias iniciais"))
-                .anyMatch(p -> p.contains("p6 já pertence a oeste"))
-                .anyMatch(p -> p.contains("nação oeste: as províncias iniciais precisam ser contíguas"));
-    }
-
-    @Test
-    void requiresExactlyThreeStartingProvinces() {
-        assertThat(problems(s -> TestScenarios.nations(s).get(0)
-                .put("startingProvinces", new ArrayList<>(List.of("p1", "p2"))), 8))
-                .anyMatch(p -> p.contains("exatamente 3 províncias iniciais"));
+                .anyMatch(p -> p.contains("estado AA: capital ausente"))
+                .anyMatch(p -> p.contains("estado BB: a capital p5 é de outro estado"))
+                .anyMatch(p -> p.contains("estado CC: capital é província inexistente p99"));
     }
 
     @Test

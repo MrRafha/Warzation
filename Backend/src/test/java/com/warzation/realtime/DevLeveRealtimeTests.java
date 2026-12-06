@@ -16,7 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 
-/** Com inicialização preguiçosa, os ouvintes de eventos ainda difundem o estado da partida. */
+/** Com inicialização preguiçosa, os ouvintes de eventos ainda difundem o estado do mundo. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.datasource.url=jdbc:h2:mem:dev-leve-realtime;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
 @ActiveProfiles({"test", "dev-leve"})
@@ -31,20 +31,20 @@ class DevLeveRealtimeTests {
     private final HttpClient http = HttpClient.newHttpClient();
 
     @Test
-    void matchStateIsBroadcastUnderTheLightProfile() throws Exception {
-        String matchId = post("token-de-teste-jogador-1", "/api/v1/matches",
-                Map.of("commandId", uuid(), "scenarioId", "nordeste-teste")).path("match").path("id").asText();
-        post("token-de-teste-jogador-1", "/api/v1/matches/" + matchId + "/participants",
-                Map.of("commandId", uuid(), "nationId", "parnaiba"));
+    void worldStateIsBroadcastUnderTheLightProfile() throws Exception {
+        String worldId = post("token-de-teste-jogador-1", "/api/v1/worlds",
+                Map.of("commandId", uuid(), "scenarioId", "nordeste-teste")).path("world").path("id").asText();
+        post("token-de-teste-jogador-1", "/api/v1/worlds/" + worldId + "/join",
+                Map.of("commandId", uuid(), "countryId", "PI"));
 
         try (WsTestClient one = WsTestClient.connect(objectMapper, port, "token-de-teste-jogador-1")) {
-            one.send("JOIN_MATCH", "j", Map.of("matchId", matchId));
-            assertThat(one.next("MATCH_STATE").path("payload").path("match").path("participants")).hasSize(1);
+            one.send("JOIN_WORLD", "j", Map.of("worldId", worldId));
+            assertThat(one.next("WORLD_STATE").path("payload").path("world").path("players").asInt()).isEqualTo(1);
 
-            post("token-de-teste-jogador-2", "/api/v1/matches/" + matchId + "/participants",
-                    Map.of("commandId", uuid(), "nationId", "sao-francisco"));
+            post("token-de-teste-jogador-2", "/api/v1/worlds/" + worldId + "/join",
+                    Map.of("commandId", uuid(), "countryId", "BA"));
 
-            assertThat(one.next("MATCH_STATE").path("payload").path("match").path("participants")).hasSize(2);
+            assertThat(one.next("WORLD_STATE").path("payload").path("world").path("players").asInt()).isEqualTo(2);
         }
     }
 
