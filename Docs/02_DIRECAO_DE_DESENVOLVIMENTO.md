@@ -68,7 +68,7 @@ Objetivo: trocar o modelo de partidas pelo de mundo persistente, reaproveitando 
 - `Player` (a partir de `MatchParticipant`): um por conta por mundo, com cidadania e localização.
 - `Country` criado a partir dos estados do cenário; `Province` com país dono.
 - Lobby de mundos: listar, entrar escolhendo país, sair.
-- Remover sala de desenvolvimento, eras, comida e fome; `game-rules.json` com as regras v0.
+- Remover sala de desenvolvimento, eras e construções antigas; `game-rules.json` com as regras v0.
 - Mapa SVG colorido pelo país dono, com painel da província.
 - **Portão:** criar um mundo, entrar com duas contas em países diferentes, ver o mapa colorido e abrir uma província; reiniciar o Backend e ver o mesmo estado.
 

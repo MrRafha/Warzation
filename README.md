@@ -33,6 +33,7 @@ todo mundo começa igual, e ninguém cai num mapa já dominado.
 | [`03_ARQUITETURA_E_STACK.md`](Docs/03_ARQUITETURA_E_STACK.md) | Arquitetura alvo, modelo de dados, contratos e o protótipo atual |
 | [`04_GUIA_DESENVOLVIMENTO_LOCAL.md`](Docs/04_GUIA_DESENVOLVIMENTO_LOCAL.md) | Como rodar e testar localmente |
 | [`05_INTERFACE_E_TELAS.md`](Docs/05_INTERFACE_E_TELAS.md) | Navegação e inventário de telas |
+| [Análise do Diplomacia](<Docs/Warzation — Análise do Diplomacia e plano de implementação.md>) | Levantamento do jogo de referência que originou o pivô |
 
 > **Pivô (06/12/2026):** o projeto deixou de ser um jogo de partidas com eras
 > e movimento de tropas e passou a ser focado em sistemas, no estilo do

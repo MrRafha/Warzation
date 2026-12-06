@@ -187,7 +187,7 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 ## 9. Implementação atual (protótipo de partidas)
 
-> O que segue descreve o código que existe hoje: salas de teste, partidas com 2 a 6 nações e economia de comida em ciclos. Continua válido até a Etapa 0 terminar. Ao migrar, atualize esta seção.
+> O que segue descreve o código que existe hoje: salas de teste, partidas com 2 a 6 nações e relógio econômico em ciclos, ainda sem etapas (a produção e a falta de comida do PR #39 foram revertidas). Continua válido até a Etapa 0 terminar. Ao migrar, atualize esta seção.
 
 ### 9.1 Migração para o modelo novo
 
@@ -204,11 +204,10 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 | `Match` | Transformar | `World` |
 | `MatchParticipant` | Transformar | `Player` |
 | `MatchProvince` | Transformar | `Province` com `country` |
-| `MatchBuilding` | Transformar | `Building` com os 4 prédios |
 | `MatchProvinceStock` | Transformar | `province_quota` |
 | `Room`, `RoomCommand`, `devRoom` | Descartar | Lobby de mundos |
 | `MatchUnit` (pilhas no mapa) | Descartar | `unit_stack` no quartel do jogador |
-| Eras, Curral, Acampamento, comida, fome (`V9`) | Descartar | — |
+| Nações de teste, eras e construções antigas do `game-rules.json` | Descartar | — |
 
 Migrations novas não editam as antigas: criam as tabelas novas e removem as descartadas.
 
