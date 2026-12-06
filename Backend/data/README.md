@@ -123,6 +123,8 @@ cenário menos as divisas com estados de fora do Nordeste.
 
 ### Nações de teste
 
+> Desenho antigo. Na Etapa 0, as 2 nações dão lugar aos 9 estados como países.
+
 | Nação | Capital | Províncias iniciais | Perfil |
 |---|---|---|---|
 | Nação do Parnaíba | Teresina | Teresina, Parnaíba, Floriano (todo o Piauí) | Pedra e metal médios; comida em Parnaíba |
@@ -181,6 +183,10 @@ com costa e conexões calculadas, que devem ser copiadas para o
 
 ## Regras de economia e construções
 
+> Desenho antigo (eras, comida e construções como Fazenda e Celeiro). Na
+> Etapa 0, o conteúdo dá lugar às regras v0 de `Docs/01_CONTEXTO_DO_PROJETO.md`;
+> a leitura e a validação do arquivo continuam.
+
 `rules/game-rules.json` guarda os números da economia e das construções. Os
 valores são **provisórios para teste** (aprovados na issue #30) e mudam sem
 alterar código. O Backend lê e valida o arquivo no startup: qualquer problema
@@ -206,21 +212,4 @@ Construções sem `production`, `extraction` nem `foodCapacityBonus`
 
 Para testar a economia sem esperar horas, suba o Backend com `GAME_SPEED`
 (ex.: `GAME_SPEED=60`): o ciclo e as obras ficam 60 vezes mais rápidos.
-
-### Como um ciclo é aplicado
-
-Em cada província com dono, a cada ciclo:
-
-1. soma a produção das construções **concluídas até o horário do ciclo**
-   (`production` × multiplicador do terreno; `extraction` × multiplicador da
-   abundância do primeiro depósito compatível);
-2. desconta `foodDemandPerProvince` de comida;
-3. limita a comida a `baseFoodCapacity` + `foodCapacityBonus` dos Celeiros, e o
-   excedente é perdido. Pedra e metal não têm limite.
-
-Valores fracionários são arredondados para o inteiro mais próximo (Fazenda na
-floresta: 10 × 0,75 = 7,5, vira 8). Se a comida não basta, o estoque fica em
-zero e a falta é registrada na província (`foodShortageLastCycle` e
-`foodShortageTotal`); o efeito da fome chega com logística e cercos.
-Províncias neutras não produzem nem consomem.
 

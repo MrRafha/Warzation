@@ -2,70 +2,49 @@
 
 [![CI](https://github.com/MrRafha/Warzation/actions/workflows/ci.yml/badge.svg)](https://github.com/MrRafha/Warzation/actions/workflows/ci.yml)
 
-Jogo de estratégia multiplayer para navegador, persistente e em tempo real. O
-projeto combina desenvolvimento civilizacional, economia, guerra, logística e
-diplomacia em um mundo compartilhado.
+Jogo multiplayer de navegador, persistente, de política, economia e guerra.
+Cada jogador é uma pessoa dentro de um país: trabalha, sobe habilidades, funda
+partidos, disputa eleições, vota leis, escreve na imprensa e luta em guerras.
 
 > **Princípio central:** não basta conquistar o mundo; é preciso conseguir
 > governá-lo.
 
 ## Visão do produto
 
-Cada jogador escolhe uma nação das Américas, desenvolve suas províncias,
-pesquisa tecnologias, produz recursos, recruta exércitos e disputa território.
-As ações são processadas por um servidor autoritativo e continuam evoluindo
-quando os jogadores estão desconectados.
+O jogo roda em **mundos separados com início e fim**. Cada mundo é uma
+temporada de 45 dias no mapa do Nordeste, em que os 9 estados são os países e
+há 24 províncias. Quem chega num mundo novo encontra o mapa aberto, e ninguém
+leva vantagem mecânica de uma temporada para a outra.
 
 O ciclo principal é:
 
-1. escolher uma nação;
-2. desenvolver províncias e especializar sua economia;
-3. produzir, armazenar e distribuir recursos;
-4. pesquisar tecnologias e avançar pelas eras;
-5. recrutar e movimentar exércitos;
-6. manter linhas de abastecimento, atacar, cercar e conquistar;
-7. negociar, formar alianças e buscar uma condição de vitória.
+1. entrar num mundo e escolher um país;
+2. trabalhar em fábricas e subir habilidades;
+3. entrar num partido e disputar eleições;
+4. governar: impostos, orçamento, prédios, fronteiras e leis;
+5. declarar e lutar guerras de 24 horas de dano acumulado;
+6. terminar a temporada no hall da fama e recomeçar num mundo novo.
 
-## Escopo
+A interface é de **painéis, listas e formulários**, com um mapa SVG simples
+colorido pelo país dono. Não há eras históricas nem unidades andando no mapa.
 
-### Protótipo técnico
-
-O primeiro marco valida a fundação do jogo com:
-
-- mapa de teste do Nordeste com 24 províncias (cada estado dividido em 2–3 regiões);
-- dois jogadores de teste;
-- recorte funcional das Eras Antiga e Medieval;
-- economia de comida, pedra e metal;
-- construções, pesquisa, movimento, combate e abastecimento simplificados;
-- persistência offline e sincronização entre clientes.
-
-### MVP jogável
-
-O MVP terá:
-
-- cenário das Américas com aproximadamente 50–60 províncias;
-- 3–6 jogadores e nações predefinidas;
-- quatro eras: Antiga, Medieval, Industrial e Moderna;
-- mapa, economia, construções, tecnologia, exércitos, combate e logística;
-- estradas, pilhagem, cercos, diplomacia e mercado global;
-- vitória por dominação territorial ou por coalizão diplomática;
-- partidas planejadas para durar de 7 a 14 dias.
-
-Transporte físico de comércio, guerra naval complexa, IA de civilizações
-completas, população individual e aplicativo móvel ficam fora do MVP.
+As regras estão em [01_CONTEXTO_DO_PROJETO.md](Docs/01_CONTEXTO_DO_PROJETO.md)
+e o roadmap em [02_DIRECAO_DE_DESENVOLVIMENTO.md](Docs/02_DIRECAO_DE_DESENVOLVIMENTO.md).
 
 ## Princípios técnicos
 
 - **Servidor autoritativo:** o cliente envia ordens; o servidor valida e
   decide o estado oficial.
-- **Mundo persistente:** construções, pesquisas, produção, movimentos e
-  diplomacia continuam avançando sem jogadores conectados.
-- **Dados configuráveis:** mapa, custos, tempos, atributos, tecnologias e
-  regras devem ficar separados da lógica de execução.
-- **Sistemas desacoplados:** mapa, economia, construções, pesquisa, militar,
-  logística, diplomacia e ciclo da partida possuem responsabilidades claras.
+- **Mundo persistente:** upgrades, guerras, eleições e a virada do dia
+  continuam avançando sem jogadores conectados.
+- **Tudo por mundo:** todo dado de jogo leva `world_id`; conta e perfil são
+  globais.
+- **Dados configuráveis:** mapa, custos, tempos, limites e fórmulas ficam
+  separados da lógica de execução.
+- **Sistemas desacoplados:** economia, habilidades, política, guerra,
+  imprensa, mercado e temporada possuem responsabilidades claras.
 - **Tempo e eventos idempotentes:** reinícios e reprocessamentos não podem
-  duplicar custos, produção, movimento, combate ou recompensas.
+  duplicar custos, produção, votos, dano ou recompensas.
 - **Fidelidade cartográfica:** fronteiras reais ou reconhecíveis têm prioridade;
   o balanceamento deve ser feito por recursos e condições iniciais.
 
@@ -99,7 +78,7 @@ tools/
 
 Docs/
   01_CONTEXTO_DO_PROJETO.md         Regras do jogo e pendências
-  02_DIRECAO_DE_DESENVOLVIMENTO.md  Escopo, fases, aceitação e testes
+  02_DIRECAO_DE_DESENVOLVIMENTO.md  Roadmap, portões, testes e riscos
   03_ARQUITETURA_E_STACK.md         Stack, módulos e modelo de dados
   04_GUIA_DESENVOLVIMENTO_LOCAL.md  Instalação, execução e API inicial
 ```
@@ -122,16 +101,25 @@ sobrevivem a reinicializações.
 
 A Sprint 2 entregou o mapa de teste do Nordeste (24 províncias) servido pela
 API, jogadores de teste identificados, partidas com escolha de nação, posição
-inicial, sincronização da partida em tempo real e histórico de eventos.
+inicial, sincronização da partida em tempo real e histórico de eventos. Depois
+vieram as regras configuráveis em `game-rules.json` e o relógio econômico
+persistente.
+
+Em 06/12/2026 o projeto mudou de direção: o jogo de partidas entre nações, com
+eras e comida, deu lugar a mundos com temporada no estilo Diplomacia. A
+produção e o consumo de comida (PR #39) foram revertidos. O que já existe de
+partidas será migrado para o modelo de mundos na Etapa 0.
 
 ## Documentação
 
 - [Contexto do projeto](Docs/01_CONTEXTO_DO_PROJETO.md) — fonte única das regras do jogo
-- [Direção de desenvolvimento](Docs/02_DIRECAO_DE_DESENVOLVIMENTO.md) — escopo, fases e critérios de aceitação
+- [Direção de desenvolvimento](Docs/02_DIRECAO_DE_DESENVOLVIMENTO.md) — roadmap, portões e testes
 - [Arquitetura e stack](Docs/03_ARQUITETURA_E_STACK.md)
 - [Guia de desenvolvimento local](Docs/04_GUIA_DESENVOLVIMENTO_LOCAL.md)
+- [Análise do Diplomacia e plano de implementação](<Docs/Warzation — Análise do Diplomacia e plano de implementação.md>) — origem do pivô
 
 ## Próximo passo
 
-Fase 2: economia, armazenamento e construções sobre o estado da partida
-(Docs/02_DIRECAO_DE_DESENVOLVIMENTO.md).
+Etapa 0: migrar partidas para mundos (`World`, `Player`, `Province` com
+`world_id`), lobby de mundos e regras v0
+([02_DIRECAO_DE_DESENVOLVIMENTO.md](Docs/02_DIRECAO_DE_DESENVOLVIMENTO.md), seção 2).

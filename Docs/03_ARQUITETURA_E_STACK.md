@@ -1,5 +1,11 @@
 # Warzation — Arquitetura e stack
 
+> **Pivô de 06/12/2026.** O jogo passou a ser de mundos com temporada e
+> jogadores individuais (ver `01_CONTEXTO_DO_PROJETO.md`). A seção
+> **Arquitetura multi-mundo** descreve o alvo. As seções de partidas, salas e
+> relógio econômico descrevem o **código atual**, que será migrado na Etapa 0
+> (`02_DIRECAO_DE_DESENVOLVIMENTO.md`, seção 3).
+
 ## Stack aprovada
 
 | Área | Tecnologia |
@@ -19,8 +25,8 @@
 O backend será o servidor autoritativo do jogo. Ele deverá:
 
 - validar todas as ordens recebidas do cliente;
-- aplicar regras de mapa, economia, construções, pesquisa, militar,
-  logística, diplomacia e vitória;
+- aplicar regras de mundo, economia, habilidades, províncias, política,
+  guerra, imprensa, mercado e temporada;
 - persistir o estado no PostgreSQL;
 - processar eventos temporizados mesmo sem jogadores conectados;
 - publicar atualizações e eventos pelo WebSocket;
@@ -30,7 +36,7 @@ O backend será o servidor autoritativo do jogo. Ele deverá:
 
 O frontend será responsável pela apresentação e interação:
 
-- renderizar o mapa e as lentes de informação;
+- renderizar os painéis e o mapa SVG simples, colorido pelo país dono;
 - apresentar estado recebido do servidor;
 - enviar ordens e exibir validações e resultados;
 - manter componentes organizados por funcionalidade;
@@ -56,42 +62,62 @@ O mapa é servido pelo backend, persistido no PostgreSQL e consumido pelo fronte
 
 Separar responsabilidades mantém o projeto testável.
 
-### Módulos de domínio sugeridos
+### Módulos de domínio
 
 | Módulo | Responsabilidade |
 |---|---|
-| **World/Map** | Províncias, geometrias, cidades, terrenos, depósitos, fronteiras e adjacências. |
-| **Players/Nations** | Jogadores, nações, capitais, propriedade inicial e eliminação. |
-| **Economy** | Recursos, produção, estoques, consumo, custos e mercado. |
-| **Buildings** | Requisitos, espaços, construção, conclusão e efeitos. |
-| **Research** | Árvore tecnológica, pré-requisitos, fila única, eras, Biblioteca e marcos. |
-| **Military** | Unidades, exércitos, recrutamento, movimento e combate. |
-| **Logistics** | Estradas, capacidade, rotas alimentares, prioridades, reservas e abastecimento. |
-| **Siege/Pillage** | Isolamento, saque, dano de infraestrutura, desgaste e rendição. |
-| **Diplomacy** | Tratados, propostas, aceite, expiração, alianças e acesso. |
-| **Match/Lifecycle** | Relógio, persistência, eventos agendados, vitória e eliminação. |
+| **Accounts** | Contas, login, perfil global, títulos e medalhas (globais, fora dos mundos). |
+| **Worlds** | Lobby, criação, status, calendário da temporada, fim e hall da fama. |
+| **Map/Provinces** | Províncias, fronteiras, litoral, índices, prédios e cotas diárias. |
+| **Players** | Jogador por mundo: nível, XP, HP, dinheiro, cidadania e localização. |
+| **Economy** | Trabalho, fábricas, salários, recursos e virada do dia. |
+| **Skills** | Quatro habilidades, upgrade único com timer, teto da temporada. |
+| **Politics** | Países, partidos, eleições, parlamento, leis e gabinete. |
+| **Military/War** | Quartel, unidades, vagas, guerras, dano acumulado, rebelião e independência. |
+| **Press** | Artigos, votos ponderados, jornais e prêmio diário. |
+| **Market** | Ofertas por recurso, compra parcial, embargo e transferências. |
+| **Chat/Notifications** | Canais, mensagens, moderação e notificações. |
 | **Realtime Gateway** | Sincronização de estado e notificações para os clientes. |
 
-Os módulos são uma divisão conceitual. A equipe pode adaptá-los à arquitetura selecionada, mantendo as responsabilidades separadas.
+## Arquitetura multi-mundo (alvo)
 
-### Modelo orientado a dados
+Um mundo é uma linha na tabela `world`, e **todo dado de jogo leva uma coluna
+`world_id`**: abrir um servidor novo é criar o registro e copiar o mapa, sem
+mexer nos outros. Coluna em vez de schema por mundo porque as migrações do
+Flyway rodam uma vez só, o JPA não precisa trocar de schema e o código atual
+já funciona assim com `match_id`. Contas, perfil e conquistas ficam em tabelas
+globais e acompanham o jogador entre temporadas.
 
-Manter definições separadas do código de execução. Entidades/configurações sugeridas:
+O cliente fala com o lobby para escolher o mundo e depois com a API daquele
+mundo; o agendador roda as regras de tempo (virada do dia, fim de guerra,
+eleições).
 
-- `nations`: nomes, capital, províncias iniciais e configuração de equilíbrio;
-- `provinces`: geometria, cidade principal, fronteiras, terreno, depósitos, costa e espaços;
-- `resources`: tipos, era de disponibilidade e regras de estoque;
-- `buildings`: custo, tempo, tecnologia, terreno, efeito e espaço consumido;
-- `technologies`: era, pré-requisitos, desbloqueios, bônus e marco associado;
-- `units`: categoria, era, atributos, custo, treinamento e consumo;
-- `roads`: par de províncias conectadas, condição, capacidade, velocidade e estado;
-- `supply_rules`: demanda fixa, prioridades, capacidade e política de rota;
-- `market_rules`: tipos de oferta, taxa e forma de liquidação;
-- `diplomacy_rules`: tratados, requisitos, permissões e duração;
-- `victory_rules`: 60% territorial e estabilidade diplomática;
-- `match_rules`: relógio, ciclo de produção e timers.
+### Modelo de dados por mundo
 
-Os nomes são sugestões de organização, não exigência de banco ou formato.
+| Tabela | Campos principais | Observação |
+|---|---|---|
+| `world` | id, nome, início, fim, status | Global; um registro por temporada |
+| `player` | id, account_id, nível, xp, hp, dinheiro, diamantes, cidadania, localização | Um por conta por mundo |
+| `skill` | player_id, tipo, nível, upgrade_termina_em | Só um upgrade ativo por jogador |
+| `province` | id, nome, país, índices, cotas do dia, paz_até | 24 províncias do Nordeste |
+| `building` | province_id, tipo, quantidade | Índice recalculado na virada do dia |
+| `factory` | id, dono, província, tipo, nível, salário, caixa | Cota da província limita a produção |
+| `country` | id, nome, forma de governo, tesouro, impostos, felicidade, fronteiras | Felicidade calculada |
+| `party`, `party_member` | ideologia, cargos, tesouro, prédios | Um chefe de Estado por partido |
+| `election`, `vote` | tipo, abre_em, fecha_em; eleitor, candidato | Voto imutável e público |
+| `law`, `law_vote` | tipo, parâmetros (JSON), regra de maioria, fecha_em | Maioria vem do tipo da lei |
+| `war`, `war_hit` | atacante, defensor, província, tipo, fim; jogador, lado, dano | Vencedor = maior soma de dano |
+| `article`, `article_vote` | autor, idioma, texto; eleitor, peso | Peso pelo nível do eleitor |
+| `market_listing` | vendedor, recurso, preço, quantidade | Uma oferta ativa por recurso |
+
+### Como os ticks funcionam
+
+- Tudo que tem prazo guarda um `termina_em`; o agendador busca o que venceu e
+  aplica a regra, em vez de rodar um loop por segundo.
+- A virada do dia zera cotas, paga salários, recalcula índices e escolhe o
+  artigo do dia, numa única transação por mundo.
+- O HP não precisa de tick: é calculado na leitura a partir do último valor
+  salvo e do tempo passado.
 
 ### Tempo, eventos e idempotência
 
@@ -107,7 +133,7 @@ Evitar depender de um processo contínuo por jogador conectado.
 ### Segurança e autoridade
 
 - Cliente nunca define saldo, propriedade, conclusão ou vencedor.
-- Validar toda ordem no servidor: propriedade, recursos, tecnologia, espaço, conexão, tratado e estado da partida.
+- Validar toda ordem no servidor: mundo, dono, saldo, HP, cota, nível, cargo, prazo e fase da temporada.
 - Proteger operações simultâneas de estoque para impedir gastos duplicados.
 - Registrar histórico de operações econômicas, militares e diplomáticas.
 - Não confiar em timers ou relógios enviados pelo navegador.
@@ -190,7 +216,9 @@ grava a definição nas tabelas `scenario_*` (migration `V3`).
 Quando partidas passarem a referenciar províncias (#18), substituir um cenário
 usado por partidas exigirá um novo `id` de cenário.
 
-## Partidas
+## Partidas (código atual)
+
+> Vira `World`/`Player`/`Province` na Etapa 0.
 
 Uma partida é criada a partir de um cenário carregado e tem estado próprio
 (tabelas `matches`, `match_participants`, `match_commands`, migration `V5`).
@@ -236,6 +264,8 @@ Uma partida é criada a partir de um cenário carregado e tem estado próprio
 
 ### Relógio econômico
 
+> Será reaproveitado como agendador da virada do dia e dos prazos.
+
 A economia avança em ciclos (60 min, de `game-rules.json`), processados pelo
 servidor com ou sem jogadores conectados.
 
@@ -247,18 +277,12 @@ servidor com ou sem jogadores conectados.
   dois processamentos simultâneos, mesmo em instâncias diferentes, nunca
   aplicam o mesmo ciclo duas vezes.
 - Cada ciclo aplicado recebe o horário em que venceu, não o do processamento.
-  As etapas (produção, consumo, obras) implementam `EconomyCycleStep`.
+  Cada etapa implementa `EconomyCycleStep`; hoje nenhuma está registrada.
 - Depois de o servidor ficar desligado, recupera até `maxCatchUpCycles` (24)
   ciclos perdidos; os mais antigos são descartados e contados em
   `economy.skippedCycles`.
 - `MatchView.economy` traz `cycles`, `skippedCycles` e `nextCycleAt`, e é nulo
   antes do início.
-- A cada ciclo, `ProvinceProductionStep` aplica produção, demanda alimentar e
-  limite de comida nas províncias com dono. A regra está em `Backend/data/README.md`.
-- No estado da partida (`GET .../state` e `MATCH_STATE`), cada província traz
-  `buildings` (em obra ou concluídas) e `economy`, com `production` por ciclo,
-  `foodDemand`, `foodCapacity`, `foodBalance`, `foodShortageLastCycle`,
-  `foodShortageTotal` e `inFoodDeficit`. `economy` é nulo nas neutras.
 - Todo cálculo de tempo usa o `Clock` do servidor, e os testes o substituem
   por um relógio controlado.
 
@@ -402,10 +426,9 @@ do PostgreSQL continua versionada separadamente em `src/main/resources`.
 As migrations do schema são gerenciadas pelo Flyway. O Backend não deve criar
 ou alterar tabelas automaticamente via Hibernate.
 
-## Critérios para a primeira implementação
+## Portão da Etapa 0
 
-1. O backend inicia e conecta ao PostgreSQL local.
-2. O frontend inicia com Vite e consegue acessar o backend.
-3. Dois clientes recebem o mesmo estado de uma partida pelo WebSocket.
-4. Uma ordem inválida é rejeitada pelo backend com erro explícito.
-5. O estado persistido sobrevive à reinicialização do backend.
+1. Criar um mundo pelo lobby.
+2. Entrar nele com duas contas diferentes.
+3. Ver o mapa SVG colorido pelo país dono.
+4. Abrir o painel de uma província.

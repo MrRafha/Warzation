@@ -1,632 +1,263 @@
 # WARZATION — CONTEXTO DO PROJETO
 
-**Versão:** 2.1  
-**Última atualização:** 15 de novembro de 2026  
-**Status:** Regras fundamentais consolidadas; parâmetros de balanceamento e conteúdo detalhado ainda serão definidos.  
-**Finalidade:** Fonte única das regras do jogo para todos os membros da equipe — pessoas e ferramentas de desenvolvimento. Escopo e fases ficam em `02_DIRECAO_DE_DESENVOLVIMENTO.md`; arquitetura e stack em `03_ARQUITETURA_E_STACK.md`.
+**Versão:** 3.0  
+**Última atualização:** 6 de dezembro de 2026  
+**Status:** Pivô aprovado: jogo de sistemas políticos e econômicos em mundos com temporada. Números são **v0, provisórios para teste**.  
+**Finalidade:** Fonte única das regras do jogo para todos os membros da equipe — pessoas e ferramentas de desenvolvimento. Roadmap e portões ficam em `02_DIRECAO_DE_DESENVOLVIMENTO.md`; arquitetura e stack em `03_ARQUITETURA_E_STACK.md`.
 
-> Este documento substitui os antigos documentos por sistema (Mapa, Economia, Tecnologias, Militar, Logística e Diplomacia), que apenas repetiam estas regras. Quando um sistema ganhar parâmetros numéricos extensos, ele pode voltar a ter um documento próprio.
+> **Pivô de 06/12/2026.** A versão 2.x descrevia um jogo de partidas entre nações, com eras históricas, comida, abastecimento e exércitos andando no mapa. Esse desenho foi abandonado. A análise que originou a mudança está em `Docs/Warzation — Análise do Diplomacia e plano de implementação.md`.
 
 ---
 
 ## 1. Visão geral
 
-O projeto é um jogo de estratégia multiplayer para navegador que combina elementos de **Civilization** e **Supremacy**. Os jogadores comandam civilizações em um mundo persistente, dividido em províncias geográficas com cidades, terrenos, fronteiras e potenciais de recursos previamente definidos.
+O Warzation é um jogo multiplayer de navegador, persistente, em que **cada jogador é uma pessoa** dentro de um país. Os jogadores trabalham, sobem habilidades, fundam partidos, disputam eleições, votam leis, escrevem na imprensa e lutam em guerras que acumulam dano ao longo de 24 horas.
 
-A experiência é organizada em quatro pilares:
-
-1. **Desenvolvimento:** construir infraestrutura, especializar províncias, administrar recursos e pesquisar tecnologias.
-2. **Guerra:** recrutar e movimentar exércitos em tempo real, conquistar territórios, proteger ou interromper linhas de abastecimento e conduzir cercos.
-3. **Diplomacia:** negociar, estabelecer tratados e alianças, declarar guerras e buscar uma vitória diplomática compartilhada.
-4. **Logística:** administrar o fluxo de alimentos, conectar territórios, criar rotas alternativas e sustentar exércitos e cidades.
-
-A partida continua evoluindo quando o jogador está desconectado. Produção, construções, pesquisas, deslocamentos, abastecimento e outras ordens são calculados pelo servidor com base no tempo transcorrido.
-
-### 1.1 Fantasia central
-
-O jogador deve sentir que está governando uma civilização em um mundo compartilhado: expandir exige planejamento; conquistar exige logística; desenvolver exige escolhas; e vencer exige mais do que acumular tropas.
+O jogo roda em **mundos separados (servidores) com início e fim**. Cada mundo é uma temporada de 45 dias; quem chega num mundo novo encontra o mapa aberto, e não um mundo já dominado por veteranos.
 
 **Princípio central: não basta conquistar o mundo; é preciso conseguir governá-lo.**
 
-### 1.2 Referências de inspiração
+### 1.1 Referência
 
-- **Civilization:** desenvolvimento civilizacional, especialização, pesquisa tecnológica, progressão histórica e decisões de longo prazo.
-- **Supremacy:** mapa estratégico persistente, ordens em tempo real, deslocamento militar, controle territorial e diplomacia multiplayer.
+O desenho parte dos sistemas do Diplomacia (jogo de navegador de política e guerra). A referência orienta os sistemas e o ritmo; o Warzation não copia conteúdo, interface nem números, e corrige os problemas que vêm do mundo único e sem fim (seção 12).
 
-As referências orientam o gênero e os sistemas. O objetivo é criar uma identidade própria, sem reproduzir interfaces, conteúdo protegido ou regras exatas desses jogos.
+### 1.2 Interface
 
----
-
-## 2. Cenário e mapa
-
-### 2.1 Primeiro cenário: Américas
-
-O primeiro cenário jogável será o continente americano, abrangendo:
-
-- América do Norte;
-- América Central;
-- América do Sul.
-
-O mapa inicial deverá conter aproximadamente **50–60 províncias**. A quantidade final será definida durante a produção cartográfica e os testes de jogabilidade.
-
-A geografia-base será fixa durante a partida. A propriedade política, as construções, as estradas, os exércitos e as rotas poderão mudar, mas as fronteiras e conexões geográficas do cenário não serão geradas aleatoriamente.
-
-### 2.2 Prioridade de fidelidade geográfica
-
-A fidelidade das fronteiras é mais importante do que reproduzir perfeitamente a distribuição de recursos naturais.
-
-Diretrizes:
-
-- As províncias devem seguir fronteiras administrativas, políticas ou geográficas reconhecíveis do mundo real sempre que possível.
-- Não criar fronteiras fictícias apenas para equilibrar o jogo.
-- A cartografia deve preservar a identidade e a localização das regiões representadas.
-- Os depósitos e a abundância de recursos devem partir de referências geográficas e análises do mundo real.
-- A distribuição, a quantidade ou a produtividade dos recursos poderá ser ajustada quando necessário para balanceamento, sem distorcer as fronteiras estabelecidas.
-
-Em caso de conflito entre equilíbrio econômico perfeito e fidelidade geográfica, **preservar as fronteiras reais e ajustar os recursos ou as condições iniciais**.
-
-### 2.3 Províncias, cidades e capitais
-
-Uma **província** é uma unidade territorial controlável que representa uma cidade-estado ou região geográfica do mapa. Ela possui uma cidade principal, que funciona como seu centro administrativo e referência geográfica.
-
-Exemplo conceitual:
-
-| Propriedade | Exemplo |
-|---|---|
-| Província | Piauí |
-| Cidade principal | Teresina |
-| Terreno predominante | Cerrado |
-| Recursos naturais | Pedra e metal (exemplo ilustrativo) |
-| Conexões terrestres | Províncias vizinhas |
-| Acesso marítimo | Costa do Atlântico; depende de infraestrutura para uso logístico ou comercial marítimo |
-
-Termos utilizados:
-
-- **Província:** unidade territorial controlável, desenvolvível e conquistável.
-- **Cidade principal:** cidade real ou referência urbana associada à província.
-- **Capital:** província/cidade designada como centro político de uma nação na partida.
-- **Fronteira terrestre:** limite compartilhado que permite conexão entre duas províncias, conforme as regras do mapa.
-- **Acesso costeiro:** atributo geográfico que indica contato com o mar; não significa que exista um porto construído.
-- **Construção:** infraestrutura instalada pelo jogador dentro de um espaço de construção da província.
-
-O mapa deverá ser representado também como um grafo: províncias são nós; fronteiras terrestres navegáveis são arestas. O acesso ao mar é um atributo geográfico e as conexões marítimas dependem de regras e infraestrutura próprias. Uma costa não é, por si só, uma conexão marítima utilizável.
-
-### 2.4 Nações e posições iniciais
-
-Os jogadores escolhem uma entre as nações jogáveis predefinidas das Américas.
-
-Cada nação começa com:
-
-- uma capital;
-- duas províncias próximas à capital;
-- três províncias iniciais no total;
-- duas unidades de infantaria básica em cada província inicial, totalizando seis unidades por jogador;
-- estoque inicial de recursos;
-- potencial econômico inicial equivalente ao dos adversários.
-
-As nações devem começar com a mesma quantidade e força militar. As diferenças geográficas e de recursos naturais não devem produzir uma vantagem inicial injusta. O equilíbrio pode ser alcançado por meio dos estoques iniciais, da seleção das posições e de parâmetros de produção, sem alterar artificialmente as fronteiras reais.
-
-A lista definitiva de nações, capitais e províncias iniciais ainda será cadastrada no conteúdo do mapa.
-
-### 2.5 Territórios neutros
-
-Províncias que não fizerem parte das posições iniciais dos jogadores começam neutras ou, conforme a configuração da partida, sob controle de outro jogador.
-
-Territórios neutros:
-
-- possuem pequenas guarnições defensivas;
-- podem ser conquistados;
-- não possuem construções instaladas;
-- não possuem estradas ou infraestrutura construída previamente;
-- não são administrados por uma IA econômica ou diplomática no MVP.
-
-A guarnição neutra é uma defesa inicial, não uma civilização completa controlada por computador.
+- **Painéis, listas e formulários**, não interface rica.
+- **Um mapa SVG simples** do Nordeste, com províncias clicáveis e coloridas pelo país dono.
+- Sem animação e sem unidades andando no mapa.
 
 ---
 
-## 3. Terrenos, recursos naturais e especialização territorial
+## 2. Mundo e mapa
 
-Cada província possui características geográficas predefinidas que determinam oportunidades, restrições e modificadores de produção.
-
-Exemplos de especialização:
-
-- **Planícies férteis:** favorecem fazendas e produção de comida.
-- **Pastagens:** favorecem currais e atividades ligadas à criação de animais e cavalaria.
-- **Montanhas e regiões com depósitos:** favorecem minas de pedra ou metal.
-- **Litoral:** permite construir um porto após cumprir os requisitos tecnológicos.
-- **Regiões com petróleo:** guardam um recurso estratégico que só poderá ser explorado na fase tecnológica apropriada.
-- **Florestas, desertos e outros terrenos:** podem oferecer modificadores ou restrições específicos.
-
-A especialização resulta da combinação entre terreno, depósito natural, disponibilidade de espaços e construções escolhidas pelo jogador.
-
-### 3.1 Nenhuma infraestrutura predefinida
-
-**Nenhuma província ou cidade começa com construções estratégicas instaladas.**
-
-- Litoral significa elegibilidade para construir um Porto, não um Porto gratuito.
-- Depósito mineral significa potencial de extração, não uma Mina pronta.
-- Planície fértil significa bônus potencial para uma Fazenda, não uma Fazenda pronta.
-- Cidade ou capital é uma referência geográfica e política, não um pacote automático de edifícios.
-- Territórios neutros também começam sem construções e sem estradas.
-
-Os depósitos naturais e as condições do terreno são dados do cenário. A construção que os explora é sempre uma decisão do jogador.
+- O mapa é o **Nordeste**: os 9 estados viram os **9 países** do mundo, cada um com 2 ou 3 províncias, **24 províncias** no total (cenário `nordeste-teste`).
+- As fronteiras seguem divisas municipais reais (ver `Backend/data/README.md`). Balanceamento é feito por recursos e regras, nunca inventando fronteiras.
+- Províncias litorâneas (`coastal`) são as únicas onde se usam navios.
+- Cada mundo aceita até **300 jogadores**.
 
 ---
 
-## 4. Construções e espaços
+## 3. Sistemas
 
-### 4.1 Espaços disponíveis
-
-- Província comum: **3 espaços de construção**.
-- Capital: **4 espaços de construção**.
-- Todas as províncias começam com os espaços vazios.
-- Cada edifício ocupa um espaço.
-- Estradas são infraestrutura das conexões entre províncias e não ocupam espaços de construção.
-- Não haverá melhorias ou níveis individuais de edifícios no escopo aprovado.
-
-A ausência de níveis é intencional: evita microgerenciamento excessivo e permite que o crescimento de late game venha de expansão territorial, novas construções em outras províncias e bônus tecnológicos globais.
-
-### 4.2 Lista de construções aprovada
-
-| Construção | Função principal | Regras e observações |
+| Sistema | O que o jogador faz | Fase |
 |---|---|---|
-| **Fazenda** | Produção de comida. | Produção favorecida por planícies férteis; requer tecnologia agrícola. |
-| **Celeiro** | Aumenta a capacidade de armazenamento de comida da província. | Ajuda a manter reservas durante interrupções de abastecimento e cercos. |
-| **Mina** | Extrai pedra ou metal. | Exige depósito compatível e tecnologia; o depósito define o recurso extraído. |
-| **Porto** | Habilita infraestrutura e um nó portuário para conexões marítimas. | Só pode ser construído em província costeira elegível e após o desbloqueio tecnológico. Nenhuma costa começa com porto. A função específica desse nó no MVP precisa ser detalhada antes da implementação. |
-| **Curral** | Produção de alimentos e suporte à criação/manutenção da cavalaria. | Favorecido por pastagens; detalhes de recrutamento e manutenção serão balanceados. |
-| **Acampamento** | Permite recrutar, reunir e organizar unidades terrestres. | Requer tecnologia militar adequada. |
-| **Biblioteca** | Aumenta a velocidade geral de pesquisa. | Não permite pesquisas simultâneas adicionais; o jogador mantém uma pesquisa ativa por vez. |
-| **Banco** | Habilita a economia monetária e operações econômicas avançadas. | Construção da Era Industrial; não participa da economia das eras iniciais. |
-
-Aeroporto não faz parte da lista de construções aprovada. A infraestrutura necessária para unidades aéreas da Era Moderna deverá ser definida no detalhamento dessa era, sem presumir que um Aeroporto já esteja aprovado.
-
-### 4.3 Regra tecnológica para construções
-
-As construções precisam ser desbloqueadas por tecnologias. O servidor deve verificar tecnologia, terreno, depósito, espaço e recursos antes de aceitar uma ordem.
-
-Custos, durações e requisitos específicos serão mantidos como dados configuráveis.
+| Economia (fábricas) | Trabalha em fábrica gastando HP; ganha dinheiro e recursos | 1 |
+| Habilidades | Sobe 4 habilidades com dinheiro, uma por vez, com timer | 1 |
+| Províncias e índices | Governo constrói Escola, Base Militar, Estrada e Hospital | 1 |
+| Política | Partidos, eleições, parlamento, leis e gabinete | 2 |
+| Comunicação | Chats de mundo, país e partido; mensagens privadas | 2 |
+| Militar | Treina 5 tipos de unidade no quartel, limitado por vagas | 3 |
+| Guerra | Conquista, rebelião e independência com 24 h de dano acumulado | 3 |
+| Imprensa | Artigos, votos ponderados por nível, prêmio diário, jornais | 4 |
+| Mercado | Livro de ofertas por recurso, sem taxa, embargo entre países | 4 |
+| Temporadas e retenção | Fim de mundo, hall da fama, missões diárias | 5 |
 
 ---
 
-## 5. Recursos e economia
+## 4. Jogador, energia e trabalho
 
-### 5.1 Recursos e disponibilidade por era
+- O jogador tem **nível, XP, HP, dinheiro, diamantes, cidadania e localização** (sempre está numa província).
+- **HP:** máximo 100; regenera 5 a cada 6 min (3 a 7, conforme o índice de Saúde da província). O HP é calculado na leitura, sem tick.
+- **Trabalho:** um turno custa 100 HP (até ~12 turnos por dia), rende 20 XP e produz `10 × (1 + Cientista × 0,5%)` unidades do recurso da fábrica.
+- **Fábricas:** têm dono, província, tipo, nível, salário e caixa. O dono escolhe o salário (mínimo R$ 500 por turno).
+- **Cota diária por província e por recurso**, dividida entre todos que trabalham nela. Esgotou, ninguém produz até a virada do dia.
+- **XP:** próximo nível exige `50 × nível atual`. Votar a partir do nível 3; fundar partido e ser eleito a partir do nível 5.
+- **Dinheiro inicial:** R$ 5.000.
 
-| Recurso | Disponibilidade | Uso principal |
+### 4.1 Recursos e fábricas
+
+| Recurso | Fábrica exige | Abrir fábrica |
 |---|---|---|
-| **Comida** | Era Antiga em diante | Demanda fixa das províncias, manutenção de exércitos e abastecimento. |
-| **Pedra** | Era Antiga em diante | Construções, fortificações e infraestrutura. |
-| **Metal** | Uso econômico e militar a partir da Era Medieval. Depósitos podem estar definidos no mapa desde o início. | Unidades e construções que dependam de metalurgia. Tropas antigas não exigem metal. |
-| **Dinheiro** | Era Industrial em diante. | Mercado monetário, manutenção, administração e economia avançada. |
-| **Petróleo** | Era Industrial em diante. | Unidades mecanizadas, aviação e infraestrutura avançada, conforme conteúdo futuro. |
-
-Dinheiro e petróleo são recursos de late game. A economia das eras iniciais deve funcionar sem eles.
-
-### 5.2 Depósitos e produção
-
-Os depósitos naturais e sua abundância são definidos no mapa com base em referências geográficas reais. Para balanceamento, produtividade, quantidade ou distribuição de recursos podem ser ajustadas, preservando a prioridade de fidelidade das fronteiras.
-
-A existência de um depósito não gera produção automaticamente. O jogador precisa desbloquear e construir a infraestrutura compatível.
-
-A produção de uma província considera, conforme o recurso:
-
-- depósito natural e abundância;
-- terreno e fertilidade;
-- construção instalada;
-- tecnologias pesquisadas e bônus globais;
-- eventuais modificadores temporários de guerra ou cenário.
-
-Não existem melhorias individuais de nível dos edifícios. Tecnologias podem conceder bônus globais de produção para todas as construções pertinentes.
-
-### 5.3 Armazenamento e consumo
-
-- Recursos ficam armazenados por província.
-- Celeiros aumentam a capacidade local de armazenamento de comida.
-- Cada província possui uma demanda alimentar fixa, usada para abstrair o consumo da população no MVP.
-- Exércitos consomem comida periodicamente.
-- Não há simulação individual de habitantes no MVP.
-- Recursos não sofrem deterioração ou perda automática por passagem de tempo.
-- A comida pode ser movimentada automaticamente pela rede de abastecimento.
-- Pedra e metal permanecem armazenados localmente; transferências desses recursos são realizadas por ordens específicas ou pelo mercado, conforme o sistema disponível.
-
-A demanda alimentar fixa por província evita a necessidade de simular população individual e facilita o balanceamento dos cercos.
-
-### 5.4 Mercado global e escambo
-
-O MVP terá uma tela de **mercado global**, acessível aos jogadores da partida. Nela, jogadores podem registrar pedidos/ofertas de compra e venda e negociar recursos com outros participantes.
-
-Na Era Antiga e antes do desbloqueio da moeda, as negociações funcionam por **escambo**: um recurso é trocado diretamente por outro. O jogador publica uma oferta/proposta no mercado global e outro jogador pode aceitá-la. O mercado cobra uma taxa de **15%**, liquidada em bens porque a moeda ainda não está disponível. A regra de contabilização da taxa deve ser explícita na interface e configurável no servidor; a configuração inicial de teste aplica a taxa à quantidade de mercadoria anunciada/oferecida.
-
-Quando a moeda for desbloqueada na Era Industrial, o sistema poderá utilizar dinheiro para liquidar taxas e operações monetárias. A regra econômica detalhada dessa transição será definida junto com o Banco e a árvore Industrial.
-
-No MVP, as trocas são resolvidas pelo mercado/sistema de negociação, sem transporte físico por barco ou comboio. Como os estoques são locais por província, a implementação do mercado deverá definir de qual província sai o recurso anunciado e em qual província o recurso recebido será armazenado. Essa ligação entre mercado global e estoques locais permanece um detalhe de implementação a fechar antes do desenvolvimento do módulo.
-
-### 5.5 Alianças comerciais e transporte físico futuro
-
-A aliança ou tratado comercial poderá evoluir para permitir comércio direto entre jogadores que:
-
-- compartilhem uma fronteira terrestre; ou
-- possuam portos e conexões marítimas válidas.
-
-Em uma versão futura, mercadorias poderão percorrer estradas ou embarcações entre capitais/portos. Comboios e embarcações poderão ficar vulneráveis a saque ou interceptação.
-
-**Esse transporte comercial físico e o saque de comboios ficam fora do MVP.** No MVP, o mercado global e as negociações simplificadas atendem à necessidade de comércio.
+| Aço | Nada | R$ 20.000 |
+| Petróleo | Cientista 25 e depósito de petróleo na província | R$ 60.000 |
+| Eletrônicos | Cientista 50 | R$ 150.000 |
 
 ---
 
-## 6. Tecnologias e evolução histórica
+## 5. Habilidades
 
-### 6.1 Progressão individual
-
-Cada jogador possui sua própria árvore tecnológica e evolui independentemente dos demais. Jogadores podem estar em eras diferentes durante a mesma partida.
-
-- A árvore é dividida em quatro eras: Antiga, Medieval, Industrial e Moderna.
-- Cada tecnologia possui pré-requisitos.
-- Tecnologias fundamentais liberam a era seguinte.
-- Tecnologias desbloqueiam construções, unidades, regras ou bônus.
-- O jogador mantém **uma pesquisa ativa por vez**.
-- A Biblioteca aumenta a velocidade geral de pesquisa.
-
-### 6.2 Eras
-
-| Era | Exemplos de conteúdo |
+| Habilidade | Efeito por nível |
 |---|---|
-| **Antiga** | Agricultura, escrita, construção básica, infantaria simples, arqueiros e primeiras estruturas. |
-| **Medieval** | Metalurgia, engenharia, navegação, fortificações, cavalaria avançada e máquinas de cerco. |
-| **Industrial** | Industrialização, Banco, dinheiro, petróleo, ferrovias, artilharia e unidades mecanizadas iniciais. |
-| **Moderna** | Eletrônica, mecanização avançada, tanques, aviação e tecnologias contemporâneas previstas pelo jogo. |
+| Quartel | +0,3% de poder e +2 vagas de unidade |
+| Técnicas de Guerra | +0,5% de dano |
+| Cientista | +0,5% de produção; libera fábricas |
+| Suprimento | +0,25% de XP e −0,05% no custo de tropas |
 
-A Metalurgia pertence à Era Medieval. Unidades da Era Antiga não exigem metal para recrutamento.
+- Só **uma** sobe por vez.
+- Custo para o nível `n`: `R$ 500 × n`. Tempo: `0,2 × n²` minutos (nível 10: 20 min; 50: ~8 h; 100: ~33 h).
+- **Teto de 100 por temporada**, com retorno decrescente acima de 80.
+- Régua de balanceamento: um jogador ativo leva uma habilidade a ~100 ou as quatro a ~60 em 45 dias.
 
-### 6.3 Construções como marcos de conhecimento
+---
 
-Algumas construções também funcionam como marcos tecnológicos. Desbloquear uma construção é diferente de receber o marco:
+## 6. Províncias, prédios e índices
 
-- **Desbloqueio:** uma tecnologia libera a possibilidade de construir determinado edifício.
-- **Marco:** a primeira construção concluída de uma categoria concede, uma única vez, um bônus de **50% do progresso/tempo** de uma tecnologia relacionada.
+- Quatro prédios: **Escola, Base Militar, Estrada e Hospital**, pagos pelo tesouro do país: R$ 50.000 + 200 aço cada; o preço sobe 10% a cada 25 prédios do mesmo tipo no país.
+- O índice de 0 a 10 de cada tipo é um **ranking dentro do mundo** pela contagem de prédios: Educação reduz o tempo de habilidade, Militar aumenta o dano, Desenvolvimento aumenta a renda das fábricas, Saúde acelera o HP.
+- Felicidade da província = `100 − impostos da província × 0,5`. Abaixo de 70, ou com índices somando menos de 15, abre declaração de independência.
 
-Exemplos:
+---
 
-| Construção realizada | Pesquisa relacionada beneficiada |
+## 7. Militar e guerra
+
+### 7.1 Unidades e vagas
+
+| Unidade | Poder | Quartel mínimo | Custo |
+|---|---|---|---|
+| Infantaria | 1 | 1 | R$ 1.000 |
+| Tanque | 2 | 10 | R$ 3.000 + 10 aço |
+| Navio (só no litoral) | 3 | 20 | R$ 6.000 + 20 aço + 10 petróleo |
+| Caça | 4 | 40 | R$ 12.000 + 30 petróleo + 10 eletrônicos |
+| Míssil teleguiado | 5 | 70 | R$ 20.000 + 20 petróleo + 30 eletrônicos |
+
+- **Não há eras.** A guerra evolui porque unidades fortes são caras e exigem Quartel alto e recursos de fábricas com Cientista alto.
+- **Vagas no quartel: 20 + 2 por nível de Quartel** (nível 100 = 220). Com vagas sobrando, a infantaria tem o melhor preço por ponto; com vagas cheias, só dá para crescer trocando por caças e mísseis.
+- As unidades ficam no quartel do jogador; não se movem pelo mapa.
+
+### 7.2 Dano
+
+```
+dano = poder bruto × (1 + bônus aditivos) × (1 + índice militar) × (1 + classe) × (1 + QG do partido)
+```
+
+### 7.3 Guerras
+
+- **Conquista:** exige lei de autorização de guerra e fronteira entre a província atacante e o alvo; 30 min de preparação e **24 h de luta**; vence quem somar mais dano. Quem conquista leva a província, o tesouro dela e 30% do valor dos prédios; metade dos prédios é destruída.
+- **Rebelião:** abre quando a felicidade do país cai abaixo de 50%. Felicidade do país = `100 − impostos × 0,2 − 20 por guerra atacando − 10 por guerra defendendo`. Rebelião exige jogadores sem cargo no governo nos últimos dias.
+- **Independência:** assinaturas de jogadores presentes na província; o dano cai com a distância.
+- **Operações militares:** o jogador entra e causa dano automático a cada hora por 24 h. Por ora, luta-se de qualquer lugar.
+
+---
+
+## 8. Política
+
+- **Países** têm forma de governo, tesouro, impostos, felicidade (calculada) e fronteiras.
+- **Formas de governo:** república, república parlamentarista, monarquia constitucional e ditadura (sem eleições).
+- **Eleições:** votação de 24 h a cada 8 dias; candidatura só por partido; cadeiras pelo método Hamilton. Voto imutável e público.
+- **Parlamento:** leis de imposto, orçamento, fronteira, transferência de província, forma de governo, autorização de guerra etc. Maioria simples na maioria; 70% para independência; 80% para ditadura. A regra de maioria vem do tipo da lei.
+- **Transferência de província por lei:** 24 h de votação no país que entrega + 1 h de aprovação no que recebe; nada é destruído.
+- **Gabinete:** cargos com poderes próprios (Defesa declara guerra, Economia define impostos, Interior aprova cidadania).
+- **Partidos:** cargos, tesouro, prédios de partido e salários. **Um partido pode ter no máximo um chefe de Estado no mesmo mundo.**
+- **Fronteira fechada:** só cidadãos entram; custa ao país uma taxa por província que sobe conforme mais países fecham.
+
+---
+
+## 9. Viagem e cidadania
+
+- O jogador **trabalha e abre fábrica onde está**; vota, escreve e luta de qualquer lugar.
+- Viajar para uma província vizinha custa R$ 200 e leva 10 min por salto.
+- Trocar de cidadania: pedido aprovado pelo ministro do Interior (automático se o cargo estiver vago por 24 h), com 7 dias entre trocas. Quem troca perde o cargo e sai do partido de outro país.
+
+---
+
+## 10. Imprensa, mercado e comunicação
+
+- **Artigos:** um a cada 60 min, de 10 a 5.000 caracteres. Voto de 1 a 10 pontos conforme o nível do eleitor. O artigo do dia em cada idioma ganha diamantes. Jornais com dono, editores e repórteres.
+- **Mercado:** uma oferta ativa por recurso por jogador, compra parcial, **sem taxa**; preço exibido = média ponderada das 10 ofertas mais baratas; embargo esconde as ofertas do país embargado.
+- **Transferência direta de dinheiro** tem limite diário; o resto passa pelo mercado.
+- **Chats:** mundo, país, partido e mensagem privada, com moderação (denúncia, silenciar 24 h, filtro, modo lento, histórico de 30 dias).
+- **Notificações no jogo:** upgrade pronto, HP cheio, guerra, eleição, lei em votação, oferta vendida, mensagem e menção.
+
+---
+
+## 11. Ciclo de vida de um mundo
+
+| Período | O que acontece |
 |---|---|
-| Primeira Fazenda | Técnicas agrícolas |
-| Primeira Mina | Engenharia de mineração |
-| Primeiro Porto | Navegação |
-| Primeiro Acampamento | Doutrina militar |
-| Primeira Biblioteca | Conhecimento ou escrita |
+| Dia 0 | Mundo abre. Cadastro aberto até o dia 15. |
+| Dias 0–3 — Fundação | Paz total. Governo provisório do sistema em cada país (imposto fixo de 10%). Jogadores escolhem cidadania e fundam partidos. |
+| Dia 3 | Primeira eleição em todos os países. |
+| Dias 4–7 | Governos eleitos operam. Guerra bloqueada. |
+| Dia 7 em diante | Guerras, rebeliões e independências liberadas. Eleições a cada 8 dias. |
+| Dia 43 | Nenhuma guerra nova; as abertas terminam normalmente. |
+| Dia 45 | Mundo congela, gera o hall da fama e fica só leitura por 30 dias. |
 
-O bônus é pontual, não permanente, e não pode ser acumulado repetindo a construção da mesma categoria. A pesquisa relacionada continua disponível sem o marco, mas leva o tempo integral.
-
-Tecnologias também poderão conceder bônus globais de produção, pesquisa ou eficiência. Esses bônus substituem a necessidade de melhorar individualmente o nível de cada edifício.
-
----
-
-## 7. Sistema militar
-
-### 7.1 Categorias de unidades
-
-O sistema militar terá quatro categorias principais:
-
-| Categoria | Função geral | Exemplos por era |
-|---|---|---|
-| **Corpo a corpo** | Linha de frente e defesa. | Lanceiros, espadachins, infantaria. |
-| **Ranged** | Ataque à distância. | Arqueiros, besteiros e unidades de fogo. |
-| **Cavalaria** | Mobilidade e manobras. | Cavalaria leve e pesada. |
-| **Cerco** | Ataque a fortificações e apoio a cercos. | Aríetes, catapultas e artilharia. |
-
-Cada unidade representa uma formação ou unidade militar completa, não um soldado individual.
-
-### 7.2 Força inicial
-
-Cada uma das três províncias iniciais de uma nação começa com duas unidades de infantaria básica. Portanto, cada jogador começa com seis unidades militares. Todos os jogadores recebem a mesma quantidade e força militar inicial.
-
-Unidades especializadas precisam ser recrutadas posteriormente.
-
-### 7.3 Recrutamento
-
-- Acampamentos permitem recrutar unidades terrestres.
-- Cada unidade possui custo de recursos e tempo de treinamento.
-- Tropas da Era Antiga não exigem metal.
-- Unidades medievais mais avançadas podem exigir metal após o desbloqueio de Metalurgia.
-- Tecnologias militares liberam novas unidades e podem conceder melhorias globais.
-- O tempo máximo previsto para concluir uma construção ou treinar uma unidade é de **24 horas**. Os valores reais serão calibrados.
-
-### 7.4 Exércitos e movimentação
-
-Exércitos são grupos de unidades. O jogador seleciona um exército e emite uma ordem para uma província de destino.
-
-- O servidor valida a rota no grafo do mapa.
-- Unidades atravessam conexões terrestres naturais válidas mesmo sem estrada.
-- A velocidade do exército é baseada na unidade mais lenta do grupo, com modificadores de terreno, tecnologia e infraestrutura.
-- Estradas aumentam a velocidade de deslocamento.
-- Ordens continuam sendo executadas com o jogador offline.
-- O cliente mostra destino, rota e estimativa de chegada.
-
-### 7.5 Combate
-
-O combate é automático e resolvido pelo servidor em rodadas. Reforços podem chegar enquanto uma batalha está em andamento e participar conforme as regras de chegada e a ordem de batalha.
-
-Fatores considerados:
-
-- composição e quantidade dos exércitos;
-- ataque e defesa das unidades;
-- vantagens e desvantagens entre categorias;
-- terreno;
-- fortificações;
-- tecnologias;
-- situação de abastecimento.
-
-O combate não terá controle tático individual de cada soldado no MVP. O resultado deve gerar relatório com perdas, sobreviventes e modificadores relevantes.
+- **Uma conta tem um mundo ativo por vez.**
+- Na entrada, países com menos jogadores dão bônus de dinheiro inicial. Quem entra depois do dia 7 ganha bônus de XP decrescente.
+- Passando de 80% de ocupação, o sistema agenda a abertura do próximo mundo.
+- **Vitória:** no dia 45 vence o país com mais províncias (desempate por tesouro e depois por poder militar). Se um país controlar 60% das províncias por 72 h seguidas, o mundo termina na hora.
+- **Hall da fama:** país, partido e jogador (dano, imprensa, riqueza, XP).
+- **O que passa para o próximo mundo:** conta, perfil, histórico, títulos, medalhas e cosméticos. **Nada mecânico** (dinheiro, habilidades, nível, itens, diamantes).
 
 ---
 
-## 8. Estradas, abastecimento, pilhagem e cercos
+## 12. O que não copiar do Diplomacia
 
-A logística é um dos diferenciais centrais do jogo. Uma força militar não deve depender apenas de sua quantidade: precisa ser alimentada, deslocar-se por rotas e proteger suas conexões.
-
-### 8.1 Estradas e conexões
-
-- Províncias vizinhas possuem conexões naturais definidas pelo mapa.
-- Tropas podem atravessar essas conexões mesmo sem estradas construídas.
-- Estradas são construídas **sobre as conexões entre províncias**, não dentro de um espaço de edifício.
-- Estradas aumentam a velocidade de deslocamento e a capacidade/velocidade de abastecimento.
-- Estradas podem ser danificadas ou destruídas por ações de guerra.
-- Estradas danificadas podem ser reparadas; estradas destruídas precisam ser reconstruídas.
-
-A estrada é infraestrutura de uma ligação territorial. Não é uma construção que ocupa um dos três ou quatro espaços da província.
-
-### 8.2 Abastecimento alimentar automático
-
-No MVP, a movimentação automática de recursos pela rede de abastecimento será limitada à **comida**.
-
-O sistema:
-
-1. identifica províncias com excedente e províncias com déficit de comida;
-2. calcula rotas válidas entre fontes de suprimento e destinos;
-3. movimenta comida automaticamente dentro da rede logística do jogador;
-4. considera capacidade e velocidade das estradas;
-5. procura rotas alternativas quando uma conexão é interrompida;
-6. permite que o jogador configure prioridades de abastecimento;
-7. permite priorizar cidades, províncias ou frentes militares;
-8. permite que uma província receba comida de mais de uma fonte abastecedora.
-
-A rede pode utilizar províncias do próprio jogador. O trânsito por províncias aliadas depende de um tratado de acesso compatível e das permissões definidas pela diplomacia.
-
-### 8.3 Lente de rotas e abastecimento
-
-O mapa terá uma **lente de abastecimento** específica. Ao ativá-la, o jogador visualizará:
-
-- setas indicando de onde a comida sai e para onde é enviada;
-- províncias com excedente e déficit;
-- rotas utilizadas e sua capacidade;
-- conexões interrompidas ou danificadas;
-- rotas alternativas disponíveis;
-- destinos configurados como prioritários.
-
-A lente também permitirá configurar prioridades e orientar a distribuição de comida. O jogador não precisa desenhar manualmente cada trecho de cada rota: o servidor calcula os caminhos válidos e a interface apresenta o fluxo, enquanto as prioridades determinam quais destinos devem ser atendidos primeiro.
-
-### 8.4 Demanda e reservas
-
-- Cada província possui uma demanda alimentar fixa que abstrai o consumo da população.
-- Unidades militares consomem comida periodicamente.
-- O estoque é local por província.
-- Celeiros aumentam a capacidade de reserva local.
-- Não há deterioração automática de recursos.
-- A falta de comida reduz a capacidade de sustentar forças e a resistência durante cercos, segundo parâmetros configuráveis.
-
-### 8.5 Pilhagem e sabotagem
-
-Ordens militares de pilhagem podem:
-
-- roubar parte dos estoques disponíveis;
-- danificar ou destruir estradas e conexões logísticas;
-- danificar construções ou reduzir temporariamente a produtividade local, conforme a ação implementada.
-
-A ação exige presença e condições militares adequadas. Custos, limites de saque, duração de dano e regras de reparo serão configuráveis para evitar exploração abusiva.
-
-### 8.6 Cercos e rendição
-
-Fluxo geral de um cerco:
-
-1. Um exército entra em território inimigo e supera ou afasta a defesa de campo.
-2. O atacante pode manter um cerco à cidade/província.
-3. O abastecimento inimigo precisa ser efetivamente interrompido; destruir uma única estrada não basta se existir outra rota válida.
-4. A cidade consome suas reservas locais de comida.
-5. Celeiros aumentam o tempo de resistência ao ampliar as reservas.
-6. Quando a comida se torna insuficiente, a resistência da guarnição e da população diminui gradualmente.
-7. Ao atingir condições configuráveis, a cidade pode se render ou capitular.
-
-O defensor pode enviar reforços, romper o cerco, reabrir uma rota de suprimento ou negociar. O cerco não causa rendição instantânea: reservas, rotas alternativas e contrajogo devem ser considerados.
+| Problema | Solução no Warzation |
+|---|---|
+| Mundo único e permanente | Temporadas de duração fixa e novos mundos |
+| Habilidades até 999 | Teto de 100 por temporada com retorno decrescente |
+| Guerras combinadas entre aliados para farmar XP | XP de guerra limitado por par de países |
+| Um partido governando vários países | Um chefe de Estado por partido por mundo |
+| Rebeliões encenadas pela elite | Rebelião exige jogadores sem cargo recente |
+| Itens de baú de 1 a 3 dias | Itens cosméticos ou que duram a temporada |
+| Contas secundárias | Uma conta por pessoa por mundo |
 
 ---
 
-## 9. Multiplayer, diplomacia e comércio
+## 13. Monetização e antiabuso
 
-### 9.1 Estrutura da partida
-
-- Partidas para **3–6 jogadores** na versão completa jogável.
-- Cada partida é um mundo persistente e isolado.
-- A partida continua avançando quando os jogadores estão offline.
-- O servidor é a autoridade sobre propriedade, recursos, construções, ordens, movimento, combate, abastecimento e vitória.
-
-### 9.2 Relações e tratados do MVP
-
-O MVP deverá oferecer relações diplomáticas explícitas, com propostas e aceite dos envolvidos:
-
-- **Paz:** encerra hostilidades.
-- **Pacto de não agressão:** impede ataques entre os signatários durante sua validade.
-- **Aliança:** estabelece cooperação diplomática e militar.
-- **Acesso militar:** permite trânsito por províncias do aliado conforme as condições do tratado.
-- **Acordo/aliança comercial:** estabelece uma relação de comércio entre os participantes; no MVP, as operações continuam usando o mercado global e as negociações simplificadas.
-
-Tratados devem possuir estados claros, histórico e regras de expiração/dissolução.
-
-### 9.3 Mercado e comércio
-
-O mercado global de escambo é a solução comercial do MVP. Negociações são realizadas por pedidos/ofertas de compra e venda e sofrem taxa de 15% enquanto a moeda não estiver desbloqueada.
-
-A aliança comercial poderá, em versões futuras, permitir rotas físicas entre jogadores com fronteira terrestre compartilhada ou portos conectados. Essas rotas poderão usar estradas e embarcações e, futuramente, ficar vulneráveis a saques. A simulação de comboios e embarcações comerciais não faz parte do MVP.
-
-### 9.4 Vitória por dominação
-
-Um jogador vence por dominação ao controlar **60% de todas as províncias do mapa da partida**, incluindo províncias neutras e províncias inicialmente ocupadas por outros jogadores.
-
-O cálculo usa a quantidade total de províncias, não uma soma ponderada por valor estratégico. Para um mapa com 60 províncias, são necessárias 36; para 50, são necessárias 30. Quando o total não resultar em número inteiro, o requisito será arredondado para cima.
-
-### 9.5 Vitória diplomática
-
-A vitória diplomática é compartilhada entre os jogadores sobreviventes:
-
-1. todos os jogadores ainda participantes da partida formam uma mesma coalizão;
-2. todos aceitam formalmente a aliança;
-3. a coalizão permanece estável por um período determinado;
-4. todos os integrantes elegíveis vencem juntos.
-
-Para esta regra, “jogador ativo/participante” significa jogador que ainda não foi eliminado da partida — não significa necessariamente que esteja conectado naquele momento. O período de estabilidade será um parâmetro configurável de balanceamento, ainda sem duração definitiva aprovada.
-
-### 9.6 Derrota e espectador
-
-- Perder a capital não elimina automaticamente o jogador.
-- O jogador permanece na partida enquanto controlar pelo menos uma província.
-- Ao perder todas as províncias, é eliminado.
-- Jogadores eliminados podem acompanhar a partida em modo espectador.
+- **Premium vende só cosmético e conforto:** bandeira, moldura, cor de perfil, selos; fila de **um** próximo upgrade (não acelera), estatísticas e push.
+- **Não vende:** dinheiro, diamante, pílula, item de combate, aceleração de timer nem trabalho automático. Diamantes e pílulas só vêm de missões diárias e do prêmio da imprensa.
+- Login com Google ou e-mail verificado; uma conta por pessoa por mundo.
+- Sinais de multiconta (mesmo IP/dispositivo, transferências num só sentido, votos sempre iguais) viram fila de revisão do admin, sem banimento automático.
+- Limite de ações por minuto e token de sessão curto.
+- Todo evento importante (trabalho, transferência, voto, dano) vai para o log de eventos do mundo.
 
 ---
 
-## 10. Ritmo, duração e tempo do mundo
-
-- Duração-alvo de uma partida: **7–14 dias**.
-- O mundo permanece ativo quando os jogadores estão desconectados.
-- A simulação é processada pelo servidor.
-- Eventos e atualizações internas devem ser processados em intervalos de até um minuto, conforme a necessidade de cada sistema.
-- A produção econômica ocorrerá inicialmente em ciclos horários.
-- Construções e recrutamento de tropas usam temporizadores de tempo real.
-- **Construir edifícios e treinar tropas não deve levar mais de 24 horas por ordem.**
-- Os tempos de pesquisa e deslocamento serão calibrados para a duração pretendida da partida; o limite de 24 horas definido para construções e recrutamento não deve ser aplicado automaticamente a esses outros sistemas.
-
-Os horários de início e conclusão devem ser persistidos. O navegador não é responsável por manter o mundo ativo.
-
----
-
-## 11. Diretrizes técnicas de alto nível
-
-Decisões arquiteturais aprovadas:
-
-- **Servidor autoritativo:** o navegador envia ordens e apresenta o estado; o servidor valida e decide todos os resultados.
-- **Mundo persistente:** timestamps persistidos, eventos agendados no servidor, idempotência e sobrevivência a reinícios.
-- **Dados separados da interface:** províncias, geometrias, regras, custos e atributos são dados estruturados; o desenho do mapa não contém lógica.
-- **Tempo real:** o cliente recebe atualizações via WebSocket, sem recarregar a página.
-
-Stack, módulos de domínio, modelo de dados e regras de segurança estão em `03_ARQUITETURA_E_STACK.md`.
-
----
-
-## 12. Escopo de produto
-
-O projeto tem dois marcos: o **protótipo técnico** (Nordeste com 24 províncias, dois jogadores, recorte Antigo/Medieval) e o **MVP jogável** (Américas, 50–60 províncias, 3–6 jogadores, quatro eras). Escopo detalhado, itens fora do MVP e critérios de saída estão em `02_DIRECAO_DE_DESENVOLVIMENTO.md`, seções 2 e 3.
-
----
-
-## 13. Glossário
+## 14. Glossário
 
 | Termo | Definição |
 |---|---|
-| **Província** | Região geográfica controlável, com uma cidade principal. |
-| **Capital** | Província/cidade que funciona como centro político de uma nação na partida. |
-| **Depósito natural** | Recurso predefinido no mapa; precisa de infraestrutura e tecnologia para ser explorado. |
-| **Espaço de construção** | Vaga dentro de uma província na qual o jogador pode instalar um edifício. |
-| **Especialização territorial** | Uso de terreno, depósitos e construções para tornar uma província adequada a determinadas funções. |
-| **Marco tecnológico** | Primeira construção de uma categoria que concede, uma única vez, 50% de bônus em pesquisa relacionada. |
-| **Estrada** | Infraestrutura construída em uma conexão entre províncias. |
-| **Rota de abastecimento** | Caminho pelo qual comida é movimentada para atender uma província ou exército. |
-| **Lente de abastecimento** | Visualização do fluxo de comida, excedentes, déficits, rotas e prioridades. |
-| **Pilhagem** | Ação militar que saqueia estoques e pode danificar infraestrutura ou construções. |
-| **Cerco** | Isolamento militar/logístico que pode levar à rendição após o consumo das reservas e a redução da resistência. |
-| **Mercado global** | Sistema de pedidos e negociações de compra/venda entre jogadores. |
-| **Hegemonia diplomática** | Vitória compartilhada quando todos os jogadores participantes estão em uma mesma coalizão estável. |
+| **Mundo** | Servidor de jogo com início e fim; uma temporada de 45 dias. |
+| **Jogador** | Personagem de uma conta dentro de um mundo. |
+| **País** | Um dos 9 estados do Nordeste, com governo, tesouro e cidadãos. |
+| **Província** | Região controlada por um país; tem índices, prédios, fábricas e cotas. |
+| **Cota diária** | Limite de produção de um recurso numa província, zerado na virada do dia. |
+| **Virada do dia** | Processo diário que zera cotas, paga salários, recalcula índices e premia o artigo do dia. |
+| **Vagas** | Quantidade de unidades que o quartel de um jogador comporta. |
+| **Dano acumulado** | Soma do dano de cada lado ao longo das 24 h de uma guerra. |
 
 ---
 
-## 14. Estado das decisões
+## 15. Estado das decisões
 
-### 14.1 Decisões confirmadas
+### 15.1 Decisões confirmadas
 
-- Jogo multiplayer de navegador, persistente e em tempo real, inspirado em Civilization e Supremacy.
-- Primeiro cenário nas Américas, com aproximadamente 50–60 províncias.
-- Fidelidade das fronteiras reais tem prioridade sobre realismo absoluto da distribuição de recursos; recursos podem ser ajustados para balanceamento.
-- Cada província representa uma região/cidade-estado com cidade principal.
-- Nações jogáveis predefinidas; cada uma começa com capital e duas províncias próximas.
-- Duas unidades de infantaria básica em cada província inicial; seis unidades por jogador.
-- Territórios neutros com guarnições, sem construções ou infraestrutura.
-- Nenhuma província começa com construções instaladas.
-- Três espaços em província comum e quatro na capital; sem melhorias individuais de nível.
-- Construções: Fazenda, Celeiro, Mina, Porto, Curral, Acampamento, Biblioteca e Banco.
-- Recursos: comida e pedra na Era Antiga; metal a partir da Medieval; dinheiro e petróleo na Industrial.
-- Produção condicionada por depósito, terreno, construção e tecnologia.
-- Estoques por província, demanda alimentar fixa por província, consumo militar periódico e sem deterioração automática.
-- Mercado global com pedidos de compra e venda; escambo e taxa de 15% antes do desbloqueio da moeda.
-- Transporte físico de comércio por estradas/embarcações e saque de comboios ficam para depois do MVP.
-- Quatro eras com progressão tecnológica individual; uma pesquisa ativa por jogador.
-- Biblioteca aumenta velocidade de pesquisa; primeira construção de uma categoria concede marco único de 50% em pesquisa relacionada.
-- Quatro categorias militares: corpo a corpo, ranged, cavalaria e cerco.
-- Acampamento para recrutamento; unidades antigas não exigem metal; unidades medievais avançadas podem exigir.
-- Exércitos são grupos; movimento em tempo real e velocidade baseada na unidade mais lenta, com modificadores.
-- Combate automático em rodadas, permitindo chegada de reforços.
-- Estradas nas conexões, não nos espaços de construção; aumentam velocidade e capacidade de abastecimento; podem ser danificadas ou destruídas.
-- Abastecimento automático de comida, prioridades configuráveis, rotas alternativas e lente visual com setas.
-- Pilhagem, sabotagem, isolamento logístico, reservas e rendição gradual.
-- Diplomacia com paz, pacto de não agressão, aliança, acesso militar e acordo comercial.
-- Vitória por dominação ao controlar 60% das províncias do mapa.
-- Vitória diplomática compartilhada quando todos os jogadores não eliminados integram uma coalizão estável.
-- Eliminação ao perder todas as províncias; capital perdida não elimina automaticamente; modo espectador após eliminação.
-- Partidas de 7–14 dias; produção horária; eventos processados em intervalos de até um minuto; construções e treinamento limitados a 24 horas por ordem.
-- Servidor autoritativo, persistência offline, dados separados da interface e comunicação em tempo real.
-- Stack: Java 21 + Spring Boot, React + TypeScript + Vite, PostgreSQL e WebSocket.
-- Protótipo técnico Antigo/Medieval; primeira versão completa jogável com as quatro eras.
+- Jogo de painéis com mapa SVG simples; sem animação nem unidades no mapa.
+- Mundos separados com temporada de 45 dias; uma conta, um mundo ativo.
+- Mapa do Nordeste: 9 países, 24 províncias.
+- Sem eras; progressão militar por custo, requisitos e vagas do quartel.
+- Navios só em províncias litorâneas.
+- Quatro habilidades com teto de 100 por temporada; uma sobe por vez.
+- Um chefe de Estado por partido por mundo.
+- Nada mecânico atravessa temporadas.
+- Premium só cosmético e de conforto.
+- Stack: Java 21 + Spring Boot, React + TypeScript + Vite, PostgreSQL e WebSocket; servidor autoritativo.
 
-### 14.2 Parâmetros e conteúdos ainda a definir
+### 15.2 Pendências
 
-Esta é a lista única de pendências do projeto.
+- Valor da cota diária por província (calibrar na Fase 1).
+- Quais províncias têm depósito de petróleo.
+- Se a guerra exige estar perto da frente ou pode ser de qualquer lugar (hoje: qualquer lugar).
+- Preço do premium.
+- Lista completa de leis, cargos do gabinete e prédios de partido.
+- Regras detalhadas de independência (assinaturas, custo, queda de dano por distância).
+- Quantidade e recompensas das missões diárias.
 
-As regras fundamentais estão consolidadas, mas vários valores e cadastros precisam ser produzidos durante o desenvolvimento:
-
-- identidade visual (o nome oficial é **Warzation**);
-- lista final das nações jogáveis, capitais e províncias iniciais;
-- lista cartográfica completa das 50–60 províncias, cidades, geometrias e fronteiras;
-- fontes geográficas utilizadas para validar fronteiras, terrenos e depósitos;
-- abundância de cada depósito no mapa completo (os multiplicadores por abundância já têm valor provisório);
-- custos, tempos e produção das construções das eras Medieval em diante, do Porto e do Banco (os da Era Antiga têm valores provisórios em `Backend/data/rules/game-rules.json`, aprovados na issue #30);
-- árvore detalhada das quatro eras e seus pré-requisitos;
-- lista, atributos e custos das unidades por era;
-- fórmula de combate, duração das rodadas e regras de chegada de reforços;
-- capacidade, custo e tempo de construção/reparo das estradas;
-- algoritmo e capacidade das rotas de abastecimento e regras detalhadas de prioridade;
-- origem/destino provincial dos bens negociados no mercado global, para conciliar ofertas com estoques locais;
-- taxas e contabilização exata do mercado após a introdução da moeda;
-- função específica do Porto no MVP, antes da implementação das conexões marítimas;
-- duração do período de estabilidade para vitória diplomática;
-- limiares de rendição, consumo e desgaste em cercos;
-- infraestrutura necessária às unidades aéreas da Era Moderna;
-- hospedagem e bibliotecas complementares da stack aprovada.
-
-Quando um valor for necessário antes da decisão definitiva, a equipe deverá usar um parâmetro configurável, marcá-lo como **provisório para teste** e evitar fixá-lo de forma irreversível no código.
+Quando um valor for necessário antes da decisão definitiva, usar parâmetro configurável em `Backend/data/rules/game-rules.json`, marcado como **provisório para teste**.
 
 ---
 
-## 15. Orientações para membros da equipe e ferramentas de IA
+## 16. Orientações para membros da equipe e ferramentas de IA
 
 1. Leia este documento, `02_DIRECAO_DE_DESENVOLVIMENTO.md` e `03_ARQUITETURA_E_STACK.md` antes de propor mudanças de mecânica ou arquitetura.
-2. Preserve as decisões confirmadas. Não transforme ideias futuras em requisitos do MVP.
-3. Diferencie **decisão confirmada**, **parâmetro provisório** e **pendência**.
-4. Não invente fronteiras fictícias para balancear o mapa; ajuste recursos e condições iniciais antes de alterar a geografia aprovada.
-5. Não coloque construções prontas em cidades ou províncias.
-6. Respeite três espaços por província comum e quatro por capital; não implemente níveis individuais de edifício.
-7. Não exija metal para unidades da Era Antiga.
-8. Não introduza dinheiro ou petróleo na economia antes da Era Industrial.
-9. Não simule transporte físico de comércio ou saque de comboios no MVP.
-10. Mantenha o abastecimento automático limitado à comida no MVP.
-11. Não transforme o combate em controle tático individual de soldados.
-12. Mantenha produção, custos, movimento, combate, abastecimento e vitória sob autoridade do servidor.
-13. Use dados e parâmetros configuráveis para custos, durações, atributos e limiares.
-14. Atualize documentação e testes sempre que uma regra confirmada mudar.
+2. Não reintroduza eras, comida, abastecimento, movimento de unidades no mapa ou partidas de 3 a 6 nações: são do desenho antigo.
+3. Todo dado de jogo pertence a um mundo (`world_id`); conta, perfil e conquistas são globais.
+4. Diferencie **decisão confirmada**, **parâmetro provisório (v0)** e **pendência**.
+5. Não implemente nada que venda vantagem mecânica.
+6. Mantenha economia, guerra, votos e eleições sob autoridade do servidor; o cliente só envia intenções.
+7. Use dados configuráveis para custos, tempos, limites e fórmulas.
+8. Atualize documentação e testes sempre que uma regra confirmada mudar.
