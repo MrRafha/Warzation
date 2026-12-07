@@ -117,23 +117,23 @@ A tabela de problemas, evidências, melhorias e métricas fica na análise, seç
 - **Apoio do governo:** o presidente e os ministros apoiam com as próprias tropas e/ou com dinheiro do país, comprando bônus para as tropas da coalizão: R$ 1.000.000 por +10% de HP ou de ataque, preço fixo, sem escalar. O dinheiro sai do tesouro da província-mãe da coalizão, e o bônus dura todo o ataque ou cerco.
 - **Quem entra:** todo jogador do país que esteja na província onde a coalizão é formada.
 - **Como entra:** ao formar a coalizão, esses jogadores recebem um aviso de nova guerra a caminho, com a província alvo e uma breve descrição escrita por quem criou a coalizão. Cada um decide se entra ou não, e escolhe quantas e quais tropas manda. O aviso vale até um comandante decretar o início do ataque.
-- **Comandantes:** o criador escolhe os comandantes (ele incluso). Só eles movem as tropas da coalizão no mapa, de província em província, e decretam o início do ataque.
+- **Comandantes:** o criador escolhe os comandantes (ele incluso). "Mover as tropas" é decidir se as tropas da coalizão saem para o ataque e qual província atacam; só os comandantes fazem isso e decretam o início do ataque.
 - **Início do ataque:** quando um comandante decreta o ataque, o governo e os jogadores da província alvo recebem um aviso de ataque a caminho.
 - **Saída:** o jogador só sai da coalizão antes de ela partir para o ataque ou depois de o ataque terminar.
 - **Tropas:** cada tropa tem HP e ataque próprios e vida própria: perde HP em combate e pode morrer. HP por unidade (proposta provisória, 10 HP por ponto de poder): Infantaria 10, Tanque 20, Navio 30, Caça 40, Míssil 50. Com isso, o exército inicial (200 infantarias e 100 caças, 600 de poder) tem 6.000 HP: dois exércitos iguais se desgastam em cerca de 10 rodadas, um cerco de meio dia.
 - **Volta das tropas:** terminado o ataque, as tropas que sobraram voltam andando para a província-mãe da coalizão (com o mesmo tempo de movimento) e lá são devolvidas a cada jogador.
 - **Combate em rodadas:** a chegada à província alvo abre um cerco que roda de hora em hora. Em cada rodada, cada lado causa dano pela fórmula da Fase A (poder das tropas presentes com os bônus do Docs/01, seção 9.2), e esse dano tira HP das tropas inimigas, repartido pela quantidade de cada tipo; a unidade que zera o HP morre. Tropas que chegam no meio do cerco entram na rodada seguinte. O cerco acaba quando um lado fica sem tropas na província ou os comandantes recuam.
 - **Pilhar ou capturar:** a província só muda de dono se a coalizão estiver marcada para captura. Sem a marca, vencer o cerco só pilha: a coalizão leva o saque e a província fica com o dono. Proposta provisória: a pilhagem leva os mesmos 30% do valor dos prédios e derruba a mesma metade deles da conquista.
-- **Movimento:** duração = distância (km) ÷ 5.000 km/h, sempre arredondada para cima em horas inteiras, com mínimo de 1 hora (até 5.000 km, 1 h; até 10.000 km, 2 h). O defensor tem ao menos 1 hora para se preparar.
+- **Movimento:** duração = distância (km) ÷ 5.000 km/h. Se der menos de 1 hora, arredonda para cima até 1 hora; acima disso vale o tempo calculado. O defensor tem ao menos 1 hora para se preparar.
 - **Saque compartilhado:** o criador pode marcar a coalizão com saque compartilhado. Aí, na conquista, metade do saque da província vai aos membros na proporção do dano de cada um, e a outra metade ao tesouro (proporção provisória, para compensar as tropas perdidas).
 - **Estado de guerra:** a guerra é um estado entre países, não uma sessão de batalha. Dura sem prazo, até as partes fecharem um cessar-fogo ou um lado perder todas as suas províncias; se a coalizão se desfaz, a guerra entre os países continua. Enquanto dura:
   - os países podem aplicar sanções um ao outro (embargo e as demais pressões do Docs/01, seção 5.4);
   - abre-se um chat entre os presidentes e os ministros ligados ao conflito (Defesa, Relações Exteriores), como ponte de comunicação;
   - a fronteira entre os dois fica fechada para os moradores do outro país: só entra quem tem a cidadania do país ou um visto de fugitivo de guerra.
 - **Métricas:** perguntar aos jogadores do playtest, que já jogam o sistema atual do original, qual combate preferiram.
-- **Defesa:** só defendem a província atacada os jogadores que se alistarem na defesa do país.
+- **Defesa:** só defendem a província atacada os jogadores que se alistarem na defesa do país. Quem se alista escolhe quantas e quais tropas manda, como na coalizão; se não está na província atacada, as tropas vão andando até lá (com o tempo de movimento). Tropas da defesa não se movem depois: só defendem a província atacada.
 - **Visto de fugitivo de guerra:** o jogador pede, e o ministro responsável (Relações Exteriores) aprova.
-- **A definir:** como funciona o alistamento na defesa (se o jogador manda tropas como na coalizão, se elas andam até a província atacada e quem as move).
+- **A definir:** quando as tropas da defesa voltam ao jogador (fim do cerco, como as da coalizão).
 - Copiar a mecânica, não nome, textos, artes ou visual do outro jogo.
 
 ## 4. Fase C — Apresentação
