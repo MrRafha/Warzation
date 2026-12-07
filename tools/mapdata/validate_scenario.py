@@ -23,6 +23,7 @@ from shapely.geometry import Point, shape
 
 RESOURCES = {"PEDRA", "METAL", "PETROLEO"}
 ABUNDANCES = {"BAIXA", "MEDIA", "ALTA"}
+FACTORY_TYPES = {"DIAMANTE", "COURO", "TRM", "PETROLEO", "OURO"}
 FORBIDDEN_KEYS = {"buildings", "construcoes", "roads", "estradas"}
 BORDER_TOLERANCE_DEG = 0.002
 MIN_PROVINCES, MAX_PROVINCES = 8, 30
@@ -98,6 +99,14 @@ def main(directory: Path) -> int:
         city = p.get("mainCity", {})
         if not city.get("name") or not isinstance(city.get("lon"), (int, float)) or not isinstance(city.get("lat"), (int, float)):
             fail(f"{where}: cidade principal incompleta")
+        bonus = p.get("factoryBonus")
+        if bonus is not None:
+            for factory in FACTORY_TYPES:
+                value = bonus.get(factory)
+                if not isinstance(value, int) or not 3 <= value <= 20:
+                    fail(f"{where}: factoryBonus de {factory} precisa ser inteiro de 3 a 20")
+            for factory in set(bonus) - FACTORY_TYPES:
+                fail(f"{where}: factoryBonus com tipo desconhecido {factory}")
         seen_resources = set()
         for deposit in p.get("deposits", []):
             if deposit["resource"] not in RESOURCES:

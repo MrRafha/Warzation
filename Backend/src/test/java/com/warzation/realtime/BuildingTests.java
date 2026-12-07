@@ -89,7 +89,10 @@ class BuildingTests {
                 .andExpect(jsonPath("$.buildings[0].count", equalTo(0)))
                 .andExpect(jsonPath("$.buildings[0].nextMoney", equalTo(100_000)))
                 .andExpect(jsonPath("$.buildings[0].nextResources.OURO", equalTo(440)))
-                .andExpect(jsonPath("$.treasury.money", equalTo(0)));
+                .andExpect(jsonPath("$.treasury.money", equalTo(0)))
+                // Bônus da região vindo do cenário (dados reais, ver BONUS_DA_REGIAO.md).
+                .andExpect(jsonPath("$.factoryBonus.DIAMANTE", equalTo(10)))
+                .andExpect(jsonPath("$.factoryBonus.COURO", equalTo(6)));
     }
 
     @Test

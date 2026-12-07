@@ -154,6 +154,7 @@ describe("Província", () => {
     const table = within(await screen.findByRole("table"));
     const hospital = table.getByText("Hospital").closest("tr")!;
     expect(hospital).toHaveTextContent("Saúde 10+");
+    expect(screen.getByRole("list", { name: "Bônus da região" })).toHaveTextContent(/Diamante \+10%/);
     expect(screen.getByLabelText("Tesouro")).toHaveTextContent(/R\$\s?250\.000/);
 
     fireEvent.change(screen.getByRole("combobox", { name: "Prédio" }), { target: { value: "HOSPITAL" } });

@@ -65,6 +65,14 @@ class ScenarioValidatorTests {
     }
 
     @Test
+    void factoryBonusNeedsEveryTypeBetweenThreeAndTwentyPercent() {
+        assertThat(problems(s -> TestScenarios.provinces(s).get(0).put("factoryBonus",
+                new java.util.HashMap<>(java.util.Map.of("DIAMANTE", 21, "COURO", 3, "TRM", 3, "PETROLEO", 3))), 8))
+                .anyMatch(p -> p.contains("factoryBonus sem OURO"))
+                .anyMatch(p -> p.contains("factoryBonus de DIAMANTE precisa ficar entre 3 e 20"));
+    }
+
+    @Test
     void everyStateNeedsACapitalInsideIt() {
         List<String> problems = problems(s -> {
             TestScenarios.states(s).get(0).remove("capital");

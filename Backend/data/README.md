@@ -51,7 +51,8 @@ startup e não sobe se algum for inválido; a validação geométrica fina
       "coastal": false,                // acesso ao mar, calculado da geometria; NÃO significa que existe Porto
       "deposits": [
         { "resource": "PEDRA", "abundance": "ALTA" }   // PEDRA | METAL | PETROLEO; BAIXA | MEDIA | ALTA
-      ]
+      ],
+      "factoryBonus": { "DIAMANTE": 10, "COURO": 6, "TRM": 3, "PETROLEO": 3, "OURO": 3 } // % de 3 a 20 por tipo de fábrica; opcional (sem ele, 0)
     }
   ],
   "connections": [["pi-teresina", "pi-floriano"]] // fronteira terrestre; cada par aparece uma vez e vale nos dois sentidos
