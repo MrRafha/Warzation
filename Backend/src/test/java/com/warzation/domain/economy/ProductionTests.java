@@ -7,36 +7,43 @@ import org.junit.jupiter.api.Test;
 class ProductionTests {
 
     @Test
-    void diamondTurnReproducesTheBreakdownObservedInDiplomacia() {
-        // Turno real (Docs/01, seção 5.1): base R$ 8.352, bônus de nível de
-        // 36,75% (jogador nível 50 a 0,75% por nível), Cientista 100,
-        // província +19%, Desenvolvimento 6% (índice 2), Édito 6% e classe
-        // Escriba +R$ 3.600. Líquido observado: R$ 21.602.
-        Production.DiamondTurn turn = Production.diamondTurn(8_352, 50, 75, 100, 25, 1_900, 0, 600, 600, 3_600);
+    void diamondBaseGrowsWithTheFactoryLevelUpToTwoHundred() {
+        // Levantado em Buenos Aires: base 1.293 × (1 + (nível − 1) × 3,9%), para baixo.
+        assertThat(Production.diamondBase(1_293, 390, 200, 1)).isEqualTo(1_293);
+        assertThat(Production.diamondBase(1_293, 390, 200, 26)).isEqualTo(2_553);
+        assertThat(Production.diamondBase(1_293, 390, 200, 141)).isEqualTo(8_352);
+        assertThat(Production.diamondBase(1_293, 390, 200, 250))
+                .isEqualTo(Production.diamondBase(1_293, 390, 200, 200));
+    }
+
+    @Test
+    void diamondTurnReproducesTheTurnObservedInDiplomacia() {
+        // Portão da A1 (Docs/01, seção 5.1): jogador nível 50, fábrica nível 141,
+        // Cientista 100, região +19%, Desenvolvimento 6% (índice 2), Édito 6%,
+        // classe Burocracia +20%, salário de 100%. O jogo mostra R$ 21.602.
+        long base = Production.diamondBase(1_293, 390, 200, 141);
+        Production.DiamondTurn turn = Production.diamondTurn(base, 50, 75, 100, 25, 1_900, 0, 600, 600, 2_000);
         assertThat(turn.levelBonus()).isEqualTo(3_069);
         assertThat(turn.scientistBonus()).isEqualTo(2_088);
         assertThat(turn.subtotal()).isEqualTo(13_509);
-        // O jogo mostra R$ 2.565 e bruto R$ 16.074; 19% de 13.509 dá 2.567.
-        // A diferença de R$ 2 é o arredondamento do "19%" exibido.
-        assertThat(turn.gross()).isCloseTo(16_074, org.assertj.core.data.Offset.offset(2L));
-
-        // Do bruto observado em diante, a conta fecha no real.
-        Production.DiamondTurn fromGross = Production.diamondTurn(16_074, 1, 0, 0, 0, 0, 0, 600, 600, 3_600);
-        assertThat(fromGross.developmentBonus()).isEqualTo(964);
-        assertThat(fromGross.edictBonus()).isEqualTo(964);
-        assertThat(fromGross.net()).isEqualTo(21_602);
+        // A região vale parcela por parcela: 1.586 + 583 + 396.
+        assertThat(turn.provinceBonus()).isEqualTo(2_565);
+        assertThat(turn.gross()).isEqualTo(16_074);
+        assertThat(turn.developmentBonus()).isEqualTo(964);
+        assertThat(turn.edictBonus()).isEqualTo(964);
+        assertThat(turn.classBonus()).isEqualTo(3_600);
+        assertThat(turn.total()).isEqualTo(21_602);
     }
 
     @Test
     void levelAndScientistAddUpOnTheBaseInsteadOfMultiplying() {
         // +30% de nível e +25% de Cientista dão +55%, não 1,30 × 1,25 = +62,5%.
-        assertThat(Production.diamondIncome(100, 1, 41, 75, 100, 25)).isEqualTo(155);
+        assertThat(Production.diamondTurn(1_000, 41, 75, 100, 25, 0, 0, 0, 0, 0).total()).isEqualTo(1_550);
     }
 
     @Test
     void newPlayerAtANewFactoryEarnsTheBase() {
-        assertThat(Production.diamondIncome(90, 1, 1, 75, 0, 25)).isEqualTo(90);
-        assertThat(Production.diamondIncome(90, 2, 1, 75, 0, 25)).isEqualTo(180);
+        assertThat(Production.diamondTurn(1_293, 1, 75, 0, 25, 0, 0, 0, 0, 0).total()).isEqualTo(1_293);
     }
 
     @Test
@@ -64,7 +71,7 @@ class ProductionTests {
     @Test
     void developmentMultipliesOnTopOfTheOtherBonuses() {
         // Desenvolvimento 10+: +40% na renda de diamante e +30% nos recursos.
-        assertThat(Production.diamondIncome(90, 1, 1, 0, 0, 0, 4_000)).isEqualTo(126);
+        assertThat(Production.diamondTurn(90, 1, 0, 0, 0, 0, 0, 4_000, 0, 0).total()).isEqualTo(126);
         assertThat(Production.resourceUnits(10, 1, 0, 0, 3_000)).isEqualTo(13);
         assertThat(Production.resourceUnits(10, 1, 100, 50, 3_000)).isEqualTo(19);
     }

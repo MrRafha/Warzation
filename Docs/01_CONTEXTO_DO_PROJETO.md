@@ -115,39 +115,34 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 
 - Um turno de trabalho custa **100 HP**.
 - O jogador trabalha numa fábrica **da província onde está**, dele ou de outro jogador, se houver vaga de trabalhador.
-- Cada turno rende dinheiro (fábrica de diamante) ou recurso (as outras), conforme a fábrica, e 20 XP. Exemplo levantado: +R$ 20.467 e +20 XP numa fábrica de diamantes nível 141 (sem a decomposição; não serve para conferir a fórmula).
+- Cada turno rende dinheiro e 20 diamantes (fábrica de diamante) ou recurso (as outras), conforme a fábrica, e 20 XP.
 
-**Turno numa fábrica de diamante, levantado parcela por parcela:**
+**Turno numa fábrica de diamante** (levantado parcela por parcela e conferido em 5 fábricas de Buenos Aires, níveis 26, 48, 76, 111 e 141, e na wiki oficial). Toda parcela é arredondada para baixo.
 
-| Parcela | Valor observado | Regra |
+| Parcela | Regra | Caso real (jogador nível 50, fábrica 141) |
 |---|---|---|
-| Ganho base | R$ 8.352 | Depende da fábrica (fórmula a levantar) |
-| + Bônus de nível | R$ 3.069 (36,75% da base) | 0,75% por nível acima do 1 (nível 50) |
-| + Cientista 100 | R$ 2.088 (25% da base) | 0,25% por nível |
-| = Subtotal | R$ 13.509 | Nível e Cientista **se somam** sobre a base |
-| + Bônus da província | R$ 2.565 (19% do subtotal) | O que é e de onde vem: a levantar |
-| = Ganho bruto | R$ 16.074 | |
-| − Imposto | sem desconto visível | Especialista em Impostos (−15%) reduz o imposto; aqui não apareceu |
-| + Desenvolvimento | R$ 964 (6% do bruto) | Índice 2 × 3%, sobre o bruto depois do imposto |
-| + Édito | R$ 964 (6% do bruto) | Sistema de éditos: a levantar |
-| + Classe Escriba | R$ 3.600 (fixo) | Sistema de classes: a levantar |
-| = **Líquido** | **R$ 21.602** | |
-| Diamantes | 20 por turno (fixo) | De onde vêm (fábrica, classe?): a levantar |
+| Base | `1.293 × (1 + (nível da fábrica − 1) × 3,9%)`, nível travado em 200 (~R$ 50,4 por nível) | R$ 8.352 |
+| + Bônus de nível | 0,75% da base por nível do jogador acima do 1 | R$ 3.069 (36,75%) |
+| + Cientista | 0,25% da base por nível | R$ 2.088 (Cientista 100) |
+| = Subtotal | nível e Cientista **se somam** sobre a base | R$ 13.509 |
+| + Bônus da região | fixo da província por tipo de fábrica, de 3% a 20%; aplicado a cada parcela do subtotal | R$ 2.565 (19%) |
+| = Bruto | | R$ 16.074 |
+| − Imposto | do país, depois da região; o Especialista em Impostos reduz o imposto em 0,5% por ponto | sem imposto visível |
+| + Desenvolvimento + Édito | sobre o bruto depois do imposto, somados | R$ 964 + R$ 964 (índice 2 → 6%; Édito +6%) |
+| Divisão do salário | fixo ou porcentagem (seção acima) | 100% para quem trabalha |
+| + Classe | por último, sobre a parte do jogador | R$ 3.600 (Burocracia +20%) |
+| = **Total** | | **R$ 21.602** |
+| Diamantes | **20 fixos por turno**, sempre para quem trabalha; não mudam com nível, habilidade, bônus, imposto ou salário | 20 |
 
-- O código segue essa ordem (`Production.diamondTurn`) e reproduz o caso num teste: parcelas de nível e Cientista e o subtotal exatos, bruto a R$ 2 (o "19%" exibido é arredondado), líquido exato a partir do bruto. Província, imposto, Édito e classe entram como zero até os sistemas existirem.
-- Para trabalhar, o jogador pega um **emprego** numa fábrica com vaga (um por vez) e precisa estar na província dela, sem estar em viagem.
-- **Salário:** o dono escolhe **salário fixo por turno** ou uma **porcentagem da produção** (taxa salarial, ex.: 100%).
-  - Fixo: sai do caixa da fábrica, que o dono abastece; sem caixa, o turno é recusado. A produção inteira fica com o dono.
-  - Porcentagem: quem trabalha recebe essa parte do que o turno produziu (dinheiro ou recurso); o dono, o resto.
-  - Salário mínimo: a levantar.
+- **Cota de diamantes:** cada província tem uma cota diária de diamantes (ex.: 1.460/1.700 numa região lotada). **Provisório:** 1.700 por dia; com a cota esgotada, o turno paga o dinheiro sem diamantes (o que o original faz: a levantar).
+- O código (`Production.diamondTurn`) reproduz o caso real no real. Região, imposto, Édito e classe ainda não existem e entram como zero.
+- **Bônus da região no mapa próprio:** o Nordeste do Warzation não tem os valores do Diplomacia. Definir os bônus por província e tipo de fábrica (entre 3% e 20%) é decisão de design pendente.
 
 **Fórmulas provisórias do turno** (no código até os valores reais serem levantados; ficam em `economy` no `game-rules.json`):
 
 | Regra | Provisório | De onde veio |
 |---|---|---|
-| Base da fábrica de diamante | R$ 90 × nível da fábrica | Ajuste antigo ao exemplo do nível 141; a levantar com o nível da fábrica do caso acima |
-| Bônus de nível do jogador na renda | +0,75% por nível acima do 1 | Confere com o +30% no nível 41 e o +36,75% do caso acima (nível 50) |
-| Produção de recurso | 10 × nível da fábrica × (1 + Cientista × 0,5%) | Sem dado; a levantar |
+| Produção de recurso | 10 × nível da fábrica × (1 + Cientista × 0,5%) | Sem dado; a levantar (a Burocracia dá +10% e o Desenvolvimento +2% por ponto) |
 | Cota diária por recurso e província | 1.700, igual em todas | Exemplo de Buenos Aires |
 | Armazém | 90.000 × (1 + Cientista × 0,5%) | Aproximado do exemplo de 133.650 com Cientista 93 |
 | Subir a fábrica do nível n | 10 × n diamantes | Exemplo nível 2 → 3: 20 diamantes |
@@ -189,6 +184,22 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 - Salão de leilões: fábricas, diamantes e premium.
 - Bancos abertos por jogadores.
 - Bolsa de diamantes: 1.000 diamantes ≈ R$ 10,45 milhões; compra a partir do nível 30, conta com 30 dias.
+
+---
+
+### 5.6 Classes e éditos
+
+- **Classe** do jogador (o perfil chama de classe; o detalhamento do turno usa o nome do personagem, ex.: Escriba para Burocracia):
+
+  | Classe | Efeito |
+  |---|---|
+  | Burocracia | +20% no dinheiro da fábrica de diamante e +10% na de recurso, aplicado por último |
+  | Militar | +20% de dano |
+  | Acadêmicos | −10% no tempo das habilidades |
+  | Rebelde | +30% de dano em revolta |
+
+  Como se escolhe e se troca de classe: a levantar.
+- **Édito:** item equipável com bônus temporário (ex.: "Édito do Estandarte, Produção +6%"). Enquanto equipado e não expirado, soma com o Desenvolvimento no turno. Como se obtém: a levantar (itens entram na Etapa A5).
 
 ---
 

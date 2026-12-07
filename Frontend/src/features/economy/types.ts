@@ -30,6 +30,8 @@ export type WorkView = {
   quotaLeft: number | null;
   hpSpent: number;
   xpGained: number;
+  /** Diamantes do turno (só na fábrica de diamante, até a cota diária da província). */
+  diamonds: number;
 };
 
 export type FactoryCommandResult = {

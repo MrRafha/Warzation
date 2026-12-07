@@ -47,6 +47,10 @@ public class WorldProvince {
     @Column(name = "quota_used_ouro", nullable = false)
     private long usedOuro;
 
+    /** Diamantes dados pelas fábricas de diamante no dia (cota própria). */
+    @Column(name = "quota_used_diamante", nullable = false)
+    private long usedDiamante;
+
     // Prédios (Docs/01, seção 7.1).
     @Column(name = "building_escola", nullable = false)
     private int escolas;
@@ -99,15 +103,31 @@ public class WorldProvince {
         };
     }
 
-    /** Registra produção no dia; chamado com a linha bloqueada. */
-    public void consumeQuota(Resource resource, long day, long units) {
+    /** Diamantes já dados na província no dia {@code day}. */
+    public long diamondQuotaUsed(long day) {
+        return day == quotaDay ? usedDiamante : 0;
+    }
+
+    /** Registra diamantes dados no dia; chamado com a linha bloqueada. */
+    public void consumeDiamondQuota(long day, long diamonds) {
+        startDay(day);
+        usedDiamante += diamonds;
+    }
+
+    private void startDay(long day) {
         if (day != quotaDay) {
             quotaDay = day;
             usedCouro = 0;
             usedTrm = 0;
             usedPetroleo = 0;
             usedOuro = 0;
+            usedDiamante = 0;
         }
+    }
+
+    /** Registra produção no dia; chamado com a linha bloqueada. */
+    public void consumeQuota(Resource resource, long day, long units) {
+        startDay(day);
         switch (resource) {
             case COURO -> usedCouro += units;
             case TRM -> usedTrm += units;

@@ -208,8 +208,10 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `buildings.development*` | Desenvolvimento: +3% por ponto nas fábricas de diamante (+40% com 10+) e +2% nas de recurso (+30% com 10+) (Diplomacia). |
 | `buildings.healthRegenByIndex` / `healthRegenTop` | HP a cada intervalo para os índices 0 a 10 e para o 10+ (Diplomacia: 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6 e 7). |
 | `economy.workHpCost` / `economy.xpPerWork` | HP gasto e XP ganho por turno de trabalho (Diplomacia: 100 e 20). |
-| `economy.*Bp` | Bônus em pontos-base (100 = 1%): nível do jogador na renda (provisório 75) e efeitos do Cientista na renda, na produção e no armazém (Diplomacia: 25, 50 e 50). |
-| `economy.diamondIncomePerFactoryLevel` / `resourceUnitsPerFactoryLevel` | Renda e produção por nível de fábrica (provisórios: R$ 90 e 10). |
+| `economy.*Bp` | Bônus em pontos-base (100 = 1%): nível do jogador na renda (Diplomacia: 75, conferido no caso real) e efeitos do Cientista na renda, na produção e no armazém (Diplomacia: 25, 50 e 50). |
+| `economy.diamondBase` / `diamondBaseGrowthBp` / `diamondBaseMaxLevel` | Base do turno na fábrica de diamante: 1.293 × (1 + (nível − 1) × 3,9%), nível travado em 200 (Diplomacia). |
+| `economy.diamondsPerTurn` / `provinceDailyDiamondQuota` | 20 diamantes por turno para quem trabalha (Diplomacia), até a cota diária da província (provisório 1.700). |
+| `economy.resourceUnitsPerFactoryLevel` | Produção da fábrica de recurso por nível (provisório 10). |
 | `economy.provinceDailyQuota` / `warehouseBaseCapacity` | Cota diária por recurso e província e armazém base (provisórios: 1.700 e 90.000). |
 | `economy.upgradeDiamondsPerLevel` / `workerSlotsBase` | Upgrade do nível n custa este valor × n diamantes; vagas = base + nível (provisórios: 10 e 3). |
 | `economy.factories` | Custo de construção e Cientista exigido de cada fábrica (Diplomacia). |

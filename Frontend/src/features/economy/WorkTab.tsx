@@ -161,9 +161,15 @@ export function WorkTab({ api, worldId, me, rules, onPlayer }: Props) {
           <p>
             Produziu {number.format(last.produced)} {resourceName[last.unit] ?? last.unit}; sua parte{" "}
             {number.format(last.workerShare)}
-            {last.wagePaid > 0 && `, salário ${money.format(last.wagePaid)}`}. +{last.xpGained} XP, −{last.hpSpent} HP.
+            {last.wagePaid > 0 && `, salário ${money.format(last.wagePaid)}`}. +{last.xpGained} XP, −{last.hpSpent} HP
+            {last.diamonds > 0 && `, +${last.diamonds} diamantes`}.
           </p>
-          {last.quotaLeft != null && <p className="muted small">Cota restante hoje na província: {number.format(last.quotaLeft)}</p>}
+          {last.quotaLeft != null && (
+            <p className="muted small">
+              {last.unit === "MONEY" ? "Diamantes restantes hoje na província" : "Cota restante hoje na província"}:{" "}
+              {number.format(last.quotaLeft)}
+            </p>
+          )}
         </div>
       )}
 

@@ -187,7 +187,7 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 ## 9. Implementação atual
 
-> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`), prédios, tesouro da província e carreira acadêmica (migration `V16`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
+> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`), prédios, tesouro da província e carreira acadêmica (migration `V16`) e cota diária de diamantes (migration `V17`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
 
 ### 9.1 Migração para o modelo novo
 
@@ -211,8 +211,8 @@ Migrations novas não editam as antigas: `V10` cria as tabelas de mundo, `V11`
 remove as de partida, sala e nação, `V12` acrescenta pílulas, viagem e o
 argumento das ações em `world_commands`, `V13` deixa a temporada opcional e
 `V14` cria as fábricas, o emprego, o armazém e a cota diária, `V15` as
-habilidades e passivas, e `V16` os prédios, o tesouro da província e a
-carreira acadêmica.
+habilidades e passivas, `V16` os prédios, o tesouro da província e a
+carreira acadêmica, e `V17` a cota diária de diamantes.
 
 ### Habilidades (Etapa A1, parte 3)
 

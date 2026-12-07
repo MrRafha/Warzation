@@ -175,7 +175,11 @@ public final class GameRulesValidator {
         }
         atLeast("economy.xpPerWork", economy.xpPerWork(), 0, problems);
         atLeast("economy.incomeBonusPerPlayerLevelBp", economy.incomeBonusPerPlayerLevelBp(), 0, problems);
-        atLeast("economy.diamondIncomePerFactoryLevel", economy.diamondIncomePerFactoryLevel(), 1, problems);
+        atLeast("economy.diamondBase", economy.diamondBase(), 1, problems);
+        atLeast("economy.diamondBaseGrowthBp", economy.diamondBaseGrowthBp(), 0, problems);
+        atLeast("economy.diamondBaseMaxLevel", economy.diamondBaseMaxLevel(), 1, problems);
+        atLeast("economy.diamondsPerTurn", economy.diamondsPerTurn(), 0, problems);
+        atLeast("economy.provinceDailyDiamondQuota", economy.provinceDailyDiamondQuota(), 0, problems);
         atLeast("economy.resourceUnitsPerFactoryLevel", economy.resourceUnitsPerFactoryLevel(), 1, problems);
         atLeast("economy.scientistIncomeBp", economy.scientistIncomeBp(), 0, problems);
         atLeast("economy.scientistProductionBp", economy.scientistProductionBp(), 0, problems);
