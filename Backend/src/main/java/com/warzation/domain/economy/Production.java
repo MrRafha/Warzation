@@ -11,24 +11,56 @@ public final class Production {
     private Production() {
     }
 
-    /** Renda de um turno numa fábrica de diamante, arredondada ao real mais próximo. */
+    /**
+     * Um turno numa fábrica de diamante, na ordem levantada no Diplomacia
+     * (Docs/01, seção 5.1). Cada parcela é arredondada ao real mais próximo:
+     * <ol>
+     * <li>subtotal = base + bônus de nível + bônus do Cientista (somados sobre a base);</li>
+     * <li>bruto = subtotal + bônus da província (sobre o subtotal);</li>
+     * <li>líquido = bruto − imposto + Desenvolvimento + Édito (os dois sobre o
+     * bruto depois do imposto) + bônus fixo de classe.</li>
+     * </ol>
+     */
+    public record DiamondTurn(long base, long levelBonus, long scientistBonus, long subtotal, long provinceBonus,
+            long gross, long tax, long developmentBonus, long edictBonus, long classBonus, long net) {
+    }
+
+    /**
+     * Parcelas do turno. Bônus em pontos-base. Província, imposto, Édito e
+     * classe ainda não existem no jogo: quem chama passa zero.
+     */
+    public static DiamondTurn diamondTurn(long base, int playerLevel, int levelBonusBp, int scientist,
+            int scientistIncomeBp, long provinceBp, long taxBp, long developmentBp, long edictBp, long classFixed) {
+        long levelBonus = share(base, bonusBp(playerLevel - 1, levelBonusBp));
+        long scientistBonus = share(base, bonusBp(scientist, scientistIncomeBp));
+        long subtotal = base + levelBonus + scientistBonus;
+        long provinceBonus = share(subtotal, Math.max(0, provinceBp));
+        long gross = subtotal + provinceBonus;
+        long tax = share(gross, Math.max(0, taxBp));
+        long afterTax = gross - tax;
+        long developmentBonus = share(afterTax, Math.max(0, developmentBp));
+        long edictBonus = share(afterTax, Math.max(0, edictBp));
+        long classBonus = Math.max(0, classFixed);
+        return new DiamondTurn(base, levelBonus, scientistBonus, subtotal, provinceBonus, gross, tax,
+                developmentBonus, edictBonus, classBonus, afterTax + developmentBonus + edictBonus + classBonus);
+    }
+
+    /** Renda líquida de um turno, só com os bônus que já existem no jogo. */
     public static long diamondIncome(long perFactoryLevel, int factoryLevel, int playerLevel, int levelBonusBp,
             int scientist, int scientistIncomeBp) {
         return diamondIncome(perFactoryLevel, factoryLevel, playerLevel, levelBonusBp, scientist, scientistIncomeBp, 0);
     }
 
-    /**
-     * Renda com o bônus do índice de Desenvolvimento da província da fábrica
-     * ({@code developmentBp}), que multiplica por cima dos outros.
-     */
+    /** Renda líquida com o bônus do índice de Desenvolvimento da província da fábrica. */
     public static long diamondIncome(long perFactoryLevel, int factoryLevel, int playerLevel, int levelBonusBp,
             int scientist, int scientistIncomeBp, long developmentBp) {
-        java.math.BigInteger numerator = java.math.BigInteger.valueOf(perFactoryLevel * factoryLevel)
-                .multiply(java.math.BigInteger.valueOf(BP + bonusBp(playerLevel - 1, levelBonusBp)))
-                .multiply(java.math.BigInteger.valueOf(BP + bonusBp(scientist, scientistIncomeBp)))
-                .multiply(java.math.BigInteger.valueOf(BP + Math.max(0, developmentBp)));
-        java.math.BigInteger denominator = java.math.BigInteger.valueOf(BP * BP * BP);
-        return numerator.add(denominator.shiftRight(1)).divide(denominator).longValueExact();
+        return diamondTurn(perFactoryLevel * factoryLevel, playerLevel, levelBonusBp, scientist, scientistIncomeBp,
+                0, 0, developmentBp, 0, 0).net();
+    }
+
+    /** {@code value × bp / 10.000}, arredondado ao inteiro mais próximo. */
+    private static long share(long value, long bp) {
+        return (value * bp + BP / 2) / BP;
     }
 
     /** Unidades de recurso de um turno, antes da cota da província. */

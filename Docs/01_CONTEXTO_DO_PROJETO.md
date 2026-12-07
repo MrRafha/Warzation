@@ -115,7 +115,26 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 
 - Um turno de trabalho custa **100 HP**.
 - O jogador trabalha numa fábrica **da província onde está**, dele ou de outro jogador, se houver vaga de trabalhador.
-- Cada turno rende dinheiro (fábrica de diamante) ou recurso (as outras), conforme a fábrica, e 20 XP. Exemplo levantado: +R$ 20.467 e +20 XP numa fábrica de diamantes nível 141. Fórmula exata a levantar.
+- Cada turno rende dinheiro (fábrica de diamante) ou recurso (as outras), conforme a fábrica, e 20 XP. Exemplo levantado: +R$ 20.467 e +20 XP numa fábrica de diamantes nível 141 (sem a decomposição; não serve para conferir a fórmula).
+
+**Turno numa fábrica de diamante, levantado parcela por parcela:**
+
+| Parcela | Valor observado | Regra |
+|---|---|---|
+| Ganho base | R$ 8.352 | Depende da fábrica (fórmula a levantar) |
+| + Bônus de nível | R$ 3.069 (36,75% da base) | 0,75% por nível acima do 1 (nível 50) |
+| + Cientista 100 | R$ 2.088 (25% da base) | 0,25% por nível |
+| = Subtotal | R$ 13.509 | Nível e Cientista **se somam** sobre a base |
+| + Bônus da província | R$ 2.565 (19% do subtotal) | O que é e de onde vem: a levantar |
+| = Ganho bruto | R$ 16.074 | |
+| − Imposto | sem desconto visível | Especialista em Impostos (−15%) reduz o imposto; aqui não apareceu |
+| + Desenvolvimento | R$ 964 (6% do bruto) | Índice 2 × 3%, sobre o bruto depois do imposto |
+| + Édito | R$ 964 (6% do bruto) | Sistema de éditos: a levantar |
+| + Classe Escriba | R$ 3.600 (fixo) | Sistema de classes: a levantar |
+| = **Líquido** | **R$ 21.602** | |
+| Diamantes | 20 por turno (fixo) | De onde vêm (fábrica, classe?): a levantar |
+
+- O código segue essa ordem (`Production.diamondTurn`) e reproduz o caso num teste: parcelas de nível e Cientista e o subtotal exatos, bruto a R$ 2 (o "19%" exibido é arredondado), líquido exato a partir do bruto. Província, imposto, Édito e classe entram como zero até os sistemas existirem.
 - Para trabalhar, o jogador pega um **emprego** numa fábrica com vaga (um por vez) e precisa estar na província dela, sem estar em viagem.
 - **Salário:** o dono escolhe **salário fixo por turno** ou uma **porcentagem da produção** (taxa salarial, ex.: 100%).
   - Fixo: sai do caixa da fábrica, que o dono abastece; sem caixa, o turno é recusado. A produção inteira fica com o dono.
@@ -126,8 +145,8 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 
 | Regra | Provisório | De onde veio |
 |---|---|---|
-| Renda da fábrica de diamante | R$ 90 × nível da fábrica × (1 + bônus de nível) × (1 + Cientista × 0,25%) | Ajustada ao exemplo do nível 141: dá R$ 20.333 contra R$ 20.467 observados |
-| Bônus de nível do jogador na renda | +0,75% por nível acima do 1 | Ajustado ao +30% observado no nível 41 |
+| Base da fábrica de diamante | R$ 90 × nível da fábrica | Ajuste antigo ao exemplo do nível 141; a levantar com o nível da fábrica do caso acima |
+| Bônus de nível do jogador na renda | +0,75% por nível acima do 1 | Confere com o +30% no nível 41 e o +36,75% do caso acima (nível 50) |
 | Produção de recurso | 10 × nível da fábrica × (1 + Cientista × 0,5%) | Sem dado; a levantar |
 | Cota diária por recurso e província | 1.700, igual em todas | Exemplo de Buenos Aires |
 | Armazém | 90.000 × (1 + Cientista × 0,5%) | Aproximado do exemplo de 133.650 com Cientista 93 |
