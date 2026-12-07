@@ -141,7 +141,11 @@ export function ResultView({ me, rules, politics, previous, next, colors }: Prop
             <span className="pol-help">{plural(presTotal, "voto", "votos")}. O mais votado vence.</span>
           </div>
           {previous.presidential.length === 0 ? (
-            <p className="pol-muted">Nenhum candidato concorreu.</p>
+            <p className="pol-muted">
+              {politics.governmentForm === "MONARQUIA_CONSTITUCIONAL"
+                ? "Na monarquia só há eleição parlamentar: o monarca é vitalício."
+                : "Nenhum candidato concorreu."}
+            </p>
           ) : (
             <div className="pol-table-wrap">
               <table className="pol-table pol-el-bars" aria-label="Resultado para presidente">

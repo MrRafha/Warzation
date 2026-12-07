@@ -4,6 +4,7 @@ import type { ApiClient } from "../../lib/apiClient";
 import { politicsRules } from "../../test/economyFixtures";
 import { billsView, billView, politicsView } from "../../test/politicsFixtures";
 import { playerView } from "../../test/worldFixtures";
+import { changeText } from "./parliament/BillItem";
 import { ParliamentScreen } from "./ParliamentScreen";
 import type { BillsView, PoliticsView } from "./types";
 
@@ -257,4 +258,48 @@ describe("Parlamento", () => {
     expect(await within(nominee).findByRole("option", { name: "Jogador 3, nível 12 (precisa de nível 20)" })).toBeDisabled();
     expect(within(nominee).queryByRole("option", { name: /Jogador 1/ })).not.toBeInTheDocument();
   });
+
+  it("propõe a monarquia com o candidato a monarca e mostra o projeto de herdeiro", async () => {
+    const politics = politicsView({ election: null });
+    const bills = billsView({
+      open: [billView({ id: "h1", kind: "APROVACAO_DE_HERDEIRO", title: "Herdeiro", params: "jogador-2", majority: "ABSOLUTA_70", proposer: { accountId: "jogador-2", name: "Jogador 2" }, yes: 4, no: 1, eligible: 6 })],
+      recent: [billView({ id: "c0", kind: "FORMA_DE_GOVERNO", title: "Coroa antiga", params: "MONARQUIA_CONSTITUCIONAL:jogador-2", status: "REJEITADO", closedAt: "2026-12-06T09:00:00Z" })],
+    });
+    const citizens = [
+      { accountId: "jogador-1", name: "Jogador 1", level: 88 },
+      { accountId: "jogador-2", name: "Jogador 2", level: 81 },
+    ];
+    const fake = fakeApi({ "/bills": bills, "/politics": politics, "/citizens": citizens }, { commandId: "x", status: "APPLIED", billId: "n", bills });
+    render(<ParliamentScreen api={fake.api} worldId="w1" me={leader} rules={politicsRules()} politics={politics} onPolitics={vi.fn()} />);
+
+    const heir = await article("Herdeiro");
+    expect(heir.getByText("Novo herdeiro do trono: Jogador 2")).toBeInTheDocument();
+    expect(heir.getByText(/e sim em pelo menos 70% dos votos dados/)).toBeInTheDocument();
+    expect(changeText({ kind: "FORMA_DE_GOVERNO", params: "MONARQUIA_CONSTITUCIONAL:jogador-2" }, () => "Jogador 2")).toBe(
+      "Nova forma de governo: Monarquia constitucional, com Jogador 2 de monarca",
+    );
+
+    fireEvent.click(screen.getByRole("tab", { name: "Propor" }));
+    expect(screen.queryByRole("radio", { name: "Aprovação de herdeiro" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Forma de governo" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Monarquia constitucional" }));
+    fireEvent.change(screen.getByLabelText("Título"), { target: { value: "Coroa nova" } });
+    fireEvent.change(screen.getByLabelText("Texto da lei"), { target: { value: "Texto" } });
+    expect(screen.getByText("Escolha o candidato a monarca.")).toBeInTheDocument();
+    const monarch = screen.getByRole("combobox", { name: "Candidato a monarca" });
+    await within(monarch).findByRole("option", { name: "Jogador 1, nível 88" });
+    fireEvent.change(monarch, { target: { value: "jogador-1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Propor lei" }));
+    await vi.waitFor(() =>
+      expect(fake.post).toHaveBeenCalledWith(`${C}/bills`, {
+        commandId: expect.any(String),
+        kind: "FORMA_DE_GOVERNO",
+        title: "Coroa nova",
+        description: "Texto",
+        form: "MONARQUIA_CONSTITUCIONAL",
+        accountId: "jogador-1",
+      }),
+    );
+  });
 });
+

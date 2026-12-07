@@ -38,7 +38,14 @@ export function changeText(
     return `Novo nome: ${params}`;
   }
   if (bill.kind === "FORMA_DE_GOVERNO") {
-    return `Nova forma de governo: ${governmentLabel[params as GovernmentForm] ?? params}`;
+    const [form, monarch] = params.split(":");
+    const label = governmentLabel[form as GovernmentForm] ?? form;
+    return monarch
+      ? `Nova forma de governo: ${label}, com ${nameOf(monarch) ?? "um cidadão do país"} de monarca`
+      : `Nova forma de governo: ${label}`;
+  }
+  if (bill.kind === "APROVACAO_DE_HERDEIRO") {
+    return `Novo herdeiro do trono: ${nameOf(params) ?? "um cidadão do país"}`;
   }
   if (bill.kind === "MOCAO_DE_CENSURA") {
     return `Novo primeiro-ministro: ${nameOf(params) ?? "um cidadão do país"}`;

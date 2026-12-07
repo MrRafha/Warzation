@@ -62,7 +62,11 @@ export function CandidacyView({ me, rules, politics, election, colors }: Props) 
             </p>
           </div>
           {election.presidential.length === 0 ? (
-            <p className="pol-muted">Nenhum partido com sede no país concorre ainda.</p>
+            <p className="pol-muted">
+              {politics.governmentForm === "MONARQUIA_CONSTITUCIONAL"
+                ? "Na monarquia só há eleição parlamentar: o monarca é vitalício."
+                : "Nenhum partido com sede no país concorre ainda."}
+            </p>
           ) : (
             <ul className="pol-list" aria-labelledby="pol-el-cand-pres">
               {election.presidential.map((candidate) => (

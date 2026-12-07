@@ -119,7 +119,13 @@ public class WorldRuleException extends RuntimeException {
         /** Só no parlamentarismo e na monarquia (moção de censura, devolução). */
         NOT_PARLIAMENTARY,
         /** Este tipo de projeto não pode ser devolvido, ou já foi. */
-        NOT_RETURNABLE;
+        NOT_RETURNABLE,
+        /** Só na monarquia (herdeiros, títulos, primeiro-ministro interino). */
+        NOT_MONARCHY,
+        /** O cargo já está ocupado (primeiro-ministro interino só com o cargo vago). */
+        OFFICE_TAKEN,
+        /** Os títulos deste grau já estão todos dados. */
+        TITLE_LIMIT;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED

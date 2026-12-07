@@ -9,6 +9,7 @@ import com.warzation.domain.politics.BillVoteRepository;
 import com.warzation.domain.politics.CabinetMember;
 import com.warzation.domain.politics.CabinetMemberRepository;
 import com.warzation.domain.politics.GovernmentForm;
+import com.warzation.domain.politics.NobleTitleRepository;
 import com.warzation.domain.politics.ParliamentSeat;
 import com.warzation.domain.politics.ParliamentSeatRepository;
 import com.warzation.domain.world.WorldCountry;
@@ -38,10 +39,12 @@ public class BillResolver {
     private final CabinetMemberRepository cabinet;
     private final PrimeMinisters primeMinisters;
     private final GameRules rules;
+    private final NobleTitleRepository titles;
 
     public BillResolver(BillRepository bills, BillVoteRepository billVotes, ParliamentSeatRepository seats,
             WorldCountryRepository countries, WorldEventLog eventLog, CabinetMemberRepository cabinet,
-            PrimeMinisters primeMinisters, GameRules rules) {
+            PrimeMinisters primeMinisters, GameRules rules, NobleTitleRepository titles) {
+        this.titles = titles;
         this.cabinet = cabinet;
         this.primeMinisters = primeMinisters;
         this.rules = rules;
@@ -61,6 +64,10 @@ public class BillResolver {
         Set<String> result = new LinkedHashSet<>();
         if (country.getRulerAccountId() != null) {
             result.add(country.getRulerAccountId());
+        }
+        // O monarca vota (o prestígio dinástico conta os votos dele) e propõe o herdeiro.
+        if (country.getGovernmentForm() == GovernmentForm.MONARQUIA_CONSTITUCIONAL && country.getHeadAccountId() != null) {
+            result.add(country.getHeadAccountId());
         }
         seats.findByWorldIdAndCountryIdOrderBySeatNo(worldId, country.getId()).stream()
                 .map(ParliamentSeat::getAccountId)
@@ -144,7 +151,7 @@ public class BillResolver {
      * mínimo de sim entre os votos dados (Docs/01, seção 8.5).
      */
     private boolean approves(Bill bill, int yes, int no, int eligible) {
-        if (!bill.getKind().majority().approves(yes, no, eligible)) {
+        if (!bill.getKind().majorityFor(bill.getParams()).approves(yes, no, eligible)) {
             return false;
         }
         return bill.getReturnedAt() == null
@@ -157,8 +164,15 @@ public class BillResolver {
      */
     public boolean formChangeAllowed(WorldCountry country, GovernmentForm target, OffsetDateTime at) {
         GovernmentForm current = country.getGovernmentForm();
-        boolean pair = (current == GovernmentForm.REPUBLICA && target == GovernmentForm.REPUBLICA_PARLAMENTARISTA)
-                || (current == GovernmentForm.REPUBLICA_PARLAMENTARISTA && target == GovernmentForm.REPUBLICA);
+        boolean pair = switch (current) {
+            case REPUBLICA -> target == GovernmentForm.REPUBLICA_PARLAMENTARISTA
+                    || target == GovernmentForm.MONARQUIA_CONSTITUCIONAL;
+            case REPUBLICA_PARLAMENTARISTA -> target == GovernmentForm.REPUBLICA
+                    || target == GovernmentForm.MONARQUIA_CONSTITUCIONAL;
+            case MONARQUIA_CONSTITUCIONAL -> target == GovernmentForm.REPUBLICA;
+            // Da ditadura só se sai pela declaração de república (parte 6c).
+            case DITADURA -> false;
+        };
         return pair && !formLocked(country, at);
     }
 
@@ -202,17 +216,33 @@ public class BillResolver {
                 return true;
             }
             case FORMA_DE_GOVERNO -> {
-                GovernmentForm target = GovernmentForm.valueOf(params);
+                String[] parts = params.split(":", 2);
+                GovernmentForm target = GovernmentForm.valueOf(parts[0]);
+                String monarch = parts.length > 1 ? parts[1] : null;
                 if (!formChangeAllowed(country, target, at)) {
                     return false;
                 }
+                if (target == GovernmentForm.MONARQUIA_CONSTITUCIONAL && (monarch == null
+                        || primeMinisters.officeCandidateProblem(worldId, country, monarch, at, true).isPresent())) {
+                    return false;
+                }
                 GovernmentForm from = country.getGovernmentForm();
-                country.changeForm(target, at);
+                if (from == GovernmentForm.MONARQUIA_CONSTITUCIONAL) {
+                    endMonarchy(worldId, country, target, at);
+                } else {
+                    country.changeForm(target, at);
+                }
                 Map<String, Object> data = new LinkedHashMap<>();
                 data.put("countryId", country.getId());
                 data.put("from", from.name());
                 data.put("to", target.name());
+                if (monarch != null) {
+                    data.put("monarch", monarch);
+                }
                 eventLog.record(worldId, WorldEvent.GOVERNMENT_FORM_CHANGED, null, null, at, data);
+                if (monarch != null) {
+                    crown(worldId, country, monarch, at, true);
+                }
                 if (target.parliamentary()) {
                     // Sem eleição nova: vale o último resultado do parlamento.
                     changePrimeMinister(worldId, country, primeMinisters.choose(worldId, country).orElse(null), at);
@@ -225,6 +255,24 @@ public class BillResolver {
                     return false;
                 }
                 changePrimeMinister(worldId, country, params, at);
+                return true;
+            }
+            case APROVACAO_DE_HERDEIRO -> {
+                if (country.getGovernmentForm() != GovernmentForm.MONARQUIA_CONSTITUCIONAL
+                        || params.equals(country.getPrimeMinisterAccountId())
+                        || PrimeMinisters.isHeir(country, params)
+                        || primeMinisters.officeCandidateProblem(worldId, country, params, at).isPresent()) {
+                    return false;
+                }
+                if (country.getHeir1AccountId() == null) {
+                    country.setHeirs(params, null);
+                } else if (country.getHeir2AccountId() == null) {
+                    country.setHeirs(country.getHeir1AccountId(), params);
+                } else {
+                    return false;
+                }
+                // O herdeiro aprovado deixa o ministério; a cadeira, na arrumação das cadeiras.
+                leaveCabinet(worldId, country, params);
                 return true;
             }
             default -> {
@@ -244,5 +292,44 @@ public class BillResolver {
         data.put("countryId", country.getId());
         data.put("accountId", accountId);
         eventLog.record(worldId, WorldEvent.PRIME_MINISTER_CHANGED, null, null, at, data);
+    }
+
+    /**
+     * Põe o monarca no trono: ele deixa o ministério e, se era o
+     * primeiro-ministro, o cargo fica para a escolha seguinte.
+     */
+    public void crown(String worldId, WorldCountry country, String accountId, OffsetDateTime at, boolean newDynasty) {
+        if (accountId.equals(country.getPrimeMinisterAccountId())) {
+            changePrimeMinister(worldId, country, null, at);
+        }
+        country.crown(accountId, at, newDynasty);
+        leaveCabinet(worldId, country, accountId);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("countryId", country.getId());
+        data.put("accountId", accountId);
+        data.put("newDynasty", newDynasty);
+        eventLog.record(worldId, WorldEvent.MONARCH_CROWNED, null, null, at, data);
+    }
+
+    /**
+     * Fim da monarquia (lei ou trono sem herdeiro): herdeiros, prestígio e
+     * títulos caem. Na volta à república, o primeiro-ministro vira o chefe de
+     * Estado até a próxima eleição (decisão do Warzation, provisória).
+     */
+    public void endMonarchy(String worldId, WorldCountry country, GovernmentForm target, OffsetDateTime at) {
+        String primeMinister = country.getPrimeMinisterAccountId();
+        country.changeForm(target, at);
+        country.setHead(primeMinister);
+        titles.deleteAll(titles.findByWorldIdAndCountryIdOrderByGrantedAt(worldId, country.getId()));
+        titles.flush();
+    }
+
+    private void leaveCabinet(String worldId, WorldCountry country, String accountId) {
+        cabinet.findByWorldIdAndAccountId(worldId, accountId)
+                .filter(member -> member.getCountryId().equals(country.getId()))
+                .ifPresent(member -> {
+                    cabinet.delete(member);
+                    cabinet.flush();
+                });
     }
 }

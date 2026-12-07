@@ -16,10 +16,15 @@ public enum BillKind {
     TAMANHO_PARLAMENTO(Majority.SIMPLES, true, true),
     /** Novo nome do Estado, de 3 a 50 caracteres e único. */
     NOME_DO_ESTADO(Majority.SIMPLES, false, false),
-    /** Troca a forma de governo (por enquanto entre república e parlamentarismo). */
+    /**
+     * Troca a forma de governo. Para a monarquia, maioria absoluta com 70% e o
+     * candidato a monarca na proposta ({@link #majorityFor}).
+     */
     FORMA_DE_GOVERNO(Majority.ABSOLUTA, false, false),
     /** Troca o primeiro-ministro pelo nome escrito na proposta. */
-    MOCAO_DE_CENSURA(Majority.ABSOLUTA, false, false);
+    MOCAO_DE_CENSURA(Majority.ABSOLUTA, false, false),
+    /** O monarca indica um herdeiro; aprovado, ocupa o primeiro posto vago. */
+    APROVACAO_DE_HERDEIRO(Majority.ABSOLUTA, false, false);
 
     private final Majority majority;
     private final boolean vetoable;
@@ -32,6 +37,15 @@ public enum BillKind {
     }
 
     public Majority majority() {
+        return majority;
+    }
+
+    /** A maioria de um projeto deste tipo com estes parâmetros. */
+    public Majority majorityFor(String params) {
+        if (this == FORMA_DE_GOVERNO && params != null
+                && params.startsWith(GovernmentForm.MONARQUIA_CONSTITUCIONAL.name())) {
+            return Majority.ABSOLUTA_70;
+        }
         return majority;
     }
 

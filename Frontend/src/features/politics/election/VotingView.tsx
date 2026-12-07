@@ -182,6 +182,9 @@ export function VotingView({ api, worldId, me, rules, politics, election, colors
 
       <div className="pol-column pol-el-main">
         <div className="pol-el-ballots">
+          {politics.governmentForm === "MONARQUIA_CONSTITUCIONAL" && election.presidential.length === 0 ? (
+            <p className="pol-muted">Na monarquia só há eleição parlamentar: o monarca é vitalício.</p>
+          ) : (
           <Ballot
             kind="PRESIDENCIAL"
             title="Presidente"
@@ -194,6 +197,7 @@ export function VotingView({ api, worldId, me, rules, politics, election, colors
             disabled={block !== null || busy}
             onPick={(partyId) => setPicks((current) => ({ ...current, PRESIDENCIAL: partyId }))}
           />
+          )}
           <Ballot
             kind="PARLAMENTAR"
             title="Parlamento"

@@ -326,6 +326,8 @@ Levantado na wiki do Diplomacia (páginas de partidos, eleições, parlamento, g
 - **Revolta:** com prestígio 50+, derruba só o governo; abaixo de 50, derruba a monarquia (volta a república, títulos removidos).
 - Outros poderes: nomeia primeiro-ministro interino, visita uma província por 72 h (sem efeito), devolve leis.
 
+- **Decisões do Warzation na parte 6b (provisórias, a conferir no original):** o monarca vota e propõe leis (a wiki conta o voto dele no prestígio); a coroação conta como voto para o prestígio e o regente; "7 dias sem participar" usa a última visita ao jogo; na volta à república (por lei ou sem herdeiro), o primeiro-ministro vira o chefe de Estado até a próxima eleição; a parte do monarca no salário cresce em linha reta de 10% (prestígio 0) a 20% (prestígio 100); os herdeiros também não podem ser primeiro-ministro; o primeiro-ministro interino fica até a próxima eleição ou moção de censura.
+
 #### Ditadura
 
 - **Declaração de ditadura:** proposta pelo chefe de Estado da república, com o Estado existindo há 14+ dias; maioria absoluta + 80%; 24 h; sem veto. Cai se o chefe de Estado mudar durante a votação. Quem propôs vira ditador.

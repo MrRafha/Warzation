@@ -59,6 +59,7 @@ public class LawService {
     private final Clock clock;
     private final Offices offices;
     private final PrimeMinisters primeMinisters;
+    private final Monarchy monarchy;
 
     public LawService(
             BillRepository bills,
@@ -72,9 +73,11 @@ public class LawService {
             GameRules rules,
             Clock clock,
             Offices offices,
-            PrimeMinisters primeMinisters) {
+            PrimeMinisters primeMinisters,
+            Monarchy monarchy) {
         this.offices = offices;
         this.primeMinisters = primeMinisters;
+        this.monarchy = monarchy;
         this.bills = bills;
         this.billVotes = billVotes;
         this.billResolver = billResolver;
@@ -118,7 +121,7 @@ public class LawService {
         WorldCountry country = electionService.lockCountry(world, countryId, now);
 
         requireLegislator(world, country, player);
-        checkGovernment(worldId, country, proposal.kind(), params, now);
+        checkGovernment(worldId, country, player.id(), proposal.kind(), params, now);
         List<Bill> open = bills.findByWorldIdAndCountryIdAndStatusOrderByEndsAt(worldId, countryId,
                 Bill.Status.ABERTO);
         if (open.stream().anyMatch(b -> b.getProposerAccountId().equals(player.id()))) {
@@ -169,7 +172,15 @@ public class LawService {
             throw new WorldRuleException(WorldRuleException.Reason.ALREADY_VOTED,
                     "Você já votou neste projeto; o voto não muda");
         }
+        if (bill.getKind() == BillKind.APROVACAO_DE_HERDEIRO && player.id().equals(bill.getParams())) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_A_LEGISLATOR,
+                    "O indicado não vota na própria aprovação");
+        }
         billVotes.saveAndFlush(new BillVote(billId, player.id(), approve, now));
+        if (country.getGovernmentForm() == GovernmentForm.MONARQUIA_CONSTITUCIONAL
+                && player.id().equals(country.getHeadAccountId())) {
+            country.monarchVoted(now);
+        }
         if (resolvesAlone(worldId, countryId, bill, player, now)) {
             billResolver.resolveNow(worldId, country, bill, approve, now, player.id());
         }
@@ -230,9 +241,9 @@ public class LawService {
             throw new WorldRuleException(WorldRuleException.Reason.NOT_PARLIAMENTARY,
                     "Só no parlamentarismo e na monarquia o projeto é devolvido; na república há veto");
         }
-        if (!player.id().equals(country.getHeadAccountId())) {
+        if (!canReturn(country, player.id(), now)) {
             throw new WorldRuleException(WorldRuleException.Reason.NOT_HEAD_OF_STATE,
-                    "Só o chefe de Estado devolve projetos ao parlamento");
+                    "Só o chefe de Estado (ou o regente) devolve projetos ao parlamento");
         }
         if (!bill.getKind().returnable() || bill.getReturnedAt() != null) {
             throw new WorldRuleException(WorldRuleException.Reason.NOT_RETURNABLE,
@@ -295,10 +306,11 @@ public class LawService {
      * existe no parlamentarismo e na monarquia, fora da votação da eleição, e o
      * nome proposto precisa poder assumir.
      */
-    private void checkGovernment(String worldId, WorldCountry country, BillKind kind, String params,
-            OffsetDateTime now) {
+    private void checkGovernment(String worldId, WorldCountry country, String proposer, BillKind kind,
+            String params, OffsetDateTime now) {
         if (kind == BillKind.FORMA_DE_GOVERNO) {
-            GovernmentForm target = GovernmentForm.valueOf(params);
+            String[] parts = params.split(":", 2);
+            GovernmentForm target = GovernmentForm.valueOf(parts[0]);
             if (target == country.getGovernmentForm()) {
                 throw new InvalidCommandException("Comando inválido", Map.of("form", "já é a forma atual"));
             }
@@ -313,6 +325,32 @@ public class LawService {
                                 + " ainda não existe"));
             }
             requireNoElection(worldId, country, now);
+            if (parts.length > 1) {
+                primeMinisters.officeCandidateProblem(worldId, country, parts[1], now, true).ifPresent(problem -> {
+                    throw new InvalidCommandException("Comando inválido", Map.of("accountId", problem));
+                });
+            }
+        } else if (kind == BillKind.APROVACAO_DE_HERDEIRO) {
+            if (country.getGovernmentForm() != GovernmentForm.MONARQUIA_CONSTITUCIONAL) {
+                throw new WorldRuleException(WorldRuleException.Reason.NOT_MONARCHY,
+                        "Herdeiro só existe na monarquia");
+            }
+            if (!proposer.equals(country.getHeadAccountId())) {
+                throw new WorldRuleException(WorldRuleException.Reason.NOT_HEAD_OF_STATE,
+                        "Só o monarca indica herdeiro");
+            }
+            if (country.getHeir2AccountId() != null) {
+                throw new InvalidCommandException("Comando inválido", Map.of("accountId", "os dois postos de herdeiro estão ocupados"));
+            }
+            if (params.equals(country.getPrimeMinisterAccountId())) {
+                throw new InvalidCommandException("Comando inválido", Map.of("accountId", "o primeiro-ministro não pode ser herdeiro"));
+            }
+            if (PrimeMinisters.isHeir(country, params)) {
+                throw new InvalidCommandException("Comando inválido", Map.of("accountId", "já é herdeiro"));
+            }
+            primeMinisters.officeCandidateProblem(worldId, country, params, now).ifPresent(problem -> {
+                throw new InvalidCommandException("Comando inválido", Map.of("accountId", problem));
+            });
         } else if (kind == BillKind.MOCAO_DE_CENSURA) {
             if (!country.getGovernmentForm().parliamentary()) {
                 throw new WorldRuleException(WorldRuleException.Reason.NOT_PARLIAMENTARY,
@@ -326,6 +364,12 @@ public class LawService {
                 throw new InvalidCommandException("Comando inválido", Map.of("accountId", problem));
             });
         }
+    }
+
+    /** Presidente do parlamentarismo, monarca ou regente. */
+    private boolean canReturn(WorldCountry country, String accountId, OffsetDateTime now) {
+        return country.getGovernmentForm().parliamentary() && (accountId.equals(country.getHeadAccountId())
+                || monarchy.regent(country, now).filter(accountId::equals).isPresent());
     }
 
     private void requireNoElection(String worldId, WorldCountry country, OffsetDateTime now) {
@@ -385,13 +429,24 @@ public class LawService {
                 params = name;
             }
             case FORMA_DE_GOVERNO -> {
+                String monarch = proposal.accountId() == null ? "" : proposal.accountId().trim();
                 if (proposal.form() == null) {
                     problems.put("form", "obrigatório");
-                } else if (proposal.form() != GovernmentForm.REPUBLICA
-                        && proposal.form() != GovernmentForm.REPUBLICA_PARLAMENTARISTA) {
-                    problems.put("form", "monarquia e ditadura ainda não estão disponíveis");
+                } else if (proposal.form() == GovernmentForm.DITADURA) {
+                    problems.put("form", "a ditadura vem da declaração de ditadura, que ainda não está disponível");
+                } else if (proposal.form() == GovernmentForm.MONARQUIA_CONSTITUCIONAL && monarch.isEmpty()) {
+                    problems.put("accountId", "a monarquia precisa do candidato a monarca");
                 }
-                params = proposal.form() == null ? null : proposal.form().name();
+                params = proposal.form() == null ? null
+                        : proposal.form() == GovernmentForm.MONARQUIA_CONSTITUCIONAL
+                                ? proposal.form().name() + ":" + monarch : proposal.form().name();
+            }
+            case APROVACAO_DE_HERDEIRO -> {
+                String heir = proposal.accountId() == null ? "" : proposal.accountId().trim();
+                if (heir.isEmpty()) {
+                    problems.put("accountId", "o herdeiro indicado é obrigatório");
+                }
+                params = heir;
             }
             case MOCAO_DE_CENSURA -> {
                 String accountId = proposal.accountId() == null ? "" : proposal.accountId().trim();
@@ -457,8 +512,7 @@ public class LawService {
         boolean legislator = billResolver.legislators(world.getId(), country).contains(viewerId);
         boolean canVeto = viewerId.equals(country.getHeadAccountId())
                 && country.getGovernmentForm() == GovernmentForm.REPUBLICA;
-        boolean canReturn = viewerId.equals(country.getHeadAccountId())
-                && country.getGovernmentForm().parliamentary();
+        boolean canReturn = canReturn(country, viewerId, OffsetDateTime.now(clock));
         return new BillsView(country.getId(), legislator, canVeto, canReturn,
                 open.stream().map(b -> billView(b, votesByBill.getOrDefault(b.getId(), List.of()), names, viewerId))
                         .toList(),
@@ -477,7 +531,7 @@ public class LawService {
         Boolean mine = votes.stream().filter(v -> v.getVoterAccountId().equals(viewerId))
                 .map(BillVote::isApprove).findFirst().orElse(null);
         boolean counted = bill.getYesVotes() != null;
-        return new BillsView.BillView(bill.getId(), bill.getKind(), bill.getKind().majority(),
+        return new BillsView.BillView(bill.getId(), bill.getKind(), bill.getKind().majorityFor(bill.getParams()),
                 bill.getKind().vetoable(), bill.getKind().returnable(), bill.getReturnedAt(), bill.getTitle(), bill.getDescription(), bill.getParams(),
                 new PoliticsView.Person(bill.getProposerAccountId(), names.get(bill.getProposerAccountId())),
                 bill.getProposedAt(), bill.getEndsAt(), bill.getStatus(), bill.getClosedAt(),

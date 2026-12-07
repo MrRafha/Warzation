@@ -53,10 +53,13 @@ public class StateSalaryDay implements DayStep {
     private final IndexService indexService;
     private final WorldEventLog eventLog;
     private final GameRules rules;
+    private final Monarchy monarchy;
 
     public StateSalaryDay(WorldCountryRepository countries, WorldProvinceRepository provinces,
             WorldPlayerRepository players, CabinetMemberRepository cabinet, ProvinceGovernorRepository governors,
-            ElectionService electionService, IndexService indexService, WorldEventLog eventLog, GameRules rules) {
+            ElectionService electionService, IndexService indexService, WorldEventLog eventLog, GameRules rules,
+            Monarchy monarchy) {
+        this.monarchy = monarchy;
         this.countries = countries;
         this.provinces = provinces;
         this.players = players;
@@ -90,9 +93,10 @@ public class StateSalaryDay implements DayStep {
 
         for (String countryId : countryIds) {
             WorldCountry country = electionService.lockCountry(world, countryId, at);
-            // Monarquia e ditadura entram nas partes 6b e 6c.
-            boolean parliamentary = country.getGovernmentForm() == GovernmentForm.REPUBLICA_PARLAMENTARISTA;
-            if (country.getGovernmentForm() != GovernmentForm.REPUBLICA && !parliamentary) {
+            // A ditadura entra na parte 6c.
+            boolean parliamentary = country.getGovernmentForm().parliamentary();
+            boolean kingdom = country.getGovernmentForm() == GovernmentForm.MONARQUIA_CONSTITUCIONAL;
+            if (country.getGovernmentForm() == GovernmentForm.DITADURA) {
                 continue;
             }
             long countryValue = 0;
@@ -109,10 +113,14 @@ public class StateSalaryDay implements DayStep {
                 }
             }
             // No parlamentarismo, os 35% do chefe de Estado viram 25% do primeiro-ministro e 10% do presidente.
-            long head = percent(countryValue, parliamentary ? politics.stateSalaryPresidentPercent()
-                    : politics.stateSalaryHeadPercent());
+            // Na monarquia, o monarca leva de 10% a 20% pelo prestígio e o resto vai ao primeiro-ministro.
+            int headPercent = kingdom ? monarchy.monarchSalaryPercent(country)
+                    : parliamentary ? politics.stateSalaryPresidentPercent() : politics.stateSalaryHeadPercent();
+            int primeMinisterPercent = kingdom ? politics.stateSalaryHeadPercent() - headPercent
+                    : parliamentary ? politics.stateSalaryPrimeMinisterPercent() : 0;
+            long head = percent(countryValue, headPercent);
             boolean headPaid = pay(everyone, country.getHeadAccountId(), head);
-            long primeMinister = parliamentary ? percent(countryValue, politics.stateSalaryPrimeMinisterPercent()) : 0;
+            long primeMinister = percent(countryValue, primeMinisterPercent);
             boolean primeMinisterPaid = pay(everyone, country.getPrimeMinisterAccountId(), primeMinister);
             List<CabinetMember> ministers = cabinet.findByWorldIdAndCountryId(worldId, countryId);
             long perMinister = ministers.isEmpty() ? 0

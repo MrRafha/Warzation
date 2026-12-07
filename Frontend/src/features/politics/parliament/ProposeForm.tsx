@@ -20,21 +20,32 @@ import { resourceText } from "./BillItem";
 const BASE_KINDS: BillKind[] = ["LEI_GENERICA", "IMPOSTO", "ORCAMENTO", "TAMANHO_PARLAMENTO", "NOME_DO_ESTADO", "FORMA_DE_GOVERNO"];
 
 /** Tipos com um projeto por vez em votação (LawService.singleTopic). */
-const SINGLE_TOPIC: BillKind[] = ["IMPOSTO", "TAMANHO_PARLAMENTO", "NOME_DO_ESTADO", "FORMA_DE_GOVERNO"];
+const SINGLE_TOPIC: BillKind[] = ["IMPOSTO", "TAMANHO_PARLAMENTO", "NOME_DO_ESTADO", "FORMA_DE_GOVERNO", "APROVACAO_DE_HERDEIRO"];
 
 /**
- * Formas para onde a lei pode levar a partir da atual. Por enquanto só república e
- * parlamentarismo (BillResolver.formChangeAllowed); monarquia e ditadura vêm depois.
+ * Formas para onde a lei pode levar a partir da atual (BillResolver.formChangeAllowed).
+ * Da ditadura só se sai pela declaração de república, que vem depois.
  */
 function formTargets(current: GovernmentForm): GovernmentForm[] {
   if (current === "REPUBLICA") {
-    return ["REPUBLICA_PARLAMENTARISTA"];
+    return ["REPUBLICA_PARLAMENTARISTA", "MONARQUIA_CONSTITUCIONAL"];
   }
   if (current === "REPUBLICA_PARLAMENTARISTA") {
+    return ["REPUBLICA", "MONARQUIA_CONSTITUCIONAL"];
+  }
+  if (current === "MONARQUIA_CONSTITUCIONAL") {
     return ["REPUBLICA"];
   }
   return [];
 }
+
+const formHelp: Partial<Record<GovernmentForm, string>> = {
+  REPUBLICA_PARLAMENTARISTA:
+    "No parlamentarismo, governa o primeiro-ministro, líder do partido com mais cadeiras; o presidente eleito fica simbólico e devolve leis em vez de vetar.",
+  MONARQUIA_CONSTITUCIONAL:
+    "Na monarquia, o monarca da proposta reina por toda a vida e o primeiro-ministro governa; só há eleição parlamentar. Precisa de maioria absoluta e de 70% de sim entre os votos dados.",
+  REPUBLICA: "Na república, o presidente eleito governa e veta; não há primeiro-ministro.",
+};
 
 /** Intervalo do deputado entre projetos (LawService: 24 horas). */
 const DEPUTY_INTERVAL_MS = 24 * 3_600_000;
@@ -49,6 +60,8 @@ const kindHelp: Record<BillKind, string> = {
     "Troca a forma de governo. Maioria absoluta, sem veto nem devolução. Depois da troca, a forma fica 7 dias sem mudar de novo.",
   MOCAO_DE_CENSURA:
     "Troca o primeiro-ministro pelo cidadão escolhido; o resto do gabinete fica. Maioria absoluta, sem veto nem devolução.",
+  APROVACAO_DE_HERDEIRO:
+    "O monarca indica um herdeiro do trono; aprovado, ocupa o primeiro posto vago e deixa ministério e cadeira. Maioria absoluta; o indicado não vota.",
 };
 
 type Props = {
@@ -76,12 +89,22 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
   const [citizens, setCitizens] = useState<Citizen[]>([]);
 
   const parliamentary = isParliamentary(politics.governmentForm);
-  const kinds: BillKind[] = parliamentary ? [...BASE_KINDS, "MOCAO_DE_CENSURA"] : BASE_KINDS;
+  const kingdom = politics.governmentForm === "MONARQUIA_CONSTITUCIONAL";
+  const isMonarch = kingdom && politics.head?.accountId === myAccountId;
+  const kinds: BillKind[] = [
+    ...BASE_KINDS,
+    ...(parliamentary ? (["MOCAO_DE_CENSURA"] as BillKind[]) : []),
+    ...(isMonarch ? (["APROVACAO_DE_HERDEIRO"] as BillKind[]) : []),
+  ];
   const legislator = bills?.legislator ?? false;
   const inCabinet =
     rulerOf(politics)?.accountId === myAccountId ||
     Object.values(politics.cabinet).some((minister) => minister?.accountId === myAccountId);
-  const wantsCitizens = kind === "MOCAO_DE_CENSURA" && legislator;
+  const wantsCitizens =
+    legislator &&
+    (kind === "MOCAO_DE_CENSURA" ||
+      kind === "APROVACAO_DE_HERDEIRO" ||
+      (kind === "FORMA_DE_GOVERNO" && target === "MONARQUIA_CONSTITUCIONAL"));
 
   useEffect(() => {
     if (!wantsCitizens) {
@@ -150,9 +173,19 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
   const lockedUntil =
     politics.formLockedUntil && Date.parse(politics.formLockedUntil) > Date.now() ? politics.formLockedUntil : null;
   const electionVoting = politics.election?.phase === "VOTACAO";
-  const nomineeOptions = citizens.filter(
-    (citizen) => citizen.accountId !== politics.primeMinister?.accountId && citizen.accountId !== politics.head?.accountId,
-  );
+  const heirs = [politics.monarchy?.heir1?.accountId, politics.monarchy?.heir2?.accountId];
+  // Monarca: qualquer cidadão (o chefe de Estado atual também). Moção e herdeiro: sem o monarca,
+  // o primeiro-ministro e os herdeiros.
+  const nomineeOptions =
+    kind === "FORMA_DE_GOVERNO"
+      ? citizens
+      : citizens.filter(
+          (citizen) =>
+            citizen.accountId !== politics.primeMinister?.accountId &&
+            citizen.accountId !== politics.head?.accountId &&
+            !heirs.includes(citizen.accountId),
+        );
+  const heirsFull = politics.monarchy?.heir2 != null;
   const minLevel = rules?.officeCandidateLevel ?? 0;
 
   let blocked: ReactNode = null;
@@ -186,10 +219,16 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
     blocked = "Escolha o novo tamanho.";
   } else if (kind === "NOME_DO_ESTADO" && !nameOk) {
     blocked = rules ? `O nome tem de ${rules.stateNameMin} a ${rules.stateNameMax} caracteres.` : "Escreva o novo nome.";
+  } else if (kind === "APROVACAO_DE_HERDEIRO" && heirsFull) {
+    blocked = "Os dois postos de herdeiro estão ocupados.";
   } else if (kind === "FORMA_DE_GOVERNO" && !(target && targets.includes(target))) {
     blocked = "Escolha a nova forma de governo.";
+  } else if (kind === "FORMA_DE_GOVERNO" && target === "MONARQUIA_CONSTITUCIONAL" && !nominee) {
+    blocked = "Escolha o candidato a monarca.";
   } else if (kind === "MOCAO_DE_CENSURA" && !nominee) {
     blocked = "Escolha o novo primeiro-ministro.";
+  } else if (kind === "APROVACAO_DE_HERDEIRO" && !nominee) {
+    blocked = "Escolha o herdeiro.";
   }
 
   const submit = async () => {
@@ -203,7 +242,10 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
       proposal.name = trimmedName;
     } else if (kind === "FORMA_DE_GOVERNO" && target) {
       proposal.form = target;
-    } else if (kind === "MOCAO_DE_CENSURA") {
+      if (target === "MONARQUIA_CONSTITUCIONAL") {
+        proposal.accountId = nominee;
+      }
+    } else if (kind === "MOCAO_DE_CENSURA" || kind === "APROVACAO_DE_HERDEIRO") {
       proposal.accountId = nominee;
     }
     const result = await run(() => proposeBill(api, worldId, politics.countryId, proposal));
@@ -238,7 +280,7 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
         <div className="pol-parl-kind-row">
           {kinds.map((item) => (
             <label key={item} className="pol-choice">
-              <input type="radio" name="parl-tipo" value={item} checked={kind === item} onChange={() => setKind(item)} />
+              <input type="radio" name="parl-tipo" value={item} checked={kind === item} onChange={() => { setKind(item); setNominee(""); }} />
               {billKindLabel[item]}
             </label>
           ))}
@@ -335,22 +377,29 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
           <legend className="pol-small pol-muted">Nova forma de governo</legend>
           {targets.map((item) => (
             <label key={item} className="pol-choice">
-              <input type="radio" name="parl-forma" value={item} checked={target === item} onChange={() => setTarget(item)} />
+              <input type="radio" name="parl-forma" value={item} checked={target === item} onChange={() => { setTarget(item); setNominee(""); }} />
               {governmentLabel[item]}
             </label>
           ))}
           <p className="pol-help">
-            {politics.governmentForm === "REPUBLICA"
-              ? "No parlamentarismo, governa o primeiro-ministro, líder do partido com mais cadeiras; o presidente eleito fica simbólico e devolve leis em vez de vetar."
-              : "Na república, o presidente eleito volta a governar e a vetar; não há primeiro-ministro."}{" "}
-            Forma atual: {governmentLabel[politics.governmentForm]}. Monarquia e ditadura chegam numa próxima etapa.
+            {target ? `${formHelp[target] ?? ""} ` : ""}
+            Forma atual: {governmentLabel[politics.governmentForm]}. A ditadura vem da declaração de ditadura, numa próxima
+            etapa.
           </p>
         </fieldset>
       ) : null}
 
-      {kind === "MOCAO_DE_CENSURA" ? (
+      {kind === "MOCAO_DE_CENSURA" ||
+      kind === "APROVACAO_DE_HERDEIRO" ||
+      (kind === "FORMA_DE_GOVERNO" && target === "MONARQUIA_CONSTITUCIONAL") ? (
         <div className="pol-field">
-          <label htmlFor="parl-indicado">Novo primeiro-ministro</label>
+          <label htmlFor="parl-indicado">
+            {kind === "MOCAO_DE_CENSURA"
+              ? "Novo primeiro-ministro"
+              : kind === "APROVACAO_DE_HERDEIRO"
+                ? "Herdeiro indicado"
+                : "Candidato a monarca"}
+          </label>
           <select id="parl-indicado" aria-describedby="parl-indicado-ajuda" value={nominee} onChange={(event) => setNominee(event.target.value)}>
             <option value="">Escolha um cidadão</option>
             {nomineeOptions.map((citizen) => {
@@ -364,9 +413,12 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
             })}
           </select>
           <span id="parl-indicado-ajuda" className="pol-help">
-            Hoje: {politics.primeMinister?.name ?? "cargo vago"}.
+            {kind === "MOCAO_DE_CENSURA" ? `Hoje: ${politics.primeMinister?.name ?? "cargo vago"}. ` : ""}
+            {kind === "APROVACAO_DE_HERDEIRO"
+              ? `1º herdeiro: ${politics.monarchy?.heir1?.name ?? "nenhum"}; o indicado ocupa o primeiro posto vago. `
+              : ""}
             {rules
-              ? ` O indicado precisa ser cidadão ativo de nível ${rules.officeCandidateLevel} ou mais, com conta de ${rules.officeCandidateAccountDays} dias ou mais, e não pode ser o presidente.`
+              ? `O indicado precisa ser cidadão ativo de nível ${rules.officeCandidateLevel} ou mais, com conta de ${rules.officeCandidateAccountDays} dias ou mais, e não pode ter cargo de chefia em outro país.`
               : ""}
           </span>
         </div>

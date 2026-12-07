@@ -71,7 +71,16 @@ public record GameRulesFile(
             Integer officeCandidateLevel,
             Integer officeCandidateAccountDays,
             Integer stateSalaryPrimeMinisterPercent,
-            Integer stateSalaryPresidentPercent) {
+            Integer stateSalaryPresidentPercent,
+            Integer monarchRegentHours,
+            Integer monarchInactiveDays,
+            Integer prestigeVotedPoints,
+            Integer prestigeIdlePenalty,
+            Integer titleDukes,
+            Integer titleCounts,
+            Integer titleBarons,
+            Integer stateSalaryMonarchMinPercent,
+            Integer stateSalaryMonarchMaxPercent) {
 
         /** Nível máximo dos prédios de partido: um custo por nível. */
         public int partyBuildingMaxLevel() {
