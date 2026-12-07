@@ -310,6 +310,10 @@ public class ElectionService {
             // Sorteio reproduzível: a mesma eleição sorteia sempre o mesmo vencedor.
             president = tied.get(Math.floorMod(election.getId().hashCode(), tied.size()));
             country.setHead(president);
+            // Novo chefe de Estado na república: todos os ministérios ficam vagos, mesmo se for a mesma pessoa.
+            if (country.getGovernmentForm() == com.warzation.domain.politics.GovernmentForm.REPUBLICA) {
+                cabinet.deleteAll(cabinet.findByWorldIdAndCountryId(country.getWorldId(), countryId));
+            }
         }
 
         // Parlamentar.
