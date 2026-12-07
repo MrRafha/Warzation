@@ -131,6 +131,12 @@ Tudo que termina no futuro grava `termina_em`: upgrade de habilidade, viagem, el
 
 O relógio já existe (`DayClock`, ver seção 9): cada item acima entra como uma `DayStep`.
 
+Já implementadas, na ordem: `PartyDay` (inatividade de 14 dias, salários e
+diamantes dos membros de elite) e `StateSalaryDay` (salário do Estado em
+diamantes). Ambas bloqueiam os partidos, depois todos os jogadores do mundo em
+ordem de conta, depois os países, aplicando o calendário político até o
+momento da virada.
+
 ### 6.3 Valores derivados
 
 - **HP:** `min(100, hp_salvo + regen × minutos_desde(hp_em) / 6)`. Gravado só quando muda por ação.
@@ -187,7 +193,7 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 ## 9. Implementação atual
 
-> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`), prédios, tesouro da província e carreira acadêmica (migration `V16`) e cota diária de diamantes (migration `V17`). Da Etapa A2: partidos (migration `V18`), eleições com parlamento (migration `V19`) e leis com imposto (migration `V20`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
+> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`), prédios, tesouro da província e carreira acadêmica (migration `V16`) e cota diária de diamantes (migration `V17`). Da Etapa A2: partidos (migration `V18`), eleições com parlamento (migration `V19`) leis com imposto (migration `V20`), gabinete e governadores (migration `V21`) e a virada do dia da política (migration `V22`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
 
 ### 9.1 Migração para o modelo novo
 
@@ -219,7 +225,9 @@ e `V19` as eleições (`elections`, `election_candidates`, `election_votes`,
 `world_countries`) e `V20` as leis (`bills`, `bill_votes` e o imposto por tipo
 de fábrica em `world_countries`); `V21` o gabinete (`cabinet_members`,
 `province_governors` e `academic_requests`, em tabelas próprias para que
-nomear alguém não bloqueie linha de jogador nem de província).
+nomear alguém não bloqueie linha de jogador nem de província); `V22` a
+virada do dia da política (`last_seen_at` em `world_players` e o salário por
+cargo em `parties`).
 
 ### Habilidades (Etapa A1, parte 3)
 
@@ -322,7 +330,7 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/worlds/{id}/provinces/{provinceId}/build` | Constrói pagando com o tesouro: `{ commandId, type, count }` (`ESCOLA`, `BASE_MILITAR`, `ESTRADA`, `HOSPITAL`; 1 a 100). | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/me/academic` | Escolhe a carreira acadêmica: `{ commandId, provinceId }`; `provinceId` nulo cancela. | `201`, `200` reenvio |
 | `GET /api/v1/worlds/{id}/parties` | Partidos ativos; `?country=PI` filtra pelo país da sede. Nome, sigla, ideologia, acesso, sede, país, membros e líder. | `200` |
-| `GET /api/v1/worlds/{id}/parties/{partyId}` | Partido: membros com cargo, pedidos pendentes, caixa e livro-caixa (só para membros). | `200` |
+| `GET /api/v1/worlds/{id}/parties/{partyId}` | Partido: membros com cargo e o selo `elite`, salários por cargo, pedidos pendentes, caixa e livro-caixa (só para membros). | `200` |
 | `POST /api/v1/worlds/{id}/parties` | Funda um partido com sede na província onde o jogador está: `{ commandId, name }`. Nível 20. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/join` | Entra (aberto) ou pede entrada (fechado): `{ commandId }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/requests` | Responde um pedido: `{ commandId, accountId, approve }` (líder, vice ou secretário). | `201`, `200` reenvio |
@@ -331,6 +339,7 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/worlds/{id}/parties/{partyId}/roles` | Dá ou retira cargo: `{ commandId, accountId, role }` (`VICE`, `PORTA_VOZ`, `SECRETARIO`, `MEMBRO`). `MEMBRO` para si mesmo é renúncia. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/leader` | Passa a liderança: `{ commandId, accountId }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/settings` | `{ commandId, openAccess, acronym, manifesto, ideology }`. O porta-voz só muda o manifesto. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/parties/{partyId}/salaries` | Salário diário por pessoa de cada cargo (líder): `{ commandId, salaries: { VICE, PORTA_VOZ, SECRETARIO, MEMBRO } }`, de R$ 0 a R$ 2.500.000; cargo ausente vale 0. Pago na próxima virada. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/donate` | Doa ao caixa: `{ commandId, amount }` (mínimo R$ 1.000). | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/withdraw` | Saca do caixa (líder): `{ commandId, amount }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/dissolve` | Dissolve (líder): o caixa se divide entre quem tem 3+ dias de partido. | `201`, `200` reenvio |
@@ -456,7 +465,7 @@ O dia do mundo avança no servidor, com ou sem jogadores conectados.
   processamentos simultâneos, mesmo em instâncias diferentes, nunca aplicam o
   mesmo dia duas vezes.
 - Cada virada recebe o horário em que venceu, não o do processamento. As
-  etapas da virada (seção 6.2) implementam `DayStep`; ainda não há nenhuma.
+  etapas da virada (seção 6.2) implementam `DayStep`, ordenadas por `@Order`.
 - Depois de o servidor ficar desligado, recupera até `clock.maxCatchUpDays` (3)
   viradas perdidas; as mais antigas são descartadas e contadas em
   `days_skipped`.

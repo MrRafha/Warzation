@@ -60,7 +60,7 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
   1. Partidos: fundar, entrar e pedidos, cargos, caixa com livro-caixa e dissolução (**parte 1**, migration `V18`).
   2. Eleições e parlamento (Hamilton) (**parte 2**, migration `V19`).
   3. Leis, com a de imposto (**parte 3**, migration `V20`).
-  4. Gabinete e governador (**parte 4a**, migration `V21`): ministros, governadores, quem constrói e carreira acadêmica com aprovação. Depois, na **parte 4b**: salário do Estado e, na virada do dia, salários e diamantes do partido, prédios de partido, mudança de sede e inatividade de 14 dias.
+  4. Gabinete e governador (**parte 4a**, migration `V21`): ministros, governadores, quem constrói e carreira acadêmica com aprovação. Na **parte 4b** (migration `V22`): a virada do dia da política, com salário do Estado em diamantes, salários e diamantes do partido para os membros de elite e inatividade de 14 dias. Na **parte 4c**: prédios de partido (com a manutenção antes dos salários) e mudança de sede.
   5. Telas.
   6. Parlamentarismo, monarquia, ditadura, fronteiras e transferência.
 - **Portão:** uma eleição completa forma governo e aprova uma lei de imposto. **Fechado:** `LawTests` elege chefe de Estado e parlamento, aprova o imposto de 10% sobre diamante no fim das 24 horas, e o turno seguinte paga R$ 157 ao tesouro do país. As partes 4 a 6 completam a política (gabinete, telas e as outras formas de governo).

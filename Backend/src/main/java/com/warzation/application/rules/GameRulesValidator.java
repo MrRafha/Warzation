@@ -162,6 +162,25 @@ public final class GameRulesValidator {
         if (politics.stateNameMax() != null && politics.stateNameMax() > 100) {
             problems.add("politics.stateNameMax não pode passar de 100 (tamanho da coluna)");
         }
+        if (politics.partySalaryMax() == null || politics.partySalaryMax() < 0) {
+            problems.add("politics.partySalaryMax precisa ser pelo menos 0");
+        }
+        atLeast("politics.partyEliteDays", politics.partyEliteDays(), 0, problems);
+        atLeast("politics.partyEliteLevel", politics.partyEliteLevel(), 1, problems);
+        atLeast("politics.partyDiamondsPerElite", politics.partyDiamondsPerElite(), 0, problems);
+        atLeast("politics.partyInactiveDays", politics.partyInactiveDays(), 1, problems);
+        atLeast("politics.stateSalaryProvinceBase", politics.stateSalaryProvinceBase(), 0, problems);
+        atLeast("politics.stateSalaryPerIndexPoint", politics.stateSalaryPerIndexPoint(), 0, problems);
+        atLeast("politics.stateSalaryGovernorPercent", politics.stateSalaryGovernorPercent(), 0, problems);
+        atLeast("politics.stateSalaryHeadPercent", politics.stateSalaryHeadPercent(), 0, problems);
+        atLeast("politics.stateSalaryCabinetPercent", politics.stateSalaryCabinetPercent(), 0, problems);
+        if (politics.stateSalaryGovernorPercent() != null && politics.stateSalaryGovernorPercent() > 100) {
+            problems.add("politics.stateSalaryGovernorPercent não pode passar de 100");
+        }
+        if (politics.stateSalaryHeadPercent() != null && politics.stateSalaryCabinetPercent() != null
+                && politics.stateSalaryHeadPercent() + politics.stateSalaryCabinetPercent() > 100) {
+            problems.add("politics.stateSalaryHeadPercent + stateSalaryCabinetPercent não pode passar de 100");
+        }
         if (politics.ideologies() == null || politics.ideologies().isEmpty()) {
             problems.add("politics.ideologies é obrigatório");
         } else if (politics.ideologies().stream().anyMatch(i -> i == null || i.isBlank() || i.length() > 20)) {

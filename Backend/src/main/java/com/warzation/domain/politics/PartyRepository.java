@@ -19,6 +19,11 @@ public interface PartyRepository extends JpaRepository<Party, String> {
 
     boolean existsByWorldIdAndNameKey(String worldId, String nameKey);
 
+    /** Partidos ativos bloqueados em ordem de id, para a virada do dia. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Party p where p.worldId = :worldId and p.dissolvedAt is null order by p.id")
+    List<Party> findActiveForUpdate(@Param("worldId") String worldId);
+
     @Query("select p from Party p where p.worldId = :worldId and p.dissolvedAt is null order by p.foundedAt")
     List<Party> findActive(@Param("worldId") String worldId);
 }

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -18,6 +19,24 @@ public interface WorldPlayerRepository extends JpaRepository<WorldPlayer, WorldP
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from WorldPlayer p where p.worldId = :worldId and p.accountId = :accountId")
     Optional<WorldPlayer> findByIdForUpdate(@Param("worldId") String worldId, @Param("accountId") String accountId);
+
+    /**
+     * Todos os jogadores do mundo, bloqueados em ordem de conta: a virada do
+     * dia bloqueia os partidos antes, como os comandos de partido.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from WorldPlayer p where p.worldId = :worldId order by p.accountId")
+    List<WorldPlayer> findAllForUpdate(@Param("worldId") String worldId);
+
+    /**
+     * Marca que o jogador abriu o jogo, sem carregar a entidade; só grava se a
+     * última marca for anterior a {@code since}, para não escrever a cada leitura.
+     */
+    @Modifying
+    @Query("update WorldPlayer p set p.lastSeenAt = :at where p.worldId = :worldId and p.accountId = :accountId"
+            + " and p.leftAt is null and p.lastSeenAt < :since")
+    int touch(@Param("worldId") String worldId, @Param("accountId") String accountId,
+            @Param("at") java.time.OffsetDateTime at, @Param("since") java.time.OffsetDateTime since);
 
     @Query("select count(p) from WorldPlayer p where p.worldId = :worldId and p.leftAt is null")
     long countActive(@Param("worldId") String worldId);

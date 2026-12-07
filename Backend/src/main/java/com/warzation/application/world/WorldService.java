@@ -191,7 +191,7 @@ public class WorldService {
                 throw new WorldRuleException(WorldRuleException.Reason.CITIZENSHIP_LOCKED,
                         "Você volta a este mundo com a cidadania que tinha: " + back.getCitizenshipCountryId());
             }
-            back.rejoin();
+            back.rejoin(now);
         } else {
             GameRulesFile.World season = rules.world();
             players.save(new WorldPlayer(worldId, player.id(), countryId, startingProvinceOf(world, countryId),

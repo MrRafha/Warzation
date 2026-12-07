@@ -323,6 +323,12 @@ Levantado na wiki do Diplomacia (páginas de partidos, eleições, parlamento, g
 | Assessoria de imprensa | jornal do partido; o porta-voz publica 1 texto por dia por nível |
 
 - Custo por nível (do caixa): R$ 5 mi / 15 mi / 35 mi / 75 mi / 150 mi. Tempo: 1 / 3 / 8 / 16 / 24 horas. Manutenção: toda noite, antes dos salários, 0,5% do total investido; em falta, bônus param, salários não saem, não se constrói e o jornal não publica, até uma doação cobrir a dívida.
+- **No Warzation (parte 4b da A2):**
+  - **"Entrou no jogo naquele dia":** abrir o jogo (o próprio estado do jogador) ou agir no mundo marca a última visita. É elite quem foi visto nas 24 horas antes da virada.
+  - **Inatividade:** 14 dias sem ser visto, ou ter saído do mundo. O sucessor do líder é o vice ativo; sem vice, o membro visto por último (empate: o mais antigo no partido). O partido que fecha por inatividade divide o caixa como na dissolução.
+  - **Salário:** pago na primeira virada depois de definido. Com caixa insuficiente, cada um recebe salário × caixa ÷ devido, arredondado para baixo; o que sobra fica no caixa.
+  - **Diamantes:** metade (arredondada para baixo) para os cargos de elite em partes iguais; o líder fica com o resto.
+  - **Prazos em dias de jogo:** os 3 dias de elite e os 14 de inatividade aceleram com `GAME_SPEED`.
 - **Mudar a sede:** só o líder, fora de viagem, a cada 7 dias no mínimo. R$ 5 mi no mesmo país, R$ 25 mi para outro país. Prédios, caixa e membros vão junto; mudar de país perde as cadeiras e a candidatura no antigo. Não muda durante votação nem com dívida de manutenção. Se a sede trocar de dono, o partido vai junto.
 
 ### 8.3 Felicidade
@@ -425,8 +431,9 @@ O chefe de Estado e 7 ministros. Um jogador tem um cargo de gabinete por vez, em
 
 ### 8.9 Salário do Estado em diamantes
 
-- Toda noite. Cada província vale uma base fixa mais o bônus dos quatro índices (valores: a levantar); o país vale a soma das províncias.
+- Toda noite. Cada província vale uma base fixa mais o bônus dos quatro índices (valores: a levantar; **provisório:** 50 diamantes + 5 por ponto de índice, o 10+ contando 10); o país vale a soma das províncias.
 - Governador: 40% da própria província. Chefe de Estado (república): 35% do país. Gabinete: 25% do país, dividido entre os cargos ocupados. Parlamentarismo: primeiro-ministro 25% e presidente 10%. Ditadura: tudo pela metade (e por 7 dias depois de voltar à república). Cargo vago não recebe.
+- **No Warzation (parte 4b da A2):** só a república paga por enquanto; as outras formas entram na parte 6. Cada parte é arredondada para baixo, e quem saiu do mundo não recebe.
 
 ### 8.10 Governador
 

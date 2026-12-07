@@ -111,6 +111,16 @@
     "billDescriptionMax": 1000,
     "parliamentSizes": [50, 100, 150, 200],
     "stateNameMin": 3,
-    "stateNameMax": 50
+    "stateNameMax": 50,
+    "partySalaryMax": 2500000,
+    "partyEliteDays": 3,
+    "partyEliteLevel": 70,
+    "partyDiamondsPerElite": 10,
+    "partyInactiveDays": 14,
+    "stateSalaryProvinceBase": 50,
+    "stateSalaryPerIndexPoint": 5,
+    "stateSalaryGovernorPercent": 40,
+    "stateSalaryHeadPercent": 35,
+    "stateSalaryCabinetPercent": 25
   }
 }
