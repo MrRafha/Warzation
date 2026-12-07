@@ -126,5 +126,8 @@ export function politicsRules(): PoliticsRules {
     titleBarons: 10,
     stateSalaryMonarchMinPercent: 10,
     stateSalaryMonarchMaxPercent: 20,
+    dictatorshipCountryAgeDays: 14,
+    dictatorshipSalaryPercent: 50,
+    dictatorshipSalaryAfterDays: 7,
   };
 }

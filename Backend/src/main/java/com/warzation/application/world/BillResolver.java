@@ -8,6 +8,7 @@ import com.warzation.domain.politics.BillVote;
 import com.warzation.domain.politics.BillVoteRepository;
 import com.warzation.domain.politics.CabinetMember;
 import com.warzation.domain.politics.CabinetMemberRepository;
+import com.warzation.domain.politics.Election;
 import com.warzation.domain.politics.GovernmentForm;
 import com.warzation.domain.politics.NobleTitleRepository;
 import com.warzation.domain.politics.ParliamentSeat;
@@ -40,10 +41,19 @@ public class BillResolver {
     private final PrimeMinisters primeMinisters;
     private final GameRules rules;
     private final NobleTitleRepository titles;
+    private final com.warzation.domain.politics.ElectionRepository elections;
+    private final com.warzation.domain.politics.ElectionCandidateRepository electionCandidates;
+    private final com.warzation.domain.politics.ElectionVoteRepository electionVotes;
 
     public BillResolver(BillRepository bills, BillVoteRepository billVotes, ParliamentSeatRepository seats,
             WorldCountryRepository countries, WorldEventLog eventLog, CabinetMemberRepository cabinet,
-            PrimeMinisters primeMinisters, GameRules rules, NobleTitleRepository titles) {
+            PrimeMinisters primeMinisters, GameRules rules, NobleTitleRepository titles,
+            com.warzation.domain.politics.ElectionRepository elections,
+            com.warzation.domain.politics.ElectionCandidateRepository electionCandidates,
+            com.warzation.domain.politics.ElectionVoteRepository electionVotes) {
+        this.elections = elections;
+        this.electionCandidates = electionCandidates;
+        this.electionVotes = electionVotes;
         this.titles = titles;
         this.cabinet = cabinet;
         this.primeMinisters = primeMinisters;
@@ -62,6 +72,17 @@ public class BillResolver {
      */
     public Set<String> legislators(String worldId, WorldCountry country) {
         Set<String> result = new LinkedHashSet<>();
+        if (country.getGovernmentForm() == GovernmentForm.DITADURA) {
+            // Parlamento dissolvido: vota o ditador e, nos impostos, o Ministro da Economia.
+            if (country.getHeadAccountId() != null) {
+                result.add(country.getHeadAccountId());
+            }
+            cabinet.findByWorldIdAndCountryId(worldId, country.getId()).stream()
+                    .filter(m -> m.getRole() == com.warzation.domain.politics.CabinetRole.ECONOMIA)
+                    .map(CabinetMember::getAccountId)
+                    .forEach(result::add);
+            return result;
+        }
         if (country.getRulerAccountId() != null) {
             result.add(country.getRulerAccountId());
         }
@@ -82,7 +103,10 @@ public class BillResolver {
     /** Fecha, na ordem, os projetos cuja votação terminou até {@code until}. */
     public void closeDue(String worldId, WorldCountry country, OffsetDateTime until) {
         for (Bill bill : bills.findDue(worldId, country.getId(), until)) {
-            close(worldId, country, bill);
+            // A declaração de ditadura derruba as outras leis em votação.
+            if (bill.isOpen()) {
+                close(worldId, country, bill);
+            }
         }
     }
 
@@ -102,7 +126,8 @@ public class BillResolver {
             }
         }
         Bill.Status status = Bill.Status.REJEITADO;
-        if (approves(bill, yes, no, eligible.size())) {
+        // Na ditadura, lei que ninguém decidiu cai no prazo.
+        if (country.getGovernmentForm() != GovernmentForm.DITADURA && approves(bill, yes, no, eligible.size())) {
             status = apply(worldId, country, bill, bill.getEndsAt()) ? Bill.Status.APROVADO
                     : Bill.Status.NAO_APLICADO;
         }
@@ -257,6 +282,32 @@ public class BillResolver {
                 changePrimeMinister(worldId, country, params, at);
                 return true;
             }
+            case DECLARACAO_DE_DITADURA -> {
+                if (country.getGovernmentForm() != GovernmentForm.REPUBLICA || formLocked(country, at)
+                        || !bill.getProposerAccountId().equals(country.getHeadAccountId())) {
+                    return false;
+                }
+                declareDictatorship(worldId, country, bill, at);
+                return true;
+            }
+            case DECLARACAO_DE_REPUBLICA -> {
+                if (country.getGovernmentForm() != GovernmentForm.DITADURA || formLocked(country, at)
+                        || !bill.getProposerAccountId().equals(country.getHeadAccountId())) {
+                    return false;
+                }
+                country.changeForm(GovernmentForm.REPUBLICA, at);
+                formChanged(worldId, country, GovernmentForm.DITADURA, at);
+                // A eleição começa na hora: candidaturas já, votação depois do prazo de candidatura.
+                var politics = rules.politics();
+                OffsetDateTime start = at.plus(rules.gameMinutes(politics.electionCandidacyHours() * 60L));
+                OffsetDateTime end = start.plus(rules.gameMinutes(politics.electionVotingHours() * 60L));
+                Election election = elections.save(new Election(java.util.UUID.randomUUID().toString(), worldId,
+                        country.getId(), at, start, end, country.getParliamentSize()));
+                eventLog.record(worldId, WorldEvent.ELECTION_OPENED, null, null, at, Map.of(
+                        "countryId", country.getId(), "electionId", election.getId(),
+                        "votingStartsAt", start.toString(), "votingEndsAt", end.toString()));
+                return true;
+            }
             case APROVACAO_DE_HERDEIRO -> {
                 if (country.getGovernmentForm() != GovernmentForm.MONARQUIA_CONSTITUCIONAL
                         || params.equals(country.getPrimeMinisterAccountId())
@@ -331,5 +382,39 @@ public class BillResolver {
                     cabinet.delete(member);
                     cabinet.flush();
                 });
+    }
+
+    /**
+     * Ditadura (Docs/01, seção 8.1): quem propôs (o chefe de Estado) vira
+     * ditador, o parlamento é dissolvido, as outras leis em votação são
+     * rejeitadas e a eleição em curso é cancelada.
+     */
+    private void declareDictatorship(String worldId, WorldCountry country, Bill declaration, OffsetDateTime at) {
+        country.changeForm(GovernmentForm.DITADURA, at);
+        formChanged(worldId, country, GovernmentForm.REPUBLICA, at);
+        seats.deleteAll(seats.findByWorldIdAndCountryIdOrderBySeatNo(worldId, country.getId()));
+        seats.flush();
+        for (Bill other : bills.findByWorldIdAndCountryIdAndStatusOrderByEndsAt(worldId, country.getId(),
+                Bill.Status.ABERTO)) {
+            if (!other.getId().equals(declaration.getId())) {
+                other.stop(Bill.Status.REJEITADO, at);
+            }
+        }
+        elections.findFirstByWorldIdAndCountryIdAndClosedAtIsNullOrderByVotingStartsAt(worldId, country.getId())
+                .ifPresent(open -> {
+                    electionVotes.deleteAll(electionVotes.findByElectionIdOrderByVotedAt(open.getId()));
+                    electionCandidates.deleteAll(electionCandidates.findByElectionId(open.getId()));
+                    elections.delete(open);
+                    elections.flush();
+                });
+    }
+
+    private void formChanged(String worldId, WorldCountry country, GovernmentForm from, OffsetDateTime at) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("countryId", country.getId());
+        data.put("from", from.name());
+        data.put("to", country.getGovernmentForm().name());
+        data.put("head", country.getHeadAccountId());
+        eventLog.record(worldId, WorldEvent.GOVERNMENT_FORM_CHANGED, null, null, at, data);
     }
 }

@@ -80,7 +80,10 @@ public record GameRulesFile(
             Integer titleCounts,
             Integer titleBarons,
             Integer stateSalaryMonarchMinPercent,
-            Integer stateSalaryMonarchMaxPercent) {
+            Integer stateSalaryMonarchMaxPercent,
+            Integer dictatorshipCountryAgeDays,
+            Integer dictatorshipSalaryPercent,
+            Integer dictatorshipSalaryAfterDays) {
 
         /** Nível máximo dos prédios de partido: um custo por nível. */
         public int partyBuildingMaxLevel() {

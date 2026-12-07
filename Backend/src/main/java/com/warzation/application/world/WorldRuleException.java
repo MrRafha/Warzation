@@ -125,7 +125,9 @@ public class WorldRuleException extends RuntimeException {
         /** O cargo já está ocupado (primeiro-ministro interino só com o cargo vago). */
         OFFICE_TAKEN,
         /** Os títulos deste grau já estão todos dados. */
-        TITLE_LIMIT;
+        TITLE_LIMIT,
+        /** O Estado ainda não tem a idade mínima para declarar ditadura. */
+        COUNTRY_TOO_YOUNG;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED

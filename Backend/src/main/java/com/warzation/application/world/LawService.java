@@ -121,7 +121,15 @@ public class LawService {
         WorldCountry country = electionService.lockCountry(world, countryId, now);
 
         requireLegislator(world, country, player);
+        requireDictatorshipRole(country, player, proposal.kind());
         checkGovernment(worldId, country, player.id(), proposal.kind(), params, now);
+        if ((proposal.kind() == BillKind.DECLARACAO_DE_DITADURA)
+                && now.isBefore(world.getOpensAt().plus(rules.gameMinutes(
+                        politics.dictatorshipCountryAgeDays() * 24L * 60)))) {
+            throw new WorldRuleException(WorldRuleException.Reason.COUNTRY_TOO_YOUNG,
+                    "O Estado precisa de " + politics.dictatorshipCountryAgeDays()
+                            + " dias de existência para declarar ditadura");
+        }
         List<Bill> open = bills.findByWorldIdAndCountryIdAndStatusOrderByEndsAt(worldId, countryId,
                 Bill.Status.ABERTO);
         if (open.stream().anyMatch(b -> b.getProposerAccountId().equals(player.id()))) {
@@ -141,6 +149,11 @@ public class LawService {
         Bill bill = bills.save(new Bill(commandId.toString(), worldId, countryId, proposal.kind(), title,
                 description, params, player.id(), now,
                 now.plus(rules.gameMinutes(politics.billVotingHours() * 60L))));
+        // Na ditadura, a lei do ditador passa na hora (Docs/01, seção 8.1).
+        if (country.getGovernmentForm() == GovernmentForm.DITADURA
+                && player.id().equals(country.getHeadAccountId())) {
+            billResolver.resolveNow(worldId, country, bill, true, now, player.id());
+        }
 
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.PROPOSE_BILL, worldId, argument,
                 now));
@@ -168,6 +181,7 @@ public class LawService {
         WorldCountry country = electionService.lockCountry(world, countryId, now);
         Bill bill = openBill(worldId, countryId, billId);
         requireLegislator(world, country, player);
+        requireDictatorshipRole(country, player, bill.getKind());
         if (billVotes.existsById(new BillVote.Key(billId, player.id()))) {
             throw new WorldRuleException(WorldRuleException.Reason.ALREADY_VOTED,
                     "Você já votou neste projeto; o voto não muda");
@@ -181,7 +195,9 @@ public class LawService {
                 && player.id().equals(country.getHeadAccountId())) {
             country.monarchVoted(now);
         }
-        if (resolvesAlone(worldId, countryId, bill, player, now)) {
+        boolean dictator = country.getGovernmentForm() == GovernmentForm.DITADURA
+                && player.id().equals(country.getHeadAccountId());
+        if (dictator || resolvesAlone(worldId, countryId, bill, player, now)) {
             billResolver.resolveNow(worldId, country, bill, approve, now, player.id());
         }
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.VOTE_BILL, worldId, argument, now));
@@ -308,7 +324,22 @@ public class LawService {
      */
     private void checkGovernment(String worldId, WorldCountry country, String proposer, BillKind kind,
             String params, OffsetDateTime now) {
-        if (kind == BillKind.FORMA_DE_GOVERNO) {
+        if (kind == BillKind.DECLARACAO_DE_DITADURA) {
+            if (country.getGovernmentForm() != GovernmentForm.REPUBLICA
+                    || !proposer.equals(country.getHeadAccountId())) {
+                throw new WorldRuleException(WorldRuleException.Reason.NOT_HEAD_OF_STATE,
+                        "Só o chefe de Estado da república declara ditadura");
+            }
+            requireUnlocked(country, now);
+            requireNoElection(worldId, country, now);
+        } else if (kind == BillKind.DECLARACAO_DE_REPUBLICA) {
+            if (country.getGovernmentForm() != GovernmentForm.DITADURA
+                    || !proposer.equals(country.getHeadAccountId())) {
+                throw new WorldRuleException(WorldRuleException.Reason.NOT_HEAD_OF_STATE,
+                        "Só o ditador declara a república");
+            }
+            requireUnlocked(country, now);
+        } else if (kind == BillKind.FORMA_DE_GOVERNO) {
             String[] parts = params.split(":", 2);
             GovernmentForm target = GovernmentForm.valueOf(parts[0]);
             if (target == country.getGovernmentForm()) {
@@ -370,6 +401,26 @@ public class LawService {
     private boolean canReturn(WorldCountry country, String accountId, OffsetDateTime now) {
         return country.getGovernmentForm().parliamentary() && (accountId.equals(country.getHeadAccountId())
                 || monarchy.regent(country, now).filter(accountId::equals).isPresent());
+    }
+
+    private void requireUnlocked(WorldCountry country, OffsetDateTime now) {
+        if (billResolver.formLocked(country, now)) {
+            throw new WorldRuleException(WorldRuleException.Reason.FORM_LOCKED,
+                    "A forma de governo mudou há pouco; a próxima troca só depois de "
+                            + billResolver.formLockedUntil(country));
+        }
+    }
+
+    /**
+     * Na ditadura, só o ditador propõe e vota; o Ministro da Economia, só nas
+     * leis de imposto (Docs/01, seção 8.1).
+     */
+    private static void requireDictatorshipRole(WorldCountry country, Player player, BillKind kind) {
+        if (country.getGovernmentForm() == GovernmentForm.DITADURA
+                && !player.id().equals(country.getHeadAccountId()) && kind != BillKind.IMPOSTO) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_A_LEGISLATOR,
+                    "Na ditadura, só o ditador propõe e vota; o Ministro da Economia, só imposto");
+        }
     }
 
     private void requireNoElection(String worldId, WorldCountry country, OffsetDateTime now) {

@@ -223,6 +223,11 @@ public class ElectionService {
                 .findFirstByWorldIdAndCountryIdAndClosedAtIsNullOrderByVotingStartsAt(world.getId(), country.getId())
                 .orElse(null);
         if (current == null) {
+            if (country.getGovernmentForm() == GovernmentForm.DITADURA) {
+                // Ditadura não tem eleição; só as leis vencidas fecham.
+                billResolver.closeDue(world.getId(), country, now);
+                return;
+            }
             OffsetDateTime candidacy = world.getOpensAt();
             current = open(world, country, candidacy, candidacy.plus(candidacyDuration()));
         }
@@ -235,6 +240,11 @@ public class ElectionService {
             }
             // Leis que venceram antes do fim da votação fecham com o parlamento antigo.
             billResolver.closeDue(world.getId(), country, current.getVotingEndsAt());
+            if (country.getGovernmentForm() == GovernmentForm.DITADURA) {
+                // A declaração de ditadura cancelou esta eleição.
+                billResolver.closeDue(world.getId(), country, now);
+                return;
+            }
             close(current, country);
             OffsetDateTime nextStart = current.getVotingEndsAt()
                     .plus(rules.gameMinutes(rules.politics().electionIntervalDays() * 24L * 60));
@@ -501,13 +511,14 @@ public class ElectionService {
         String countryId = country.getId();
         Election current = elections
                 .findFirstByWorldIdAndCountryIdAndClosedAtIsNullOrderByVotingStartsAt(worldId, countryId)
-                .orElseThrow();
+                .orElse(null);
         Election last = elections
                 .findFirstByWorldIdAndCountryIdAndClosedAtIsNotNullOrderByVotingStartsAtDesc(worldId, countryId)
                 .orElse(null);
-        List<ElectionVote> currentVotes = votes.findByElectionIdOrderByVotedAt(current.getId());
+        List<ElectionVote> currentVotes = current == null ? List.of()
+                : votes.findByElectionIdOrderByVotedAt(current.getId());
         List<ElectionVote> lastVotes = last == null ? List.of() : votes.findByElectionIdOrderByVotedAt(last.getId());
-        List<ElectionCandidate> currentCandidates = current.isFrozen()
+        List<ElectionCandidate> currentCandidates = current == null ? List.of() : current.isFrozen()
                 ? candidates.findByElectionId(current.getId()) : preview(current, country);
         List<ElectionCandidate> lastCandidates = last == null ? List.of() : candidates.findByElectionId(last.getId());
         List<ParliamentSeat> seatList = seats.findByWorldIdAndCountryIdOrderBySeatNo(worldId, countryId);
@@ -581,7 +592,8 @@ public class ElectionService {
         return new PoliticsView(countryId, country.getName(), country.getGovernmentForm(),
                 person.apply(country.getHeadAccountId()), person.apply(country.getPrimeMinisterAccountId()),
                 billResolver.formLockedUntil(country), country.getParliamentSize(),
-                electionView(current, currentCandidates, currentVotes, now, person, partyNames),
+                current == null ? null
+                        : electionView(current, currentCandidates, currentVotes, now, person, partyNames),
                 last == null ? null : electionView(last, lastCandidates, lastVotes, now, person, partyNames),
                 new PoliticsView.Parliament(seatList.size(), parliament),
                 mine,

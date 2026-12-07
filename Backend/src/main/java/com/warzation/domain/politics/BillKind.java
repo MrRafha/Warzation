@@ -24,7 +24,14 @@ public enum BillKind {
     /** Troca o primeiro-ministro pelo nome escrito na proposta. */
     MOCAO_DE_CENSURA(Majority.ABSOLUTA, false, false),
     /** O monarca indica um herdeiro; aprovado, ocupa o primeiro posto vago. */
-    APROVACAO_DE_HERDEIRO(Majority.ABSOLUTA, false, false);
+    APROVACAO_DE_HERDEIRO(Majority.ABSOLUTA, false, false),
+    /**
+     * O chefe de Estado da república vira ditador: o parlamento é dissolvido,
+     * as outras leis caem e as eleições param.
+     */
+    DECLARACAO_DE_DITADURA(Majority.ABSOLUTA_80, false, false),
+    /** Só o ditador propõe; passa na hora e abre a eleição. */
+    DECLARACAO_DE_REPUBLICA(Majority.SIMPLES, false, false);
 
     private final Majority majority;
     private final boolean vetoable;

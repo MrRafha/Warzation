@@ -290,6 +290,29 @@ class PartyDayTests {
         assertThat(diamonds(P2)).isEqualTo(countryValue * 21 / 100);
     }
 
+    @Test
+    void inADictatorshipEveryStateSalaryIsHalved() throws Exception {
+        transactions.executeWithoutResult(status -> {
+            var country = countries.findById(new WorldKey(worldId, "PI")).orElseThrow();
+            country.changeForm(com.warzation.domain.politics.GovernmentForm.DITADURA, clock.offsetNow());
+            country.setHead(P1.id());
+            cabinet.save(new CabinetMember(worldId, "PI", CabinetRole.ECONOMIA, P2.id(), clock.offsetNow()));
+        });
+        var indices = indexService.all(worldId);
+        long halved = 0;
+        for (WorldProvince province : provinces.findByWorldId(worldId)) {
+            if (province.getCountryId().equals("PI")) {
+                halved += stateSalary.provinceValue(indices.get(province.getId())) * 50 / 100;
+            }
+        }
+
+        clock.advance(Duration.ofDays(1));
+        days.processWorld(worldId, clock.offsetNow());
+
+        assertThat(diamonds(P1)).isEqualTo(halved * 35 / 100);
+        assertThat(diamonds(P2)).isEqualTo(halved * 25 / 100);
+    }
+
     // ------------------------------------------------------------- auxiliares
 
     private void setLevel(Player player, int level) {

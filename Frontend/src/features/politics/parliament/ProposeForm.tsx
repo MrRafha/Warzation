@@ -17,10 +17,24 @@ import type {
 import { Deadline } from "../ui";
 import { resourceText } from "./BillItem";
 
-const BASE_KINDS: BillKind[] = ["LEI_GENERICA", "IMPOSTO", "ORCAMENTO", "TAMANHO_PARLAMENTO", "NOME_DO_ESTADO", "FORMA_DE_GOVERNO"];
+const BASE_KINDS: BillKind[] = [
+  "LEI_GENERICA",
+  "IMPOSTO",
+  "ORCAMENTO",
+  "TAMANHO_PARLAMENTO",
+  "NOME_DO_ESTADO",
+  "FORMA_DE_GOVERNO",
+];
 
 /** Tipos com um projeto por vez em votação (LawService.singleTopic). */
-const SINGLE_TOPIC: BillKind[] = ["IMPOSTO", "TAMANHO_PARLAMENTO", "NOME_DO_ESTADO", "FORMA_DE_GOVERNO", "APROVACAO_DE_HERDEIRO"];
+const SINGLE_TOPIC: BillKind[] = [
+  "IMPOSTO",
+  "TAMANHO_PARLAMENTO",
+  "NOME_DO_ESTADO",
+  "FORMA_DE_GOVERNO",
+  "APROVACAO_DE_HERDEIRO",
+  "DECLARACAO_DE_DITADURA",
+];
 
 /**
  * Formas para onde a lei pode levar a partir da atual (BillResolver.formChangeAllowed).
@@ -60,6 +74,10 @@ const kindHelp: Record<BillKind, string> = {
     "Troca a forma de governo. Maioria absoluta, sem veto nem devolução. Depois da troca, a forma fica 7 dias sem mudar de novo.",
   MOCAO_DE_CENSURA:
     "Troca o primeiro-ministro pelo cidadão escolhido; o resto do gabinete fica. Maioria absoluta, sem veto nem devolução.",
+  DECLARACAO_DE_DITADURA:
+    "O chefe de Estado vira ditador: o parlamento é dissolvido, as outras leis em votação caem e as eleições param. Precisa de maioria absoluta e de 80% de sim, e o Estado precisa ter 14 dias.",
+  DECLARACAO_DE_REPUBLICA:
+    "Passa na hora: o país volta a ser república, com você na chefia até a eleição, que abre já. Os salários do Estado seguem pela metade por 7 dias.",
   APROVACAO_DE_HERDEIRO:
     "O monarca indica um herdeiro do trono; aprovado, ocupa o primeiro posto vago e deixa ministério e cadeira. Maioria absoluta; o indicado não vota.",
 };
@@ -77,7 +95,7 @@ type Props = {
 /** Formulário de projeto de lei; campos trocam conforme o tipo. */
 export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills, onResult }: Props) {
   const { busy, error, run } = useCommand();
-  const [kind, setKind] = useState<BillKind>("LEI_GENERICA");
+  const [chosenKind, setKind] = useState<BillKind>("LEI_GENERICA");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [resource, setResource] = useState<string>("TODOS");
@@ -91,11 +109,20 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
   const parliamentary = isParliamentary(politics.governmentForm);
   const kingdom = politics.governmentForm === "MONARQUIA_CONSTITUCIONAL";
   const isMonarch = kingdom && politics.head?.accountId === myAccountId;
-  const kinds: BillKind[] = [
-    ...BASE_KINDS,
-    ...(parliamentary ? (["MOCAO_DE_CENSURA"] as BillKind[]) : []),
-    ...(isMonarch ? (["APROVACAO_DE_HERDEIRO"] as BillKind[]) : []),
-  ];
+  const isHead = politics.head?.accountId === myAccountId;
+  const dictatorship = politics.governmentForm === "DITADURA";
+  // Na ditadura, o ditador decide tudo e o Ministro da Economia só propõe imposto.
+  const kinds: BillKind[] = dictatorship
+    ? isHead
+      ? [...BASE_KINDS.filter((item) => item !== "FORMA_DE_GOVERNO"), "DECLARACAO_DE_REPUBLICA"]
+      : ["IMPOSTO"]
+    : [
+        ...BASE_KINDS,
+        ...(parliamentary ? (["MOCAO_DE_CENSURA"] as BillKind[]) : []),
+        ...(isMonarch ? (["APROVACAO_DE_HERDEIRO"] as BillKind[]) : []),
+        ...(politics.governmentForm === "REPUBLICA" && isHead ? (["DECLARACAO_DE_DITADURA"] as BillKind[]) : []),
+      ];
+  const kind = kinds.includes(chosenKind) ? chosenKind : kinds[0];
   const legislator = bills?.legislator ?? false;
   const inCabinet =
     rulerOf(politics)?.accountId === myAccountId ||
@@ -133,6 +160,17 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
           <p className="pol-ink-2">
             Como presidente, você não é deputado e não propõe nem vota leis; quem governa é o primeiro-ministro. Você
             pode devolver ao parlamento, uma vez, um projeto em votação.
+          </p>
+        </section>
+      );
+    }
+    if (dictatorship) {
+      return (
+        <section className="pol-well pol-parl-propose" aria-labelledby="parl-propor">
+          <h3 id="parl-propor">Propor lei</h3>
+          <p className="pol-ink-2">
+            Na ditadura, o parlamento está dissolvido: só o ditador propõe e vota leis, e o Ministro da Economia, só as
+            de imposto.
           </p>
         </section>
       );
@@ -218,7 +256,9 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
   } else if (kind === "TAMANHO_PARLAMENTO" && size == null) {
     blocked = "Escolha o novo tamanho.";
   } else if (kind === "NOME_DO_ESTADO" && !nameOk) {
-    blocked = rules ? `O nome tem de ${rules.stateNameMin} a ${rules.stateNameMax} caracteres.` : "Escreva o novo nome.";
+    blocked = rules
+      ? `O nome tem de ${rules.stateNameMin} a ${rules.stateNameMax} caracteres.`
+      : "Escreva o novo nome.";
   } else if (kind === "APROVACAO_DE_HERDEIRO" && heirsFull) {
     blocked = "Os dois postos de herdeiro estão ocupados.";
   } else if (kind === "FORMA_DE_GOVERNO" && !(target && targets.includes(target))) {
@@ -232,7 +272,11 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
   }
 
   const submit = async () => {
-    const proposal: Proposal = { kind, title: title.trim(), description: description.trim() };
+    const proposal: Proposal = {
+      kind,
+      title: title.trim(),
+      description: description.trim(),
+    };
     if (kind === "IMPOSTO") {
       proposal.resource = resource;
       proposal.percent = percentValue;
@@ -269,7 +313,8 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
         <div>
           <h3 id="parl-propor">Propor lei</h3>
           <p className="pol-ink-2 pol-small">
-            O projeto entra em votação{rules ? ` por ${rules.billVotingHours} h` : ""} assim que você envia.
+            O projeto entra em votação
+            {rules ? ` por ${rules.billVotingHours} h` : ""} assim que você envia.
           </p>
         </div>
         <p className="pol-help pol-parl-limit">{limitText}</p>
@@ -280,7 +325,16 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
         <div className="pol-parl-kind-row">
           {kinds.map((item) => (
             <label key={item} className="pol-choice">
-              <input type="radio" name="parl-tipo" value={item} checked={kind === item} onChange={() => { setKind(item); setNominee(""); }} />
+              <input
+                type="radio"
+                name="parl-tipo"
+                value={item}
+                checked={kind === item}
+                onChange={() => {
+                  setKind(item);
+                  setNominee("");
+                }}
+              />
               {billKindLabel[item]}
             </label>
           ))}
@@ -290,31 +344,64 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
 
       <div className="pol-field">
         <label htmlFor="parl-titulo">Título</label>
-        <input id="parl-titulo" aria-describedby={titleMax ? "parl-titulo-ajuda" : undefined} type="text" value={title} maxLength={titleMax} onChange={(event) => setTitle(event.target.value)} />
-        {titleMax ? <span id="parl-titulo-ajuda" className="pol-help">Até {titleMax} caracteres</span> : null}
+        <input
+          id="parl-titulo"
+          aria-describedby={titleMax ? "parl-titulo-ajuda" : undefined}
+          type="text"
+          value={title}
+          maxLength={titleMax}
+          onChange={(event) => setTitle(event.target.value)}
+        />
+        {titleMax ? (
+          <span id="parl-titulo-ajuda" className="pol-help">
+            Até {titleMax} caracteres
+          </span>
+        ) : null}
       </div>
       <div className="pol-field">
         <label htmlFor="parl-texto">Texto da lei</label>
-        <textarea id="parl-texto" aria-describedby={descriptionMax ? "parl-texto-ajuda" : undefined} rows={4} value={description} maxLength={descriptionMax} onChange={(event) => setDescription(event.target.value)} />
-        {descriptionMax ? <span id="parl-texto-ajuda" className="pol-help">Até {descriptionMax} caracteres</span> : null}
+        <textarea
+          id="parl-texto"
+          aria-describedby={descriptionMax ? "parl-texto-ajuda" : undefined}
+          rows={4}
+          value={description}
+          maxLength={descriptionMax}
+          onChange={(event) => setDescription(event.target.value)}
+        />
+        {descriptionMax ? (
+          <span id="parl-texto-ajuda" className="pol-help">
+            Até {descriptionMax} caracteres
+          </span>
+        ) : null}
       </div>
 
       {kind === "IMPOSTO" ? (
         <div className="pol-parl-grid-2">
           <div className="pol-field">
             <label htmlFor="parl-recurso">Recurso</label>
-            <select id="parl-recurso" aria-describedby={currentTax != null ? "parl-recurso-ajuda" : undefined} value={resource} onChange={(event) => setResource(event.target.value)}>
+            <select
+              id="parl-recurso"
+              aria-describedby={currentTax != null ? "parl-recurso-ajuda" : undefined}
+              value={resource}
+              onChange={(event) => setResource(event.target.value)}
+            >
               {TAX_RESOURCES.map((item) => (
                 <option key={item} value={item}>
                   {item === "TODOS" ? "Todos os recursos" : (factoryLabel[item] ?? item)}
                 </option>
               ))}
             </select>
-            {currentTax != null ? <span id="parl-recurso-ajuda" className="pol-help">Hoje: {currentTax}%</span> : null}
+            {currentTax != null ? (
+              <span id="parl-recurso-ajuda" className="pol-help">
+                Hoje: {currentTax}%
+              </span>
+            ) : null}
           </div>
           <div className="pol-field">
             <label htmlFor="parl-taxa">Taxa em %</label>
-            <input id="parl-taxa" aria-describedby="parl-taxa-ajuda"
+            <input
+              id="parl-taxa"
+              aria-describedby="parl-taxa-ajuda"
               type="number"
               inputMode="numeric"
               min={0}
@@ -323,12 +410,17 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
               value={percent}
               onChange={(event) => setPercent(event.target.value)}
             />
-            <span id="parl-taxa-ajuda" className="pol-help">De 0 a 100%</span>
+            <span id="parl-taxa-ajuda" className="pol-help">
+              De 0 a 100%
+            </span>
           </div>
           {percentOk ? (
             <p className="pol-parl-preview">
-              Na votação aparece como <strong>Imposto de {percentValue}% sobre {resourceText(resource)}</strong>. Se o
-              Ministro da Economia votar, o voto dele decide na hora.
+              Na votação aparece como{" "}
+              <strong>
+                Imposto de {percentValue}% sobre {resourceText(resource)}
+              </strong>
+              . Se o Ministro da Economia votar, o voto dele decide na hora.
             </p>
           ) : null}
         </div>
@@ -365,9 +457,17 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
       {kind === "NOME_DO_ESTADO" ? (
         <div className="pol-field pol-parl-name">
           <label htmlFor="parl-nome">Novo nome do Estado</label>
-          <input id="parl-nome" aria-describedby="parl-nome-ajuda" type="text" value={name} maxLength={rules?.stateNameMax} onChange={(event) => setName(event.target.value)} />
+          <input
+            id="parl-nome"
+            aria-describedby="parl-nome-ajuda"
+            type="text"
+            value={name}
+            maxLength={rules?.stateNameMax}
+            onChange={(event) => setName(event.target.value)}
+          />
           <span id="parl-nome-ajuda" className="pol-help">
-            {rules ? `De ${rules.stateNameMin} a ${rules.stateNameMax} caracteres. ` : ""}Nome atual: {politics.countryName}
+            {rules ? `De ${rules.stateNameMin} a ${rules.stateNameMax} caracteres. ` : ""}
+            Nome atual: {politics.countryName}
           </span>
         </div>
       ) : null}
@@ -377,14 +477,23 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
           <legend className="pol-small pol-muted">Nova forma de governo</legend>
           {targets.map((item) => (
             <label key={item} className="pol-choice">
-              <input type="radio" name="parl-forma" value={item} checked={target === item} onChange={() => { setTarget(item); setNominee(""); }} />
+              <input
+                type="radio"
+                name="parl-forma"
+                value={item}
+                checked={target === item}
+                onChange={() => {
+                  setTarget(item);
+                  setNominee("");
+                }}
+              />
               {governmentLabel[item]}
             </label>
           ))}
           <p className="pol-help">
             {target ? `${formHelp[target] ?? ""} ` : ""}
-            Forma atual: {governmentLabel[politics.governmentForm]}. A ditadura vem da declaração de ditadura, numa próxima
-            etapa.
+            Forma atual: {governmentLabel[politics.governmentForm]}. A ditadura vem da declaração de ditadura, numa
+            próxima etapa.
           </p>
         </fieldset>
       ) : null}
@@ -400,7 +509,12 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
                 ? "Herdeiro indicado"
                 : "Candidato a monarca"}
           </label>
-          <select id="parl-indicado" aria-describedby="parl-indicado-ajuda" value={nominee} onChange={(event) => setNominee(event.target.value)}>
+          <select
+            id="parl-indicado"
+            aria-describedby="parl-indicado-ajuda"
+            value={nominee}
+            onChange={(event) => setNominee(event.target.value)}
+          >
             <option value="">Escolha um cidadão</option>
             {nomineeOptions.map((citizen) => {
               const low = citizen.level < minLevel;
@@ -425,14 +539,21 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
       ) : null}
 
       <div className="pol-actions">
-        <button type="button" className="pol-button primary" disabled={busy || blocked != null} onClick={() => void submit()}>
+        <button
+          type="button"
+          className="pol-button primary"
+          disabled={busy || blocked != null}
+          onClick={() => void submit()}
+        >
           Propor lei
         </button>
         {blocked ? (
           <span className="pol-help">{blocked}</span>
         ) : (
           <span className="pol-help">
-            {inCabinet ? "No gabinete, você não tem limite diário." : "Depois de enviar, o próximo projeto libera em 24 h."}
+            {inCabinet
+              ? "No gabinete, você não tem limite diário."
+              : "Depois de enviar, o próximo projeto libera em 24 h."}
           </span>
         )}
       </div>
