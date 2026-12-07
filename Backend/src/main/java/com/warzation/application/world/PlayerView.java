@@ -23,6 +23,8 @@ public record PlayerView(
         Place citizenship,
         Place location,
         Travel travel,
+        Job job,
+        Warehouse warehouse,
         OffsetDateTime joinedAt) {
 
     public record Place(String id, String name) {
@@ -33,6 +35,14 @@ public record PlayerView(
      * GAME_SPEED). {@code nextAt} e {@code fullAt} são nulos com o HP cheio.
      */
     public record Regen(int perTick, long tickSeconds, OffsetDateTime nextAt, OffsetDateTime fullAt) {
+    }
+
+    /** Emprego atual: a fábrica e a província onde é preciso estar para trabalhar. */
+    public record Job(String factoryId, String type, Place province) {
+    }
+
+    /** Armazém pessoal: estoque por recurso, total usado e capacidade. */
+    public record Warehouse(long couro, long trm, long petroleo, long ouro, long used, long capacity) {
     }
 
     /** Viagem em curso: a localização muda para {@code to} em {@code arrivesAt}. */

@@ -33,6 +33,8 @@ class RulesControllerTests {
                 .andExpect(jsonPath("$.world.startingMoney", equalTo(5000)))
                 .andExpect(jsonPath("$.clock.maxCatchUpDays", equalTo(3)))
                 .andExpect(jsonPath("$.buildings").doesNotExist())
-                .andExpect(jsonPath("$.economy").doesNotExist());
+                .andExpect(jsonPath("$.economy.workHpCost", equalTo(100)))
+                .andExpect(jsonPath("$.economy.factories.DIAMANTE.buildCost", equalTo(10000)))
+                .andExpect(jsonPath("$.economy.factories.OURO.scientistRequired", equalTo(100)));
     }
 }

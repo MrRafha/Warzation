@@ -27,12 +27,13 @@ public class RulesController {
             GameRulesFile.World world,
             GameRulesFile.Clock clock,
             GameRulesFile.Player player,
-            GameRulesFile.Travel travel) {
+            GameRulesFile.Travel travel,
+            GameRulesFile.Economy economy) {
     }
 
     @GetMapping
     public RulesView rules() {
         return new RulesView(rules.provisional(), rules.speed(), rules.dayDuration().toSeconds(), rules.world(),
-                rules.clock(), rules.player(), rules.travel());
+                rules.clock(), rules.player(), rules.travel(), rules.economy());
     }
 }

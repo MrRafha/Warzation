@@ -114,8 +114,27 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 
 - Um turno de trabalho custa **100 HP**.
 - O jogador trabalha numa fábrica **da província onde está**, dele ou de outro jogador, se houver vaga de trabalhador.
-- Cada turno rende dinheiro ou recurso, conforme a fábrica, e 20 XP. Exemplo levantado: +R$ 20.467 e +20 XP numa fábrica de diamantes nível 141. Fórmula exata a levantar.
+- Cada turno rende dinheiro (fábrica de diamante) ou recurso (as outras), conforme a fábrica, e 20 XP. Exemplo levantado: +R$ 20.467 e +20 XP numa fábrica de diamantes nível 141. Fórmula exata a levantar.
+- Para trabalhar, o jogador pega um **emprego** numa fábrica com vaga (um por vez) e precisa estar na província dela, sem estar em viagem.
 - **Salário:** o dono escolhe **salário fixo por turno** ou uma **porcentagem da produção** (taxa salarial, ex.: 100%).
+  - Fixo: sai do caixa da fábrica, que o dono abastece; sem caixa, o turno é recusado. A produção inteira fica com o dono.
+  - Porcentagem: quem trabalha recebe essa parte do que o turno produziu (dinheiro ou recurso); o dono, o resto.
+  - Salário mínimo: a levantar.
+
+**Fórmulas provisórias do turno** (no código até os valores reais serem levantados; ficam em `economy` no `game-rules.json`):
+
+| Regra | Provisório | De onde veio |
+|---|---|---|
+| Renda da fábrica de diamante | R$ 90 × nível da fábrica × (1 + bônus de nível) × (1 + Cientista × 0,25%) | Ajustada ao exemplo do nível 141: dá R$ 20.333 contra R$ 20.467 observados |
+| Bônus de nível do jogador na renda | +0,75% por nível acima do 1 | Ajustado ao +30% observado no nível 41 |
+| Produção de recurso | 10 × nível da fábrica × (1 + Cientista × 0,5%) | Sem dado; a levantar |
+| Cota diária por recurso e província | 1.700, igual em todas | Exemplo de Buenos Aires |
+| Armazém | 90.000 × (1 + Cientista × 0,5%) | Aproximado do exemplo de 133.650 com Cientista 93 |
+| Subir a fábrica do nível n | 10 × n diamantes | Exemplo nível 2 → 3: 20 diamantes |
+| Vagas de trabalhador | 3 + nível da fábrica | Exemplo: 5 vagas no nível 2 |
+
+- A cota vale para os recursos; a renda da fábrica de diamante não tem cota no código (a levantar se há).
+- Se a parte do dono não couber no armazém dele, o excesso se perde; a de quem trabalha precisa caber, senão o turno é recusado.
 
 ### 5.2 Recursos e fábricas
 

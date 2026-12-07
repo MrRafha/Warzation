@@ -47,6 +47,16 @@ class GameRulesValidatorTests {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void requiresEveryFactoryAndAWorkCostThatFitsTheHp() throws Exception {
+        assertThat(problemsAfter(rules -> ((Map<String, Object>) section(rules, "economy").get("factories"))
+                .remove("OURO"))).contains("economy.factories.OURO é obrigatório");
+        assertThat(problemsAfter(rules -> section(rules, "economy").put("workHpCost", 101)))
+                .contains("economy.workHpCost não pode passar de world.maxHp");
+        assertThat(problemsAfter(rules -> rules.remove("economy"))).contains("economy é obrigatório");
+    }
+
+    @Test
     void rejectsWorldWithoutPlayers() throws Exception {
         assertThat(problemsAfter(rules -> section(rules, "world").put("maxPlayers", 0)))
                 .contains("world.maxPlayers precisa ser no mínimo 1");

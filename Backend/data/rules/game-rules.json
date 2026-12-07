@@ -21,5 +21,26 @@
   "travel": {
     "costPerHop": 200,
     "minutesPerHop": 10
+  },
+  "economy": {
+    "workHpCost": 100,
+    "xpPerWork": 20,
+    "incomeBonusPerPlayerLevelBp": 75,
+    "diamondIncomePerFactoryLevel": 90,
+    "resourceUnitsPerFactoryLevel": 10,
+    "scientistIncomeBp": 25,
+    "scientistProductionBp": 50,
+    "scientistWarehouseBp": 50,
+    "provinceDailyQuota": 1700,
+    "warehouseBaseCapacity": 90000,
+    "upgradeDiamondsPerLevel": 10,
+    "workerSlotsBase": 3,
+    "factories": {
+      "DIAMANTE": { "buildCost": 10000, "scientistRequired": 0 },
+      "COURO": { "buildCost": 15000, "scientistRequired": 100 },
+      "TRM": { "buildCost": 25000, "scientistRequired": 100 },
+      "PETROLEO": { "buildCost": 30000, "scientistRequired": 100 },
+      "OURO": { "buildCost": 45000, "scientistRequired": 100 }
+    }
   }
 }

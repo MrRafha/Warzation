@@ -24,10 +24,31 @@ public class WorldRuleException extends RuntimeException {
         /** Uma viagem já está em curso. */
         ALREADY_TRAVELING,
         /** O destino é a província onde o jogador já está. */
-        ALREADY_THERE;
+        ALREADY_THERE,
+        /** Falta o nível de habilidade exigido (ex.: Cientista 100 para fábricas de recurso). */
+        SKILL_REQUIRED,
+        /** Ação reservada ao dono da fábrica (403). */
+        NOT_FACTORY_OWNER,
+        /** A fábrica não tem vaga de trabalhador. */
+        FACTORY_FULL,
+        /** O jogador já tem emprego; precisa sair antes. */
+        ALREADY_EMPLOYED,
+        NO_JOB,
+        /** A ação exige estar na província da fábrica. */
+        NOT_AT_FACTORY,
+        /** A ação exige não estar em viagem. */
+        TRAVELING,
+        NOT_ENOUGH_HP,
+        NOT_ENOUGH_DIAMONDS,
+        /** O caixa da fábrica não cobre o salário fixo ou o saque. */
+        NOT_ENOUGH_CASH,
+        /** A cota diária do recurso na província acabou. */
+        QUOTA_EXHAUSTED,
+        /** O armazém do trabalhador não cabe a parte dele. */
+        WAREHOUSE_FULL;
 
         public boolean isForbidden() {
-            return this == NOT_IN_WORLD;
+            return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER;
         }
     }
 

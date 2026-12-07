@@ -17,6 +17,13 @@ public class WorldEvent {
     public static final String PLAYER_LEFT = "PLAYER_LEFT";
     public static final String PLAYER_TRAVELED = "PLAYER_TRAVELED";
     public static final String PILLS_USED = "PILLS_USED";
+    public static final String FACTORY_BUILT = "FACTORY_BUILT";
+    public static final String WAGE_SET = "WAGE_SET";
+    public static final String FACTORY_CASH = "FACTORY_CASH";
+    public static final String FACTORY_UPGRADED = "FACTORY_UPGRADED";
+    public static final String JOB_TAKEN = "JOB_TAKEN";
+    public static final String JOB_LEFT = "JOB_LEFT";
+    public static final String WORKED = "WORKED";
 
     @Id
     @Column(name = "id", nullable = false)

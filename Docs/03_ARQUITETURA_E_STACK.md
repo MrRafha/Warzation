@@ -187,7 +187,7 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 ## 9. Implementação atual
 
-> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e o começo da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
+> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
 
 ### 9.1 Migração para o modelo novo
 
@@ -209,7 +209,24 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 Migrations novas não editam as antigas: `V10` cria as tabelas de mundo, `V11`
 remove as de partida, sala e nação, `V12` acrescenta pílulas, viagem e o
-argumento das ações em `world_commands`, e `V13` deixa a temporada opcional.
+argumento das ações em `world_commands`, `V13` deixa a temporada opcional e
+`V14` cria as fábricas, o emprego, o armazém e a cota diária.
+
+### Fábricas e trabalho (Etapa A1, parte 2)
+
+- **Tabelas:** `factories` (dono, província, tipo, nível, salário, caixa);
+  `world_players` ganhou `job_factory_id` e o armazém (`stock_*`);
+  `world_provinces` ganhou a cota usada por recurso e o dia a que ela se refere
+  (`quota_day`). Num dia novo do mundo, o uso conta a partir de zero na primeira
+  leitura, então a virada do dia não precisa percorrer as províncias.
+- **Bloqueios:** toda ação bloqueia primeiro os jogadores (em ordem de conta),
+  depois a fábrica e depois a província. Com isso, turnos simultâneos nunca
+  passam da cota, o clique duplo não paga dois turnos e o caixa não fica
+  negativo. Antes do bloqueio só se leem ids, para o Hibernate não devolver
+  uma cópia velha da entidade (`FactoryWorkTests` cobre esse caso).
+- **Cientista:** as habilidades entram na próxima parte; até lá todo jogador
+  tem Cientista 0, então só a fábrica de diamante pode ser aberta pela API.
+- Valores provisórios da produção: `Docs/01`, seção 5.1.
 
 ### Jogador (Etapa A1, parte 1)
 
@@ -239,6 +256,16 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `GET /api/v1/worlds/{id}/me` | Estado do próprio jogador (só jogadores ativos): HP já regenerado, `regen` (`nextAt`, `fullAt`), `xpToNextLevel`, `pillReadyAt`, localização e viagem em curso (`travel`). | `200` |
 | `POST /api/v1/worlds/{id}/me/pills` | Usa pílulas: `{ commandId, amount }`. 1 pílula = 1 HP, no máximo o que falta para o HP cheio, com espera entre usos. | `201`, `200` reenvio |
 | `GET /api/v1/worlds/{id}/me/travel?to=` | Cotação da viagem: rota, saltos, custo, segundos e se o jogador pode pagar. | `200` |
+| `GET /api/v1/worlds/{id}/factories?province=` | Fábricas de uma província: tipo, dono, nível, salário, caixa, empregados e vagas. | `200` |
+| `GET /api/v1/worlds/{id}/factories/{factoryId}` | Uma fábrica. | `200` |
+| `GET /api/v1/worlds/{id}/me/factories` | Fábricas do jogador. | `200` |
+| `POST /api/v1/worlds/{id}/factories` | Abre fábrica onde o jogador está: `{ commandId, type, wageMode, wageValue }`. O id da fábrica é o `commandId`. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/factories/{factoryId}/wage` | Muda o salário (dono): `{ commandId, mode, value }`; `FIXED` em reais, `PERCENT` de 0 a 100. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/factories/{factoryId}/deposit` e `/withdraw` | Põe ou tira dinheiro do caixa (dono): `{ commandId, amount }`. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/factories/{factoryId}/upgrade` | Sobe o nível pagando diamantes (dono): `{ commandId }`. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/factories/{factoryId}/job` | Pega emprego (precisa estar na província e haver vaga): `{ commandId }`. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/me/job/leave` | Pede demissão: `{ commandId }`. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/me/work` | Um turno no emprego: `{ commandId }`. Responde `work` com produção e divisão. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/me/travel` | Viaja pela menor rota: `{ commandId, provinceId }`. Paga na partida; a localização muda na chegada. | `201`, `200` reenvio |
 | `GET /api/v1/worlds/{id}/map` | País dono de cada província; a geometria vem de `/scenarios/{id}`. | `200` |
 | `GET /api/v1/worlds/{id}/provinces/{provinceId}` | Painel da província: país, terreno, litoral, depósitos, jogadores nela. | `200` |
@@ -267,11 +294,12 @@ Erros seguem sempre o mesmo formato e nunca expõem stack traces:
 |---|---|---|
 | 400 | `VALIDATION_ERROR`, `INVALID_COMMAND`, `MALFORMED_REQUEST` | Dados inválidos ou JSON ilegível. `fields` detalha cada campo. |
 | 401 | `UNAUTHENTICATED` | Ordem sem token de jogador ou com token inválido. Vem com `WWW-Authenticate: Bearer`. |
-| 403 | `NOT_IN_WORLD` | Ação ou leitura reservada a jogadores ativos do mundo. |
+| 403 | `NOT_IN_WORLD`, `NOT_FACTORY_OWNER` | Ação ou leitura reservada a jogadores ativos do mundo, ou ao dono da fábrica. |
 | 404 | `NOT_FOUND` | Rota, mundo, província ou chave inexistente (inclusive as rotas antigas de partida e sala). |
 | 405 | `METHOD_NOT_ALLOWED` | Método HTTP não suportado na rota. |
 | 409 | `WORLD_NOT_OPEN`, `REGISTRATION_CLOSED`, `WORLD_FULL`, `ALREADY_JOINED`, `ACTIVE_IN_OTHER_WORLD`, `CITIZENSHIP_LOCKED` | Regra do mundo impede a entrada. |
 | 409 | `HP_FULL`, `NOT_ENOUGH_PILLS`, `PILL_COOLDOWN`, `NOT_ENOUGH_MONEY`, `ALREADY_TRAVELING`, `ALREADY_THERE` | Regra do jogador impede a ação. |
+| 409 | `SKILL_REQUIRED`, `FACTORY_FULL`, `ALREADY_EMPLOYED`, `NO_JOB`, `NOT_AT_FACTORY`, `TRAVELING`, `NOT_ENOUGH_HP`, `NOT_ENOUGH_DIAMONDS`, `NOT_ENOUGH_CASH`, `QUOTA_EXHAUSTED`, `WAREHOUSE_FULL` | Regra de fábrica ou trabalho impede a ação. |
 | 409 | `COMMAND_CONFLICT`, `CONFLICT` | `commandId` reutilizado com outra intenção ou conflito de gravação. |
 | 422 | `NO_ROUTE` | Não existe rota terrestre entre as províncias pedidas. |
 | 500 | `INTERNAL_ERROR` | Erro inesperado; o detalhe fica só no log do servidor. |

@@ -21,4 +21,17 @@ public interface WorldPlayerRepository extends JpaRepository<WorldPlayer, WorldP
 
     @Query("select count(p) from WorldPlayer p where p.worldId = :worldId and p.leftAt is null")
     long countActive(@Param("worldId") String worldId);
+
+    /**
+     * Fábrica do emprego, sem carregar o jogador: carregá-lo antes de
+     * {@link #findByIdForUpdate} faria o bloqueio devolver a cópia já em
+     * memória, com valores possivelmente velhos.
+     */
+    @Query("select p.jobFactoryId from WorldPlayer p where p.worldId = :worldId and p.accountId = :accountId")
+    Optional<String> findJobFactoryId(@Param("worldId") String worldId, @Param("accountId") String accountId);
+
+    boolean existsByWorldIdAndAccountIdAndLeftAtIsNull(String worldId, String accountId);
+
+    /** Empregados de uma fábrica (ativos ou não: a vaga só se libera ao pedir demissão). */
+    long countByJobFactoryId(String jobFactoryId);
 }
