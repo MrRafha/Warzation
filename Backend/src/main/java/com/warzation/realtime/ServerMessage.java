@@ -19,6 +19,8 @@ public record ServerMessage(String type, String id, String replyTo, String roomI
         public static final String CONNECTED = "CONNECTED";
         public static final String AUTHENTICATED = "AUTHENTICATED";
         public static final String WORLD_STATE = "WORLD_STATE";
+        /** O chat ou o anúncio do país mudou: payload {@code { countryId }}. */
+        public static final String COUNTRY_CHAT = "COUNTRY_CHAT";
         public static final String PONG = "PONG";
         public static final String ERROR = "ERROR";
 

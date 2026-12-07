@@ -193,7 +193,7 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 ## 9. Implementação atual
 
-> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`), prédios, tesouro da província e carreira acadêmica (migration `V16`) e cota diária de diamantes (migration `V17`). Da Etapa A2: partidos (migration `V18`), eleições com parlamento (migration `V19`) leis com imposto (migration `V20`), gabinete e governadores (migration `V21`) a virada do dia da política (migration `V22`) prédios de partido com mudança de sede (migration `V23`), o início da obra do partido (migration `V24`), usado na barra de progresso das telas, o parlamentarismo com primeiro-ministro, devolução de lei e moção de censura (migration `V25`) a monarquia com herdeiros, prestígio e títulos (migration `V26`) e a ditadura (migration `V27`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
+> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`), prédios, tesouro da província e carreira acadêmica (migration `V16`) e cota diária de diamantes (migration `V17`). Da Etapa A2: partidos (migration `V18`), eleições com parlamento (migration `V19`) leis com imposto (migration `V20`), gabinete e governadores (migration `V21`) a virada do dia da política (migration `V22`) prédios de partido com mudança de sede (migration `V23`), o início da obra do partido (migration `V24`), usado na barra de progresso das telas, o parlamentarismo com primeiro-ministro, devolução de lei e moção de censura (migration `V25`) a monarquia com herdeiros, prestígio e títulos (migration `V26`) a ditadura (migration `V27`) e o chat do país com o anúncio (migration `V28`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
 
 ### 9.1 Migração para o modelo novo
 
@@ -365,6 +365,11 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/worlds/{id}/countries/{countryId}/cabinet/resign` | O ministro renuncia. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/prime-minister` | Na monarquia, com o cargo vago, o monarca ou o regente nomeia o primeiro-ministro interino: `{ commandId, accountId }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/titles` | O monarca dá (`{ commandId, accountId, rank }`, `DUQUE`, `CONDE` ou `BARAO`) ou tira (`rank` nulo) um título. | `201`, `200` reenvio |
+| `GET /api/v1/worlds/{id}/countries/{countryId}/chat` | Chat do país (só cidadãos ativos; outros `403 NOT_COUNTRY_MEMBER`): anúncio, se o jogador modera, quando pode escrever de novo e as últimas mensagens (`reports` só para o governo). | `200` |
+| `POST /api/v1/worlds/{id}/countries/{countryId}/chat` | Escreve no chat: `{ commandId, body }`; `409 CHAT_COOLDOWN` antes da espera. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/countries/{countryId}/chat/{messageId}/report` | Denuncia a mensagem de outro (uma vez; `409 ALREADY_REPORTED`). | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/countries/{countryId}/chat/{messageId}/remove` | O governo apaga a mensagem (`403 NOT_MODERATOR` para os outros). | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/countries/{countryId}/announcement` | O governo escreve (`{ commandId, text }`) ou tira (`text` vazio) o anúncio do país. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/head` | Na república, o chefe de Estado passa o cargo: `{ commandId, accountId }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/governors/{provinceId}` | Chefe de Estado ou Interior nomeia ou demite o governador. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/academic/{accountId}` | Chefe de Estado ou Educação aprova ou recusa (`{ commandId, approve }`) o pedido de carreira acadêmica. | `201`, `200` reenvio |
@@ -543,6 +548,7 @@ Servidor → cliente:
 | `type` | Quando | `payload` |
 |---|---|---|
 | `CONNECTED` | Logo após a conexão. | `{ "sessionId" }` |
+| `COUNTRY_CHAT` | O chat ou o anúncio do país mudou; vai só aos cidadãos do país, no canal do mundo. O cliente busca `GET .../chat`. | `{ "countryId" }` |
 | `AUTHENTICATED` | Resposta a `AUTHENTICATE` com token válido. | `{ "id", "name" }` do jogador |
 | `WORLD_STATE` | Resposta a `JOIN_WORLD` e, a **todos** no canal, após cada entrada ou saída confirmada. `roomId` é o id do mundo. | `{ "world", "map" }` |
 | `PONG` | Resposta a `PING`. | — |

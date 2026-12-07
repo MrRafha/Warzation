@@ -131,5 +131,9 @@ export function politicsRules(): PoliticsRules {
     dictatorshipSalaryAfterDays: 7,
     provinceTransferApprovalHours: 1,
     provinceTransferLockHours: 72,
+    chatMessageMax: 300,
+    chatCooldownSeconds: 10,
+    chatHistory: 50,
+    announcementMax: 500,
   };
 }

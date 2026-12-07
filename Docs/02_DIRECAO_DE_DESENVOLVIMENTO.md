@@ -69,6 +69,9 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
      - **6d** (sem migration): lei Transferência de província (maioria absoluta no país que entrega; não a capital, não a última, uma por província, 72 h depois de trocar de forma) e a Aprovação de transferência que abre sozinha no país que recebe (maioria simples em 1 h, com o voto do chefe do governo). A província passa com prédios, tesouro e fábricas; o governador sai; os partidos com sede ali vão junto.
      - **6d2:** independência por lei com a eleição de fundação. Fica separada porque cria país novo e deixa a província sem dono por dias, o que mexe no mapa, na cidadania e em tudo que hoje supõe que toda província tem país.
      - **6e:** fronteiras e vistos, quando a taxa e a duração do visto forem levantadas.
+  7. Comunicação (Docs/01, seção 12):
+     - **7a** (migration `V28`): chat do país no painel Início (só cidadãos ativos, espera entre mensagens, denúncia por mensagem), moderação e anúncio fixo pelo governo (chefe de Estado, primeiro-ministro e Ministro do Interior) e o aviso `COUNTRY_CHAT` no WebSocket só para os cidadãos.
+     - **7b:** mensagens privadas e a mensagem de Estado do Ministro do Interior (1 por dia, 200 caracteres).
 - **Portão:** uma eleição completa forma governo e aprova uma lei de imposto. **Fechado:** `LawTests` elege chefe de Estado e parlamento, aprova o imposto de 10% sobre diamante no fim das 24 horas, e o turno seguinte paga R$ 157 ao tesouro do país. As partes 4 a 6 completam a política (gabinete, telas e as outras formas de governo).
 
 ### Etapa A3 — Guerra

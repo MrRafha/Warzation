@@ -1,0 +1,23 @@
+/* Chat do país no painel Início (Etapa A2, parte 7a), na linguagem das telas da política. */
+.chat {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--pol-bg);
+}
+
+.chat-list {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.chat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.chat-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

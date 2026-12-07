@@ -1,3 +1,4 @@
+import { CountryChat } from "../chat/CountryChat";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiError, type ApiClient } from "../../lib/apiClient";
 import type { ConnectionState, RealtimeClient } from "../../lib/realtimeClient";
@@ -68,6 +69,8 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   const [map, setMap] = useState<WorldMapView | null>(null);
   const [me, setMe] = useState<PlayerView | null>(null);
   const [rules, setRules] = useState<RulesView | null>(null);
+  // Cada aviso COUNTRY_CHAT do tempo real faz o chat do país buscar as mensagens de novo.
+  const [chatSignal, setChatSignal] = useState(0);
   const [tab, setTab] = useState<Tab>("inicio");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -122,6 +125,8 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
         const snapshot = message.payload as WorldSnapshot;
         setWorld(snapshot.world);
         setMap(snapshot.map);
+      } else if (message.type === "COUNTRY_CHAT") {
+        setChatSignal((value) => value + 1);
       } else if (message.type === "ERROR") {
         setError((message.payload as { message?: string }).message ?? "Erro no tempo real");
       }
@@ -239,6 +244,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
               ))}
             </ul>
           )}
+          <CountryChat api={api} worldId={worldId} me={me} rules={rules?.politics ?? null} signal={chatSignal} />
           <button type="button" className="link-button" onClick={() => void leave()} disabled={busy}>
             Sair do mundo
           </button>
