@@ -24,8 +24,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * Virada do dia dos partidos (Docs/01, seção 8.2), na ordem: inatividade de
- * 14 dias, salários e diamantes dos membros de elite. A manutenção dos prédios
- * de partido, que vem antes dos salários, entra com os prédios.
+ * 14 dias, obra de prédio que terminou, manutenção dos prédios (0,5% do total
+ * investido; o que faltar vira dívida), salários e diamantes dos membros de
+ * elite.
  *
  * <p>Bloqueia os partidos (em ordem de id) e depois todos os jogadores do
  * mundo (em ordem de conta), a mesma ordem dos comandos de partido.
@@ -64,8 +65,11 @@ public class PartyDay implements DayStep {
         }
         List<WorldPlayer> all = players.findAllForUpdate(world.getId());
         for (Party party : active) {
+            party.settle(at);
             if (applyInactivity(world, party, all, at)) {
-                pay(world, day, party, members(party, all), at);
+                long maintenance = party.getInvested() * rules.politics().partyMaintenancePermille() / 1000;
+                party.chargeMaintenance(maintenance);
+                pay(world, day, party, members(party, all), at, maintenance);
             }
         }
     }
@@ -115,15 +119,17 @@ public class PartyDay implements DayStep {
      * elite gera diamantes: metade ao líder, metade dividida entre os cargos de
      * elite (sem eles, tudo ao líder). Os diamantes não saem do caixa.
      */
-    private void pay(World world, long day, Party party, List<WorldPlayer> members, OffsetDateTime at) {
+    private void pay(World world, long day, Party party, List<WorldPlayer> members, OffsetDateTime at,
+            long maintenance) {
         List<WorldPlayer> elites = members.stream().filter(p -> elite.isElite(p, at)).toList();
-        if (elites.isEmpty()) {
+        if (elites.isEmpty() && maintenance == 0) {
             return;
         }
         long due = elites.stream().mapToLong(p -> party.salary(p.getPartyRole())).sum();
         long treasury = party.getTreasury();
         long paid = 0;
-        if (due > 0 && treasury > 0) {
+        // Com dívida de manutenção, os salários não saem.
+        if (due > 0 && treasury > 0 && !party.inDebt()) {
             for (WorldPlayer member : elites) {
                 long salary = party.salary(member.getPartyRole());
                 long amount = due <= treasury ? salary : proportion(salary, treasury, due);
@@ -155,6 +161,8 @@ public class PartyDay implements DayStep {
         data.put("salariesDue", due);
         data.put("salariesPaid", paid);
         data.put("diamonds", diamonds);
+        data.put("maintenance", maintenance);
+        data.put("maintenanceDebt", party.getMaintenanceDebt());
         eventLog.record(world.getId(), WorldEvent.PARTY_DAY, null, null, at, data);
     }
 

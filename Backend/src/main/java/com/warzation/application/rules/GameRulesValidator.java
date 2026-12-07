@@ -181,6 +181,28 @@ public final class GameRulesValidator {
                 && politics.stateSalaryHeadPercent() + politics.stateSalaryCabinetPercent() > 100) {
             problems.add("politics.stateSalaryHeadPercent + stateSalaryCabinetPercent não pode passar de 100");
         }
+        if (politics.partyBuildingCosts() == null || politics.partyBuildingCosts().isEmpty()
+                || politics.partyBuildingCosts().stream().anyMatch(c -> c == null || c < 0)) {
+            problems.add("politics.partyBuildingCosts precisa de um custo (0 ou mais) por nível");
+        } else if (politics.partyBuildingHours() == null
+                || politics.partyBuildingHours().size() != politics.partyBuildingCosts().size()
+                || politics.partyBuildingHours().stream().anyMatch(h -> h == null || h < 0)) {
+            problems.add("politics.partyBuildingHours precisa de um tempo (0 ou mais) por nível de partyBuildingCosts");
+        }
+        atLeast("politics.partyMaintenancePermille", politics.partyMaintenancePermille(), 0, problems);
+        atLeast("politics.partyBonusDays", politics.partyBonusDays(), 0, problems);
+        atLeast("politics.partyXpBpPerLevel", politics.partyXpBpPerLevel(), 0, problems);
+        atLeast("politics.partyDamageBpPerLevel", politics.partyDamageBpPerLevel(), 0, problems);
+        atLeast("politics.partyTravelBpPerLevel", politics.partyTravelBpPerLevel(), 0, problems);
+        if (politics.partyTravelBpPerLevel() != null && politics.partyBuildingCosts() != null
+                && (long) politics.partyTravelBpPerLevel() * politics.partyBuildingCosts().size() >= 10_000) {
+            problems.add("politics.partyTravelBpPerLevel no nível máximo zeraria o tempo de viagem");
+        }
+        atLeast("politics.partyHqMoveDays", politics.partyHqMoveDays(), 0, problems);
+        if (politics.partyHqMoveCostSameCountry() == null || politics.partyHqMoveCostSameCountry() < 0
+                || politics.partyHqMoveCostOtherCountry() == null || politics.partyHqMoveCostOtherCountry() < 0) {
+            problems.add("politics.partyHqMoveCost* precisam ser pelo menos 0");
+        }
         if (politics.ideologies() == null || politics.ideologies().isEmpty()) {
             problems.add("politics.ideologies é obrigatório");
         } else if (politics.ideologies().stream().anyMatch(i -> i == null || i.isBlank() || i.length() > 20)) {

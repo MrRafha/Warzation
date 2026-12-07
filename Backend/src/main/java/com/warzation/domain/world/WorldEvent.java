@@ -41,6 +41,8 @@ public class WorldEvent {
     public static final String PARTY_TREASURY = "PARTY_TREASURY";
     public static final String PARTY_DISSOLVED = "PARTY_DISSOLVED";
     public static final String PARTY_SALARIES_SET = "PARTY_SALARIES_SET";
+    public static final String PARTY_BUILDING = "PARTY_BUILDING";
+    public static final String PARTY_HQ_MOVED = "PARTY_HQ_MOVED";
     /** Virada do dia de um partido: salários pagos e diamantes dos membros de elite. */
     public static final String PARTY_DAY = "PARTY_DAY";
     /** Inatividade de 14 dias: quem saiu, a liderança que passou ou o partido que fechou. */

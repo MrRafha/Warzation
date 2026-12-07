@@ -16,6 +16,8 @@ public class PartyLedgerEntry {
     public static final String WITHDRAWAL = "SAQUE";
     public static final String DISSOLUTION = "DISSOLUCAO";
     public static final String SALARY = "SALARIO";
+    public static final String BUILDING = "PREDIO";
+    public static final String HQ_MOVE = "SEDE";
 
     @Id
     @Column(name = "id", nullable = false, length = 36)

@@ -6,7 +6,11 @@ import com.warzation.application.ResourceNotFoundException;
 import com.warzation.application.player.Player;
 import com.warzation.application.rules.GameRules;
 import com.warzation.application.rules.GameRulesFile;
+import com.warzation.domain.politics.ElectionRepository;
+import com.warzation.domain.politics.ParliamentSeat;
+import com.warzation.domain.politics.ParliamentSeatRepository;
 import com.warzation.domain.politics.Party;
+import com.warzation.domain.politics.PartyBuilding;
 import com.warzation.domain.politics.PartyLedgerEntry;
 import com.warzation.domain.politics.PartyLedgerRepository;
 import com.warzation.domain.politics.PartyRepository;
@@ -67,6 +71,9 @@ public class PartyService {
     private final WorldEventLog eventLog;
     private final PlayerService playerService;
     private final PartyElite elite;
+    private final ElectionService electionService;
+    private final ElectionRepository elections;
+    private final ParliamentSeatRepository seats;
     private final GameRules rules;
     private final Clock clock;
 
@@ -80,6 +87,9 @@ public class PartyService {
             WorldEventLog eventLog,
             PlayerService playerService,
             PartyElite elite,
+            ElectionService electionService,
+            ElectionRepository elections,
+            ParliamentSeatRepository seats,
             GameRules rules,
             Clock clock) {
         this.parties = parties;
@@ -91,6 +101,9 @@ public class PartyService {
         this.eventLog = eventLog;
         this.playerService = playerService;
         this.elite = elite;
+        this.electionService = electionService;
+        this.elections = elections;
+        this.seats = seats;
         this.rules = rules;
         this.clock = clock;
     }
@@ -494,6 +507,135 @@ public class PartyService {
         return result(commandId, party, world, player, me, now);
     }
 
+    /**
+     * Começa a obra do próximo nível de um prédio (só o líder; uma obra por
+     * vez; sem dívida de manutenção), pagando do caixa.
+     */
+    @Transactional
+    public PartyCommandResult build(Player player, UUID commandId, String worldId, String partyId,
+            PartyBuilding building) {
+        String argument = partyId + ":" + building;
+        Optional<PartyCommandResult> duplicate = duplicate(player, commandId, WorldCommand.BUILD_PARTY, worldId,
+                argument, partyId);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        Party party = lockParty(worldId, partyId);
+        WorldPlayer me = lockActive(player, worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        party.settle(now);
+
+        if (roleIn(me, party) != PartyRole.LIDER) {
+            throw roleRequired("Só o líder constrói");
+        }
+        requireNoDebt(party);
+        if (party.isBuildingAt(now)) {
+            throw new WorldRuleException(WorldRuleException.Reason.PARTY_BUILD_IN_PROGRESS,
+                    "Já há uma obra em curso: " + party.getBuildType() + " até " + party.getBuildEndsAt());
+        }
+        GameRulesFile.Politics politics = rules.politics();
+        int level = party.level(building);
+        if (level >= politics.partyBuildingMaxLevel()) {
+            throw new WorldRuleException(WorldRuleException.Reason.MAX_LEVEL,
+                    building + " já está no nível máximo (" + level + ")");
+        }
+        long cost = politics.partyBuildingCosts().get(level);
+        if (party.getTreasury() < cost) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_PARTY_TREASURY,
+                    "O nível " + (level + 1) + " custa R$ " + cost + "; o caixa tem R$ " + party.getTreasury());
+        }
+        OffsetDateTime endsAt = now.plus(rules.gameMinutes(politics.partyBuildingHours().get(level) * 60L));
+        party.startBuild(building, endsAt, cost);
+        ledger.save(new PartyLedgerEntry(partyId, player.id(), PartyLedgerEntry.BUILDING, cost, now));
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.BUILD_PARTY, worldId, argument, now));
+        eventLog.record(worldId, WorldEvent.PARTY_BUILDING, player.id(), commandId, now, Map.of(
+                "partyId", partyId, "building", building.name(), "level", level + 1, "cost", cost,
+                "endsAt", endsAt.toString()));
+        return result(commandId, party, world, player, me, now);
+    }
+
+    /**
+     * Muda a sede para a província onde o líder está (fora de viagem), no
+     * máximo a cada {@code partyHqMoveDays} dias, sem dívida e fora de
+     * votação nos dois países. Para outro país, o partido perde as cadeiras
+     * no antigo.
+     */
+    @Transactional
+    public PartyCommandResult moveHq(Player player, UUID commandId, String worldId, String partyId) {
+        Optional<PartyCommandResult> duplicate = duplicate(player, commandId, WorldCommand.MOVE_PARTY_HQ, worldId,
+                partyId, partyId);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        Party party = lockParty(worldId, partyId);
+        WorldPlayer me = lockActive(player, worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        playerService.settle(me, now);
+        party.settle(now);
+
+        if (roleIn(me, party) != PartyRole.LIDER) {
+            throw roleRequired("Só o líder muda a sede");
+        }
+        if (me.isTravelingAt(now)) {
+            throw new WorldRuleException(WorldRuleException.Reason.TRAVELING,
+                    "A sede vai para a província onde você está; espere a viagem terminar");
+        }
+        requireNoDebt(party);
+        String from = party.getHqProvinceId();
+        String to = me.getLocationProvinceId();
+        if (to.equals(from)) {
+            throw new WorldRuleException(WorldRuleException.Reason.PARTY_HQ_LOCKED, "A sede já é esta província");
+        }
+        GameRulesFile.Politics politics = rules.politics();
+        OffsetDateTime allowedAt = hqMoveAllowedAt(party);
+        if (allowedAt != null && now.isBefore(allowedAt)) {
+            throw new WorldRuleException(WorldRuleException.Reason.PARTY_HQ_LOCKED,
+                    "A sede só pode mudar de novo a partir de " + allowedAt);
+        }
+        Map<String, String> owners = owners(worldId);
+        String oldCountry = owners.get(from);
+        String newCountry = owners.get(to);
+        boolean otherCountry = !Objects.equals(oldCountry, newCountry);
+        for (String countryId : new TreeSet<>(List.of(oldCountry, newCountry))) {
+            electionService.lockCountry(world, countryId, now);
+            boolean voting = elections
+                    .findFirstByWorldIdAndCountryIdAndClosedAtIsNullOrderByVotingStartsAt(worldId, countryId)
+                    .filter(election -> election.isVotingAt(now))
+                    .isPresent();
+            if (voting) {
+                throw new WorldRuleException(WorldRuleException.Reason.ELECTION_IN_PROGRESS,
+                        "Há votação em curso em " + countryId + "; a sede não muda até ela terminar");
+            }
+        }
+        long cost = otherCountry ? politics.partyHqMoveCostOtherCountry() : politics.partyHqMoveCostSameCountry();
+        if (party.getTreasury() < cost) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_PARTY_TREASURY,
+                    "A mudança custa R$ " + cost + "; o caixa tem R$ " + party.getTreasury());
+        }
+        party.moveHq(to, now, cost);
+        int lostSeats = 0;
+        if (otherCountry) {
+            List<ParliamentSeat> lost = seats.findByWorldIdAndCountryIdOrderBySeatNo(worldId, oldCountry).stream()
+                    .filter(seat -> partyId.equals(seat.getPartyId()))
+                    .toList();
+            seats.deleteAll(lost);
+            seats.flush();
+            lostSeats = lost.size();
+        }
+        ledger.save(new PartyLedgerEntry(partyId, player.id(), PartyLedgerEntry.HQ_MOVE, cost, now));
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.MOVE_PARTY_HQ, worldId, partyId, now));
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("partyId", partyId);
+        data.put("from", from);
+        data.put("to", to);
+        data.put("cost", cost);
+        data.put("lostSeats", lostSeats);
+        eventLog.record(worldId, WorldEvent.PARTY_HQ_MOVED, player.id(), commandId, now, data);
+        return result(commandId, party, world, player, me, now);
+    }
+
     /** Doa ao caixa do partido (qualquer membro; mínimo da regra; irreversível). */
     @Transactional
     public PartyCommandResult donate(Player player, UUID commandId, String worldId, String partyId, long amount) {
@@ -677,6 +819,19 @@ public class PartyService {
         return player;
     }
 
+    private static void requireNoDebt(Party party) {
+        if (party.inDebt()) {
+            throw new WorldRuleException(WorldRuleException.Reason.PARTY_IN_DEBT,
+                    "O partido deve R$ " + party.getMaintenanceDebt() + " de manutenção; uma doação cobre a dívida");
+        }
+    }
+
+    /** Quando a sede pode mudar de novo; nulo se nunca mudou. */
+    private OffsetDateTime hqMoveAllowedAt(Party party) {
+        return party.getHqMovedAt() == null ? null
+                : party.getHqMovedAt().plus(rules.seasonDuration(rules.politics().partyHqMoveDays()));
+    }
+
     private static void requireNoParty(WorldPlayer me) {
         if (me.getPartyId() != null) {
             throw new WorldRuleException(WorldRuleException.Reason.ALREADY_IN_PARTY,
@@ -736,10 +891,19 @@ public class PartyService {
         OffsetDateTime now = OffsetDateTime.now(clock);
         Map<PartyRole, Long> salaries = new EnumMap<>(PartyRole.class);
         PAID_ROLES.forEach(role -> salaries.put(role, party.salary(role)));
+        Map<PartyBuilding, Integer> buildings = new EnumMap<>(PartyBuilding.class);
+        for (PartyBuilding building : PartyBuilding.values()) {
+            buildings.put(building, party.levelAt(building, now));
+        }
+        PartyView.Construction construction = party.isBuildingAt(now)
+                ? new PartyView.Construction(party.getBuildType(), party.getBuildEndsAt())
+                : null;
+        long maintenance = party.getInvested() * rules.politics().partyMaintenancePermille() / 1000;
 
         return new PartyView(party.getId(), party.getName(), party.getAcronym(), party.getManifesto(),
                 party.getIdeology(), party.isOpenAccess(), party.getHqProvinceId(), country, party.getTreasury(),
-                salaries, party.getFoundedAt(), party.getDissolvedAt(),
+                salaries, buildings, construction, party.getInvested(), maintenance, party.getMaintenanceDebt(),
+                hqMoveAllowedAt(party), party.getFoundedAt(), party.getDissolvedAt(),
                 members.stream()
                         .sorted(Comparator.comparing(WorldPlayer::getPartyRole))
                         .map(m -> new PartyView.Member(m.getAccountId(), names.get(m.getAccountId()),

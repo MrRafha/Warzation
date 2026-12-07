@@ -21,6 +21,16 @@ public record PartyView(
         long treasury,
         /** Salário diário por pessoa de cada cargo pago (o líder não recebe). */
         java.util.Map<PartyRole, Long> salaries,
+        /** Nível de cada prédio, contando a obra que já terminou. */
+        java.util.Map<com.warzation.domain.politics.PartyBuilding, Integer> buildings,
+        /** Obra em curso, ou nulo. */
+        Construction construction,
+        /** Total investido em prédios e a manutenção cobrada por noite a partir dele. */
+        long invested,
+        long maintenancePerDay,
+        long maintenanceDebt,
+        /** Quando a sede pode mudar de novo; nulo se nunca mudou. */
+        OffsetDateTime hqMoveAllowedAt,
         OffsetDateTime foundedAt,
         OffsetDateTime dissolvedAt,
         List<Member> members,
@@ -30,6 +40,9 @@ public record PartyView(
     /** {@code elite}: receberia salário e geraria diamantes se a virada do dia fosse agora. */
     public record Member(String accountId, String name, PartyRole role, int level, OffsetDateTime joinedAt,
             boolean active, boolean elite) {
+    }
+
+    public record Construction(com.warzation.domain.politics.PartyBuilding building, OffsetDateTime endsAt) {
     }
 
     public record Request(String accountId, String name, int level, OffsetDateTime requestedAt) {

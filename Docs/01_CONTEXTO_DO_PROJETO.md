@@ -329,6 +329,11 @@ Levantado na wiki do Diplomacia (páginas de partidos, eleições, parlamento, g
   - **Salário:** pago na primeira virada depois de definido. Com caixa insuficiente, cada um recebe salário × caixa ÷ devido, arredondado para baixo; o que sobra fica no caixa.
   - **Diamantes:** metade (arredondada para baixo) para os cargos de elite em partes iguais; o líder fica com o resto.
   - **Prazos em dias de jogo:** os 3 dias de elite e os 14 de inatividade aceleram com `GAME_SPEED`.
+- **No Warzation (parte 4c da A2):**
+  - **Obra:** cada nível custa o valor da tabela, tirado do caixa na hora; o prédio sobe ao fim do tempo, aplicado na leitura e na virada do dia.
+  - **Bônus em vigor:** Sede de formação (+2% de XP por nível, somado ao do Suprimento no turno de trabalho) e Agência de viagens (−3% por nível, aplicado depois do Voo Rápido). O Quartel-general entra com a guerra (A3) e a Assessoria de imprensa com os jornais (A4); os níveis já ficam guardados.
+  - **Manutenção:** toda noite, antes dos salários; o que o caixa não cobre vira dívida. A doação paga a dívida antes de entrar no caixa.
+  - **Mudar a sede para outro país:** as cadeiras do partido no país antigo somem até a eleição seguinte (decisão do Warzation; o original não diz se ficam vagas). "Durante votação" vale para a votação do país antigo e do novo.
 - **Mudar a sede:** só o líder, fora de viagem, a cada 7 dias no mínimo. R$ 5 mi no mesmo país, R$ 25 mi para outro país. Prédios, caixa e membros vão junto; mudar de país perde as cadeiras e a candidatura no antigo. Não muda durante votação nem com dívida de manutenção. Se a sede trocar de dono, o partido vai junto.
 
 ### 8.3 Felicidade

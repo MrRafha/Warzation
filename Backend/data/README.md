@@ -222,6 +222,11 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `politics.partyDiamondsPerElite` | Diamantes que cada membro de elite gera por noite: metade ao líder, metade aos cargos de elite (Diplomacia: 10). |
 | `politics.partyInactiveDays` | Dias sem entrar no jogo até sair do partido sozinho (Diplomacia: 14). |
 | `politics.stateSalaryProvinceBase` / `stateSalaryPerIndexPoint` | Salário do Estado em diamantes: cada província vale a base mais este valor por ponto dos quatro índices (provisórios: 50 e 5; a levantar). |
+| `politics.partyBuildingCosts` / `partyBuildingHours` | Custo (do caixa) e tempo de obra de cada nível dos prédios de partido; o número de níveis é o nível máximo (Diplomacia: R$ 5, 15, 35, 75 e 150 milhões; 1, 3, 8, 16 e 24 horas). |
+| `politics.partyMaintenancePermille` | Manutenção por noite, em milésimos do total investido em prédios (Diplomacia: 5 = 0,5%). |
+| `politics.partyBonusDays` | Dias de partido para receber o bônus dos prédios (Diplomacia: 3). |
+| `politics.partyXpBpPerLevel` / `partyDamageBpPerLevel` / `partyTravelBpPerLevel` | Bônus por nível: Sede de formação +2% de XP, Quartel-general +1,5% de dano, Agência de viagens −3% no tempo de viagem (Diplomacia). |
+| `politics.partyHqMoveDays` / `partyHqMoveCost*` | Intervalo mínimo entre mudanças de sede e o custo no mesmo país e para outro (Diplomacia: 7 dias, R$ 5 milhões e R$ 25 milhões). |
 | `politics.stateSalary*Percent` | Parte do valor que cada cargo recebe por noite: governador 40% da província, chefe de Estado 35% e gabinete 25% do país (Diplomacia). |
 
 `GET /api/v1/rules` devolve esses valores e a duração do dia em segundos.

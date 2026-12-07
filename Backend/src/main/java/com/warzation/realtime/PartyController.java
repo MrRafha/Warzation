@@ -76,6 +76,11 @@ public class PartyController {
             @NotNull java.util.Map<PartyRole, Long> salaries) {
     }
 
+    public record BuildRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            @NotNull com.warzation.domain.politics.PartyBuilding building) {
+    }
+
     public record AmountRequest(
             @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
             @NotNull Long amount) {
@@ -155,6 +160,20 @@ public class PartyController {
             @PathVariable String partyId, @Valid @RequestBody SalariesRequest request) {
         return respond(partyService.setSalaries(player, UUID.fromString(request.commandId()), worldId, partyId,
                 request.salaries()));
+    }
+
+    @PostMapping("/{partyId}/buildings")
+    public ResponseEntity<PartyCommandResult> build(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String partyId, @Valid @RequestBody BuildRequest request) {
+        return respond(partyService.build(player, UUID.fromString(request.commandId()), worldId, partyId,
+                request.building()));
+    }
+
+    /** Muda a sede para a província onde o líder está. */
+    @PostMapping("/{partyId}/hq")
+    public ResponseEntity<PartyCommandResult> moveHq(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String partyId, @Valid @RequestBody CommandRequest request) {
+        return respond(partyService.moveHq(player, UUID.fromString(request.commandId()), worldId, partyId));
     }
 
     @PostMapping("/{partyId}/donate")

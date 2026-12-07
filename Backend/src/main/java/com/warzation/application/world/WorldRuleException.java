@@ -105,7 +105,15 @@ public class WorldRuleException extends RuntimeException {
         NOT_IN_CABINET,
         NO_ACADEMIC_REQUEST,
         /** Constrói só o governador, o chefe de Estado ou o Ministro de Urbanismo. */
-        NOT_A_BUILDER;
+        NOT_A_BUILDER,
+        /** O partido já tem uma obra em curso (uma por vez). */
+        PARTY_BUILD_IN_PROGRESS,
+        /** O partido deve manutenção: não constrói nem muda a sede até uma doação cobrir. */
+        PARTY_IN_DEBT,
+        /** A sede mudou há menos do intervalo mínimo, ou é a mesma província. */
+        PARTY_HQ_LOCKED,
+        /** Há votação em curso no país da sede atual ou da nova. */
+        ELECTION_IN_PROGRESS;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED

@@ -55,7 +55,22 @@ public record GameRulesFile(
             Integer stateSalaryPerIndexPoint,
             Integer stateSalaryGovernorPercent,
             Integer stateSalaryHeadPercent,
-            Integer stateSalaryCabinetPercent) {
+            Integer stateSalaryCabinetPercent,
+            List<Long> partyBuildingCosts,
+            List<Integer> partyBuildingHours,
+            Integer partyMaintenancePermille,
+            Integer partyBonusDays,
+            Integer partyXpBpPerLevel,
+            Integer partyDamageBpPerLevel,
+            Integer partyTravelBpPerLevel,
+            Integer partyHqMoveDays,
+            Long partyHqMoveCostSameCountry,
+            Long partyHqMoveCostOtherCountry) {
+
+        /** Nível máximo dos prédios de partido: um custo por nível. */
+        public int partyBuildingMaxLevel() {
+            return partyBuildingCosts.size();
+        }
     }
 
     /**
