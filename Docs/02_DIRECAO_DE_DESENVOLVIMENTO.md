@@ -131,9 +131,8 @@ A tabela de problemas, evidências, melhorias e métricas fica na análise, seç
   - abre-se um chat entre os presidentes e os ministros ligados ao conflito (Defesa, Relações Exteriores), como ponte de comunicação;
   - a fronteira entre os dois fica fechada para os moradores do outro país: só entra quem tem a cidadania do país ou um visto de fugitivo de guerra.
 - **Métricas:** perguntar aos jogadores do playtest, que já jogam o sistema atual do original, qual combate preferiram.
-- **Defesa:** só defendem a província atacada os jogadores que se alistarem na defesa do país. Quem se alista escolhe quantas e quais tropas manda, como na coalizão; se não está na província atacada, as tropas vão andando até lá (com o tempo de movimento). Tropas da defesa não se movem depois: só defendem a província atacada.
+- **Defesa:** só defendem a província atacada os jogadores que se alistarem na defesa do país. Quem se alista escolhe quantas e quais tropas manda, como na coalizão; se não está na província atacada, as tropas vão andando até lá (com o tempo de movimento). Tropas da defesa não se movem depois: só defendem a província atacada. No fim do cerco, as que sobraram voltam andando ao jogador, como as da coalizão.
 - **Visto de fugitivo de guerra:** o jogador pede, e o ministro responsável (Relações Exteriores) aprova.
-- **A definir:** quando as tropas da defesa voltam ao jogador (fim do cerco, como as da coalizão).
 - Copiar a mecânica, não nome, textos, artes ou visual do outro jogo.
 
 ## 4. Fase C — Apresentação
