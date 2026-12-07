@@ -82,14 +82,19 @@ public class PlayerService {
         this.clock = clock;
     }
 
-    /** Estado do próprio jogador; só para quem está ativo no mundo. */
-    @Transactional(readOnly = true)
+    /**
+     * Estado do próprio jogador; só para quem está ativo no mundo. Abrir o
+     * jogo conta como ter entrado naquele dia (membro de elite do partido).
+     */
+    @Transactional
     public PlayerView me(Player player, String worldId) {
         World world = require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        players.touch(worldId, player.id(), now, now.minus(rules.gameMinutes(1)));
         WorldPlayer me = players.findById(new WorldPlayerKey(worldId, player.id()))
                 .filter(WorldPlayer::isActive)
                 .orElseThrow(PlayerService::notInWorld);
-        return view(world, player, me, OffsetDateTime.now(clock));
+        return view(world, player, me, now);
     }
 
     /** Usa pílulas: 1 pílula = 1 HP, até completar o HP, com espera entre usos. */

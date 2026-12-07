@@ -29,6 +29,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,6 +54,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class PartyService {
 
     private static final Pattern ACRONYM = Pattern.compile("^[A-Z0-9]+$");
+    /** Cargos com salário: todos menos o líder. */
+    static final List<PartyRole> PAID_ROLES = List.of(PartyRole.VICE, PartyRole.PORTA_VOZ, PartyRole.SECRETARIO,
+            PartyRole.MEMBRO);
 
     private final PartyRepository parties;
     private final PartyLedgerRepository ledger;
@@ -62,6 +66,7 @@ public class PartyService {
     private final WorldCommandRepository commands;
     private final WorldEventLog eventLog;
     private final PlayerService playerService;
+    private final PartyElite elite;
     private final GameRules rules;
     private final Clock clock;
 
@@ -74,6 +79,7 @@ public class PartyService {
             WorldCommandRepository commands,
             WorldEventLog eventLog,
             PlayerService playerService,
+            PartyElite elite,
             GameRules rules,
             Clock clock) {
         this.parties = parties;
@@ -84,6 +90,7 @@ public class PartyService {
         this.commands = commands;
         this.eventLog = eventLog;
         this.playerService = playerService;
+        this.elite = elite;
         this.rules = rules;
         this.clock = clock;
     }
@@ -437,6 +444,56 @@ public class PartyService {
         return result(commandId, party, world, player, me, now);
     }
 
+    /**
+     * Define o salário diário por pessoa de cada cargo (só o líder; o líder
+     * não recebe). Vale a partir da próxima virada do dia.
+     */
+    @Transactional
+    public PartyCommandResult setSalaries(Player player, UUID commandId, String worldId, String partyId,
+            Map<PartyRole, Long> salaries) {
+        Map<PartyRole, Long> wanted = new EnumMap<>(PartyRole.class);
+        for (PartyRole role : PAID_ROLES) {
+            wanted.put(role, salaries == null ? 0L : salaries.getOrDefault(role, 0L));
+        }
+        String argument = partyId + ":" + wanted.values().stream().map(String::valueOf)
+                .collect(Collectors.joining(":"));
+        Optional<PartyCommandResult> duplicate = duplicate(player, commandId, WorldCommand.SET_PARTY_SALARIES,
+                worldId, argument, partyId);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        long max = rules.politics().partySalaryMax();
+        Map<String, String> problems = new LinkedHashMap<>();
+        if (salaries != null && salaries.get(PartyRole.LIDER) != null && salaries.get(PartyRole.LIDER) != 0) {
+            problems.put("salaries.LIDER", "o líder não define salário para si mesmo");
+        }
+        wanted.forEach((role, amount) -> {
+            if (amount == null || amount < 0 || amount > max) {
+                problems.put("salaries." + role, "de R$ 0 a R$ " + max);
+            }
+        });
+        if (!problems.isEmpty()) {
+            throw new InvalidCommandException("Comando inválido", problems);
+        }
+        World world = playerService.require(worldId);
+        Party party = lockParty(worldId, partyId);
+        WorldPlayer me = lockActive(player, worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+
+        if (roleIn(me, party) != PartyRole.LIDER) {
+            throw roleRequired("Só o líder define os salários");
+        }
+        party.setSalaries(wanted.get(PartyRole.VICE), wanted.get(PartyRole.PORTA_VOZ),
+                wanted.get(PartyRole.SECRETARIO), wanted.get(PartyRole.MEMBRO));
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.SET_PARTY_SALARIES, worldId, argument,
+                now));
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("partyId", partyId);
+        wanted.forEach((role, amount) -> data.put(role.name(), amount));
+        eventLog.record(worldId, WorldEvent.PARTY_SALARIES_SET, player.id(), commandId, now, data);
+        return result(commandId, party, world, player, me, now);
+    }
+
     /** Doa ao caixa do partido (qualquer membro; mínimo da regra; irreversível). */
     @Transactional
     public PartyCommandResult donate(Player player, UUID commandId, String worldId, String partyId, long amount) {
@@ -526,8 +583,23 @@ public class PartyService {
         if (roleIn(me, party) != PartyRole.LIDER) {
             throw roleRequired("Só o líder dissolve o partido");
         }
+        Map<String, Object> data = close(party, locked.values(), now);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.DISSOLVE_PARTY, worldId, partyId,
+                now));
+        eventLog.record(worldId, WorldEvent.PARTY_DISSOLVED, player.id(), commandId, now, data);
+        return result(commandId, party, world, player, me, now);
+    }
+
+    /**
+     * Fecha o partido: o caixa se divide em partes iguais entre quem tem pelo
+     * menos {@code partyDissolveShareDays} dias de partido (o resto da divisão
+     * se perde), todos saem e os pedidos pendentes caem. {@code locked} traz
+     * os membros e quem pediu entrada, já bloqueados. Devolve os dados do evento.
+     */
+    Map<String, Object> close(Party party, Collection<WorldPlayer> locked, OffsetDateTime now) {
+        String partyId = party.getId();
         Duration minimum = Duration.ofDays(rules.politics().partyDissolveShareDays());
-        List<WorldPlayer> members = locked.values().stream()
+        List<WorldPlayer> members = locked.stream()
                 .filter(p -> partyId.equals(p.getPartyId()))
                 .toList();
         List<WorldPlayer> heirs = members.stream()
@@ -543,16 +615,11 @@ public class PartyService {
             }
         }
         members.forEach(WorldPlayer::leaveParty);
-        locked.values().stream()
+        locked.stream()
                 .filter(p -> partyId.equals(p.getPartyRequestId()))
                 .forEach(WorldPlayer::clearPartyRequest);
         party.dissolve(now);
-
-        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.DISSOLVE_PARTY, worldId, partyId,
-                now));
-        eventLog.record(worldId, WorldEvent.PARTY_DISSOLVED, player.id(), commandId, now, Map.of(
-                "partyId", partyId, "treasury", treasury, "heirs", heirs.size(), "share", share));
-        return result(commandId, party, world, player, me, now);
+        return Map.of("partyId", partyId, "treasury", treasury, "heirs", heirs.size(), "share", share);
     }
 
     // ------------------------------------------------------------- auxiliares
@@ -666,14 +733,18 @@ public class PartyService {
         String country = provinces.findById(new WorldKey(party.getWorldId(), party.getHqProvinceId()))
                 .map(WorldProvince::getCountryId)
                 .orElse(null);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        Map<PartyRole, Long> salaries = new EnumMap<>(PartyRole.class);
+        PAID_ROLES.forEach(role -> salaries.put(role, party.salary(role)));
 
         return new PartyView(party.getId(), party.getName(), party.getAcronym(), party.getManifesto(),
                 party.getIdeology(), party.isOpenAccess(), party.getHqProvinceId(), country, party.getTreasury(),
-                party.getFoundedAt(), party.getDissolvedAt(),
+                salaries, party.getFoundedAt(), party.getDissolvedAt(),
                 members.stream()
                         .sorted(Comparator.comparing(WorldPlayer::getPartyRole))
                         .map(m -> new PartyView.Member(m.getAccountId(), names.get(m.getAccountId()),
-                                m.getPartyRole(), m.getLevel(), m.getPartyJoinedAt(), m.isActive()))
+                                m.getPartyRole(), m.getLevel(), m.getPartyJoinedAt(), m.isActive(),
+                                elite.isElite(m, now)))
                         .toList(),
                 requests.stream()
                         .map(m -> new PartyView.Request(m.getAccountId(), names.get(m.getAccountId()), m.getLevel(),

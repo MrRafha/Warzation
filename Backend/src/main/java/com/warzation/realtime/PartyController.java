@@ -70,6 +70,12 @@ public class PartyController {
             String ideology) {
     }
 
+    /** Salário diário por pessoa de cada cargo; cargo ausente fica com R$ 0. */
+    public record SalariesRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            @NotNull java.util.Map<PartyRole, Long> salaries) {
+    }
+
     public record AmountRequest(
             @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
             @NotNull Long amount) {
@@ -142,6 +148,13 @@ public class PartyController {
             @PathVariable String partyId, @Valid @RequestBody SettingsRequest request) {
         return respond(partyService.configure(player, UUID.fromString(request.commandId()), worldId, partyId,
                 request.openAccess(), request.acronym(), request.manifesto(), request.ideology()));
+    }
+
+    @PostMapping("/{partyId}/salaries")
+    public ResponseEntity<PartyCommandResult> salaries(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String partyId, @Valid @RequestBody SalariesRequest request) {
+        return respond(partyService.setSalaries(player, UUID.fromString(request.commandId()), worldId, partyId,
+                request.salaries()));
     }
 
     @PostMapping("/{partyId}/donate")

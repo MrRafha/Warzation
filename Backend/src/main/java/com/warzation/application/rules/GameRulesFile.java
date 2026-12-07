@@ -45,7 +45,17 @@ public record GameRulesFile(
             Integer billDescriptionMax,
             List<Integer> parliamentSizes,
             Integer stateNameMin,
-            Integer stateNameMax) {
+            Integer stateNameMax,
+            Long partySalaryMax,
+            Integer partyEliteDays,
+            Integer partyEliteLevel,
+            Integer partyDiamondsPerElite,
+            Integer partyInactiveDays,
+            Integer stateSalaryProvinceBase,
+            Integer stateSalaryPerIndexPoint,
+            Integer stateSalaryGovernorPercent,
+            Integer stateSalaryHeadPercent,
+            Integer stateSalaryCabinetPercent) {
     }
 
     /**

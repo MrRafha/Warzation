@@ -19,14 +19,17 @@ public record PartyView(
         /** País do partido: o dono da província sede. */
         String countryId,
         long treasury,
+        /** Salário diário por pessoa de cada cargo pago (o líder não recebe). */
+        java.util.Map<PartyRole, Long> salaries,
         OffsetDateTime foundedAt,
         OffsetDateTime dissolvedAt,
         List<Member> members,
         List<Request> requests,
         List<LedgerLine> ledger) {
 
+    /** {@code elite}: receberia salário e geraria diamantes se a virada do dia fosse agora. */
     public record Member(String accountId, String name, PartyRole role, int level, OffsetDateTime joinedAt,
-            boolean active) {
+            boolean active, boolean elite) {
     }
 
     public record Request(String accountId, String name, int level, OffsetDateTime requestedAt) {

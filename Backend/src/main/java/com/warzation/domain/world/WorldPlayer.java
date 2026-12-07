@@ -144,6 +144,13 @@ public class WorldPlayer {
     @Column(name = "party_requested_at")
     private OffsetDateTime partyRequestedAt;
 
+    /**
+     * Última vez que o jogador apareceu no mundo (abriu o jogo ou agiu).
+     * Decide quem é membro de elite do partido e quem cai por inatividade.
+     */
+    @Column(name = "last_seen_at", nullable = false)
+    private OffsetDateTime lastSeenAt;
+
     protected WorldPlayer() {
     }
 
@@ -159,6 +166,7 @@ public class WorldPlayer {
         this.citizenshipCountryId = citizenshipCountryId;
         this.locationProvinceId = locationProvinceId;
         this.joinedAt = joinedAt;
+        this.lastSeenAt = joinedAt;
     }
 
     public boolean isActive() {
@@ -170,8 +178,20 @@ public class WorldPlayer {
     }
 
     /** Volta ao mundo com o mesmo personagem. */
-    public void rejoin() {
+    public void rejoin(OffsetDateTime at) {
         this.leftAt = null;
+        seen(at);
+    }
+
+    /** Registra que o jogador apareceu no mundo; nunca volta no tempo. */
+    public void seen(OffsetDateTime at) {
+        if (lastSeenAt == null || at.isAfter(lastSeenAt)) {
+            this.lastSeenAt = at;
+        }
+    }
+
+    public OffsetDateTime getLastSeenAt() {
+        return lastSeenAt;
     }
 
     /**
@@ -179,6 +199,7 @@ public class WorldPlayer {
      * viagem. Chamado com a linha bloqueada, antes de cada ação.
      */
     public void settle(OffsetDateTime now, int maxHp, int perTick, Duration tick) {
+        seen(now);
         Energy.State state = Energy.regenerate(hp, hpUpdatedAt, now, maxHp, perTick, tick);
         this.hp = state.hp();
         this.hpUpdatedAt = state.since();

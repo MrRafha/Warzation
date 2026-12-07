@@ -217,6 +217,12 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `economy.upgradeDiamondsPerLevel` / `workerSlotsBase` | Upgrade do nível n custa este valor × n diamantes; vagas = base + nível (provisórios: 10 e 3). |
 | `economy.factories` | Custo de construção e Cientista exigido de cada fábrica (Diplomacia). |
 | `travel.costPerHop` / `travel.minutesPerHop` | Custo e tempo por fronteira cruzada numa viagem (provisório: R$ 200 e 10 min; a levantar). |
+| `politics.partySalaryMax` | Salário diário máximo por pessoa que o líder define para um cargo do partido (Diplomacia: R$ 2.500.000). |
+| `politics.partyEliteDays` / `partyEliteLevel` | Membro de elite: dias de partido e nível mínimos, além de ter entrado no jogo naquele dia (Diplomacia: 3 e 70). |
+| `politics.partyDiamondsPerElite` | Diamantes que cada membro de elite gera por noite: metade ao líder, metade aos cargos de elite (Diplomacia: 10). |
+| `politics.partyInactiveDays` | Dias sem entrar no jogo até sair do partido sozinho (Diplomacia: 14). |
+| `politics.stateSalaryProvinceBase` / `stateSalaryPerIndexPoint` | Salário do Estado em diamantes: cada província vale a base mais este valor por ponto dos quatro índices (provisórios: 50 e 5; a levantar). |
+| `politics.stateSalary*Percent` | Parte do valor que cada cargo recebe por noite: governador 40% da província, chefe de Estado 35% e gabinete 25% do país (Diplomacia). |
 
 `GET /api/v1/rules` devolve esses valores e a duração do dia em segundos.
 

@@ -90,12 +90,14 @@ expect_eq "$(curl -fsS "$API/api/v1/worlds/$WORLD_ID" | jq .players)" "2" "jogad
 expect_eq "$(curl -fsS "$API/api/v1/worlds/$WORLD_ID/map")" "$WORLD_MAP_BEFORE" "mapa do mundo igual após reinício"
 expect_eq "$(curl -fsS -H "Authorization: Bearer $PLAYER_2_TOKEN" "$API/api/v1/worlds/$WORLD_ID/me" | jq -r .citizenship.id)" \
   "BA" "cidadania do jogador 2 persistiu"
-expect_eq "$(curl -fsS "$API/api/v1/worlds/$WORLD_ID/events" | jq -c '[.[].type]')" \
+# A virada do dia acrescenta eventos do calendário político (eleições abertas e
+# fechadas), então só o começo do histórico é fixo.
+expect_eq "$(curl -fsS "$API/api/v1/worlds/$WORLD_ID/events" | jq -c '[.[].type][0:3]')" \
   '["WORLD_CREATED","PLAYER_JOINED","PLAYER_JOINED"]' "histórico do mundo persistiu em ordem"
 expect_eq "$(post_as "$PLAYER_1_TOKEN" "/api/v1/worlds/$WORLD_ID/join" "$WORLD_JOIN_BODY")" "200" \
   "reenvio da entrada no mundo após reinício"
 expect_eq "$(jq -r .status /tmp/resp.json)" "DUPLICATE" "entrada no mundo reenviada não duplica"
-expect_eq "$(curl -fsS "$API/api/v1/worlds/$WORLD_ID/events" | jq length)" "3" "reenvio não gera evento"
+expect_eq "$(curl -fsS "$API/api/v1/worlds/$WORLD_ID/events" | jq '[.[] | select(.type == "PLAYER_JOINED")] | length')"   "2" "reenvio não gera evento"
 expect_eq "$(grep -c 'Cenário nordeste-teste carregado.*UNCHANGED' backend.log)" "1" \
   "recarga do cenário no reinício não regrava o banco"
 stop_backend

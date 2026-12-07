@@ -40,6 +40,7 @@ public class WorldCommand {
     public static final String TRANSFER_PARTY = "TRANSFER_PARTY";
     public static final String CONFIGURE_PARTY = "CONFIGURE_PARTY";
     public static final String PARTY_DONATE = "PARTY_DONATE";
+    public static final String SET_PARTY_SALARIES = "SET_PARTY_SALARIES";
     public static final String PARTY_WITHDRAW = "PARTY_WITHDRAW";
     public static final String DISSOLVE_PARTY = "DISSOLVE_PARTY";
     public static final String VOTE = "VOTE";

@@ -52,6 +52,19 @@ public class Party {
     @Column(name = "dissolved_at")
     private OffsetDateTime dissolvedAt;
 
+    // Salário diário por pessoa de cada cargo (o líder não recebe).
+    @Column(name = "salary_vice", nullable = false)
+    private long salaryVice;
+
+    @Column(name = "salary_porta_voz", nullable = false)
+    private long salaryPortaVoz;
+
+    @Column(name = "salary_secretario", nullable = false)
+    private long salarySecretario;
+
+    @Column(name = "salary_membro", nullable = false)
+    private long salaryMembro;
+
     protected Party() {
     }
 
@@ -96,6 +109,24 @@ public class Party {
         this.acronym = acronym;
         this.manifesto = manifesto;
         this.ideology = ideology;
+    }
+
+    /** Salário diário por pessoa do cargo; o líder não tem salário. */
+    public long salary(PartyRole role) {
+        return switch (role) {
+            case LIDER -> 0;
+            case VICE -> salaryVice;
+            case PORTA_VOZ -> salaryPortaVoz;
+            case SECRETARIO -> salarySecretario;
+            case MEMBRO -> salaryMembro;
+        };
+    }
+
+    public void setSalaries(long vice, long portaVoz, long secretario, long membro) {
+        this.salaryVice = vice;
+        this.salaryPortaVoz = portaVoz;
+        this.salarySecretario = secretario;
+        this.salaryMembro = membro;
     }
 
     public void setManifesto(String manifesto) {
