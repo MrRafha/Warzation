@@ -57,6 +57,7 @@ public class PlayerService {
     private final GameRules rules;
     private final FactoryRepository factories;
     private final IndexService indices;
+    private final PartyPerks partyPerks;
     private final Clock clock;
 
     public PlayerService(
@@ -69,6 +70,7 @@ public class PlayerService {
             GameRules rules,
             FactoryRepository factories,
             IndexService indices,
+            PartyPerks partyPerks,
             Clock clock) {
         this.worlds = worlds;
         this.countries = countries;
@@ -79,6 +81,7 @@ public class PlayerService {
         this.rules = rules;
         this.factories = factories;
         this.indices = indices;
+        this.partyPerks = partyPerks;
         this.clock = clock;
     }
 
@@ -199,8 +202,11 @@ public class PlayerService {
         long cost = (long) travel.costPerHop() * hops;
         // Voo Rápido reduz o tempo de viagem (Docs/01, seção 6.2).
         long fastFlightBp = (long) me.passive(Passive.VOO_RAPIDO) * rules.skills().vooRapidoBpPerPoint();
+        // A Agência de viagens do partido reduz por cima do Voo Rápido.
+        long agencyBp = partyPerks.travelBp(me, OffsetDateTime.now(clock));
         Duration duration = rules.gameMinutes((long) travel.minutesPerHop() * hops)
-                .multipliedBy(10_000 - fastFlightBp).dividedBy(10_000);
+                .multipliedBy(10_000 - fastFlightBp).dividedBy(10_000)
+                .multipliedBy(10_000 - agencyBp).dividedBy(10_000);
         return new TravelQuote(place(scenario, from), place(scenario, to),
                 route.stream().map(id -> place(scenario, id)).toList(), hops, cost,
                 Math.max(1, duration.toSeconds()), money >= cost);
@@ -281,10 +287,10 @@ public class PlayerService {
                 new PlayerView.Passives(me.getLevel(), used, values, maxima), academic);
     }
 
-    /** XP de um turno de trabalho, com o bônus do Suprimento e Instrução. */
+    /** XP de um turno de trabalho, com o bônus do Suprimento e Instrução e o da Sede de formação. */
     int workXp(WorldPlayer me, OffsetDateTime now) {
         return Production.workXp(rules.economy().xpPerWork(), me.skillAt(Skill.SUPRIMENTO, now),
-                rules.skills().suprimentoXpBp());
+                rules.skills().suprimentoXpBp(), partyPerks.xpBp(me, now));
     }
 
     void settle(WorldPlayer me, OffsetDateTime now) {

@@ -131,8 +131,8 @@ Tudo que termina no futuro grava `termina_em`: upgrade de habilidade, viagem, el
 
 O relógio já existe (`DayClock`, ver seção 9): cada item acima entra como uma `DayStep`.
 
-Já implementadas, na ordem: `PartyDay` (inatividade de 14 dias, salários e
-diamantes dos membros de elite) e `StateSalaryDay` (salário do Estado em
+Já implementadas, na ordem: `PartyDay` (inatividade de 14 dias, obra de
+prédio concluída, manutenção, salários e diamantes dos membros de elite) e `StateSalaryDay` (salário do Estado em
 diamantes). Ambas bloqueiam os partidos, depois todos os jogadores do mundo em
 ordem de conta, depois os países, aplicando o calendário político até o
 momento da virada.
@@ -193,7 +193,7 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 ## 9. Implementação atual
 
-> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`), prédios, tesouro da província e carreira acadêmica (migration `V16`) e cota diária de diamantes (migration `V17`). Da Etapa A2: partidos (migration `V18`), eleições com parlamento (migration `V19`) leis com imposto (migration `V20`), gabinete e governadores (migration `V21`) e a virada do dia da política (migration `V22`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
+> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`), prédios, tesouro da província e carreira acadêmica (migration `V16`) e cota diária de diamantes (migration `V17`). Da Etapa A2: partidos (migration `V18`), eleições com parlamento (migration `V19`) leis com imposto (migration `V20`), gabinete e governadores (migration `V21`) a virada do dia da política (migration `V22`) e prédios de partido com mudança de sede (migration `V23`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
 
 ### 9.1 Migração para o modelo novo
 
@@ -227,7 +227,8 @@ de fábrica em `world_countries`); `V21` o gabinete (`cabinet_members`,
 `province_governors` e `academic_requests`, em tabelas próprias para que
 nomear alguém não bloqueie linha de jogador nem de província); `V22` a
 virada do dia da política (`last_seen_at` em `world_players` e o salário por
-cargo em `parties`).
+cargo em `parties`) e `V23` os prédios de partido (níveis, obra em curso,
+total investido, dívida de manutenção e a última mudança de sede em `parties`).
 
 ### Habilidades (Etapa A1, parte 3)
 
@@ -330,7 +331,7 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/worlds/{id}/provinces/{provinceId}/build` | Constrói pagando com o tesouro: `{ commandId, type, count }` (`ESCOLA`, `BASE_MILITAR`, `ESTRADA`, `HOSPITAL`; 1 a 100). | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/me/academic` | Escolhe a carreira acadêmica: `{ commandId, provinceId }`; `provinceId` nulo cancela. | `201`, `200` reenvio |
 | `GET /api/v1/worlds/{id}/parties` | Partidos ativos; `?country=PI` filtra pelo país da sede. Nome, sigla, ideologia, acesso, sede, país, membros e líder. | `200` |
-| `GET /api/v1/worlds/{id}/parties/{partyId}` | Partido: membros com cargo e o selo `elite`, salários por cargo, pedidos pendentes, caixa e livro-caixa (só para membros). | `200` |
+| `GET /api/v1/worlds/{id}/parties/{partyId}` | Partido: membros com cargo e o selo `elite`, salários por cargo, prédios (níveis, obra, investido, manutenção, dívida), quando a sede pode mudar, pedidos pendentes, caixa e livro-caixa (só para membros). | `200` |
 | `POST /api/v1/worlds/{id}/parties` | Funda um partido com sede na província onde o jogador está: `{ commandId, name }`. Nível 20. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/join` | Entra (aberto) ou pede entrada (fechado): `{ commandId }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/requests` | Responde um pedido: `{ commandId, accountId, approve }` (líder, vice ou secretário). | `201`, `200` reenvio |
@@ -340,6 +341,8 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/worlds/{id}/parties/{partyId}/leader` | Passa a liderança: `{ commandId, accountId }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/settings` | `{ commandId, openAccess, acronym, manifesto, ideology }`. O porta-voz só muda o manifesto. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/salaries` | Salário diário por pessoa de cada cargo (líder): `{ commandId, salaries: { VICE, PORTA_VOZ, SECRETARIO, MEMBRO } }`, de R$ 0 a R$ 2.500.000; cargo ausente vale 0. Pago na próxima virada. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/parties/{partyId}/buildings` | Começa a obra do próximo nível (líder): `{ commandId, building }` (`SEDE_FORMACAO`, `QUARTEL_GENERAL`, `AGENCIA_VIAGENS`, `ASSESSORIA_IMPRENSA`). Uma obra por vez, paga do caixa, recusada com dívida de manutenção. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/parties/{partyId}/hq` | Muda a sede para a província onde o líder está: `{ commandId }`. A cada 7 dias, fora de viagem e de votação, sem dívida; R$ 5 mi no mesmo país, R$ 25 mi para outro. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/donate` | Doa ao caixa: `{ commandId, amount }` (mínimo R$ 1.000). | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/withdraw` | Saca do caixa (líder): `{ commandId, amount }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/dissolve` | Dissolve (líder): o caixa se divide entre quem tem 3+ dias de partido. | `201`, `200` reenvio |

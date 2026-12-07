@@ -85,7 +85,12 @@ public final class Production {
 
     /** XP de um turno com o bônus do Suprimento e Instrução. */
     public static int workXp(int base, int supply, int supplyXpBp) {
-        return (int) (base * (BP + bonusBp(supply, supplyXpBp)) / BP);
+        return workXp(base, supply, supplyXpBp, 0);
+    }
+
+    /** XP do turno com um bônus a mais, em pontos-base (Sede de formação do partido), somado ao do Suprimento. */
+    public static int workXp(int base, int supply, int supplyXpBp, long extraBp) {
+        return (int) (base * (BP + bonusBp(supply, supplyXpBp) + extraBp) / BP);
     }
 
     /** Parte do trabalhador no modo porcentagem; o resto fica com o dono. */

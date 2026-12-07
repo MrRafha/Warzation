@@ -121,6 +121,16 @@
     "stateSalaryPerIndexPoint": 5,
     "stateSalaryGovernorPercent": 40,
     "stateSalaryHeadPercent": 35,
-    "stateSalaryCabinetPercent": 25
+    "stateSalaryCabinetPercent": 25,
+    "partyBuildingCosts": [5000000, 15000000, 35000000, 75000000, 150000000],
+    "partyBuildingHours": [1, 3, 8, 16, 24],
+    "partyMaintenancePermille": 5,
+    "partyBonusDays": 3,
+    "partyXpBpPerLevel": 200,
+    "partyDamageBpPerLevel": 150,
+    "partyTravelBpPerLevel": 300,
+    "partyHqMoveDays": 7,
+    "partyHqMoveCostSameCountry": 5000000,
+    "partyHqMoveCostOtherCountry": 25000000
   }
 }
