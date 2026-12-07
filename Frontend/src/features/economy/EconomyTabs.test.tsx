@@ -168,7 +168,7 @@ describe("Província", () => {
     );
     expect(await screen.findByText(/R\$\s?150\.000/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Fazer carreira acadêmica aqui/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Pedir carreira acadêmica aqui/ }));
     await vi.waitFor(() =>
       expect(post).toHaveBeenCalledWith(`${W}/me/academic`, { commandId: expect.any(String), provinceId: "pi-teresina" }),
     );
@@ -191,7 +191,7 @@ describe("Província", () => {
     );
     render(<ProvinceActions api={api} worldId="w1" provinceId="pe-recife" me={playerView()} rules={rulesView()} onPlayer={vi.fn()} />);
 
-    expect(await screen.findByText("Só cidadãos de Pernambuco constroem aqui.")).toBeInTheDocument();
+    expect(await screen.findByText("Constroem aqui o governador, o chefe de Estado e o Ministro de Urbanismo de Pernambuco.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Ver custo da viagem" }));
     expect(await screen.findByText(/1 fronteira\(s\) · R\$\s?200 · 10 min 00 s/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Viajar para Recife" }));

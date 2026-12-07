@@ -98,11 +98,19 @@ public class WorldRuleException extends RuntimeException {
         /** Ação reservada ao chefe de Estado (403). */
         NOT_HEAD_OF_STATE,
         /** Só quem propôs retira o projeto (403). */
-        NOT_PROPOSER;
+        NOT_PROPOSER,
+        /** O jogador já ocupa um cargo de gabinete. */
+        CABINET_TAKEN,
+        /** A ação pede um cargo de gabinete (ou de governador) que o jogador não tem. */
+        NOT_IN_CABINET,
+        NO_ACADEMIC_REQUEST,
+        /** Constrói só o governador, o chefe de Estado ou o Ministro de Urbanismo. */
+        NOT_A_BUILDER;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED
-                    || this == NOT_A_LEGISLATOR || this == NOT_HEAD_OF_STATE || this == NOT_PROPOSER;
+                    || this == NOT_A_LEGISLATOR || this == NOT_HEAD_OF_STATE || this == NOT_PROPOSER
+                    || this == NOT_IN_CABINET || this == NOT_A_BUILDER;
         }
     }
 

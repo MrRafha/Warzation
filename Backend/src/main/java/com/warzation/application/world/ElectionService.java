@@ -81,6 +81,9 @@ public class ElectionService {
     private final GameRules rules;
     private final Clock clock;
     private final BillResolver billResolver;
+    private final com.warzation.domain.politics.CabinetMemberRepository cabinet;
+    private final com.warzation.domain.politics.ProvinceGovernorRepository governors;
+    private final com.warzation.domain.politics.AcademicRequestRepository academicRequests;
 
     public ElectionService(
             ElectionRepository elections,
@@ -97,8 +100,14 @@ public class ElectionService {
             PlayerService playerService,
             GameRules rules,
             Clock clock,
-            BillResolver billResolver) {
+            BillResolver billResolver,
+            com.warzation.domain.politics.CabinetMemberRepository cabinet,
+            com.warzation.domain.politics.ProvinceGovernorRepository governors,
+            com.warzation.domain.politics.AcademicRequestRepository academicRequests) {
         this.billResolver = billResolver;
+        this.cabinet = cabinet;
+        this.governors = governors;
+        this.academicRequests = academicRequests;
         this.elections = elections;
         this.candidates = candidates;
         this.votes = votes;
@@ -440,6 +449,27 @@ public class ElectionService {
             accountIds.add(seat.getAccountId());
             partyIds.add(seat.getPartyId());
         });
+        List<com.warzation.domain.politics.CabinetMember> ministers =
+                cabinet.findByWorldIdAndCountryId(worldId, countryId);
+        ministers.forEach(m -> accountIds.add(m.getAccountId()));
+        List<String> countryProvinces = provinces.findByWorldId(worldId).stream()
+                .filter(p -> p.getCountryId().equals(countryId))
+                .map(WorldProvince::getId)
+                .sorted()
+                .toList();
+        Map<String, String> governorOf = new HashMap<>();
+        governors.findByWorldId(worldId).stream()
+                .filter(g -> countryProvinces.contains(g.getProvinceId()))
+                .forEach(g -> governorOf.put(g.getProvinceId(), g.getAccountId()));
+        accountIds.addAll(governorOf.values());
+        boolean approver = viewerId.equals(country.getHeadAccountId()) || ministers.stream().anyMatch(m ->
+                m.getRole() == com.warzation.domain.politics.CabinetRole.EDUCACAO
+                        && m.getAccountId().equals(viewerId));
+        List<com.warzation.domain.politics.AcademicRequest> pending = !approver ? List.of()
+                : academicRequests.findByWorldIdOrderByRequestedAt(worldId).stream()
+                        .filter(r -> countryProvinces.contains(r.getProvinceId()))
+                        .toList();
+        pending.forEach(r -> accountIds.add(r.getAccountId()));
         Map<String, String> names = names(accountIds);
         Map<String, String> partyNames = parties.findAllById(partyIds).stream()
                 .collect(Collectors.toMap(Party::getId, Party::getName));
@@ -466,7 +496,17 @@ public class ElectionService {
                 last == null ? null : electionView(last, lastCandidates, lastVotes, now, person, partyNames),
                 new PoliticsView.Parliament(seatList.size(), parliament),
                 mine,
-                taxes(country));
+                taxes(country),
+                ministers.stream().collect(Collectors.toMap(com.warzation.domain.politics.CabinetMember::getRole,
+                        m -> person.apply(m.getAccountId()), (a, b) -> a,
+                        () -> new EnumMap<>(com.warzation.domain.politics.CabinetRole.class))),
+                countryProvinces.stream()
+                        .map(id -> new PoliticsView.Governor(id, person.apply(governorOf.get(id))))
+                        .toList(),
+                pending.stream()
+                        .map(r -> new PoliticsView.AcademicPending(person.apply(r.getAccountId()),
+                                r.getProvinceId(), r.getRequestedAt()))
+                        .toList());
     }
 
     static Map<com.warzation.domain.economy.FactoryType, Integer> taxes(WorldCountry country) {

@@ -217,6 +217,63 @@ class LawTests {
         bills(P1).andExpect(jsonPath("$.recent[0].status", equalTo("REJEITADO")));
     }
 
+    @Test
+    void theCabinetIsAppointedVotesAndTheEconomyMinisterDecidesTaxesAlone() throws Exception {
+        // Só o chefe de Estado nomeia; o ministro precisa ser cidadão e ter um cargo só.
+        command(P2, UUID.randomUUID(), "/countries/PI/cabinet/ECONOMIA", Map.of("accountId", P3.id()))
+                .andExpect(status().isForbidden());
+        UUID appoint = UUID.randomUUID();
+        command(P1, appoint, "/countries/PI/cabinet/ECONOMIA", Map.of("accountId", P3.id()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.politics.cabinet.ECONOMIA.accountId", equalTo(P3.id())));
+        command(P1, appoint, "/countries/PI/cabinet/ECONOMIA", Map.of("accountId", P3.id()))
+                .andExpect(status().isOk());
+        command(P1, UUID.randomUUID(), "/countries/PI/cabinet/URBANISMO", Map.of("accountId", P3.id()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("CABINET_TAKEN")));
+        command(P1, UUID.randomUUID(), "/countries/PI/cabinet/URBANISMO", Map.of("accountId", P1.id()))
+                .andExpect(status().isConflict());
+
+        // O ministro passa a propor e votar; o voto da Economia decide o imposto na hora.
+        bills(P3).andExpect(jsonPath("$.legislator", equalTo(true)));
+        UUID taxBill = UUID.randomUUID();
+        propose(P2, taxBill, tax("OURO", 7)).andExpect(status().isCreated());
+        voteBill(P2, taxBill.toString(), false).andExpect(status().isCreated());
+        voteBill(P3, taxBill.toString(), true)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.bills.open", hasSize(0)))
+                .andExpect(jsonPath("$.bills.recent[0].status", equalTo("APROVADO")));
+        mockMvc.perform(get("/api/v1/worlds/{w}/countries/PI/politics", worldId)
+                        .header("Authorization", TOKENS.get(P1.id())))
+                .andExpect(jsonPath("$.taxes.OURO", equalTo(7)));
+
+        // Governador: nomeado pelo chefe de Estado, constrói na própria província.
+        command(P2, UUID.randomUUID(), "/countries/PI/governors/pi-teresina", Map.of("accountId", P2.id()))
+                .andExpect(status().isForbidden());
+        command(P1, UUID.randomUUID(), "/countries/PI/governors/pi-teresina", Map.of("accountId", P2.id()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.politics.governors[?(@.provinceId == 'pi-teresina')].governor.accountId",
+                        contains(P2.id())));
+        command(P1, UUID.randomUUID(), "/countries/PI/governors/ce-fortaleza", Map.of("accountId", P2.id()))
+                .andExpect(status().isConflict());
+        command(P2, UUID.randomUUID(), "/provinces/pi-teresina/build", Map.of("type", "HOSPITAL", "count", 1))
+                .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_TREASURY")));
+        command(P3, UUID.randomUUID(), "/provinces/pi-teresina/build", Map.of("type", "HOSPITAL", "count", 1))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code", equalTo("NOT_A_BUILDER")));
+
+        // O ministro renuncia e perde o voto; o chefe de Estado passa o cargo e deixa de vetar.
+        command(P3, UUID.randomUUID(), "/countries/PI/cabinet/resign", Map.of())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.politics.cabinet.ECONOMIA").doesNotExist());
+        bills(P3).andExpect(jsonPath("$.legislator", equalTo(false)));
+        command(P1, UUID.randomUUID(), "/countries/PI/head", Map.of("accountId", P2.id()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.politics.head.accountId", equalTo(P2.id())));
+        bills(P2).andExpect(jsonPath("$.canVeto", equalTo(true)));
+        bills(P1).andExpect(jsonPath("$.canVeto", equalTo(false)));
+    }
+
     private Map<String, Object> tax(String resource, int percent) {
         return Map.of("kind", "IMPOSTO", "title", "Imposto sobre " + resource, "description", "Arrecadação",
                 "resource", resource, "percent", percent);

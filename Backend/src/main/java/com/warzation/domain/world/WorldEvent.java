@@ -46,6 +46,10 @@ public class WorldEvent {
     public static final String BILL_PROPOSED = "BILL_PROPOSED";
     public static final String BILL_VOTED = "BILL_VOTED";
     public static final String BILL_CLOSED = "BILL_CLOSED";
+    public static final String MINISTER_APPOINTED = "MINISTER_APPOINTED";
+    public static final String HEAD_TRANSFERRED = "HEAD_TRANSFERRED";
+    public static final String GOVERNOR_APPOINTED = "GOVERNOR_APPOINTED";
+    public static final String ACADEMIC_CAREER_REQUESTED = "ACADEMIC_CAREER_REQUESTED";
 
     @Id
     @Column(name = "id", nullable = false)

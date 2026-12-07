@@ -9,6 +9,8 @@ import com.warzation.application.player.Player;
 import com.warzation.application.rules.GameRules;
 import com.warzation.application.rules.GameRulesFile;
 import com.warzation.domain.economy.Resource;
+import com.warzation.domain.politics.AcademicRequest;
+import com.warzation.domain.politics.AcademicRequestRepository;
 import com.warzation.domain.province.BuildingMath;
 import com.warzation.domain.province.BuildingType;
 import com.warzation.domain.province.ProvinceIndex;
@@ -53,6 +55,8 @@ public class ProvinceService {
     private final IndexService indices;
     private final GameRules rules;
     private final Clock clock;
+    private final Offices offices;
+    private final AcademicRequestRepository academicRequests;
 
     public ProvinceService(
             WorldProvinceRepository provinces,
@@ -64,7 +68,11 @@ public class ProvinceService {
             PlayerService playerService,
             IndexService indices,
             GameRules rules,
-            Clock clock) {
+            Clock clock,
+            Offices offices,
+            AcademicRequestRepository academicRequests) {
+        this.offices = offices;
+        this.academicRequests = academicRequests;
         this.provinces = provinces;
         this.countries = countries;
         this.players = players;
@@ -169,9 +177,9 @@ public class ProvinceService {
         OffsetDateTime now = OffsetDateTime.now(clock);
         playerService.settle(me, now);
 
-        if (!province.getCountryId().equals(me.getCitizenshipCountryId())) {
-            throw new WorldRuleException(WorldRuleException.Reason.NOT_CITIZEN,
-                    "Só cidadãos de " + province.getCountryId() + " constroem nesta província");
+        if (!offices.canBuild(worldId, provinceId, province.getCountryId(), player.id())) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_A_BUILDER,
+                    "Constroem aqui o governador da província, o chefe de Estado e o Ministro de Urbanismo");
         }
         int existing = province.buildings(type);
         GameRulesFile.BuildingRule rule = buildings.types().get(type);
@@ -210,9 +218,10 @@ public class ProvinceService {
     }
 
     /**
-     * Escolhe (ou, com {@code provinceId} nulo, cancela) a carreira acadêmica.
-     * Provisório até a política: o pedido é aprovado na hora, sem ministro.
-     * Vale para os upgrades que começarem depois.
+     * Pede a carreira acadêmica numa província (ou, com {@code provinceId}
+     * nulo, cancela a carreira e o pedido). O pedido espera o chefe de Estado
+     * ou o Ministro da Educação do país dono ({@link GovernmentService}); um
+     * novo pedido troca o anterior. Vale para os upgrades que começarem depois.
      */
     @Transactional
     public PlayerCommandResult setAcademic(Player player, UUID commandId, String worldId, String provinceId) {
@@ -234,12 +243,21 @@ public class ProvinceService {
         WorldPlayer me = lockActive(player, worldId);
         OffsetDateTime now = OffsetDateTime.now(clock);
         playerService.settle(me, now);
-        me.setAcademicProvince(provinceId);
+        Optional<AcademicRequest> pending = academicRequests.findById(new AcademicRequest.Key(worldId, player.id()));
+        if (provinceId == null) {
+            me.setAcademicProvince(null);
+            pending.ifPresent(academicRequests::delete);
+        } else if (pending.isPresent()) {
+            pending.get().replace(provinceId, now);
+        } else {
+            academicRequests.save(new AcademicRequest(worldId, player.id(), provinceId, now));
+        }
 
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.SET_ACADEMIC, worldId, argument, now));
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("provinceId", provinceId);
-        eventLog.record(worldId, WorldEvent.ACADEMIC_CAREER_SET, player.id(), commandId, now, data);
+        eventLog.record(worldId, provinceId == null ? WorldEvent.ACADEMIC_CAREER_SET
+                : WorldEvent.ACADEMIC_CAREER_REQUESTED, player.id(), commandId, now, data);
         return new PlayerCommandResult(commandId, WorldCommandResult.Status.APPLIED,
                 playerService.view(world, player, me, now));
     }

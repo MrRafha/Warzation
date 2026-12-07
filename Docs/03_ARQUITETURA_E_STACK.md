@@ -217,7 +217,9 @@ carreira acadêmica, `V17` a cota diária de diamantes e `V18` os partidos
 e `V19` as eleições (`elections`, `election_candidates`, `election_votes`,
 `parliament_seats` e forma de governo, chefe e tamanho do parlamento em
 `world_countries`) e `V20` as leis (`bills`, `bill_votes` e o imposto por tipo
-de fábrica em `world_countries`).
+de fábrica em `world_countries`); `V21` o gabinete (`cabinet_members`,
+`province_governors` e `academic_requests`, em tabelas próprias para que
+nomear alguém não bloqueie linha de jogador nem de província).
 
 ### Habilidades (Etapa A1, parte 3)
 
@@ -339,6 +341,11 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/worlds/{id}/countries/{countryId}/bills/{billId}/vote` | `{ commandId, approve }`; deputados e gabinete, um voto. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/bills/{billId}/veto` | Veto do chefe de Estado da república. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/bills/{billId}/withdraw` | Quem propôs retira. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/countries/{countryId}/cabinet/{role}` | Chefe de Estado nomeia (`{ commandId, accountId }`) ou demite (`accountId` vazio) o ministro do cargo. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/countries/{countryId}/cabinet/resign` | O ministro renuncia. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/countries/{countryId}/head` | Na república, o chefe de Estado passa o cargo: `{ commandId, accountId }`. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/countries/{countryId}/governors/{provinceId}` | Chefe de Estado ou Interior nomeia ou demite o governador. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/countries/{countryId}/academic/{accountId}` | Chefe de Estado ou Educação aprova ou recusa (`{ commandId, approve }`) o pedido de carreira acadêmica. | `201`, `200` reenvio |
 | `GET /api/v1/worlds/{id}/events` | Log de eventos do mundo, público. | `200` |
 | `GET /api/v1/rules` | Regras v0 em vigor (`world`, `clock`, `player`, `travel`) e a duração do dia em segundos, já com `GAME_SPEED`. | `200` |
 | `GET /api/v1/scenarios` | Lista os cenários carregados. | `200` |
