@@ -28,7 +28,14 @@ public record PlayerView(
         Job job,
         Warehouse warehouse,
         Skills skills,
+        /** Partido e cargo do jogador; nulo se não for membro. */
+        Party party,
+        /** Partido a que o jogador pediu entrada e ainda espera resposta; nulo se não houver. */
+        String partyRequestId,
         OffsetDateTime joinedAt) {
+
+    public record Party(String id, com.warzation.domain.politics.PartyRole role) {
+    }
 
     public record Place(String id, String name) {
     }

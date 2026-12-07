@@ -1,0 +1,95 @@
+import { useCallback, useEffect, useState } from "react";
+import { ApiError, type ApiClient } from "../../lib/apiClient";
+import type { RulesView } from "../economy/types";
+import type { PlayerView } from "../world/types";
+import { CountryScreen } from "./CountryScreen";
+import { ElectionScreen } from "./ElectionScreen";
+import { ParliamentScreen } from "./ParliamentScreen";
+import { PartyScreen } from "./PartyScreen";
+import { getPolitics } from "./politicsApi";
+import type { PoliticsView } from "./types";
+import "../../styles/politics.css";
+
+type Props = {
+  api: ApiClient;
+  worldId: string;
+  me: PlayerView;
+  rules: RulesView | null;
+  onPlayer: (player: PlayerView) => void;
+};
+
+const SECTIONS = [
+  { id: "pais", label: "País" },
+  { id: "parlamento", label: "Parlamento" },
+  { id: "eleicao", label: "Eleição" },
+  { id: "partido", label: "Partido" },
+] as const;
+
+export type PoliticsSection = (typeof SECTIONS)[number]["id"];
+
+/**
+ * Aba Política (Docs/05): país, parlamento, eleição e partido do país de
+ * cidadania do jogador. A política do país é lida uma vez aqui e repassada;
+ * cada voto devolve a versão nova.
+ */
+export function PoliticsTab({ api, worldId, me, rules, onPlayer }: Props) {
+  const [section, setSection] = useState<PoliticsSection>("pais");
+  const [politics, setPolitics] = useState<PoliticsView | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const countryId = me.citizenship.id;
+
+  const reload = useCallback(async () => {
+    try {
+      setPolitics(await getPolitics(api, worldId, countryId));
+      setError(null);
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Erro ao carregar a política");
+    }
+  }, [api, worldId, countryId]);
+
+  useEffect(() => {
+    void reload();
+  }, [reload, section]);
+
+  const shared = { api, worldId, me, rules: rules?.politics ?? null };
+  let content = null;
+  if (section === "partido") {
+    content = <PartyScreen {...shared} onPlayer={onPlayer} />;
+  } else if (politics) {
+    if (section === "pais") {
+      content = <CountryScreen me={me} politics={politics} onSection={setSection} />;
+    } else if (section === "parlamento") {
+      content = <ParliamentScreen {...shared} politics={politics} onPolitics={setPolitics} />;
+    } else {
+      content = <ElectionScreen {...shared} politics={politics} onPolitics={setPolitics} />;
+    }
+  } else if (!error) {
+    content = <p className="pol-muted">Carregando a política do país...</p>;
+  }
+
+  return (
+    <section className="pol" aria-label="Política">
+      <div className="pol-subnav">
+        <span className="pol-country">{politics?.countryName ?? me.citizenship.name}</span>
+        <nav className="pol-tabs" aria-label="Seções da política">
+          {SECTIONS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={section === item.id ? "page" : undefined}
+              onClick={() => setSection(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+      </div>
+      {error && (
+        <p className="pol-error" role="alert">
+          {error}
+        </p>
+      )}
+      {content}
+    </section>
+  );
+}

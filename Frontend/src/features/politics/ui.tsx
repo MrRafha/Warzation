@@ -1,0 +1,65 @@
+import type { ReactNode } from "react";
+import { formatDuration, secondsUntil, useNow } from "../../lib/time";
+
+/** Relógio de traço que acompanha os prazos. */
+function ClockIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * Tempo que falta até {@code at} ("5 h 40 min"), em âmbar; depois do prazo
+ * mostra {@code doneLabel} em cinza. O servidor é quem decide: isto só anima.
+ */
+export function Deadline({ at, prefix, doneLabel = "encerrado" }: { at: string; prefix?: string; doneLabel?: string }) {
+  const now = useNow();
+  const left = secondsUntil(at, now) ?? 0;
+  if (left <= 0) {
+    return <span className="pol-deadline done">{doneLabel}</span>;
+  }
+  return (
+    <span className="pol-deadline">
+      <ClockIcon />
+      {prefix ? `${prefix} ` : ""}
+      {formatDuration(left)}
+    </span>
+  );
+}
+
+/** Quadradinho da cor do partido seguido do nome ou sigla. */
+export function PartyTag({ color, children }: { color: string | undefined; children: ReactNode }) {
+  return (
+    <span className="pol-party-tag">
+      <span className="pol-swatch" style={{ background: color ?? "#6f8590" }} aria-hidden="true" />
+      {children}
+    </span>
+  );
+}
+
+/** Nível de 0 a {@code max} em segmentos; a obra em curso aparece contornada. */
+export function LevelSegments({ level, max, building }: { level: number; max: number; building: boolean }) {
+  return (
+    <span className="pol-segments" aria-hidden="true">
+      {Array.from({ length: max }, (_, index) => (
+        <span
+          key={index}
+          className={index < level ? "built" : building && index === level ? "building" : undefined}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** Data e hora curtas, no fuso de quem joga: "07/12, 21:00". */
+export function shortTime(iso: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}

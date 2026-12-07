@@ -345,6 +345,8 @@ public class PlayerService {
                 new PlayerView.Warehouse(me.stock(Resource.COURO), me.stock(Resource.TRM),
                         me.stock(Resource.PETROLEO), me.stock(Resource.OURO), me.stockTotal(), warehouseCapacity(me, now)),
                 skillsView(scenario, me, now),
+                me.getPartyId() == null ? null : new PlayerView.Party(me.getPartyId(), me.getPartyRole()),
+                me.getPartyRequestId(),
                 me.getJoinedAt());
     }
 

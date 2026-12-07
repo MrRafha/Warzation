@@ -71,6 +71,10 @@ export type PlayerView = {
     };
     academic: { province: Place; educationIndex: string; reductionBp: number } | null;
   };
+  /** Partido e cargo do jogador; nulo se não for membro. */
+  party: { id: string; role: "LIDER" | "VICE" | "PORTA_VOZ" | "SECRETARIO" | "MEMBRO" } | null;
+  /** Partido a que o jogador pediu entrada e ainda espera resposta. */
+  partyRequestId: string | null;
   joinedAt: string;
 };
 
