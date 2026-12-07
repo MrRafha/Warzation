@@ -80,7 +80,7 @@ public class ProvinceTransfers {
         if (province == null || !giver.getId().equals(province.getCountryId())) {
             return Optional.of("a província não é do país");
         }
-        if (provinceId.equals(capitalOf(worldId, giver.getId()))) {
+        if (provinceId.equals(capitalOf(worldId, giver))) {
             return Optional.of("a capital não se transfere");
         }
         long owned = provinces.findByWorldId(worldId).stream()
@@ -94,15 +94,25 @@ public class ProvinceTransfers {
             return Optional.of("a forma de governo mudou há menos de "
                     + rules.politics().provinceTransferLockHours() + " h");
         }
-        boolean inProgress = bills.findByWorldIdAndStatus(worldId, Bill.Status.ABERTO).stream()
-                .filter(b -> !b.getId().equals(ignoreBillId))
-                .filter(b -> b.getKind() == BillKind.TRANSFERENCIA_DE_PROVINCIA
-                        || b.getKind() == BillKind.APROVACAO_DE_TRANSFERENCIA)
-                .anyMatch(b -> b.getParams() != null && b.getParams().startsWith(provinceId + ":"));
-        if (inProgress) {
+        if (inProgress(worldId, provinceId, ignoreBillId)) {
             return Optional.of("já há uma transferência desta província em andamento");
         }
         return Optional.empty();
+    }
+
+    /** Transferência ou independência da província em votação. */
+    public boolean inProgress(String worldId, String provinceId, String ignoreBillId) {
+        return bills.findByWorldIdAndStatus(worldId, Bill.Status.ABERTO).stream()
+                .filter(b -> !b.getId().equals(ignoreBillId))
+                .filter(b -> b.getKind() == BillKind.TRANSFERENCIA_DE_PROVINCIA
+                        || b.getKind() == BillKind.APROVACAO_DE_TRANSFERENCIA
+                        || b.getKind() == BillKind.INDEPENDENCIA_DE_PROVINCIA)
+                .anyMatch(b -> b.getParams() != null
+                        && (b.getParams().equals(provinceId) || b.getParams().startsWith(provinceId + ":")));
+    }
+
+    public String provinceNameOf(String worldId, String provinceId) {
+        return provinceName(worldId, provinceId);
     }
 
     /** A lei passou no país que entrega: abre a aprovação de 1 hora no que recebe. */
@@ -147,7 +157,7 @@ public class ProvinceTransfers {
 
     /** Províncias que o país pode entregar (sem a capital) e os outros países. */
     public Options options(String worldId, WorldCountry country) {
-        String capital = capitalOf(worldId, country.getId());
+        String capital = capitalOf(worldId, country);
         LoadedScenario scenario = scenario(worldId);
         List<WorldProvince> owned = provinces.findByWorldId(worldId).stream()
                 .filter(p -> country.getId().equals(p.getCountryId())).toList();
@@ -165,6 +175,9 @@ public class ProvinceTransfers {
 
     /** "Província para País" (ou "de País", na aprovação), para a lista de leis. */
     public String subject(String worldId, Bill bill) {
+        if (bill.getKind() == BillKind.INDEPENDENCIA_DE_PROVINCIA) {
+            return bill.getParams() == null ? null : provinceName(worldId, bill.getParams());
+        }
         String[] parts = bill.getParams() == null ? new String[0] : bill.getParams().split(":", 2);
         if (parts.length < 2) {
             return null;
@@ -179,8 +192,10 @@ public class ProvinceTransfers {
         return scenario(worldId).province(provinceId).map(ScenarioFile.Province::name).orElse(provinceId);
     }
 
-    private String capitalOf(String worldId, String countryId) {
-        return scenario(worldId).capitalOf(countryId);
+    /** Capital do país: a do estado do cenário ou, no país nascido de independência, a guardada nele. */
+    public String capitalOf(String worldId, WorldCountry country) {
+        return country.getCapitalProvinceId() != null ? country.getCapitalProvinceId()
+                : scenario(worldId).capitalOf(country.getId());
     }
 
     private LoadedScenario scenario(String worldId) {

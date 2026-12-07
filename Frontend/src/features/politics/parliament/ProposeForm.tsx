@@ -25,6 +25,7 @@ const BASE_KINDS: BillKind[] = [
   "NOME_DO_ESTADO",
   "FORMA_DE_GOVERNO",
   "TRANSFERENCIA_DE_PROVINCIA",
+  "INDEPENDENCIA_DE_PROVINCIA",
 ];
 
 /** Tipos com um projeto por vez em votação (LawService.singleTopic). */
@@ -77,6 +78,8 @@ const kindHelp: Record<BillKind, string> = {
     "Troca o primeiro-ministro pelo cidadão escolhido; o resto do gabinete fica. Maioria absoluta, sem veto nem devolução.",
   TRANSFERENCIA_DE_PROVINCIA:
     "Entrega uma província (não a capital) a outro país, com prédios, tesouro e fábricas; o governador sai. Maioria absoluta aqui e, depois, aprovação de 1 hora no outro país, com o voto do chefe do governo de lá.",
+  INDEPENDENCIA_DE_PROVINCIA:
+    "A província (não a capital) vira um país sem governo. Maioria de 70%, sem veto nem devolução. 72 h depois, quem estiver lá elege, entre os líderes dos partidos com sede na província, quem funda o país.",
   APROVACAO_DE_TRANSFERENCIA:
     "Abre sozinha quando outro país aprova entregar uma província a este. Maioria simples em 1 hora, e o chefe do governo precisa votar.",
   DECLARACAO_DE_DITADURA:
@@ -278,6 +281,10 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
     blocked = "Escolha a província.";
   } else if (kind === "TRANSFERENCIA_DE_PROVINCIA" && !receiver) {
     blocked = "Escolha o país que recebe.";
+  } else if (kind === "INDEPENDENCIA_DE_PROVINCIA" && (bills.transfer?.provinces.length ?? 0) === 0) {
+    blocked = "O país não tem província que possa ficar independente: a capital fica, e ele precisa de mais uma.";
+  } else if (kind === "INDEPENDENCIA_DE_PROVINCIA" && !province) {
+    blocked = "Escolha a província.";
   } else if (kind === "MOCAO_DE_CENSURA" && !nominee) {
     blocked = "Escolha o novo primeiro-ministro.";
   } else if (kind === "APROVACAO_DE_HERDEIRO" && !nominee) {
@@ -307,6 +314,8 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
     } else if (kind === "TRANSFERENCIA_DE_PROVINCIA") {
       proposal.provinceId = province;
       proposal.countryId = receiver;
+    } else if (kind === "INDEPENDENCIA_DE_PROVINCIA") {
+      proposal.provinceId = province;
     }
     const result = await run(() => proposeBill(api, worldId, politics.countryId, proposal));
     if (result) {
@@ -545,6 +554,23 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
             </span>
           </div>
         </>
+      ) : null}
+
+      {kind === "INDEPENDENCIA_DE_PROVINCIA" && bills.transfer ? (
+        <div className="pol-field">
+          <label htmlFor="parl-independente">Província</label>
+          <select id="parl-independente" value={province} onChange={(event) => setProvince(event.target.value)}>
+            <option value="">Escolha uma província</option>
+            {bills.transfer.provinces.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+          <span className="pol-help">
+            A capital não fica independente. A província leva prédios e tesouro; o governador sai.
+          </span>
+        </div>
       ) : null}
 
       {kind === "MOCAO_DE_CENSURA" ||

@@ -84,6 +84,7 @@ public class ElectionService {
     private final BillResolver billResolver;
     private final PrimeMinisters primeMinisters;
     private final Monarchy monarchy;
+    private final Independence independence;
     private final com.warzation.domain.politics.NobleTitleRepository titles;
     private final com.warzation.domain.politics.CabinetMemberRepository cabinet;
     private final com.warzation.domain.politics.ProvinceGovernorRepository governors;
@@ -111,11 +112,12 @@ public class ElectionService {
             com.warzation.domain.politics.ProvinceGovernorRepository governors,
             com.warzation.domain.politics.AcademicRequestRepository academicRequests,
             PrimeMinisters primeMinisters,
-            Monarchy monarchy,
+            Monarchy monarchy, Independence independence,
             com.warzation.domain.politics.NobleTitleRepository titles) {
         this.bills = bills;
         this.primeMinisters = primeMinisters;
         this.monarchy = monarchy;
+        this.independence = independence;
         this.titles = titles;
         this.billResolver = billResolver;
         this.cabinet = cabinet;
@@ -235,6 +237,13 @@ public class ElectionService {
     }
 
     private void settleOwn(World world, WorldCountry country, OffsetDateTime now) {
+        if (country.isAwaitingFounding()) {
+            // Província independente: só a eleição de fundação corre (Docs/01, seção 8.7).
+            independence.settle(world, country, now);
+            if (country.isAwaitingFounding()) {
+                return;
+            }
+        }
         monarchy.settle(world.getId(), country, now);
         Election current = elections
                 .findFirstByWorldIdAndCountryIdAndClosedAtIsNullOrderByVotingStartsAt(world.getId(), country.getId())
@@ -245,8 +254,15 @@ public class ElectionService {
                 billResolver.closeDue(world.getId(), country, now);
                 return;
             }
-            OffsetDateTime candidacy = world.getOpensAt();
-            current = open(world, country, candidacy, candidacy.plus(candidacyDuration()));
+            if (country.getFoundedAt() != null) {
+                // País nascido de independência: a primeira eleição conta da fundação.
+                OffsetDateTime start = country.getFoundedAt()
+                        .plus(rules.gameMinutes(rules.politics().electionIntervalDays() * 24L * 60));
+                current = open(world, country, start.minus(candidacyDuration()), start);
+            } else {
+                OffsetDateTime candidacy = world.getOpensAt();
+                current = open(world, country, candidacy, candidacy.plus(candidacyDuration()));
+            }
         }
         while (true) {
             if (!current.isFrozen() && !now.isBefore(current.getVotingStartsAt())) {

@@ -136,13 +136,17 @@ public class WorldRuleException extends RuntimeException {
         NOT_MODERATOR,
         ALREADY_REPORTED,
         /** A mensagem de Estado do país já saiu dentro do intervalo. */
-        STATE_MESSAGE_SENT;
+        STATE_MESSAGE_SENT,
+        /** Não há eleição de fundação em votação nesta província. */
+        FOUNDING_NOT_OPEN,
+        /** Vota na eleição de fundação quem está na província (403). */
+        NOT_IN_PROVINCE;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED
                     || this == NOT_A_LEGISLATOR || this == NOT_HEAD_OF_STATE || this == NOT_PROPOSER
                     || this == NOT_IN_CABINET || this == NOT_A_BUILDER || this == NOT_COUNTRY_MEMBER
-                    || this == NOT_MODERATOR;
+                    || this == NOT_MODERATOR || this == NOT_IN_PROVINCE;
         }
     }
 

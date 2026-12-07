@@ -236,6 +236,10 @@ public final class GameRulesValidator {
         atLeast("politics.inboxHistory", politics.inboxHistory(), 1, problems);
         atLeast("politics.stateMessageMax", politics.stateMessageMax(), 1, problems);
         atLeast("politics.stateMessageIntervalHours", politics.stateMessageIntervalHours(), 1, problems);
+        atLeast("politics.foundingDelayHours", politics.foundingDelayHours(), 0, problems);
+        atLeast("politics.foundingVotingHours", politics.foundingVotingHours(), 1, problems);
+        atLeast("politics.foundingRetryDays", politics.foundingRetryDays(), 1, problems);
+        atLeast("politics.independentParliamentSize", politics.independentParliamentSize(), 1, problems);
         if (politics.ideologies() == null || politics.ideologies().isEmpty()) {
             problems.add("politics.ideologies é obrigatório");
         } else if (politics.ideologies().stream().anyMatch(i -> i == null || i.isBlank() || i.length() > 20)) {

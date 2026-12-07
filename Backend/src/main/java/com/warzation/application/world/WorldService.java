@@ -160,9 +160,14 @@ public class WorldService {
         Account account = lockAccount(player);
         World world = worlds.findByIdForUpdate(worldId)
                 .orElseThrow(() -> new ResourceNotFoundException("Mundo não encontrado: " + worldId));
-        if (countries.findById(new WorldKey(worldId, countryId)).isEmpty()) {
+        WorldCountry joined = countries.findById(new WorldKey(worldId, countryId)).orElse(null);
+        if (joined == null) {
             throw new InvalidCommandException("Comando inválido",
                     Map.of("countryId", "país inexistente neste mundo"));
+        }
+        if (joined.isAwaitingFounding()) {
+            throw new InvalidCommandException("Comando inválido",
+                    Map.of("countryId", "a província independente ainda não fundou o país"));
         }
         if (worldId.equals(account.getActiveWorldId())) {
             throw new WorldRuleException(WorldRuleException.Reason.ALREADY_JOINED, "Você já está neste mundo");
@@ -194,7 +199,7 @@ public class WorldService {
             back.rejoin(now);
         } else {
             GameRulesFile.World season = rules.world();
-            players.save(new WorldPlayer(worldId, player.id(), countryId, startingProvinceOf(world, countryId),
+            players.save(new WorldPlayer(worldId, player.id(), countryId, startingProvinceOf(world, joined),
                     season.startingMoney(), season.maxHp(), now));
         }
         account.enterWorld(worldId);
@@ -316,9 +321,13 @@ public class WorldService {
                 .orElseThrow(() -> new ResourceNotFoundException("Mundo não encontrado: " + worldId));
     }
 
-    /** Onde o jogador começa: a capital do estado que deu origem ao país (Docs/01, seção 3). */
-    private String startingProvinceOf(World world, String countryId) {
-        return scenarios.get(world.getScenarioId()).capitalOf(countryId);
+    /**
+     * Onde o jogador começa: a capital do estado que deu origem ao país
+     * (Docs/01, seção 3), ou a do país nascido de independência.
+     */
+    private String startingProvinceOf(World world, WorldCountry country) {
+        return country.getCapitalProvinceId() != null ? country.getCapitalProvinceId()
+                : scenarios.get(world.getScenarioId()).capitalOf(country.getId());
     }
 
     private WorldMapView mapOf(World world) {

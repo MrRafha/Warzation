@@ -479,6 +479,7 @@ O chefe de Estado e 7 ministros. Um jogador tem um cargo de gabinete por vez, em
 - Ao concluir, passam ao novo país a província, os prédios, o tesouro, as fábricas e os partidos com sede ali. O governador é destituído.
 - **Independência por lei:** 24 h, absoluta + 70%, sem veto nem devolução; não vale para a última província nem para província sob ataque. Aprovada, a província fica independente com 5 dias de paz, os prédios ficam, o governador sai e a eleição de fundação começa 72 h depois (24 h; votam os cidadãos da província; candidatos são os líderes dos partidos com sede ali). O vencedor cria "<Nome da província> (Provisório)", com a província de capital e o tesouro dela. Sem votos válidos, adia 3 dias.
 - Guerra de independência e conquista de província independente entram com a guerra (Etapa A3).
+- **Decisões do Warzation na parte 6d2 (provisórias, a conferir no original):** aprovada a lei, a província já vira um país sem governo, chamado "<Província> (Independente)", com ela de capital (ninguém entra nele até a fundação; nele não há leis, eleição nem salário). Votam na eleição de fundação os jogadores que estão na província, de qualquer cidadania; o voto não muda; empate vai para o partido mais antigo. Vencida a eleição, o país vira "<Província> (Provisório)", república com 20 cadeiras, o vencedor é chefe de Estado, e ele e quem votou trocam de cidadania, deixando cargos no país antigo. A primeira eleição regular conta da fundação. Os 5 dias de paz e "província sob ataque" entram com a guerra.
 
 ### 8.8 Fronteiras
 
