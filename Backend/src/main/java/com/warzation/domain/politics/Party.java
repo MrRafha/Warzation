@@ -86,6 +86,10 @@ public class Party {
     @Column(name = "build_ends_at")
     private OffsetDateTime buildEndsAt;
 
+    /** Início da obra em curso; nulo nas obras de antes da V24. */
+    @Column(name = "build_started_at")
+    private OffsetDateTime buildStartedAt;
+
     /** Total investido em prédios: a manutenção é uma fração dele. */
     @Column(name = "invested", nullable = false)
     private long invested;
@@ -125,6 +129,7 @@ public class Party {
         this.maintenanceDebt = 0;
         this.buildType = null;
         this.buildEndsAt = null;
+        this.buildStartedAt = null;
     }
 
     /** Entra no caixa; uma dívida de manutenção é paga primeiro. */
@@ -155,6 +160,7 @@ public class Party {
             setLevel(buildType, level(buildType) + 1);
             this.buildType = null;
             this.buildEndsAt = null;
+            this.buildStartedAt = null;
         }
     }
 
@@ -179,11 +185,16 @@ public class Party {
     }
 
     /** Começa a obra depois de {@link #settle}, já pagando do caixa. */
-    public void startBuild(PartyBuilding building, OffsetDateTime endsAt, long cost) {
+    public void startBuild(PartyBuilding building, OffsetDateTime startedAt, OffsetDateTime endsAt, long cost) {
         withdraw(cost);
         this.invested += cost;
         this.buildType = building;
+        this.buildStartedAt = startedAt;
         this.buildEndsAt = endsAt;
+    }
+
+    public OffsetDateTime getBuildStartedAt() {
+        return buildStartedAt;
     }
 
     /** Muda a sede, já pagando do caixa. */

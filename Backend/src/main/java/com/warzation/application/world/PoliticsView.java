@@ -67,7 +67,15 @@ public record PoliticsView(
      * votos não contam.
      */
     public record Candidate(String partyId, String partyName, Person candidate, long votes, Integer seats,
-            boolean valid, List<Person> voters) {
+            boolean valid, List<Voter> voters) {
+    }
+
+    /** Cidadão ativo de um país, para as nomeações do gabinete e dos governadores. */
+    public record Citizen(String accountId, String name, int level) {
+    }
+
+    /** Quem votou numa candidatura e quando: o voto é público. */
+    public record Voter(String accountId, String name, OffsetDateTime at) {
     }
 
     public record Parliament(int seats, List<Bench> parties) {

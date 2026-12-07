@@ -4,6 +4,12 @@ import type { PlayerView } from "../world/types";
 
 export type Person = { accountId: string; name: string };
 
+/** Quem votou numa candidatura e quando: o voto é público. */
+export type Voter = Person & { at: string };
+
+/** Cidadão ativo do país, para nomear ministros e governadores. */
+export type Citizen = { accountId: string; name: string; level: number };
+
 export type GovernmentForm = "REPUBLICA" | "REPUBLICA_PARLAMENTARISTA" | "MONARQUIA_CONSTITUCIONAL" | "DITADURA";
 export type CabinetRole =
   | "DEFESA"
@@ -27,7 +33,7 @@ export type Candidate = {
   votes: number;
   seats: number | null;
   valid: boolean;
-  voters: Person[];
+  voters: Voter[];
 };
 
 export type ElectionView = {
@@ -149,12 +155,22 @@ export type PartyView = {
   salaries: Partial<Record<PartyRole, number>>;
   /** Nível de cada prédio, contando a obra que já terminou. */
   buildings: Record<PartyBuilding, number>;
-  construction: { building: PartyBuilding; endsAt: string } | null;
+  /** {@code startedAt} é nulo nas obras de antes de o início ser gravado. */
+  construction: { building: PartyBuilding; startedAt: string | null; endsAt: string } | null;
   invested: number;
   maintenancePerDay: number;
   maintenanceDebt: number;
   /** Quando a sede pode mudar de novo; nulo se nunca mudou. */
   hqMoveAllowedAt: string | null;
+  /** Só para o líder: a província onde ele está, o país dela e o custo de levar a sede para lá. */
+  hqMove: {
+    provinceId: string;
+    provinceName: string;
+    countryId: string | null;
+    otherCountry: boolean;
+    cost: number;
+    traveling: boolean;
+  } | null;
   foundedAt: string;
   dissolvedAt: string | null;
   members: PartyMember[];

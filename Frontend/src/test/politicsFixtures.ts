@@ -161,11 +161,12 @@ export function partyView(overrides: Partial<PartyView> = {}): PartyView {
     treasury: 48250000,
     salaries: { VICE: 1000000, PORTA_VOZ: 750000, SECRETARIO: 500000, MEMBRO: 0 },
     buildings: { SEDE_FORMACAO: 2, QUARTEL_GENERAL: 1, AGENCIA_VIAGENS: 3, ASSESSORIA_IMPRENSA: 0 },
-    construction: { building: "AGENCIA_VIAGENS", endsAt: "2026-12-07T18:00:00Z" },
+    construction: { building: "AGENCIA_VIAGENS", startedAt: "2026-12-07T02:00:00Z", endsAt: "2026-12-07T18:00:00Z" },
     invested: 155000000,
     maintenancePerDay: 775000,
     maintenanceDebt: 0,
     hqMoveAllowedAt: null,
+    hqMove: null,
     foundedAt: "2026-12-01T12:00:00Z",
     dissolvedAt: null,
     members: [

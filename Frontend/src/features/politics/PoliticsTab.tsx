@@ -57,7 +57,9 @@ export function PoliticsTab({ api, worldId, me, rules, onPlayer }: Props) {
     content = <PartyScreen {...shared} onPlayer={onPlayer} />;
   } else if (politics) {
     if (section === "pais") {
-      content = <CountryScreen me={me} politics={politics} onSection={setSection} />;
+      content = (
+        <CountryScreen api={api} worldId={worldId} me={me} politics={politics} onPolitics={setPolitics} onSection={setSection} />
+      );
     } else if (section === "parlamento") {
       content = <ParliamentScreen {...shared} politics={politics} onPolitics={setPolitics} />;
     } else {

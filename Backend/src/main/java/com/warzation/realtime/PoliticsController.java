@@ -46,6 +46,13 @@ public class PoliticsController {
         return electionService.politics(player, worldId, countryId);
     }
 
+    /** Cidadãos ativos do país, para escolher ministros e governadores. */
+    @GetMapping("/citizens")
+    public java.util.List<PoliticsView.Citizen> citizens(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String countryId) {
+        return electionService.citizens(worldId, countryId);
+    }
+
     /** Vota na eleição aberta: presidencial (no candidato do partido) ou parlamentar (na lista). */
     @PostMapping("/vote")
     public ResponseEntity<VoteResult> vote(@CurrentPlayer Player player, @PathVariable String worldId,

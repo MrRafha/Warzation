@@ -546,7 +546,7 @@ public class PartyService {
                     "O nível " + (level + 1) + " custa R$ " + cost + "; o caixa tem R$ " + party.getTreasury());
         }
         OffsetDateTime endsAt = now.plus(rules.gameMinutes(politics.partyBuildingHours().get(level) * 60L));
-        party.startBuild(building, endsAt, cost);
+        party.startBuild(building, now, endsAt, cost);
         ledger.save(new PartyLedgerEntry(partyId, player.id(), PartyLedgerEntry.BUILDING, cost, now));
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.BUILD_PARTY, worldId, argument, now));
         eventLog.record(worldId, WorldEvent.PARTY_BUILDING, player.id(), commandId, now, Map.of(
@@ -896,16 +896,22 @@ public class PartyService {
             buildings.put(building, party.levelAt(building, now));
         }
         PartyView.Construction construction = party.isBuildingAt(now)
-                ? new PartyView.Construction(party.getBuildType(), party.getBuildEndsAt())
+                ? new PartyView.Construction(party.getBuildType(), party.getBuildStartedAt(), party.getBuildEndsAt())
                 : null;
         long maintenance = party.getInvested() * rules.politics().partyMaintenancePermille() / 1000;
 
+        World world = playerService.require(party.getWorldId());
+        PartyView.HqMove hqMove = members.stream()
+                .filter(m -> m.getAccountId().equals(viewerId) && m.getPartyRole() == PartyRole.LIDER)
+                .findFirst()
+                .map(leader -> hqMove(world, leader, country, now))
+                .orElse(null);
         return new PartyView(party.getId(), party.getName(), party.getAcronym(), party.getManifesto(),
                 party.getIdeology(), party.isOpenAccess(), party.getHqProvinceId(),
-                playerService.provinceName(playerService.require(party.getWorldId()), party.getHqProvinceId()),
+                playerService.provinceName(world, party.getHqProvinceId()),
                 country, party.getTreasury(),
                 salaries, buildings, construction, party.getInvested(), maintenance, party.getMaintenanceDebt(),
-                hqMoveAllowedAt(party), party.getFoundedAt(), party.getDissolvedAt(),
+                hqMoveAllowedAt(party), hqMove, party.getFoundedAt(), party.getDissolvedAt(),
                 members.stream()
                         .sorted(Comparator.comparing(WorldPlayer::getPartyRole))
                         .map(m -> new PartyView.Member(m.getAccountId(), names.get(m.getAccountId()),
@@ -920,5 +926,21 @@ public class PartyService {
                         .map(l -> new PartyView.LedgerLine(l.getAccountId(), names.get(l.getAccountId()), l.getKind(),
                                 l.getAmount(), l.getAt()))
                         .toList());
+    }
+
+    /**
+     * Para onde a sede iria agora (a província onde o líder está) e quanto
+     * custaria. Os bloqueios (prazo, dívida, votação) o comando confere.
+     */
+    private PartyView.HqMove hqMove(World world, WorldPlayer leader, String partyCountry, OffsetDateTime now) {
+        String target = leader.locationAt(now);
+        String targetCountry = provinces.findById(new WorldKey(world.getId(), target))
+                .map(WorldProvince::getCountryId)
+                .orElse(null);
+        boolean otherCountry = !Objects.equals(partyCountry, targetCountry);
+        GameRulesFile.Politics politics = rules.politics();
+        return new PartyView.HqMove(target, playerService.provinceName(world, target), targetCountry, otherCountry,
+                otherCountry ? politics.partyHqMoveCostOtherCountry() : politics.partyHqMoveCostSameCountry(),
+                leader.isTravelingAt(now));
     }
 }

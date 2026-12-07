@@ -1,18 +1,42 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import type { ApiClient } from "../../lib/apiClient";
 import { politicsView } from "../../test/politicsFixtures";
 import { playerView } from "../../test/worldFixtures";
 import { CountryScreen } from "./CountryScreen";
+import type { PoliticsView } from "./types";
+
+const W = "/api/v1/worlds/w1/countries/PI";
+
+function fakeApi(after: PoliticsView = politicsView()) {
+  const get = vi.fn().mockResolvedValue([
+    { accountId: "jogador-1", name: "Jogador 1", level: 88 },
+    { accountId: "jogador-2", name: "Jogador 2", level: 81 },
+    { accountId: "jogador-3", name: "Jogador 3", level: 40 },
+  ]);
+  const post = vi.fn().mockResolvedValue({ commandId: "c", status: "APPLIED", politics: after });
+  return { api: { get, post } as unknown as ApiClient, get, post };
+}
+
+function renderScreen(politics: PoliticsView, me = playerView(), api = fakeApi().api) {
+  const onPolitics = vi.fn();
+  const onSection = vi.fn();
+  render(
+    <CountryScreen api={api} worldId="w1" me={me} politics={politics} onPolitics={onPolitics} onSection={onSection} />,
+  );
+  return { onPolitics, onSection };
+}
 
 describe("País", () => {
-  it("mostra governo, gabinete com vagas, governadores e impostos", () => {
-    const onSection = vi.fn();
-    render(<CountryScreen me={playerView()} politics={politicsView()} onSection={onSection} />);
+  it("mostra governo, gabinete com vagas, governadores e impostos para quem não nomeia", () => {
+    const { get } = fakeApi();
+    const { onSection } = renderScreen(politicsView(), playerView({ accountId: "jogador-9" }), { get, post: vi.fn() } as unknown as ApiClient);
 
     expect(screen.getByRole("heading", { name: "Piauí" })).toBeInTheDocument();
     expect(screen.getByText("República")).toBeInTheDocument();
-    expect(screen.getByText("Jogador 1 (você)")).toBeInTheDocument();
     expect(screen.getByText("1 de 7 ministérios ocupados")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(get).not.toHaveBeenCalled();
 
     const governors = within(screen.getByRole("list", { name: "Governadores" })).getAllByRole("listitem");
     expect(governors[0]).toHaveTextContent("Teresina");
@@ -21,5 +45,51 @@ describe("País", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Ver eleição" }));
     expect(onSection).toHaveBeenCalledWith("eleicao");
+  });
+
+  it("o chefe de Estado nomeia um ministro entre os cidadãos e não repete cargo de gabinete", async () => {
+    const after = politicsView({ cabinet: { ECONOMIA: { accountId: "jogador-2", name: "Jogador 2" }, DEFESA: { accountId: "jogador-3", name: "Jogador 3" } } });
+    const { api, post, get } = fakeApi(after);
+    const { onPolitics } = renderScreen(politicsView(), playerView(), api);
+
+    expect(get).toHaveBeenCalledWith(`${W}/citizens`);
+    const defesa = screen.getByRole("combobox", { name: "Defesa" });
+    const option = await within(defesa).findByRole("option", { name: "Jogador 3, nível 40" });
+    expect(within(defesa).getByRole("option", { name: /Jogador 2, nível 81 \(ministro de Economia\)/ })).toBeDisabled();
+    expect(within(defesa).getByRole("option", { name: /Jogador 1, nível 88 \(chefe de Estado\)/ })).toBeDisabled();
+
+    fireEvent.change(defesa, { target: { value: (option as HTMLOptionElement).value } });
+    fireEvent.click(screen.getByRole("button", { name: "Nomear" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`${W}/cabinet/DEFESA`, { commandId: expect.any(String), accountId: "jogador-3" }),
+    );
+    await vi.waitFor(() => expect(onPolitics).toHaveBeenCalledWith(after));
+  });
+
+  it("o ministro do Interior troca governador e quem aprova a carreira acadêmica responde o pedido", async () => {
+    const politics = politicsView({
+      head: { accountId: "jogador-2", name: "Jogador 2" },
+      cabinet: { INTERIOR: { accountId: "jogador-1", name: "Jogador 1" } },
+      academicRequests: [
+        { player: { accountId: "jogador-3", name: "Jogador 3" }, provinceId: "pi-teresina", provinceName: "Teresina", requestedAt: "2026-12-07T10:00:00Z" },
+      ],
+    });
+    const { api, post } = fakeApi();
+    renderScreen(politics, playerView(), api);
+
+    expect(screen.queryByRole("combobox", { name: "Defesa" })).not.toBeInTheDocument();
+    const province = screen.getByRole("combobox", { name: "Teresina" });
+    fireEvent.change(province, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Deixar vago" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`${W}/governors/pi-teresina`, { commandId: expect.any(String), accountId: null }),
+    );
+
+    expect(screen.getByText(/Jogador 3 quer estudar em Teresina/)).toBeInTheDocument();
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Aprovar" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Aprovar" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`${W}/academic/jogador-3`, { commandId: expect.any(String), approve: true }),
+    );
   });
 });

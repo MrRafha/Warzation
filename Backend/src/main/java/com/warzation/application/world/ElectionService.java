@@ -532,9 +532,12 @@ public class ElectionService {
                 : election.isVotingAt(now) ? PoliticsView.Phase.VOTACAO : PoliticsView.Phase.CANDIDATURA;
         Map<ElectionKind, List<PoliticsView.Candidate>> byKind = new EnumMap<>(ElectionKind.class);
         for (ElectionCandidate candidate : running) {
-            List<PoliticsView.Person> voters = cast.stream()
+            List<PoliticsView.Voter> voters = cast.stream()
                     .filter(v -> v.getKind() == candidate.getKind() && v.getPartyId().equals(candidate.getPartyId()))
-                    .map(v -> person.apply(v.getVoterAccountId()))
+                    .map(v -> {
+                        PoliticsView.Person who = person.apply(v.getVoterAccountId());
+                        return new PoliticsView.Voter(who.accountId(), who.name(), v.getVotedAt());
+                    })
                     .toList();
             boolean standing = candidate.getKind() == ElectionKind.PARLAMENTAR || candidate.getAccountId() != null;
             boolean valid = standing && (!closed || candidate.getVotes() != null);
@@ -557,6 +560,21 @@ public class ElectionService {
     private Map<String, String> owners(String worldId) {
         return provinces.findByWorldId(worldId).stream()
                 .collect(Collectors.toMap(WorldProvince::getId, WorldProvince::getCountryId));
+    }
+
+    /** Cidadãos ativos do país, do maior nível para o menor: quem pode ser nomeado ministro ou governador. */
+    @Transactional(readOnly = true)
+    public List<PoliticsView.Citizen> citizens(String worldId, String countryId) {
+        playerService.require(worldId);
+        List<WorldPlayer> citizens = players.findActive(worldId).stream()
+                .filter(p -> countryId.equals(p.getCitizenshipCountryId()))
+                .toList();
+        Map<String, String> names = names(citizens.stream().map(WorldPlayer::getAccountId).toList());
+        return citizens.stream()
+                .map(p -> new PoliticsView.Citizen(p.getAccountId(), names.get(p.getAccountId()), p.getLevel()))
+                .sorted(Comparator.comparingInt(PoliticsView.Citizen::level).reversed()
+                        .thenComparing(PoliticsView.Citizen::name, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
     }
 
     private Map<String, String> names(Collection<String> accountIds) {

@@ -33,6 +33,8 @@ public record PartyView(
         long maintenanceDebt,
         /** Quando a sede pode mudar de novo; nulo se nunca mudou. */
         OffsetDateTime hqMoveAllowedAt,
+        /** Só para o líder: para onde a sede iria agora e o custo; nulo para os outros. */
+        HqMove hqMove,
         OffsetDateTime foundedAt,
         OffsetDateTime dissolvedAt,
         List<Member> members,
@@ -44,7 +46,17 @@ public record PartyView(
             boolean active, boolean elite) {
     }
 
-    public record Construction(com.warzation.domain.politics.PartyBuilding building, OffsetDateTime endsAt) {
+    /** {@code startedAt} é nulo nas obras começadas antes de o início ser gravado. */
+    public record Construction(com.warzation.domain.politics.PartyBuilding building, OffsetDateTime startedAt,
+            OffsetDateTime endsAt) {
+    }
+
+    /**
+     * Mudança de sede possível agora: a província onde o líder está, o país
+     * dela e o custo (mais caro para outro país, que perde as cadeiras do antigo).
+     */
+    public record HqMove(String provinceId, String provinceName, String countryId, boolean otherCountry, long cost,
+            boolean traveling) {
     }
 
     public record Request(String accountId, String name, int level, OffsetDateTime requestedAt) {
