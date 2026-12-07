@@ -1,6 +1,7 @@
 package com.warzation.application.rules;
 
 import com.warzation.domain.economy.FactoryType;
+import com.warzation.domain.skill.Passive;
 import java.util.Map;
 
 /**
@@ -16,6 +17,7 @@ public record GameRulesFile(
         Clock clock,
         Player player,
         Travel travel,
+        Skills skills,
         Economy economy) {
 
     /**
@@ -69,6 +71,30 @@ public record GameRulesFile(
             Integer upgradeDiamondsPerLevel,
             Integer workerSlotsBase,
             Map<FactoryType, FactoryRule> factories) {
+    }
+
+    /**
+     * Habilidades e passivas (Docs/01, seção 6). Do Diplomacia: nível máximo,
+     * curva do tempo (dobrar o nível multiplica por ~5,7), carreira acadêmica
+     * (índice 10 → −20%), efeitos por nível e máximos das passivas.
+     * Provisórios: custo por nível, escala do tempo e efeito do Voo Rápido.
+     */
+    public record Skills(
+            Integer maxLevel,
+            Integer costPerLevel,
+            Integer timeBaseSeconds,
+            Integer timeExponentPermille,
+            Integer academicReductionPerIndexBp,
+            Integer quartelPowerBp,
+            Integer quartelCapacityPerLevel,
+            Integer tecnicasDamageBp,
+            Integer suprimentoXpBp,
+            Integer suprimentoUnitCostBp,
+            Map<Passive, Integer> passiveMax,
+            Integer propagandaMinutesPerPoint,
+            Integer impostosBpPerPoint,
+            Integer vooRapidoBpPerPoint,
+            Integer armazemGrandeBpPerPoint) {
     }
 
     public record FactoryRule(Integer buildCost, Integer scientistRequired) {

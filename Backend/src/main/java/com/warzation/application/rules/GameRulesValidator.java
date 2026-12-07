@@ -1,6 +1,7 @@
 package com.warzation.application.rules;
 
 import com.warzation.domain.economy.FactoryType;
+import com.warzation.domain.skill.Passive;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,7 @@ public final class GameRulesValidator {
         validateClock(file.clock(), problems);
         validatePlayer(file.player(), file.world(), problems);
         validateTravel(file.travel(), problems);
+        validateSkills(file.skills(), problems);
         validateEconomy(file.economy(), file.world(), problems);
         return problems;
     }
@@ -79,6 +81,38 @@ public final class GameRulesValidator {
         }
         atLeast("travel.costPerHop", travel.costPerHop(), 0, problems);
         atLeast("travel.minutesPerHop", travel.minutesPerHop(), 1, problems);
+    }
+
+    private static void validateSkills(GameRulesFile.Skills skills, List<String> problems) {
+        if (skills == null) {
+            problems.add("skills é obrigatório");
+            return;
+        }
+        atLeast("skills.maxLevel", skills.maxLevel(), 2, problems);
+        atLeast("skills.costPerLevel", skills.costPerLevel(), 0, problems);
+        atLeast("skills.timeBaseSeconds", skills.timeBaseSeconds(), 1, problems);
+        atLeast("skills.timeExponentPermille", skills.timeExponentPermille(), 0, problems);
+        atLeast("skills.academicReductionPerIndexBp", skills.academicReductionPerIndexBp(), 0, problems);
+        atLeast("skills.quartelPowerBp", skills.quartelPowerBp(), 0, problems);
+        atLeast("skills.quartelCapacityPerLevel", skills.quartelCapacityPerLevel(), 0, problems);
+        atLeast("skills.tecnicasDamageBp", skills.tecnicasDamageBp(), 0, problems);
+        atLeast("skills.suprimentoXpBp", skills.suprimentoXpBp(), 0, problems);
+        atLeast("skills.suprimentoUnitCostBp", skills.suprimentoUnitCostBp(), 0, problems);
+        atLeast("skills.propagandaMinutesPerPoint", skills.propagandaMinutesPerPoint(), 0, problems);
+        atLeast("skills.impostosBpPerPoint", skills.impostosBpPerPoint(), 0, problems);
+        atLeast("skills.vooRapidoBpPerPoint", skills.vooRapidoBpPerPoint(), 0, problems);
+        atLeast("skills.armazemGrandeBpPerPoint", skills.armazemGrandeBpPerPoint(), 0, problems);
+        if (skills.passiveMax() == null) {
+            problems.add("skills.passiveMax é obrigatório");
+            return;
+        }
+        for (Passive passive : Passive.values()) {
+            atLeast("skills.passiveMax." + passive.name(), skills.passiveMax().get(passive), 0, problems);
+        }
+        if (skills.vooRapidoBpPerPoint() != null && skills.passiveMax().get(Passive.VOO_RAPIDO) != null
+                && (long) skills.vooRapidoBpPerPoint() * skills.passiveMax().get(Passive.VOO_RAPIDO) >= 10_000) {
+            problems.add("skills.vooRapidoBpPerPoint no máximo zeraria o tempo de viagem");
+        }
     }
 
     private static void validateEconomy(GameRulesFile.Economy economy, GameRulesFile.World world,

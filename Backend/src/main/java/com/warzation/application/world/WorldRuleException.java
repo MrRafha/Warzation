@@ -45,7 +45,13 @@ public class WorldRuleException extends RuntimeException {
         /** A cota diária do recurso na província acabou. */
         QUOTA_EXHAUSTED,
         /** O armazém do trabalhador não cabe a parte dele. */
-        WAREHOUSE_FULL;
+        WAREHOUSE_FULL,
+        /** Já há uma habilidade subindo (uma por vez). */
+        ALREADY_UPGRADING,
+        /** A habilidade já está no nível máximo. */
+        MAX_LEVEL,
+        /** A soma das passivas passa do nível do jogador. */
+        NOT_ENOUGH_PASSIVE_POINTS;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER;

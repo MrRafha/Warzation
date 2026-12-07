@@ -1,6 +1,8 @@
 package com.warzation.application.world;
 
 import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Estado do próprio jogador no mundo, no instante da leitura: o HP já vem com a
@@ -25,6 +27,7 @@ public record PlayerView(
         Travel travel,
         Job job,
         Warehouse warehouse,
+        Skills skills,
         OffsetDateTime joinedAt) {
 
     public record Place(String id, String name) {
@@ -43,6 +46,24 @@ public record PlayerView(
 
     /** Armazém pessoal: estoque por recurso, total usado e capacidade. */
     public record Warehouse(long couro, long trm, long petroleo, long ouro, long used, long capacity) {
+    }
+
+    /**
+     * Habilidades: nível atual e custo e tempo (em segundos reais, já com
+     * GAME_SPEED) do próximo nível; o upgrade em curso; e os pontos passivos.
+     */
+    public record Skills(List<SkillLevel> levels, Upgrade upgrade, Passives passives) {
+    }
+
+    /** {@code nextCost} e {@code nextSeconds} são nulos no nível máximo. */
+    public record SkillLevel(String skill, int level, Long nextCost, Long nextSeconds) {
+    }
+
+    public record Upgrade(String skill, int toLevel, OffsetDateTime endsAt) {
+    }
+
+    /** {@code points} = nível do jogador; {@code values} por passiva; {@code max} de cada uma. */
+    public record Passives(int points, int used, Map<String, Integer> values, Map<String, Integer> max) {
     }
 
     /** Viagem em curso: a localização muda para {@code to} em {@code arrivesAt}. */

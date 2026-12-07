@@ -134,7 +134,7 @@ public class FactoryService {
         requireStanding(me, now);
 
         GameRulesFile.FactoryRule rule = rules.economy().factories().get(type);
-        if (playerService.scientistOf(me) < rule.scientistRequired()) {
+        if (playerService.scientistOf(me, now) < rule.scientistRequired()) {
             throw new WorldRuleException(WorldRuleException.Reason.SKILL_REQUIRED,
                     "A fábrica de " + type + " exige Cientista " + rule.scientistRequired());
         }
@@ -321,12 +321,13 @@ public class FactoryService {
                     "O caixa da fábrica não cobre o salário de R$ " + factory.getWageValue());
         }
 
+        int xp = playerService.workXp(me, now);
         WorkView work = factory.getType().producesMoney()
-                ? workForMoney(me, owner, factory, fixed, economy)
-                : workForResource(world, me, owner, factory, fixed, economy);
+                ? workForMoney(me, owner, factory, fixed, economy, xp, now)
+                : workForResource(world, me, owner, factory, fixed, economy, xp, now);
 
         me.spendHp(economy.workHpCost());
-        me.gainXp(economy.xpPerWork(), rules.player().xpPerLevel());
+        me.gainXp(xp, rules.player().xpPerLevel());
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.WORK, worldId, null, now));
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("factoryId", factory.getId());
@@ -345,9 +346,9 @@ public class FactoryService {
     // -------------------------------------------------------------- produção
 
     private WorkView workForMoney(WorldPlayer me, WorldPlayer owner, Factory factory, boolean fixed,
-            GameRulesFile.Economy economy) {
+            GameRulesFile.Economy economy, int xp, OffsetDateTime now) {
         long income = Production.diamondIncome(economy.diamondIncomePerFactoryLevel(), factory.getLevel(),
-                me.getLevel(), economy.incomeBonusPerPlayerLevelBp(), playerService.scientistOf(me),
+                me.getLevel(), economy.incomeBonusPerPlayerLevelBp(), playerService.scientistOf(me, now),
                 economy.scientistIncomeBp());
         long workerShare;
         long wagePaid = 0;
@@ -362,11 +363,11 @@ public class FactoryService {
         me.earn(workerShare);
         owner.earn(ownerShare);
         return new WorkView(MONEY, income, workerShare, ownerShare, 0, wagePaid, null,
-                economy.workHpCost(), economy.xpPerWork());
+                economy.workHpCost(), xp);
     }
 
     private WorkView workForResource(World world, WorldPlayer me, WorldPlayer owner, Factory factory, boolean fixed,
-            GameRulesFile.Economy economy) {
+            GameRulesFile.Economy economy, int xp, OffsetDateTime now) {
         Resource resource = factory.getType().resource();
         WorldProvince province = provinces.findByIdForUpdate(world.getId(), factory.getProvinceId()).orElseThrow();
         long day = world.getDaysProcessed();
@@ -376,7 +377,7 @@ public class FactoryService {
                     "A cota de " + resource + " desta província acabou hoje");
         }
         long produced = Math.min(left, Production.resourceUnits(economy.resourceUnitsPerFactoryLevel(),
-                factory.getLevel(), playerService.scientistOf(me), economy.scientistProductionBp()));
+                factory.getLevel(), playerService.scientistOf(me, now), economy.scientistProductionBp()));
 
         long workerShare = fixed ? 0 : Production.workerShare(produced, factory.getWageValue());
         long ownerShare = produced - workerShare;
@@ -384,12 +385,12 @@ public class FactoryService {
             workerShare += ownerShare;
             ownerShare = 0;
         }
-        long workerRoom = playerService.warehouseCapacity(me) - me.stockTotal();
+        long workerRoom = playerService.warehouseCapacity(me, now) - me.stockTotal();
         if (workerShare > workerRoom) {
             throw new WorldRuleException(WorldRuleException.Reason.WAREHOUSE_FULL,
                     "Seu armazém tem espaço para " + Math.max(0, workerRoom) + " e sua parte é " + workerShare);
         }
-        long ownerKept = Math.min(ownerShare, Math.max(0, playerService.warehouseCapacity(owner) - owner.stockTotal()));
+        long ownerKept = Math.min(ownerShare, Math.max(0, playerService.warehouseCapacity(owner, now) - owner.stockTotal()));
 
         long wagePaid = 0;
         if (fixed) {
@@ -401,7 +402,7 @@ public class FactoryService {
         owner.store(resource, ownerKept);
         province.consumeQuota(resource, day, produced);
         return new WorkView(resource.name(), produced, workerShare, ownerKept, ownerShare - ownerKept, wagePaid,
-                left - produced, economy.workHpCost(), economy.xpPerWork());
+                left - produced, economy.workHpCost(), xp);
     }
 
     // ------------------------------------------------------------- auxiliares

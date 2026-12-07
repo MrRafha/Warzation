@@ -185,19 +185,21 @@ Quatro habilidades, de 1 a 999:
 | **Cientista** | +0,25% de renda em fábricas de diamante, +0,5% de produção de recursos, +0,5% de capacidade do armazém; no 100, libera as fábricas de couro, TRM, petróleo e ouro |
 | **Suprimento e Instrução** | +0,25% de XP e −0,05% no custo de unidades |
 
-- Só uma sobe por vez, paga com dinheiro ou diamante, com timer.
+- Todas começam no nível 1. Só uma sobe por vez, paga com dinheiro ou diamante, com timer. O nível sobe no horário salvo, mesmo com o servidor desligado no meio. Pagar com diamante: a levantar (no código, só dinheiro).
 - O custo cresce linear com o nível; o tempo cresce bem mais rápido (dobrar o nível multiplica o tempo por ~5,7). Tabela exata a levantar.
-- **Carreira acadêmica:** escolher uma província com índice de Educação alto reduz o tempo das habilidades (ex.: índice 10 → −20%).
+- **Provisório no código:** custo de R$ 500 × nível; tempo de 12 s × nível^2,511 em segundos de jogo. O expoente reproduz a curva levantada (×5,7 ao dobrar); a escala é estimada (nível 10: ~65 min; nível 50: ~2,5 dias; nível 100: ~15 dias).
+- **Carreira acadêmica:** escolher uma província com índice de Educação alto reduz o tempo das habilidades (ex.: índice 10 → −20%, ou seja, 2% por ponto de índice). Entra com os prédios e índices.
+- Efeitos já aplicados no código: Cientista (requisito e bônus das fábricas, armazém) e Suprimento (XP do trabalho). Quartel e Técnicas de Guerra entram com a guerra; o desconto do Suprimento, com as unidades.
 
 ### 6.2 Habilidades passivas
 
-1 ponto por nível do jogador. Resetar é grátis.
+1 ponto por nível do jogador. Resetar é grátis: o jogador redistribui os pontos quando quiser.
 
 | Passiva | Efeito por ponto | Máximo |
 |---|---|---|
 | Propaganda | −1 min na recarga de artigo (base 60 min) | 30 |
 | Especialista em Impostos | −0,5% de imposto | 30 |
-| Voo Rápido | Reduz o tempo de viagem | 25 |
+| Voo Rápido | Reduz o tempo de viagem (quanto: a levantar; provisório −2% por ponto, até −50%) | 25 |
 | Armazém Grande | +1% de capacidade do armazém | 25 |
 
 ---
