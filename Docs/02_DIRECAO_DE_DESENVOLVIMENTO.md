@@ -107,6 +107,16 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
 
 A tabela de problemas, evidências, melhorias e métricas fica na análise, seção "Pontos fracos e melhorias".
 
+### 3.1 Ideias anotadas para amadurecer
+
+**Combate por coalizões, com tropas no mapa** (pedido do usuário em 07/12/2026, inspirado no combate de Supremacy; ideia ainda crua, a amadurecer antes de entrar na ordem acima). Substitui o combate da Fase A (golpes numa guerra de 24 h por província) num mundo com a melhoria ligada:
+
+- **Coalizão:** jogadores formam uma coalizão. Ela existe só enquanto está montada: desfeita, acaba tudo que era dela. Tem chat próprio e o que mais precisar.
+- **Comandantes:** só os jogadores marcados como comandantes da coalizão movem as tropas dela no mapa, de província em província.
+- **Estado de guerra:** a declaração de guerra vira um estado sem prazo. Ela dura até as partes fecharem um cessar-fogo ou até um lado perder todas as suas províncias.
+- **A definir:** quem forma e quem entra na coalizão (países, jogadores avulsos ou os dois); como as tropas de cada jogador entram nela e voltam; como se resolve o combate entre tropas numa província; tempo de movimento; o que acontece com a guerra se a coalizão se desfaz; como fica a lei de Autorização de guerra; métricas para comparar com o combate da Fase A.
+- Copiar a mecânica, não nome, textos, artes ou visual do outro jogo.
+
 ## 4. Fase C — Apresentação
 
 - Documento curto em inglês: problema, evidência, mudança e resultado medido, para cada melhoria.
