@@ -192,6 +192,13 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `player.xpPerLevel` | XP para subir do nível n = este valor × n (provisório: 50; curva a levantar). |
 | `player.hpRegenPerTick` / `player.hpTickMinutes` | Regeneração do HP a cada 6 minutos de jogo. Diplomacia: 3 a 7 conforme o índice de Saúde; provisório 5 até o índice existir. |
 | `player.pillCooldownMinutes` | Espera entre usos de pílulas, em minutos de jogo (Diplomacia: 10). |
+| `skills.maxLevel` | Nível máximo das habilidades (Diplomacia: 999). |
+| `skills.costPerLevel` | Custo para subir ao nível n = este valor × n (provisório: R$ 500). |
+| `skills.timeBaseSeconds` / `timeExponentPermille` | Tempo = base × n^(expoente/1000) segundos de jogo. Expoente 2511 reproduz o ×5,7 ao dobrar o nível (Diplomacia); base 12 é provisória. |
+| `skills.academicReductionPerIndexBp` | Redução de tempo por ponto do índice de Educação na carreira acadêmica (Diplomacia: 2%, índice 10 → −20%). |
+| `skills.*Bp` (Quartel, Técnicas, Suprimento) | Efeitos por nível (Diplomacia). |
+| `skills.passiveMax` | Máximo de cada passiva (Diplomacia: 30, 30, 25, 25). |
+| `skills.*PerPoint` | Efeito por ponto passivo: Propaganda −1 min, Impostos −0,5%, Armazém Grande +1% (Diplomacia); Voo Rápido −2% (provisório). |
 | `economy.workHpCost` / `economy.xpPerWork` | HP gasto e XP ganho por turno de trabalho (Diplomacia: 100 e 20). |
 | `economy.*Bp` | Bônus em pontos-base (100 = 1%): nível do jogador na renda (provisório 75) e efeitos do Cientista na renda, na produção e no armazém (Diplomacia: 25, 50 e 50). |
 | `economy.diamondIncomePerFactoryLevel` / `resourceUnitsPerFactoryLevel` | Renda e produção por nível de fábrica (provisórios: R$ 90 e 10). |

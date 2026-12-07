@@ -39,7 +39,15 @@ class ProductionTests {
 
     @Test
     void warehouseGrowsWithScientist() {
-        assertThat(Production.warehouseCapacity(90_000, 0, 50)).isEqualTo(90_000);
-        assertThat(Production.warehouseCapacity(90_000, 100, 50)).isEqualTo(135_000);
+        assertThat(Production.warehouseCapacity(90_000, 0, 50, 0, 100)).isEqualTo(90_000);
+        assertThat(Production.warehouseCapacity(90_000, 100, 50, 0, 100)).isEqualTo(135_000);
+        // Armazém Grande: +1% por ponto, somado ao bônus do Cientista.
+        assertThat(Production.warehouseCapacity(90_000, 100, 50, 25, 100)).isEqualTo(157_500);
+    }
+
+    @Test
+    void supplyAddsXpPerTurn() {
+        assertThat(Production.workXp(20, 1, 25)).isEqualTo(20);
+        assertThat(Production.workXp(20, 100, 25)).isEqualTo(25);
     }
 }

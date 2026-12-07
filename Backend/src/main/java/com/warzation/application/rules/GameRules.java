@@ -110,11 +110,20 @@ public class GameRules implements InitializingBean {
         return file.travel();
     }
 
+    public GameRulesFile.Skills skills() {
+        return file.skills();
+    }
+
     public GameRulesFile.Economy economy() {
         return file.economy();
     }
 
     /** Duração real de {@code minutes} minutos de jogo, já com a velocidade aplicada. */
+    /** Duração real de {@code seconds} segundos de jogo, já com a velocidade aplicada. */
+    public Duration gameSeconds(long seconds) {
+        return Duration.ofSeconds(seconds).dividedBy(speed);
+    }
+
     public Duration gameMinutes(long minutes) {
         return Duration.ofMinutes(minutes).dividedBy(speed);
     }

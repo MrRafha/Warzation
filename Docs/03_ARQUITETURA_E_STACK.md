@@ -187,7 +187,7 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 ## 9. Implementação atual
 
-> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
+> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
 
 ### 9.1 Migração para o modelo novo
 
@@ -210,7 +210,22 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 Migrations novas não editam as antigas: `V10` cria as tabelas de mundo, `V11`
 remove as de partida, sala e nação, `V12` acrescenta pílulas, viagem e o
 argumento das ações em `world_commands`, `V13` deixa a temporada opcional e
-`V14` cria as fábricas, o emprego, o armazém e a cota diária.
+`V14` cria as fábricas, o emprego, o armazém e a cota diária, e `V15` as
+habilidades e passivas.
+
+### Habilidades (Etapa A1, parte 3)
+
+- As quatro habilidades e as passivas ficam em colunas de `world_players`
+  (`skill_*`, `passive_*`), com o upgrade em curso em `upgrade_skill` e
+  `upgrade_ends_at`.
+- Como a chegada da viagem, o fim do upgrade não tem tarefa agendada: a
+  leitura já mostra o nível novo depois de `upgrade_ends_at`, e a próxima ação
+  grava. Por isso o upgrade termina no horário certo mesmo com o servidor
+  desligado no meio.
+- `GET /me` traz `skills`: nível de cada habilidade com custo e tempo do
+  próximo (segundos reais, já com `GAME_SPEED`), o upgrade em curso e as
+  passivas (pontos, uso, valores e máximos).
+- As fórmulas do turno usam conta inteira em pontos-base, sem ponto flutuante.
 
 ### Fábricas e trabalho (Etapa A1, parte 2)
 
@@ -224,8 +239,7 @@ argumento das ações em `world_commands`, `V13` deixa a temporada opcional e
   passam da cota, o clique duplo não paga dois turnos e o caixa não fica
   negativo. Antes do bloqueio só se leem ids, para o Hibernate não devolver
   uma cópia velha da entidade (`FactoryWorkTests` cobre esse caso).
-- **Cientista:** as habilidades entram na próxima parte; até lá todo jogador
-  tem Cientista 0, então só a fábrica de diamante pode ser aberta pela API.
+- **Cientista:** começa no 1; as fábricas de recurso exigem 100.
 - Valores provisórios da produção: `Docs/01`, seção 5.1.
 
 ### Jogador (Etapa A1, parte 1)
@@ -266,6 +280,8 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/worlds/{id}/factories/{factoryId}/job` | Pega emprego (precisa estar na província e haver vaga): `{ commandId }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/me/job/leave` | Pede demissão: `{ commandId }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/me/work` | Um turno no emprego: `{ commandId }`. Responde `work` com produção e divisão. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/me/skills/upgrade` | Começa a subir uma habilidade: `{ commandId, skill }` (`QUARTEL`, `TECNICAS_DE_GUERRA`, `CIENTISTA`, `SUPRIMENTO`). Paga na hora; o nível sobe em `endsAt`. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/me/passives` | Distribui os pontos passivos: `{ commandId, propaganda, impostos, vooRapido, armazemGrande }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/me/travel` | Viaja pela menor rota: `{ commandId, provinceId }`. Paga na partida; a localização muda na chegada. | `201`, `200` reenvio |
 | `GET /api/v1/worlds/{id}/map` | País dono de cada província; a geometria vem de `/scenarios/{id}`. | `200` |
 | `GET /api/v1/worlds/{id}/provinces/{provinceId}` | Painel da província: país, terreno, litoral, depósitos, jogadores nela. | `200` |
@@ -300,6 +316,7 @@ Erros seguem sempre o mesmo formato e nunca expõem stack traces:
 | 409 | `WORLD_NOT_OPEN`, `REGISTRATION_CLOSED`, `WORLD_FULL`, `ALREADY_JOINED`, `ACTIVE_IN_OTHER_WORLD`, `CITIZENSHIP_LOCKED` | Regra do mundo impede a entrada. |
 | 409 | `HP_FULL`, `NOT_ENOUGH_PILLS`, `PILL_COOLDOWN`, `NOT_ENOUGH_MONEY`, `ALREADY_TRAVELING`, `ALREADY_THERE` | Regra do jogador impede a ação. |
 | 409 | `SKILL_REQUIRED`, `FACTORY_FULL`, `ALREADY_EMPLOYED`, `NO_JOB`, `NOT_AT_FACTORY`, `TRAVELING`, `NOT_ENOUGH_HP`, `NOT_ENOUGH_DIAMONDS`, `NOT_ENOUGH_CASH`, `QUOTA_EXHAUSTED`, `WAREHOUSE_FULL` | Regra de fábrica ou trabalho impede a ação. |
+| 409 | `ALREADY_UPGRADING`, `MAX_LEVEL`, `NOT_ENOUGH_PASSIVE_POINTS` | Regra de habilidade impede a ação. |
 | 409 | `COMMAND_CONFLICT`, `CONFLICT` | `commandId` reutilizado com outra intenção ou conflito de gravação. |
 | 422 | `NO_ROUTE` | Não existe rota terrestre entre as províncias pedidas. |
 | 500 | `INTERNAL_ERROR` | Erro inesperado; o detalhe fica só no log do servidor. |

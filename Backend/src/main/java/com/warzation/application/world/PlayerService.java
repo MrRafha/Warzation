@@ -13,6 +13,9 @@ import com.warzation.application.rules.GameRulesFile;
 import com.warzation.domain.economy.FactoryRepository;
 import com.warzation.domain.economy.Production;
 import com.warzation.domain.economy.Resource;
+import com.warzation.domain.skill.Passive;
+import com.warzation.domain.skill.Skill;
+import com.warzation.domain.skill.SkillMath;
 import com.warzation.domain.world.Energy;
 import com.warzation.domain.world.Progression;
 import com.warzation.domain.world.World;
@@ -133,7 +136,7 @@ public class PlayerService {
                 .filter(WorldPlayer::isActive)
                 .orElseThrow(PlayerService::notInWorld);
         OffsetDateTime now = OffsetDateTime.now(clock);
-        return quote(world, me.locationAt(now), provinceId, me.getMoney());
+        return quote(world, me, me.locationAt(now), provinceId);
     }
 
     /**
@@ -160,7 +163,7 @@ public class PlayerService {
         if (from.equals(provinceId)) {
             throw new WorldRuleException(WorldRuleException.Reason.ALREADY_THERE, "Você já está nesta província");
         }
-        TravelQuote quote = quote(world, from, provinceId, me.getMoney());
+        TravelQuote quote = quote(world, me, from, provinceId);
         if (!quote.affordable()) {
             throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_MONEY,
                     "A viagem custa R$ " + quote.cost() + " e você tem R$ " + me.getMoney());
@@ -175,7 +178,8 @@ public class PlayerService {
         return new PlayerCommandResult(commandId, WorldCommandResult.Status.APPLIED, view(world, player, me, now));
     }
 
-    private TravelQuote quote(World world, String from, String to, long money) {
+    private TravelQuote quote(World world, WorldPlayer me, String from, String to) {
+        long money = me.getMoney();
         LoadedScenario scenario = scenarios.get(world.getScenarioId());
         if (scenario.province(to).isEmpty()) {
             throw new ResourceNotFoundException("Província não encontrada: " + to);
@@ -184,24 +188,75 @@ public class PlayerService {
         int hops = route.size() - 1;
         GameRulesFile.Travel travel = rules.travel();
         long cost = (long) travel.costPerHop() * hops;
-        Duration duration = rules.gameMinutes((long) travel.minutesPerHop() * hops);
+        // Voo Rápido reduz o tempo de viagem (Docs/01, seção 6.2).
+        long fastFlightBp = (long) me.passive(Passive.VOO_RAPIDO) * rules.skills().vooRapidoBpPerPoint();
+        Duration duration = rules.gameMinutes((long) travel.minutesPerHop() * hops)
+                .multipliedBy(10_000 - fastFlightBp).dividedBy(10_000);
         return new TravelQuote(place(scenario, from), place(scenario, to),
                 route.stream().map(id -> place(scenario, id)).toList(), hops, cost,
                 Math.max(1, duration.toSeconds()), money >= cost);
     }
 
-    /**
-     * Nível de Cientista do jogador. As habilidades entram na próxima parte da
-     * Etapa A1; até lá todo jogador tem 0.
-     */
-    int scientistOf(WorldPlayer me) {
-        return 0;
+    /** Nível de Cientista no instante pedido (conta o upgrade que já terminou). */
+    int scientistOf(WorldPlayer me, OffsetDateTime now) {
+        return me.skillAt(Skill.CIENTISTA, now);
     }
 
-    long warehouseCapacity(WorldPlayer me) {
+    long warehouseCapacity(WorldPlayer me, OffsetDateTime now) {
         GameRulesFile.Economy economy = rules.economy();
-        return Production.warehouseCapacity(economy.warehouseBaseCapacity(), scientistOf(me),
-                economy.scientistWarehouseBp());
+        return Production.warehouseCapacity(economy.warehouseBaseCapacity(), scientistOf(me, now),
+                economy.scientistWarehouseBp(), me.passive(Passive.ARMAZEM_GRANDE),
+                rules.skills().armazemGrandeBpPerPoint());
+    }
+
+    /** Custo para subir a habilidade ao nível {@code level}. */
+    long upgradeCost(int level) {
+        return SkillMath.cost(rules.skills().costPerLevel(), level);
+    }
+
+    /**
+     * Tempo real para subir ao nível {@code level}. A carreira acadêmica
+     * (índice de Educação da província escolhida) reduz o tempo; os índices
+     * entram com os prédios, então por enquanto a redução é zero.
+     */
+    Duration upgradeDuration(WorldPlayer me, int level) {
+        GameRulesFile.Skills skills = rules.skills();
+        long seconds = SkillMath.seconds(skills.timeBaseSeconds(), skills.timeExponentPermille(), level);
+        long academicBp = 0L * skills.academicReductionPerIndexBp();
+        Duration real = rules.gameSeconds(SkillMath.reduced(seconds, academicBp));
+        return real.isZero() ? Duration.ofSeconds(1) : real;
+    }
+
+    private PlayerView.Skills skillsView(WorldPlayer me, OffsetDateTime now) {
+        GameRulesFile.Skills skills = rules.skills();
+        java.util.List<PlayerView.SkillLevel> levels = new java.util.ArrayList<>();
+        for (Skill skill : Skill.values()) {
+            int level = me.skillAt(skill, now);
+            boolean max = level >= skills.maxLevel();
+            levels.add(new PlayerView.SkillLevel(skill.name(), level,
+                    max ? null : upgradeCost(level + 1),
+                    max ? null : upgradeDuration(me, level + 1).toSeconds()));
+        }
+        PlayerView.Upgrade upgrade = me.isUpgradingAt(now)
+                ? new PlayerView.Upgrade(me.getUpgradeSkill().name(), me.skill(me.getUpgradeSkill()) + 1,
+                        me.getUpgradeEndsAt())
+                : null;
+        Map<String, Integer> values = new java.util.LinkedHashMap<>();
+        Map<String, Integer> maxima = new java.util.LinkedHashMap<>();
+        int used = 0;
+        for (Passive passive : Passive.values()) {
+            values.put(passive.name(), me.passive(passive));
+            maxima.put(passive.name(), skills.passiveMax().get(passive));
+            used += me.passive(passive);
+        }
+        return new PlayerView.Skills(levels, upgrade,
+                new PlayerView.Passives(me.getLevel(), used, values, maxima));
+    }
+
+    /** XP de um turno de trabalho, com o bônus do Suprimento e Instrução. */
+    int workXp(WorldPlayer me, OffsetDateTime now) {
+        return Production.workXp(rules.economy().xpPerWork(), me.skillAt(Skill.SUPRIMENTO, now),
+                rules.skills().suprimentoXpBp());
     }
 
     void settle(WorldPlayer me, OffsetDateTime now) {
@@ -254,7 +309,8 @@ public class PlayerService {
                         .map(f -> new PlayerView.Job(f.getId(), f.getType().name(), place(scenario, f.getProvinceId())))
                         .orElse(null),
                 new PlayerView.Warehouse(me.stock(Resource.COURO), me.stock(Resource.TRM),
-                        me.stock(Resource.PETROLEO), me.stock(Resource.OURO), me.stockTotal(), warehouseCapacity(me)),
+                        me.stock(Resource.PETROLEO), me.stock(Resource.OURO), me.stockTotal(), warehouseCapacity(me, now)),
+                skillsView(me, now),
                 me.getJoinedAt());
     }
 

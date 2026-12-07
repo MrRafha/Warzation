@@ -226,7 +226,8 @@ class FactoryWorkTests {
                 .andExpect(jsonPath("$.work.ownerShare", equalTo(5)))
                 .andExpect(jsonPath("$.work.quotaLeft", equalTo(1_690)))
                 .andExpect(jsonPath("$.player.warehouse.couro", equalTo(5)))
-                .andExpect(jsonPath("$.player.warehouse.capacity", equalTo(90_000)));
+                // Cientista começa no 1: +0,5% sobre a base de 90.000.
+                .andExpect(jsonPath("$.player.warehouse.capacity", equalTo(90_450)));
         me(OWNER).andExpect(jsonPath("$.warehouse.couro", equalTo(5)));
 
         // Sobram 4 na cota: o turno produz só isso; depois, ninguém produz até o dia virar.
@@ -246,7 +247,7 @@ class FactoryWorkTests {
                 .andExpect(jsonPath("$.work.quotaLeft", equalTo(1_690)));
 
         // Armazém cheio: a parte de quem trabalha precisa caber.
-        update(WORKER, me -> me.store(Resource.OURO, 90_000 - me.stockTotal()));
+        update(WORKER, me -> me.store(Resource.OURO, 90_450 - me.stockTotal()));
         rest(WORKER);
         command(WORKER, "/me/work", Map.of()).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("WAREHOUSE_FULL")));

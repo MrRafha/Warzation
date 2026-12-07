@@ -24,6 +24,8 @@ public class WorldEvent {
     public static final String JOB_TAKEN = "JOB_TAKEN";
     public static final String JOB_LEFT = "JOB_LEFT";
     public static final String WORKED = "WORKED";
+    public static final String SKILL_UPGRADE_STARTED = "SKILL_UPGRADE_STARTED";
+    public static final String PASSIVES_SET = "PASSIVES_SET";
 
     @Id
     @Column(name = "id", nullable = false)

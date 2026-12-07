@@ -22,6 +22,28 @@
     "costPerHop": 200,
     "minutesPerHop": 10
   },
+  "skills": {
+    "maxLevel": 999,
+    "costPerLevel": 500,
+    "timeBaseSeconds": 12,
+    "timeExponentPermille": 2511,
+    "academicReductionPerIndexBp": 200,
+    "quartelPowerBp": 30,
+    "quartelCapacityPerLevel": 1,
+    "tecnicasDamageBp": 50,
+    "suprimentoXpBp": 25,
+    "suprimentoUnitCostBp": 5,
+    "passiveMax": {
+      "PROPAGANDA": 30,
+      "IMPOSTOS": 30,
+      "VOO_RAPIDO": 25,
+      "ARMAZEM_GRANDE": 25
+    },
+    "propagandaMinutesPerPoint": 1,
+    "impostosBpPerPoint": 50,
+    "vooRapidoBpPerPoint": 200,
+    "armazemGrandeBpPerPoint": 100
+  },
   "economy": {
     "workHpCost": 100,
     "xpPerWork": 20,

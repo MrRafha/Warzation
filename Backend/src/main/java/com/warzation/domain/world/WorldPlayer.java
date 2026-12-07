@@ -1,6 +1,10 @@
 package com.warzation.domain.world;
 
 import com.warzation.domain.economy.Resource;
+import com.warzation.domain.skill.Passive;
+import com.warzation.domain.skill.Skill;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -84,6 +88,40 @@ public class WorldPlayer {
     @Column(name = "stock_ouro", nullable = false)
     private long stockOuro;
 
+    // Habilidades (Docs/01, seção 6.1): começam no 1.
+    @Column(name = "skill_quartel", nullable = false)
+    private int skillQuartel = 1;
+
+    @Column(name = "skill_tecnicas", nullable = false)
+    private int skillTecnicas = 1;
+
+    @Column(name = "skill_cientista", nullable = false)
+    private int skillCientista = 1;
+
+    @Column(name = "skill_suprimento", nullable = false)
+    private int skillSuprimento = 1;
+
+    /** Habilidade subindo agora (uma por vez); sobe um nível em {@code upgradeEndsAt}. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "upgrade_skill", length = 30)
+    private Skill upgradeSkill;
+
+    @Column(name = "upgrade_ends_at")
+    private OffsetDateTime upgradeEndsAt;
+
+    // Passivas (Docs/01, seção 6.2).
+    @Column(name = "passive_propaganda", nullable = false)
+    private int passivePropaganda;
+
+    @Column(name = "passive_impostos", nullable = false)
+    private int passiveImpostos;
+
+    @Column(name = "passive_voo_rapido", nullable = false)
+    private int passiveVooRapido;
+
+    @Column(name = "passive_armazem_grande", nullable = false)
+    private int passiveArmazemGrande;
+
     protected WorldPlayer() {
     }
 
@@ -126,6 +164,72 @@ public class WorldPlayer {
             this.locationProvinceId = travelToProvinceId;
             this.travelToProvinceId = null;
             this.travelArrivesAt = null;
+        }
+        if (upgradeEndsAt != null && !now.isBefore(upgradeEndsAt)) {
+            setSkill(upgradeSkill, skill(upgradeSkill) + 1);
+            this.upgradeSkill = null;
+            this.upgradeEndsAt = null;
+        }
+    }
+
+    /** Nível gravado da habilidade, sem o upgrade em curso. */
+    public int skill(Skill skill) {
+        return switch (skill) {
+            case QUARTEL -> skillQuartel;
+            case TECNICAS_DE_GUERRA -> skillTecnicas;
+            case CIENTISTA -> skillCientista;
+            case SUPRIMENTO -> skillSuprimento;
+        };
+    }
+
+    /** Nível da habilidade no instante pedido: conta o upgrade que já terminou. */
+    public int skillAt(Skill skill, OffsetDateTime now) {
+        boolean finished = upgradeSkill == skill && upgradeEndsAt != null && !now.isBefore(upgradeEndsAt);
+        return skill(skill) + (finished ? 1 : 0);
+    }
+
+    public boolean isUpgradingAt(OffsetDateTime now) {
+        return upgradeEndsAt != null && now.isBefore(upgradeEndsAt);
+    }
+
+    /** Começa a subir a habilidade depois de {@link #settle}, já pagando o custo. */
+    public void startUpgrade(Skill skill, OffsetDateTime endsAt, long cost) {
+        pay(cost);
+        this.upgradeSkill = skill;
+        this.upgradeEndsAt = endsAt;
+    }
+
+    public Skill getUpgradeSkill() {
+        return upgradeSkill;
+    }
+
+    public OffsetDateTime getUpgradeEndsAt() {
+        return upgradeEndsAt;
+    }
+
+    public int passive(Passive passive) {
+        return switch (passive) {
+            case PROPAGANDA -> passivePropaganda;
+            case IMPOSTOS -> passiveImpostos;
+            case VOO_RAPIDO -> passiveVooRapido;
+            case ARMAZEM_GRANDE -> passiveArmazemGrande;
+        };
+    }
+
+    /** Troca a distribuição dos pontos passivos (resetar é grátis). */
+    public void setPassives(int propaganda, int impostos, int vooRapido, int armazemGrande) {
+        this.passivePropaganda = propaganda;
+        this.passiveImpostos = impostos;
+        this.passiveVooRapido = vooRapido;
+        this.passiveArmazemGrande = armazemGrande;
+    }
+
+    private void setSkill(Skill skill, int level) {
+        switch (skill) {
+            case QUARTEL -> skillQuartel = level;
+            case TECNICAS_DE_GUERRA -> skillTecnicas = level;
+            case CIENTISTA -> skillCientista = level;
+            case SUPRIMENTO -> skillSuprimento = level;
         }
     }
 

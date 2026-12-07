@@ -57,6 +57,16 @@ class GameRulesValidatorTests {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void requiresTheSkillsSectionWithEveryPassive() throws Exception {
+        assertThat(problemsAfter(rules -> rules.remove("skills"))).contains("skills é obrigatório");
+        assertThat(problemsAfter(rules -> ((Map<String, Object>) section(rules, "skills").get("passiveMax"))
+                .remove("PROPAGANDA"))).contains("skills.passiveMax.PROPAGANDA é obrigatório");
+        assertThat(problemsAfter(rules -> section(rules, "skills").put("vooRapidoBpPerPoint", 400)))
+                .contains("skills.vooRapidoBpPerPoint no máximo zeraria o tempo de viagem");
+    }
+
+    @Test
     void rejectsWorldWithoutPlayers() throws Exception {
         assertThat(problemsAfter(rules -> section(rules, "world").put("maxPlayers", 0)))
                 .contains("world.maxPlayers precisa ser no mínimo 1");

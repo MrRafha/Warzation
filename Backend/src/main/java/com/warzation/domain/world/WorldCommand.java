@@ -26,6 +26,8 @@ public class WorldCommand {
     public static final String TAKE_JOB = "TAKE_JOB";
     public static final String LEAVE_JOB = "LEAVE_JOB";
     public static final String WORK = "WORK";
+    public static final String UPGRADE_SKILL = "UPGRADE_SKILL";
+    public static final String SET_PASSIVES = "SET_PASSIVES";
 
     @Id
     @Column(name = "command_id", nullable = false)
