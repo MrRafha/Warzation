@@ -43,6 +43,15 @@ public class WorldCountry {
     @Column(name = "form_changed_at")
     private java.time.OffsetDateTime formChangedAt;
 
+    @Column(name = "announcement", length = 500)
+    private String announcement;
+
+    @Column(name = "announcement_by", length = 50)
+    private String announcementBy;
+
+    @Column(name = "announcement_at")
+    private java.time.OffsetDateTime announcementAt;
+
     /** Fim da última ditadura: os salários do Estado seguem pela metade por 7 dias. */
     @Column(name = "dictatorship_ended_at")
     private java.time.OffsetDateTime dictatorshipEndedAt;
@@ -178,6 +187,25 @@ public class WorldCountry {
 
     public void addPrestige(int delta) {
         this.dynastyPrestige = Math.max(0, Math.min(100, dynastyPrestige + delta));
+    }
+
+    /** Anúncio fixo do país (Docs/01, seção 12), escrito pelo governo. */
+    public void announce(String text, String by, java.time.OffsetDateTime at) {
+        this.announcement = text;
+        this.announcementBy = text == null ? null : by;
+        this.announcementAt = text == null ? null : at;
+    }
+
+    public String getAnnouncement() {
+        return announcement;
+    }
+
+    public String getAnnouncementBy() {
+        return announcementBy;
+    }
+
+    public java.time.OffsetDateTime getAnnouncementAt() {
+        return announcementAt;
     }
 
     public java.time.OffsetDateTime getDictatorshipEndedAt() {

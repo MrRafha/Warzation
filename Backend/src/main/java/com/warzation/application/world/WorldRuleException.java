@@ -127,12 +127,20 @@ public class WorldRuleException extends RuntimeException {
         /** Os títulos deste grau já estão todos dados. */
         TITLE_LIMIT,
         /** O Estado ainda não tem a idade mínima para declarar ditadura. */
-        COUNTRY_TOO_YOUNG;
+        COUNTRY_TOO_YOUNG,
+        /** Espera entre mensagens do chat. */
+        CHAT_COOLDOWN,
+        /** Só cidadãos do país leem e escrevem no chat dele (403). */
+        NOT_COUNTRY_MEMBER,
+        /** Apagar mensagem e escrever o anúncio pedem cargo (403). */
+        NOT_MODERATOR,
+        ALREADY_REPORTED;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED
                     || this == NOT_A_LEGISLATOR || this == NOT_HEAD_OF_STATE || this == NOT_PROPOSER
-                    || this == NOT_IN_CABINET || this == NOT_A_BUILDER;
+                    || this == NOT_IN_CABINET || this == NOT_A_BUILDER || this == NOT_COUNTRY_MEMBER
+                    || this == NOT_MODERATOR;
         }
     }
 

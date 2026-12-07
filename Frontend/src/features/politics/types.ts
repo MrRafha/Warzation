@@ -309,4 +309,8 @@ export type PoliticsRules = {
   dictatorshipSalaryAfterDays: number;
   provinceTransferApprovalHours: number;
   provinceTransferLockHours: number;
+  chatMessageMax: number;
+  chatCooldownSeconds: number;
+  chatHistory: number;
+  announcementMax: number;
 };

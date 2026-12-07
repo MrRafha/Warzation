@@ -85,7 +85,11 @@ public record GameRulesFile(
             Integer dictatorshipSalaryPercent,
             Integer dictatorshipSalaryAfterDays,
             Integer provinceTransferApprovalHours,
-            Integer provinceTransferLockHours) {
+            Integer provinceTransferLockHours,
+            Integer chatMessageMax,
+            Integer chatCooldownSeconds,
+            Integer chatHistory,
+            Integer announcementMax) {
 
         /** Nível máximo dos prédios de partido: um custo por nível. */
         public int partyBuildingMaxLevel() {

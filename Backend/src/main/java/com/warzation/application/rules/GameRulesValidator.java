@@ -228,6 +228,10 @@ public final class GameRulesValidator {
         atLeast("politics.dictatorshipSalaryAfterDays", politics.dictatorshipSalaryAfterDays(), 0, problems);
         atLeast("politics.provinceTransferApprovalHours", politics.provinceTransferApprovalHours(), 1, problems);
         atLeast("politics.provinceTransferLockHours", politics.provinceTransferLockHours(), 0, problems);
+        atLeast("politics.chatMessageMax", politics.chatMessageMax(), 1, problems);
+        atLeast("politics.chatCooldownSeconds", politics.chatCooldownSeconds(), 0, problems);
+        atLeast("politics.chatHistory", politics.chatHistory(), 1, problems);
+        atLeast("politics.announcementMax", politics.announcementMax(), 1, problems);
         if (politics.ideologies() == null || politics.ideologies().isEmpty()) {
             problems.add("politics.ideologies é obrigatório");
         } else if (politics.ideologies().stream().anyMatch(i -> i == null || i.isBlank() || i.length() > 20)) {
