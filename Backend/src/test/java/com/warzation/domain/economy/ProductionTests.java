@@ -7,14 +7,30 @@ import org.junit.jupiter.api.Test;
 class ProductionTests {
 
     @Test
-    void diamondIncomeApproximatesTheTurnObservedInDiplomacia() {
-        // Levantado: fábrica de diamante nível 141, jogador nível 41 (+30%),
-        // Cientista 93 (+0,25% por nível) rendeu R$ 20.467 por turno. Com os
-        // valores provisórios (R$ 90 por nível de fábrica, +0,75% por nível do
-        // jogador) o resultado fica a menos de 1% disso.
-        long income = Production.diamondIncome(90, 141, 41, 75, 93, 25);
-        assertThat(income).isEqualTo(20_333);
-        assertThat(Math.abs(income - 20_467) / 20_467.0).isLessThan(0.01);
+    void diamondTurnReproducesTheBreakdownObservedInDiplomacia() {
+        // Turno real (Docs/01, seção 5.1): base R$ 8.352, bônus de nível de
+        // 36,75% (jogador nível 50 a 0,75% por nível), Cientista 100,
+        // província +19%, Desenvolvimento 6% (índice 2), Édito 6% e classe
+        // Escriba +R$ 3.600. Líquido observado: R$ 21.602.
+        Production.DiamondTurn turn = Production.diamondTurn(8_352, 50, 75, 100, 25, 1_900, 0, 600, 600, 3_600);
+        assertThat(turn.levelBonus()).isEqualTo(3_069);
+        assertThat(turn.scientistBonus()).isEqualTo(2_088);
+        assertThat(turn.subtotal()).isEqualTo(13_509);
+        // O jogo mostra R$ 2.565 e bruto R$ 16.074; 19% de 13.509 dá 2.567.
+        // A diferença de R$ 2 é o arredondamento do "19%" exibido.
+        assertThat(turn.gross()).isCloseTo(16_074, org.assertj.core.data.Offset.offset(2L));
+
+        // Do bruto observado em diante, a conta fecha no real.
+        Production.DiamondTurn fromGross = Production.diamondTurn(16_074, 1, 0, 0, 0, 0, 0, 600, 600, 3_600);
+        assertThat(fromGross.developmentBonus()).isEqualTo(964);
+        assertThat(fromGross.edictBonus()).isEqualTo(964);
+        assertThat(fromGross.net()).isEqualTo(21_602);
+    }
+
+    @Test
+    void levelAndScientistAddUpOnTheBaseInsteadOfMultiplying() {
+        // +30% de nível e +25% de Cientista dão +55%, não 1,30 × 1,25 = +62,5%.
+        assertThat(Production.diamondIncome(100, 1, 41, 75, 100, 25)).isEqualTo(155);
     }
 
     @Test
