@@ -30,6 +30,7 @@ public final class GameRulesValidator {
         validateSkills(file.skills(), problems);
         validateBuildings(file.buildings(), problems);
         validateEconomy(file.economy(), file.world(), problems);
+        validatePolitics(file.politics(), problems);
         return problems;
     }
 
@@ -108,6 +109,40 @@ public final class GameRulesValidator {
         if (skills.vooRapidoBpPerPoint() != null && skills.passiveMax().get(Passive.VOO_RAPIDO) != null
                 && (long) skills.vooRapidoBpPerPoint() * skills.passiveMax().get(Passive.VOO_RAPIDO) >= 10_000) {
             problems.add("skills.vooRapidoBpPerPoint no máximo zeraria o tempo de viagem");
+        }
+    }
+
+    private static void validatePolitics(GameRulesFile.Politics politics, List<String> problems) {
+        if (politics == null) {
+            problems.add("politics é obrigatório");
+            return;
+        }
+        atLeast("politics.partyFoundLevel", politics.partyFoundLevel(), 1, problems);
+        atLeast("politics.partyNameMin", politics.partyNameMin(), 1, problems);
+        atLeast("politics.partyNameMax", politics.partyNameMax(), 1, problems);
+        if (politics.partyNameMax() != null && politics.partyNameMax() > 50) {
+            problems.add("politics.partyNameMax não pode passar de 50 (tamanho da coluna)");
+        }
+        if (politics.partyNameMin() != null && politics.partyNameMax() != null
+                && politics.partyNameMin() > politics.partyNameMax()) {
+            problems.add("politics.partyNameMin não pode passar de politics.partyNameMax");
+        }
+        atLeast("politics.partyAcronymMax", politics.partyAcronymMax(), 1, problems);
+        if (politics.partyAcronymMax() != null && politics.partyAcronymMax() > 5) {
+            problems.add("politics.partyAcronymMax não pode passar de 5 (tamanho da coluna)");
+        }
+        atLeast("politics.partyManifestoMax", politics.partyManifestoMax(), 0, problems);
+        if (politics.partyManifestoMax() != null && politics.partyManifestoMax() > 500) {
+            problems.add("politics.partyManifestoMax não pode passar de 500 (tamanho da coluna)");
+        }
+        if (politics.partyMinDonation() == null || politics.partyMinDonation() < 1) {
+            problems.add("politics.partyMinDonation precisa ser pelo menos 1");
+        }
+        atLeast("politics.partyDissolveShareDays", politics.partyDissolveShareDays(), 0, problems);
+        if (politics.ideologies() == null || politics.ideologies().isEmpty()) {
+            problems.add("politics.ideologies é obrigatório");
+        } else if (politics.ideologies().stream().anyMatch(i -> i == null || i.isBlank() || i.length() > 20)) {
+            problems.add("politics.ideologies: cada ideologia tem de 1 a 20 caracteres");
         }
     }
 

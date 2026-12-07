@@ -56,6 +56,13 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
 
 - Partidos, eleições (Hamilton), parlamento com os tipos de lei, gabinete, formas de governo, fronteiras, transferência de província.
 - Chat do país, anúncio do chefe de Estado, mensagens.
+- Partes:
+  1. Partidos: fundar, entrar e pedidos, cargos, caixa com livro-caixa e dissolução (**parte 1**, migration `V18`).
+  2. Eleições e parlamento (Hamilton).
+  3. Leis, com a de imposto.
+  4. Gabinete, governador e salário do Estado; na virada do dia, também salários e diamantes do partido, prédios de partido, mudança de sede e inatividade de 14 dias.
+  5. Telas.
+  6. Parlamentarismo, monarquia, ditadura, fronteiras e transferência.
 - **Portão:** uma eleição completa forma governo e aprova uma lei de imposto.
 
 ### Etapa A3 — Guerra
@@ -191,5 +198,4 @@ A tabela de problemas, evidências, melhorias e métricas fica na análise, seç
 ## 9. Decisões pendentes
 
 - Números marcados "a levantar" em `01` (curva de XP, fórmula do turno, cotas, curvas de fábrica, custos de unidades, tempo de construção dos prédios, viagem).
-- Como um país é governado até a primeira eleição no mundo de teste (Etapa A2).
-- Como o governador é escolhido.
+- Primeiro governo no mundo de teste: decisão provisória em `01`, seção 8.1 (primeira eleição aberta na criação do mundo).

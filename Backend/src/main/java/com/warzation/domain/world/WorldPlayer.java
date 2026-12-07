@@ -126,6 +126,24 @@ public class WorldPlayer {
     @Column(name = "passive_armazem_grande", nullable = false)
     private int passiveArmazemGrande;
 
+    /** Partido do jogador (um por vez) e o cargo nele (Docs/01, seção 8.2). */
+    @Column(name = "party_id", length = 36)
+    private String partyId;
+
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "party_role", length = 20)
+    private com.warzation.domain.politics.PartyRole partyRole;
+
+    @Column(name = "party_joined_at")
+    private OffsetDateTime partyJoinedAt;
+
+    /** Pedido pendente de entrada num partido fechado (um por vez). */
+    @Column(name = "party_request_id", length = 36)
+    private String partyRequestId;
+
+    @Column(name = "party_requested_at")
+    private OffsetDateTime partyRequestedAt;
+
     protected WorldPlayer() {
     }
 
@@ -375,6 +393,54 @@ public class WorldPlayer {
 
     public OffsetDateTime getTravelArrivesAt() {
         return travelArrivesAt;
+    }
+
+    public void joinParty(String partyId, com.warzation.domain.politics.PartyRole role, OffsetDateTime at) {
+        this.partyId = partyId;
+        this.partyRole = role;
+        this.partyJoinedAt = at;
+        this.partyRequestId = null;
+        this.partyRequestedAt = null;
+    }
+
+    public void leaveParty() {
+        this.partyId = null;
+        this.partyRole = null;
+        this.partyJoinedAt = null;
+    }
+
+    public void setPartyRole(com.warzation.domain.politics.PartyRole role) {
+        this.partyRole = role;
+    }
+
+    public void requestParty(String partyId, OffsetDateTime at) {
+        this.partyRequestId = partyId;
+        this.partyRequestedAt = at;
+    }
+
+    public void clearPartyRequest() {
+        this.partyRequestId = null;
+        this.partyRequestedAt = null;
+    }
+
+    public String getPartyId() {
+        return partyId;
+    }
+
+    public com.warzation.domain.politics.PartyRole getPartyRole() {
+        return partyRole;
+    }
+
+    public OffsetDateTime getPartyJoinedAt() {
+        return partyJoinedAt;
+    }
+
+    public String getPartyRequestId() {
+        return partyRequestId;
+    }
+
+    public OffsetDateTime getPartyRequestedAt() {
+        return partyRequestedAt;
     }
 
     public String getWorldId() {

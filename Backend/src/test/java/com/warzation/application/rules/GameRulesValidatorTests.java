@@ -25,6 +25,15 @@ class GameRulesValidatorTests {
     }
 
     @Test
+    void politicsNeedsItsSectionAndSaneNameLimits() throws Exception {
+        assertThat(problemsAfter(rules -> rules.remove("politics"))).contains("politics é obrigatório");
+        assertThat(problemsAfter(rules -> section(rules, "politics").put("partyNameMin", 60)))
+                .contains("politics.partyNameMin não pode passar de politics.partyNameMax");
+        assertThat(problemsAfter(rules -> section(rules, "politics").put("partyAcronymMax", 6)))
+                .contains("politics.partyAcronymMax não pode passar de 5 (tamanho da coluna)");
+    }
+
+    @Test
     void rejectsTheOldFormat() throws Exception {
         assertThat(problemsAfter(rules -> rules.put("formatVersion", 1))).contains("formatVersion precisa ser 2");
     }

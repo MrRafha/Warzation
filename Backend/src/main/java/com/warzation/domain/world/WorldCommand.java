@@ -31,6 +31,17 @@ public class WorldCommand {
     public static final String DONATE_PROVINCE = "DONATE_PROVINCE";
     public static final String BUILD = "BUILD";
     public static final String SET_ACADEMIC = "SET_ACADEMIC";
+    public static final String FOUND_PARTY = "FOUND_PARTY";
+    public static final String JOIN_PARTY = "JOIN_PARTY";
+    public static final String ANSWER_PARTY_REQUEST = "ANSWER_PARTY_REQUEST";
+    public static final String LEAVE_PARTY = "LEAVE_PARTY";
+    public static final String KICK_FROM_PARTY = "KICK_FROM_PARTY";
+    public static final String SET_PARTY_ROLE = "SET_PARTY_ROLE";
+    public static final String TRANSFER_PARTY = "TRANSFER_PARTY";
+    public static final String CONFIGURE_PARTY = "CONFIGURE_PARTY";
+    public static final String PARTY_DONATE = "PARTY_DONATE";
+    public static final String PARTY_WITHDRAW = "PARTY_WITHDRAW";
+    public static final String DISSOLVE_PARTY = "DISSOLVE_PARTY";
 
     @Id
     @Column(name = "command_id", nullable = false)
@@ -49,7 +60,7 @@ public class WorldCommand {
     private String countryId;
 
     /** Argumento da ação (província de destino, quantidade...), para comparar a intenção. */
-    @Column(name = "argument", length = 60)
+    @Column(name = "argument", length = 200)
     private String argument;
 
     @Column(name = "processed_at", nullable = false, updatable = false)

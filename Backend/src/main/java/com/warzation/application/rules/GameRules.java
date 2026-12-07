@@ -122,6 +122,10 @@ public class GameRules implements InitializingBean {
         return file.economy();
     }
 
+    public GameRulesFile.Politics politics() {
+        return file.politics();
+    }
+
     /** Duração real de {@code minutes} minutos de jogo, já com a velocidade aplicada. */
     /** Duração real de {@code seconds} segundos de jogo, já com a velocidade aplicada. */
     public Duration gameSeconds(long seconds) {
