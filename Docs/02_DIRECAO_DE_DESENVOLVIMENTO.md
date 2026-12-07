@@ -71,7 +71,7 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
      - **6e:** fronteiras e vistos, quando a taxa e a duração do visto forem levantadas.
   7. Comunicação (Docs/01, seção 12):
      - **7a** (migration `V28`): chat do país no painel Início (só cidadãos ativos, espera entre mensagens, denúncia por mensagem), moderação e anúncio fixo pelo governo (chefe de Estado, primeiro-ministro e Ministro do Interior) e o aviso `COUNTRY_CHAT` no WebSocket só para os cidadãos.
-     - **7b:** mensagens privadas e a mensagem de Estado do Ministro do Interior (1 por dia, 200 caracteres).
+     - **7b** (migration `V29`): mensagens privadas com qualquer jogador ativo do mundo (aba Mensagens, com o número de não lidas) e a mensagem de Estado do Ministro do Interior a todos os cidadãos (200 caracteres, 1 a cada 24 h), com o aviso `INBOX` no WebSocket só para quem recebe. O chat de guerra entra com a guerra (A3).
 - **Portão:** uma eleição completa forma governo e aprova uma lei de imposto. **Fechado:** `LawTests` elege chefe de Estado e parlamento, aprova o imposto de 10% sobre diamante no fim das 24 horas, e o turno seguinte paga R$ 157 ao tesouro do país. As partes 4 a 6 completam a política (gabinete, telas e as outras formas de governo).
 
 ### Etapa A3 — Guerra

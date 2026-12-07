@@ -570,6 +570,7 @@ dano = poder bruto × (1 + bônus aditivos) × (1 + índice militar) × (1 + cla
 - Chat do país no painel inicial, com regras, moderadores e denúncia por mensagem.
 - Anúncio fixo do chefe de Estado.
 - **Decisões do Warzation na parte 7a (provisórias, a conferir no original):** mensagem de até 300 caracteres, 10 segundos entre mensagens e as 50 últimas na tela; os moderadores são o governo (chefe de Estado, primeiro-ministro e Ministro do Interior), que também escreve o anúncio; denúncia não esconde a mensagem sozinha, só mostra o número ao governo, que decide apagar; mensagem apagada some da lista mas fica guardada.
+- **Decisões do Warzation na parte 7b (provisórias, a conferir no original):** mensagem privada de até 1000 caracteres, com a mesma espera do chat, e a caixa mostra as 100 últimas; qualquer jogador ativo do mundo pode receber, de qualquer país; abrir a caixa marca tudo como lido; a mensagem de Estado é do país (1 a cada 24 h, mesmo se o ministro mudar) e chega como mensagem a cada cidadão ativo, inclusive ao ministro.
 - Últimas notícias mundiais: guerras declaradas, alianças, cessar-fogo.
 - Mensagens privadas e chat de guerra dentro de cada guerra.
 

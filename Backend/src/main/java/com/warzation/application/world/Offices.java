@@ -41,6 +41,15 @@ public class Offices {
     }
 
     /** Ministério do jogador neste país, se tiver. */
+    /** Ministério do jogador em qualquer país. */
+    public record Ministry(String countryId, CabinetRole role) {
+    }
+
+    public Optional<Ministry> ministryOf(String worldId, String accountId) {
+        return cabinet.findByWorldIdAndAccountId(worldId, accountId)
+                .map(member -> new Ministry(member.getCountryId(), member.getRole()));
+    }
+
     public Optional<CabinetRole> ministry(String worldId, String countryId, String accountId) {
         return cabinet.findByWorldIdAndAccountId(worldId, accountId)
                 .filter(member -> member.getCountryId().equals(countryId))

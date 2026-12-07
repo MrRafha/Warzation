@@ -57,6 +57,9 @@ public class WorldCommand {
     public static final String CHAT_REPORT = "CHAT_REPORT";
     public static final String CHAT_REMOVE = "CHAT_REMOVE";
     public static final String ANNOUNCE = "ANNOUNCE";
+    public static final String SEND_MESSAGE = "SEND_MESSAGE";
+    public static final String READ_MESSAGES = "READ_MESSAGES";
+    public static final String STATE_MESSAGE = "STATE_MESSAGE";
     public static final String APPOINT_MINISTER = "APPOINT_MINISTER";
     public static final String RESIGN_MINISTER = "RESIGN_MINISTER";
     public static final String TRANSFER_HEAD = "TRANSFER_HEAD";

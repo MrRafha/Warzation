@@ -135,5 +135,9 @@ export function politicsRules(): PoliticsRules {
     chatCooldownSeconds: 10,
     chatHistory: 50,
     announcementMax: 500,
+    privateMessageMax: 1000,
+    inboxHistory: 100,
+    stateMessageMax: 200,
+    stateMessageIntervalHours: 24,
   };
 }

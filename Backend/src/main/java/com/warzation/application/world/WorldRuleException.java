@@ -134,7 +134,9 @@ public class WorldRuleException extends RuntimeException {
         NOT_COUNTRY_MEMBER,
         /** Apagar mensagem e escrever o anúncio pedem cargo (403). */
         NOT_MODERATOR,
-        ALREADY_REPORTED;
+        ALREADY_REPORTED,
+        /** A mensagem de Estado do país já saiu dentro do intervalo. */
+        STATE_MESSAGE_SENT;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED
