@@ -31,7 +31,15 @@ public enum BillKind {
      */
     DECLARACAO_DE_DITADURA(Majority.ABSOLUTA_80, false, false),
     /** Só o ditador propõe; passa na hora e abre a eleição. */
-    DECLARACAO_DE_REPUBLICA(Majority.SIMPLES, false, false);
+    DECLARACAO_DE_REPUBLICA(Majority.SIMPLES, false, false),
+    /** Entrega uma província (não a capital) a outro país; params "provincia:paisQueRecebe". */
+    TRANSFERENCIA_DE_PROVINCIA(Majority.ABSOLUTA, false, false),
+    /**
+     * Aberta sozinha no país que recebe, depois da transferência passar no que
+     * entrega; params "provincia:paisQueEntrega". Maioria simples com o voto do
+     * chefe do governo, em 1 hora.
+     */
+    APROVACAO_DE_TRANSFERENCIA(Majority.SIMPLES, false, false);
 
     private final Majority majority;
     private final boolean vetoable;

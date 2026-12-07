@@ -129,5 +129,7 @@ export function politicsRules(): PoliticsRules {
     dictatorshipCountryAgeDays: 14,
     dictatorshipSalaryPercent: 50,
     dictatorshipSalaryAfterDays: 7,
+    provinceTransferApprovalHours: 1,
+    provinceTransferLockHours: 72,
   };
 }

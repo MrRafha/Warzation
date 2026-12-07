@@ -341,5 +341,39 @@ describe("Parlamento", () => {
     fireEvent.click(await screen.findByRole("tab", { name: "Propor" }));
     expect(screen.getByText(/só o ditador propõe e vota leis/)).toBeInTheDocument();
   });
+
+  it("propõe a transferência de uma província e mostra a aprovação do outro país", async () => {
+    const politics = politicsView({ election: null });
+    const bills = billsView({
+      open: [
+        billView({ id: "a1", kind: "APROVACAO_DE_TRANSFERENCIA", title: "Receber Sobral", params: "ce-sobral:CE", subject: "Sobral de Ceará" }),
+      ],
+    });
+    const fake = fakeApi({ "/bills": bills, "/politics": politics }, { commandId: "x", status: "APPLIED", billId: "n", bills });
+    render(<ParliamentScreen api={fake.api} worldId="w1" me={leader} rules={politicsRules()} politics={politics} onPolitics={vi.fn()} />);
+
+    const approval = await article("Receber Sobral");
+    expect(approval.getByText("Recebe Sobral de Ceará; o chefe do governo precisa votar")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Propor" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Transferência de província" }));
+    fireEvent.change(screen.getByLabelText("Título"), { target: { value: "Parnaíba" } });
+    fireEvent.change(screen.getByLabelText("Texto da lei"), { target: { value: "Texto" } });
+    expect(screen.getByText("Escolha a província.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Província"), { target: { value: "pi-parnaiba" } });
+    expect(screen.getByText("Escolha o país que recebe.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("País que recebe"), { target: { value: "CE" } });
+    fireEvent.click(screen.getByRole("button", { name: "Propor lei" }));
+    await vi.waitFor(() =>
+      expect(fake.post).toHaveBeenCalledWith(`${C}/bills`, {
+        commandId: expect.any(String),
+        kind: "TRANSFERENCIA_DE_PROVINCIA",
+        title: "Parnaíba",
+        description: "Texto",
+        provinceId: "pi-parnaiba",
+        countryId: "CE",
+      }),
+    );
+  });
 });
 

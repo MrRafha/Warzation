@@ -88,8 +88,10 @@ public class ElectionService {
     private final com.warzation.domain.politics.CabinetMemberRepository cabinet;
     private final com.warzation.domain.politics.ProvinceGovernorRepository governors;
     private final com.warzation.domain.politics.AcademicRequestRepository academicRequests;
+    private final com.warzation.domain.politics.BillRepository bills;
 
     public ElectionService(
+            com.warzation.domain.politics.BillRepository bills,
             ElectionRepository elections,
             ElectionCandidateRepository candidates,
             ElectionVoteRepository votes,
@@ -111,6 +113,7 @@ public class ElectionService {
             PrimeMinisters primeMinisters,
             Monarchy monarchy,
             com.warzation.domain.politics.NobleTitleRepository titles) {
+        this.bills = bills;
         this.primeMinisters = primeMinisters;
         this.monarchy = monarchy;
         this.titles = titles;
@@ -218,6 +221,20 @@ public class ElectionService {
     }
 
     void settle(World world, WorldCountry country, OffsetDateTime now) {
+        // A transferência que venceu em outro país abre a aprovação aqui: aquele país fecha as leis antes.
+        for (com.warzation.domain.politics.Bill due : bills.findByWorldIdAndStatus(world.getId(),
+                com.warzation.domain.politics.Bill.Status.ABERTO)) {
+            if (due.getKind() == com.warzation.domain.politics.BillKind.TRANSFERENCIA_DE_PROVINCIA
+                    && !due.getEndsAt().isAfter(now) && due.getParams() != null
+                    && due.getParams().endsWith(":" + country.getId())
+                    && !due.getCountryId().equals(country.getId())) {
+                settleOwn(world, lockCountry(world.getId(), due.getCountryId()), now);
+            }
+        }
+        settleOwn(world, country, now);
+    }
+
+    private void settleOwn(World world, WorldCountry country, OffsetDateTime now) {
         monarchy.settle(world.getId(), country, now);
         Election current = elections
                 .findFirstByWorldIdAndCountryIdAndClosedAtIsNullOrderByVotingStartsAt(world.getId(), country.getId())

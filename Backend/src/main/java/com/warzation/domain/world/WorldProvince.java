@@ -83,6 +83,11 @@ public class WorldProvince {
     protected WorldProvince() {
     }
 
+    /** Transferência por lei (Docs/01, seção 8.7): prédios, tesouro e fábricas vão junto. */
+    public void transferTo(String countryId) {
+        this.countryId = countryId;
+    }
+
     public WorldProvince(String worldId, String scenarioId, String id, String countryId) {
         this.worldId = worldId;
         this.scenarioId = scenarioId;

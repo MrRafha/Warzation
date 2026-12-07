@@ -66,6 +66,7 @@ public class WorldEvent {
     public static final String MONARCHY_ENDED = "MONARCHY_ENDED";
     public static final String DYNASTY_PRESTIGE = "DYNASTY_PRESTIGE";
     public static final String TITLE_GRANTED = "TITLE_GRANTED";
+    public static final String PROVINCE_TRANSFERRED = "PROVINCE_TRANSFERRED";
 
     @Id
     @Column(name = "id", nullable = false)

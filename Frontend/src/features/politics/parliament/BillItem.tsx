@@ -20,7 +20,7 @@ export const RETURNED_MIN_PERCENT = 60;
  * {@code nameOf} dá o nome de quem a moção de censura põe no governo.
  */
 export function changeText(
-  bill: Pick<BillView, "kind" | "params">,
+  bill: Pick<BillView, "kind" | "params"> & { subject?: string | null },
   nameOf: (accountId: string) => string | null = () => null,
 ): string | null {
   const params = bill.params;
@@ -43,6 +43,12 @@ export function changeText(
     return monarch
       ? `Nova forma de governo: ${label}, com ${nameOf(monarch) ?? "um cidadão do país"} de monarca`
       : `Nova forma de governo: ${label}`;
+  }
+  if (bill.kind === "TRANSFERENCIA_DE_PROVINCIA") {
+    return `Entrega ${bill.subject ?? "uma província"}; depois, o outro país aprova em 1 hora`;
+  }
+  if (bill.kind === "APROVACAO_DE_TRANSFERENCIA") {
+    return `Recebe ${bill.subject ?? "uma província"}; o chefe do governo precisa votar`;
   }
   if (bill.kind === "APROVACAO_DE_HERDEIRO") {
     return `Novo herdeiro do trono: ${nameOf(params) ?? "um cidadão do país"}`;
@@ -142,7 +148,8 @@ export function BillItem({
   };
 
   const score =
-    `${bill.yes} sim, ${bill.no} não` + (none != null ? `, ${none} ${none === 1 ? "legislador" : "legisladores"} sem voto` : "");
+    `${bill.yes} sim, ${bill.no} não` +
+    (none != null ? `, ${none} ${none === 1 ? "legislador" : "legisladores"} sem voto` : "");
 
   return (
     <article className="pol-parl-bill" aria-labelledby={headingId}>
@@ -190,15 +197,25 @@ export function BillItem({
         </p>
         {bill.kind === "IMPOSTO" ? (
           <p className="pol-parl-note">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e2b765" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#e2b765"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M12 3v18" />
               <path d="M5 7h14" />
               <path d="M5 7l-3 7h6z" />
               <path d="M19 7l-3 7h6z" />
             </svg>
             <span>
-              Lei de imposto: o voto do Ministro da Economia decide na hora, sem esperar o prazo. Se ele votar sim, a lei
-              é aprovada e a taxa vale na hora; se votar não, é rejeitada.{" "}
+              Lei de imposto: o voto do Ministro da Economia decide na hora, sem esperar o prazo. Se ele votar sim, a
+              lei é aprovada e a taxa vale na hora; se votar não, é rejeitada.{" "}
               {iAmMinister
                 ? "Você é o Ministro da Economia: seu voto decide esta lei."
                 : economyMinister
@@ -215,17 +232,37 @@ export function BillItem({
         </p>
         {legislator && bill.myVote == null ? (
           <div className="pol-parl-vote">
-            <button type="button" className="pol-button accent" disabled={busy} onClick={() => act(() => voteBill(api, worldId, countryId, bill.id, true))}>
+            <button
+              type="button"
+              className="pol-button accent"
+              disabled={busy}
+              onClick={() => act(() => voteBill(api, worldId, countryId, bill.id, true))}
+            >
               Votar sim
             </button>
-            <button type="button" className="pol-button" disabled={busy} onClick={() => act(() => voteBill(api, worldId, countryId, bill.id, false))}>
+            <button
+              type="button"
+              className="pol-button"
+              disabled={busy}
+              onClick={() => act(() => voteBill(api, worldId, countryId, bill.id, false))}
+            >
               Votar não
             </button>
           </div>
         ) : null}
         {bill.myVote != null ? (
           <p className="pol-parl-voted">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7ed6b2" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#7ed6b2"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M5 12l5 5 9-10" />
             </svg>
             <span>
@@ -252,8 +289,8 @@ export function BillItem({
               </button>
             </div>
             <p className="pol-help">
-              Uma vez por projeto. Os votos zeram, a votação recomeça e a lei passa a precisar de {RETURNED_MIN_PERCENT}%
-              de sim.
+              Uma vez por projeto. Os votos zeram, a votação recomeça e a lei passa a precisar de {RETURNED_MIN_PERCENT}
+              % de sim.
             </p>
           </div>
         ) : null}
@@ -269,7 +306,12 @@ export function BillItem({
               inteiro.
             </p>
             <div className="pol-actions">
-              <button type="button" className="pol-button danger" disabled={busy} onClick={() => act(() => returnBill(api, worldId, countryId, bill.id))}>
+              <button
+                type="button"
+                className="pol-button danger"
+                disabled={busy}
+                onClick={() => act(() => returnBill(api, worldId, countryId, bill.id))}
+              >
                 Confirmar devolução
               </button>
               <button type="button" className="pol-button ghost" onClick={() => setAsk(null)}>
@@ -284,7 +326,12 @@ export function BillItem({
               Vetar “{bill.title}”? A votação acaba agora e o projeto entra no histórico como vetado.
             </p>
             <div className="pol-actions">
-              <button type="button" className="pol-button danger" disabled={busy} onClick={() => act(() => vetoBill(api, worldId, countryId, bill.id))}>
+              <button
+                type="button"
+                className="pol-button danger"
+                disabled={busy}
+                onClick={() => act(() => vetoBill(api, worldId, countryId, bill.id))}
+              >
                 Confirmar veto
               </button>
               <button type="button" className="pol-button ghost" onClick={() => setAsk(null)}>
@@ -296,7 +343,12 @@ export function BillItem({
         {iAmProposer ? (
           <div className="pol-parl-side-block">
             <div>
-              <button type="button" className="pol-button" disabled={busy} onClick={() => act(() => withdrawBill(api, worldId, countryId, bill.id))}>
+              <button
+                type="button"
+                className="pol-button"
+                disabled={busy}
+                onClick={() => act(() => withdrawBill(api, worldId, countryId, bill.id))}
+              >
                 Retirar projeto
               </button>
             </div>

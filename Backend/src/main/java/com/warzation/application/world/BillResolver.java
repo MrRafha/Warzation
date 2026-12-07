@@ -4,6 +4,7 @@ import com.warzation.application.rules.GameRules;
 import com.warzation.domain.economy.FactoryType;
 import com.warzation.domain.politics.Bill;
 import com.warzation.domain.politics.BillRepository;
+import com.warzation.domain.politics.BillKind;
 import com.warzation.domain.politics.BillVote;
 import com.warzation.domain.politics.BillVoteRepository;
 import com.warzation.domain.politics.CabinetMember;
@@ -19,6 +20,7 @@ import com.warzation.domain.world.WorldEvent;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -44,13 +46,16 @@ public class BillResolver {
     private final com.warzation.domain.politics.ElectionRepository elections;
     private final com.warzation.domain.politics.ElectionCandidateRepository electionCandidates;
     private final com.warzation.domain.politics.ElectionVoteRepository electionVotes;
+    private final ProvinceTransfers transfers;
 
     public BillResolver(BillRepository bills, BillVoteRepository billVotes, ParliamentSeatRepository seats,
             WorldCountryRepository countries, WorldEventLog eventLog, CabinetMemberRepository cabinet,
             PrimeMinisters primeMinisters, GameRules rules, NobleTitleRepository titles,
             com.warzation.domain.politics.ElectionRepository elections,
             com.warzation.domain.politics.ElectionCandidateRepository electionCandidates,
-            com.warzation.domain.politics.ElectionVoteRepository electionVotes) {
+            com.warzation.domain.politics.ElectionVoteRepository electionVotes,
+            ProvinceTransfers transfers) {
+        this.transfers = transfers;
         this.elections = elections;
         this.electionCandidates = electionCandidates;
         this.electionVotes = electionVotes;
@@ -126,8 +131,7 @@ public class BillResolver {
             }
         }
         Bill.Status status = Bill.Status.REJEITADO;
-        // Na ditadura, lei que ninguém decidiu cai no prazo.
-        if (country.getGovernmentForm() != GovernmentForm.DITADURA && approves(bill, yes, no, eligible.size())) {
+        if (passesAtDeadline(worldId, country, bill, yes, no, eligible)) {
             status = apply(worldId, country, bill, bill.getEndsAt()) ? Bill.Status.APROVADO
                     : Bill.Status.NAO_APLICADO;
         }
@@ -141,6 +145,28 @@ public class BillResolver {
         data.put("no", no);
         data.put("eligible", eligible.size());
         eventLog.record(worldId, WorldEvent.BILL_CLOSED, null, null, bill.getEndsAt(), data);
+    }
+
+    /**
+     * No prazo: na ditadura, passa só o que o ditador aprovou (sem decisão, a
+     * lei cai); a aprovação de transferência precisa do voto do chefe do
+     * governo; o resto segue a maioria do tipo.
+     */
+    private boolean passesAtDeadline(String worldId, WorldCountry country, Bill bill, int yes, int no,
+            Set<String> eligible) {
+        List<BillVote> votes = billVotes.findByBillId(bill.getId());
+        if (country.getGovernmentForm() == GovernmentForm.DITADURA) {
+            String dictator = country.getHeadAccountId();
+            return dictator != null && votes.stream()
+                    .anyMatch(v -> v.getVoterAccountId().equals(dictator) && v.isApprove());
+        }
+        if (bill.getKind() == BillKind.APROVACAO_DE_TRANSFERENCIA) {
+            String ruler = country.getRulerAccountId();
+            if (ruler == null || votes.stream().noneMatch(v -> v.getVoterAccountId().equals(ruler))) {
+                return false;
+            }
+        }
+        return approves(bill, yes, no, eligible.size());
     }
 
     /**
@@ -308,6 +334,12 @@ public class BillResolver {
                         "votingStartsAt", start.toString(), "votingEndsAt", end.toString()));
                 return true;
             }
+            case TRANSFERENCIA_DE_PROVINCIA -> {
+                return transfers.approvedByGiver(worldId, country, bill, at);
+            }
+            case APROVACAO_DE_TRANSFERENCIA -> {
+                return transfers.approvedByReceiver(worldId, country, bill, at);
+            }
             case APROVACAO_DE_HERDEIRO -> {
                 if (country.getGovernmentForm() != GovernmentForm.MONARQUIA_CONSTITUCIONAL
                         || params.equals(country.getPrimeMinisterAccountId())
@@ -396,7 +428,9 @@ public class BillResolver {
         seats.flush();
         for (Bill other : bills.findByWorldIdAndCountryIdAndStatusOrderByEndsAt(worldId, country.getId(),
                 Bill.Status.ABERTO)) {
-            if (!other.getId().equals(declaration.getId())) {
+            // A aprovação de transferência segue (Docs/01, seção 8.1).
+            if (!other.getId().equals(declaration.getId())
+                    && other.getKind() != BillKind.APROVACAO_DE_TRANSFERENCIA) {
                 other.stop(Bill.Status.REJEITADO, at);
             }
         }

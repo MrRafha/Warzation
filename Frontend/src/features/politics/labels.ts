@@ -91,6 +91,8 @@ export const billKindLabel: Record<BillKind, string> = {
   APROVACAO_DE_HERDEIRO: "Aprovação de herdeiro",
   DECLARACAO_DE_DITADURA: "Declaração de ditadura",
   DECLARACAO_DE_REPUBLICA: "Declaração de república",
+  TRANSFERENCIA_DE_PROVINCIA: "Transferência de província",
+  APROVACAO_DE_TRANSFERENCIA: "Aprovação de transferência",
 };
 
 export const RANKS: NobleRank[] = ["DUQUE", "CONDE", "BARAO"];
