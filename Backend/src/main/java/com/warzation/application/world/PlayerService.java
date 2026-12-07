@@ -376,6 +376,11 @@ public class PlayerService {
                 .orElseThrow(PlayerService::notInWorld);
     }
 
+    /** Nome da província no cenário do mundo; o próprio id se o cenário não a tiver. */
+    String provinceName(World world, String provinceId) {
+        return place(scenarios.get(world.getScenarioId()), provinceId).name();
+    }
+
     World require(String worldId) {
         return worlds.findById(worldId)
                 .orElseThrow(() -> new ResourceNotFoundException("Mundo não encontrado: " + worldId));

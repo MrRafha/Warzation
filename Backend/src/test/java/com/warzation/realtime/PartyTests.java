@@ -105,6 +105,7 @@ class PartyTests {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.party.name", equalTo("Partido do Sertão")))
                 .andExpect(jsonPath("$.party.hqProvinceId", equalTo("pi-teresina")))
+                .andExpect(jsonPath("$.party.hqProvinceName", equalTo("Teresina")))
                 .andExpect(jsonPath("$.party.countryId", equalTo("PI")))
                 .andExpect(jsonPath("$.party.openAccess", equalTo(true)))
                 .andExpect(jsonPath("$.party.members[0].role", equalTo("LIDER")));

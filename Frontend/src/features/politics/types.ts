@@ -61,8 +61,8 @@ export type PoliticsView = {
   taxes: Record<string, number>;
   /** Ministros por cargo; cargo vago não aparece. */
   cabinet: Partial<Record<CabinetRole, Person>>;
-  governors: Array<{ provinceId: string; governor: Person | null }>;
-  academicRequests: Array<{ player: Person; provinceId: string; requestedAt: string }>;
+  governors: Array<{ provinceId: string; provinceName: string; governor: Person | null }>;
+  academicRequests: Array<{ player: Person; provinceId: string; provinceName: string; requestedAt: string }>;
 };
 
 export type VoteResult = { commandId: string; status: CommandStatus; politics: PoliticsView };
@@ -141,6 +141,8 @@ export type PartyView = {
   ideology: string | null;
   openAccess: boolean;
   hqProvinceId: string;
+  /** Nome da província sede, do cenário. */
+  hqProvinceName: string;
   countryId: string;
   treasury: number;
   /** Salário diário por pessoa de cada cargo pago (o líder não recebe). */

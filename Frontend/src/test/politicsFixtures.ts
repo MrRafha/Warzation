@@ -98,8 +98,8 @@ export function politicsView(overrides: Partial<PoliticsView> = {}): PoliticsVie
     taxes: { DIAMANTE: 0, COURO: 5, TRM: 5, PETROLEO: 5, OURO: 5 },
     cabinet: { ECONOMIA: person("jogador-2", "Jogador 2") },
     governors: [
-      { provinceId: "pi-teresina", governor: person("jogador-1", "Jogador 1") },
-      { provinceId: "pi-sudoeste", governor: null },
+      { provinceId: "pi-teresina", provinceName: "Teresina", governor: person("jogador-1", "Jogador 1") },
+      { provinceId: "pi-sudoeste", provinceName: "Sudoeste Piauiense", governor: null },
     ],
     academicRequests: [],
     ...overrides,
@@ -156,6 +156,7 @@ export function partyView(overrides: Partial<PartyView> = {}): PartyView {
     ideology: "VERDE",
     openAccess: false,
     hqProvinceId: "pi-teresina",
+    hqProvinceName: "Teresina",
     countryId: "PI",
     treasury: 48250000,
     salaries: { VICE: 1000000, PORTA_VOZ: 750000, SECRETARIO: 500000, MEMBRO: 0 },

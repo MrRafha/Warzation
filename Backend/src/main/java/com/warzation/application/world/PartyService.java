@@ -901,7 +901,9 @@ public class PartyService {
         long maintenance = party.getInvested() * rules.politics().partyMaintenancePermille() / 1000;
 
         return new PartyView(party.getId(), party.getName(), party.getAcronym(), party.getManifesto(),
-                party.getIdeology(), party.isOpenAccess(), party.getHqProvinceId(), country, party.getTreasury(),
+                party.getIdeology(), party.isOpenAccess(), party.getHqProvinceId(),
+                playerService.provinceName(playerService.require(party.getWorldId()), party.getHqProvinceId()),
+                country, party.getTreasury(),
                 salaries, buildings, construction, party.getInvested(), maintenance, party.getMaintenanceDebt(),
                 hqMoveAllowedAt(party), party.getFoundedAt(), party.getDissolvedAt(),
                 members.stream()

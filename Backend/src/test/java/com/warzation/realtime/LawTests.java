@@ -252,6 +252,8 @@ class LawTests {
                 .andExpect(status().isForbidden());
         command(P1, UUID.randomUUID(), "/countries/PI/governors/pi-teresina", Map.of("accountId", P2.id()))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.politics.governors[?(@.provinceId == 'pi-teresina')].provinceName",
+                        contains("Teresina")))
                 .andExpect(jsonPath("$.politics.governors[?(@.provinceId == 'pi-teresina')].governor.accountId",
                         contains(P2.id())));
         command(P1, UUID.randomUUID(), "/countries/PI/governors/ce-fortaleza", Map.of("accountId", P2.id()))
