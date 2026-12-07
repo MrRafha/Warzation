@@ -55,7 +55,12 @@ export type PoliticsView = {
   countryId: string;
   countryName: string;
   governmentForm: GovernmentForm;
+  /** Chefe de Estado; no parlamentarismo, o presidente simbólico. */
   head: Person | null;
+  /** Primeiro-ministro no parlamentarismo e na monarquia; nulo nas outras formas. */
+  primeMinister: Person | null;
+  /** Até quando a forma de governo não pode mudar de novo; nulo se não há trava. */
+  formLockedUntil: string | null;
   /** Cadeiras a partir da próxima eleição. */
   parliamentSize: number;
   election: ElectionView | null;
@@ -73,17 +78,31 @@ export type PoliticsView = {
 
 export type VoteResult = { commandId: string; status: CommandStatus; politics: PoliticsView };
 
-export type BillKind = "LEI_GENERICA" | "IMPOSTO" | "ORCAMENTO" | "TAMANHO_PARLAMENTO" | "NOME_DO_ESTADO";
+export type BillKind =
+  | "LEI_GENERICA"
+  | "IMPOSTO"
+  | "ORCAMENTO"
+  | "TAMANHO_PARLAMENTO"
+  | "NOME_DO_ESTADO"
+  | "FORMA_DE_GOVERNO"
+  | "MOCAO_DE_CENSURA";
 export type BillStatus = "ABERTO" | "APROVADO" | "NAO_APLICADO" | "REJEITADO" | "VETADO" | "RETIRADO";
 
 export type BillView = {
   id: string;
   kind: BillKind;
-  majority: "SIMPLES" | "ABSOLUTA";
+  majority: "SIMPLES" | "ABSOLUTA" | "ABSOLUTA_70" | "ABSOLUTA_80";
   vetoable: boolean;
+  /** No parlamentarismo e na monarquia, o tipo pode ser devolvido ao parlamento uma vez. */
+  returnable: boolean;
+  /** Quando foi devolvido; nulo se não foi. Devolvido precisa também de 60% de sim entre os votos dados. */
+  returnedAt: string | null;
   title: string;
   description: string;
-  /** IMPOSTO: "OURO:10" ou "TODOS:10"; TAMANHO_PARLAMENTO: "100"; NOME_DO_ESTADO: o nome. */
+  /**
+   * IMPOSTO: "OURO:10" ou "TODOS:10"; TAMANHO_PARLAMENTO: "100"; NOME_DO_ESTADO: o nome;
+   * FORMA_DE_GOVERNO: a forma nova; MOCAO_DE_CENSURA: o id do novo primeiro-ministro.
+   */
   params: string | null;
   proposer: Person | null;
   proposedAt: string;
@@ -107,6 +126,8 @@ export type BillsView = {
   legislator: boolean;
   /** O jogador é o chefe de Estado da república e pode vetar. */
   canVeto: boolean;
+  /** O jogador é o chefe de Estado do parlamentarismo ou da monarquia e pode devolver projetos. */
+  canReturn: boolean;
   open: BillView[];
   recent: BillView[];
 };
@@ -121,6 +142,8 @@ export type Proposal = {
   percent?: number;
   size?: number;
   name?: string;
+  form?: GovernmentForm;
+  accountId?: string;
 };
 
 export type PartyRole = "LIDER" | "VICE" | "PORTA_VOZ" | "SECRETARIO" | "MEMBRO";
@@ -233,4 +256,10 @@ export type PoliticsRules = {
   partyHqMoveDays: number;
   partyHqMoveCostSameCountry: number;
   partyHqMoveCostOtherCountry: number;
+  formLockDays: number;
+  returnedBillMinPercent: number;
+  officeCandidateLevel: number;
+  officeCandidateAccountDays: number;
+  stateSalaryPrimeMinisterPercent: number;
+  stateSalaryPresidentPercent: number;
 };

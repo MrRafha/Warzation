@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, type ApiClient } from "../../lib/apiClient";
 import { useDeadline } from "../../lib/time";
 import type { PlayerView } from "../world/types";
-import { cabinetLabel, partyColors } from "./labels";
+import { cabinetLabel, isParliamentary, partyColors, rulerOf } from "./labels";
 import { BillItem } from "./parliament/BillItem";
 import { Deputies } from "./parliament/Deputies";
 import { Hemicycle } from "./parliament/Hemicycle";
@@ -125,11 +125,13 @@ export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics
   }, [benches]);
   const partyOf = useCallback((accountId: string) => partyOfAccount.get(accountId) ?? null, [partyOfAccount]);
 
-  // Quem vota leis: deputados e gabinete (chefe de Estado e ministros), cada um uma vez.
+  // Quem vota leis: deputados e gabinete (quem governa e ministros), cada um uma vez. No
+  // parlamentarismo, o presidente simbólico não vota; quem governa é o primeiro-ministro.
   const legislators = new Set<string>();
   benches.forEach((bench) => bench.deputies.forEach((person) => legislators.add(person.accountId)));
-  if (politics.head) {
-    legislators.add(politics.head.accountId);
+  const ruler = rulerOf(politics);
+  if (ruler) {
+    legislators.add(ruler.accountId);
   }
   Object.values(politics.cabinet).forEach((person) => person && legislators.add(person.accountId));
   const deputyCount = benches.reduce((sum, bench) => sum + bench.deputies.length, 0);
@@ -142,13 +144,27 @@ export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics
   if (myBench) {
     roles.push(`deputado pelo ${myBench.partyName}`);
   }
+  const parliamentary = isParliamentary(politics.governmentForm);
   if (isHead) {
-    roles.push("chefe de Estado");
+    roles.push(parliamentary ? "presidente" : "chefe de Estado");
+  }
+  if (politics.primeMinister?.accountId === me.accountId) {
+    roles.push("primeiro-ministro");
   }
   if (myMinistry) {
     roles.push(`ministro de ${cabinetLabel[myMinistry]}`);
   }
   const economyMinister = politics.cabinet.ECONOMIA ?? null;
+  // Nomes conhecidos na tela, para dizer quem a moção de censura põe no governo.
+  const knownNames = new Map<string, string>();
+  [politics.head, politics.primeMinister, ...Object.values(politics.cabinet)].forEach(
+    (person) => person && knownNames.set(person.accountId, person.name),
+  );
+  benches.forEach((bench) => bench.deputies.forEach((person) => knownNames.set(person.accountId, person.name)));
+  [...(bills?.open ?? []), ...(bills?.recent ?? [])].forEach((bill) =>
+    [bill.proposer, ...bill.yesVoters, ...bill.noVoters].forEach((person) => person && knownNames.set(person.accountId, person.name)),
+  );
+  const nameOf = (accountId: string) => knownNames.get(accountId) ?? null;
   const vacantTotal = benches.reduce((sum, bench) => sum + bench.vacant, 0);
   const previousVotes = politics.previous?.parliamentary.filter((c) => c.valid).reduce((sum, c) => sum + c.votes, 0) ?? 0;
 
@@ -286,6 +302,8 @@ export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics
               myAccountId={me.accountId}
               legislator={bills.legislator}
               canVeto={bills.canVeto}
+              canReturn={bills.canReturn}
+              nameOf={nameOf}
               economyMinister={economyMinister}
               api={api}
               worldId={worldId}
@@ -310,7 +328,7 @@ export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics
     />
   );
 
-  const recent = bills ? <RecentBills bills={bills.recent} partyOf={partyOf} /> : null;
+  const recent = bills ? <RecentBills bills={bills.recent} partyOf={partyOf} nameOf={nameOf} /> : null;
 
   if (wide) {
     return (

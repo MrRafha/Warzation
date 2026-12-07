@@ -65,7 +65,13 @@ public record GameRulesFile(
             Integer partyTravelBpPerLevel,
             Integer partyHqMoveDays,
             Long partyHqMoveCostSameCountry,
-            Long partyHqMoveCostOtherCountry) {
+            Long partyHqMoveCostOtherCountry,
+            Integer formLockDays,
+            Integer returnedBillMinPercent,
+            Integer officeCandidateLevel,
+            Integer officeCandidateAccountDays,
+            Integer stateSalaryPrimeMinisterPercent,
+            Integer stateSalaryPresidentPercent) {
 
         /** Nível máximo dos prédios de partido: um custo por nível. */
         public int partyBuildingMaxLevel() {

@@ -50,6 +50,7 @@ public class WorldCommand {
     public static final String VOTE_BILL = "VOTE_BILL";
     public static final String VETO_BILL = "VETO_BILL";
     public static final String WITHDRAW_BILL = "WITHDRAW_BILL";
+    public static final String RETURN_BILL = "RETURN_BILL";
     public static final String APPOINT_MINISTER = "APPOINT_MINISTER";
     public static final String RESIGN_MINISTER = "RESIGN_MINISTER";
     public static final String TRANSFER_HEAD = "TRANSFER_HEAD";

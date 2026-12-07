@@ -113,7 +113,13 @@ public class WorldRuleException extends RuntimeException {
         /** A sede mudou há menos do intervalo mínimo, ou é a mesma província. */
         PARTY_HQ_LOCKED,
         /** Há votação em curso no país da sede atual ou da nova. */
-        ELECTION_IN_PROGRESS;
+        ELECTION_IN_PROGRESS,
+        /** A forma de governo mudou há menos de 7 dias. */
+        FORM_LOCKED,
+        /** Só no parlamentarismo e na monarquia (moção de censura, devolução). */
+        NOT_PARLIAMENTARY,
+        /** Este tipo de projeto não pode ser devolvido, ou já foi. */
+        NOT_RETURNABLE;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED

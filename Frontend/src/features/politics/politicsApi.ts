@@ -45,6 +45,9 @@ export const proposeBill = (api: ApiClient, w: string, c: string, proposal: Prop
   api.post<BillCommandResult>(`${country(w, c)}/bills`, command(proposal));
 export const voteBill = (api: ApiClient, w: string, c: string, billId: string, approve: boolean) =>
   api.post<BillCommandResult>(`${country(w, c)}/bills/${encodeURIComponent(billId)}/vote`, command({ approve }));
+export const returnBill = (api: ApiClient, w: string, c: string, billId: string) =>
+  api.post<BillCommandResult>(`${country(w, c)}/bills/${encodeURIComponent(billId)}/return`, command());
+
 export const vetoBill = (api: ApiClient, w: string, c: string, billId: string) =>
   api.post<BillCommandResult>(`${country(w, c)}/bills/${encodeURIComponent(billId)}/veto`, command());
 export const withdrawBill = (api: ApiClient, w: string, c: string, billId: string) =>

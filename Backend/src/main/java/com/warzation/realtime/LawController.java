@@ -6,6 +6,7 @@ import com.warzation.application.world.BillsView;
 import com.warzation.application.world.LawService;
 import com.warzation.application.world.WorldCommandResult;
 import com.warzation.domain.politics.BillKind;
+import com.warzation.domain.politics.GovernmentForm;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -42,7 +43,9 @@ public class LawController {
             String resource,
             Integer percent,
             Integer size,
-            String name) {
+            String name,
+            GovernmentForm form,
+            String accountId) {
     }
 
     public record VoteRequest(
@@ -65,7 +68,7 @@ public class LawController {
             @PathVariable String countryId, @Valid @RequestBody ProposeRequest request) {
         return respond(lawService.propose(player, UUID.fromString(request.commandId()), worldId, countryId,
                 new LawService.Proposal(request.kind(), request.title(), request.description(), request.resource(),
-                        request.percent(), request.size(), request.name())));
+                        request.percent(), request.size(), request.name(), request.form(), request.accountId())));
     }
 
     @PostMapping("/{billId}/vote")
@@ -80,6 +83,14 @@ public class LawController {
             @PathVariable String countryId, @PathVariable String billId,
             @Valid @RequestBody CommandRequest request) {
         return respond(lawService.veto(player, UUID.fromString(request.commandId()), worldId, countryId, billId));
+    }
+
+    @PostMapping("/{billId}/return")
+    public ResponseEntity<BillCommandResult> returnBill(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String countryId, @PathVariable String billId,
+            @Valid @RequestBody CommandRequest request) {
+        return respond(lawService.returnBill(player, UUID.fromString(request.commandId()), worldId, countryId,
+                billId));
     }
 
     @PostMapping("/{billId}/withdraw")

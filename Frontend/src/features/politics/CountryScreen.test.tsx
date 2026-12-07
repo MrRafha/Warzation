@@ -92,4 +92,37 @@ describe("País", () => {
       expect(post).toHaveBeenCalledWith(`${W}/academic/jogador-3`, { commandId: expect.any(String), approve: true }),
     );
   });
+
+  it("no parlamentarismo o primeiro-ministro nomeia os ministros e o presidente só o do Interior", async () => {
+    const parliamentary = politicsView({
+      governmentForm: "REPUBLICA_PARLAMENTARISTA",
+      head: { accountId: "jogador-2", name: "Jogador 2" },
+      primeMinister: { accountId: "jogador-1", name: "Jogador 1" },
+      formLockedUntil: "2099-01-01T00:00:00Z",
+      cabinet: {},
+    });
+    renderScreen(parliamentary);
+    expect(screen.getByText("Presidente").nextSibling).toHaveTextContent("Jogador 2");
+    expect(screen.getByText("Primeiro-ministro").nextSibling).toHaveTextContent("Jogador 1 (você)");
+    expect(screen.getByText("Nova troca de forma")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Defesa" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Interior" })).not.toBeInTheDocument();
+    expect(screen.getByText(/O do Interior é escolha do presidente/)).toBeInTheDocument();
+    await screen.findAllByRole("option", { name: /Jogador 3, nível 40/ });
+  });
+
+  it("o presidente do parlamentarismo nomeia só o Ministro do Interior", async () => {
+    const parliamentary = politicsView({
+      governmentForm: "REPUBLICA_PARLAMENTARISTA",
+      primeMinister: { accountId: "jogador-2", name: "Jogador 2" },
+      cabinet: {},
+    });
+    renderScreen(parliamentary);
+    expect(screen.getByRole("combobox", { name: "Interior" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Defesa" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Teresina" })).not.toBeInTheDocument();
+    expect(screen.getByText("No parlamentarismo, o presidente nomeia e demite o Ministro do Interior.")).toBeInTheDocument();
+    await screen.findAllByRole("option", { name: /Jogador 3, nível 40/ });
+  });
 });
+

@@ -2,9 +2,9 @@ import { useState } from "react";
 import type { ApiClient } from "../../../lib/apiClient";
 import { ErrorLine, useCommand } from "../../economy/useCommand";
 import { factoryLabel } from "../../economy/format";
-import { billKindLabel } from "../labels";
-import { vetoBill, voteBill, withdrawBill } from "../politicsApi";
-import type { BillCommandResult, BillView, Person } from "../types";
+import { billKindLabel, governmentLabel } from "../labels";
+import { returnBill, vetoBill, voteBill, withdrawBill } from "../politicsApi";
+import type { BillCommandResult, BillView, GovernmentForm, Person } from "../types";
 import { Deadline } from "../ui";
 
 /** Nome do recurso da lei de imposto: "Petróleo" ou "todos os recursos". */
@@ -12,8 +12,17 @@ export function resourceText(resource: string): string {
   return resource === "TODOS" ? "todos os recursos" : (factoryLabel[resource] ?? resource);
 }
 
-/** O que a lei muda, lido de {@code params}; nulo para lei genérica e orçamento. */
-export function changeText(bill: Pick<BillView, "kind" | "params">): string | null {
+/** Sim mínimo, em % dos votos dados, do projeto devolvido (politics.returnedBillMinPercent). */
+export const RETURNED_MIN_PERCENT = 60;
+
+/**
+ * O que a lei muda, lido de {@code params}; nulo para lei genérica e orçamento.
+ * {@code nameOf} dá o nome de quem a moção de censura põe no governo.
+ */
+export function changeText(
+  bill: Pick<BillView, "kind" | "params">,
+  nameOf: (accountId: string) => string | null = () => null,
+): string | null {
   const params = bill.params;
   if (!params) {
     return null;
@@ -28,16 +37,32 @@ export function changeText(bill: Pick<BillView, "kind" | "params">): string | nu
   if (bill.kind === "NOME_DO_ESTADO") {
     return `Novo nome: ${params}`;
   }
+  if (bill.kind === "FORMA_DE_GOVERNO") {
+    return `Nova forma de governo: ${governmentLabel[params as GovernmentForm] ?? params}`;
+  }
+  if (bill.kind === "MOCAO_DE_CENSURA") {
+    return `Novo primeiro-ministro: ${nameOf(params) ?? "um cidadão do país"}`;
+  }
   return null;
 }
 
 /** Regra de aprovação escrita. */
 export function majorityText(bill: BillView, eligible: number | null): string {
+  const returned = bill.returnedAt
+    ? ` Foi devolvida ao parlamento: precisa também de ${RETURNED_MIN_PERCENT}% de sim entre os votos dados.`
+    : "";
   if (bill.majority === "SIMPLES") {
-    return "Aprovada se tiver mais sim que não ao fechar; abstenção não conta e sem voto nenhum é rejeitada.";
+    return `Aprovada se tiver mais sim que não ao fechar; abstenção não conta e sem voto nenhum é rejeitada.${returned}`;
   }
   const need = eligible != null ? ` (${Math.floor(eligible / 2) + 1} de ${eligible})` : "";
-  return `Maioria absoluta: aprovada se tiver mais sim que não e sim de mais da metade de quem pode votar${need}.`;
+  const extra = bill.majority === "ABSOLUTA_70" ? 70 : bill.majority === "ABSOLUTA_80" ? 80 : 0;
+  const share = extra > 0 ? `, e sim em pelo menos ${extra}% dos votos dados` : "";
+  return `Maioria absoluta: aprovada se tiver mais sim que não e sim de mais da metade de quem pode votar${need}${share}.${returned}`;
+}
+
+/** Menor número de sim para ter ao menos {@code percent}% dos votos dados, com {@code no} votos não. */
+function yesForShare(no: number, percent: number): number {
+  return percent <= 0 ? 0 : Math.ceil((percent * no) / (100 - percent));
 }
 
 /** Quantos sim faltam para a lei passar se fechasse agora; zero se já passaria. */
@@ -45,6 +70,13 @@ function missingYes(bill: BillView, eligible: number | null): number {
   let missing = Math.max(0, bill.no - bill.yes + 1);
   if (bill.majority !== "SIMPLES" && eligible != null) {
     missing = Math.max(missing, Math.floor(eligible / 2) + 1 - bill.yes);
+  }
+  const share = Math.max(
+    bill.returnedAt ? RETURNED_MIN_PERCENT : 0,
+    bill.majority === "ABSOLUTA_70" ? 70 : bill.majority === "ABSOLUTA_80" ? 80 : 0,
+  );
+  if (share > 0) {
+    missing = Math.max(missing, yesForShare(bill.no, share) - bill.yes);
   }
   return missing;
 }
@@ -57,6 +89,9 @@ type Props = {
   myAccountId: string;
   legislator: boolean;
   canVeto: boolean;
+  /** Chefe de Estado do parlamentarismo ou da monarquia: devolve em vez de vetar. */
+  canReturn: boolean;
+  nameOf: (accountId: string) => string | null;
   economyMinister: Person | null;
   api: ApiClient;
   worldId: string;
@@ -72,6 +107,8 @@ export function BillItem({
   myAccountId,
   legislator,
   canVeto,
+  canReturn,
+  nameOf,
   economyMinister,
   api,
   worldId,
@@ -79,8 +116,8 @@ export function BillItem({
   onResult,
 }: Props) {
   const { busy, error, run } = useCommand();
-  const [askVeto, setAskVeto] = useState(false);
-  const change = changeText(bill);
+  const [ask, setAsk] = useState<"veto" | "devolver" | null>(null);
+  const change = changeText(bill, nameOf);
   const proposerParty = bill.proposer ? partyOf(bill.proposer.accountId) : null;
   const none = eligible != null ? Math.max(0, eligible - bill.yes - bill.no) : null;
   const base = Math.max(1, eligible ?? bill.yes + bill.no);
@@ -92,7 +129,7 @@ export function BillItem({
   const act = async (action: () => Promise<BillCommandResult>) => {
     const result = await run(action);
     if (result) {
-      setAskVeto(false);
+      setAsk(null);
       onResult(result, bill);
     }
   };
@@ -107,6 +144,7 @@ export function BillItem({
           <div className="pol-parl-bill-title">
             <h4 id={headingId}>{bill.title}</h4>
             <span className="pol-chip">{billKindLabel[bill.kind]}</span>
+            {bill.returnedAt ? <span className="pol-chip warn">Devolvida</span> : null}
           </div>
           {change ? <p className="pol-parl-change">{change}</p> : null}
           {bill.proposer ? (
@@ -188,10 +226,10 @@ export function BillItem({
             </span>
           </p>
         ) : null}
-        {canVeto && bill.vetoable && !askVeto ? (
+        {canVeto && bill.vetoable && ask == null ? (
           <div className="pol-parl-side-block">
             <div>
-              <button type="button" className="pol-button danger" disabled={busy} onClick={() => setAskVeto(true)}>
+              <button type="button" className="pol-button danger" disabled={busy} onClick={() => setAsk("veto")}>
                 Vetar projeto
               </button>
             </div>
@@ -199,7 +237,41 @@ export function BillItem({
           </div>
         ) : null}
         {canVeto && !bill.vetoable ? <p className="pol-help">{billKindLabel[bill.kind]} não pode ser vetado.</p> : null}
-        {askVeto ? (
+        {canReturn && bill.returnable && !bill.returnedAt && ask == null ? (
+          <div className="pol-parl-side-block">
+            <div>
+              <button type="button" className="pol-button" disabled={busy} onClick={() => setAsk("devolver")}>
+                Devolver ao parlamento
+              </button>
+            </div>
+            <p className="pol-help">
+              Uma vez por projeto. Os votos zeram, a votação recomeça e a lei passa a precisar de {RETURNED_MIN_PERCENT}%
+              de sim.
+            </p>
+          </div>
+        ) : null}
+        {canReturn && (!bill.returnable || bill.returnedAt) ? (
+          <p className="pol-help">
+            {bill.returnedAt ? "Já foi devolvido uma vez." : `${billKindLabel[bill.kind]} não pode ser devolvido.`}
+          </p>
+        ) : null}
+        {ask === "devolver" ? (
+          <div className="pol-well warn pol-parl-confirm" role="group" aria-label="Confirmar devolução">
+            <p className="pol-small">
+              Devolver “{bill.title}”? Os {bill.yes + bill.no} votos dados são apagados e a votação recomeça com o prazo
+              inteiro.
+            </p>
+            <div className="pol-actions">
+              <button type="button" className="pol-button danger" disabled={busy} onClick={() => act(() => returnBill(api, worldId, countryId, bill.id))}>
+                Confirmar devolução
+              </button>
+              <button type="button" className="pol-button ghost" onClick={() => setAsk(null)}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        ) : null}
+        {ask === "veto" ? (
           <div className="pol-well warn pol-parl-confirm" role="group" aria-label="Confirmar veto">
             <p className="pol-small">
               Vetar “{bill.title}”? A votação acaba agora e o projeto entra no histórico como vetado.
@@ -208,7 +280,7 @@ export function BillItem({
               <button type="button" className="pol-button danger" disabled={busy} onClick={() => act(() => vetoBill(api, worldId, countryId, bill.id))}>
                 Confirmar veto
               </button>
-              <button type="button" className="pol-button ghost" onClick={() => setAskVeto(false)}>
+              <button type="button" className="pol-button ghost" onClick={() => setAsk(null)}>
                 Cancelar
               </button>
             </div>

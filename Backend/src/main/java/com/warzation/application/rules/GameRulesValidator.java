@@ -203,6 +203,12 @@ public final class GameRulesValidator {
                 || politics.partyHqMoveCostOtherCountry() == null || politics.partyHqMoveCostOtherCountry() < 0) {
             problems.add("politics.partyHqMoveCost* precisam ser pelo menos 0");
         }
+        atLeast("politics.formLockDays", politics.formLockDays(), 0, problems);
+        atLeast("politics.returnedBillMinPercent", politics.returnedBillMinPercent(), 0, problems);
+        atLeast("politics.officeCandidateLevel", politics.officeCandidateLevel(), 1, problems);
+        atLeast("politics.officeCandidateAccountDays", politics.officeCandidateAccountDays(), 0, problems);
+        atLeast("politics.stateSalaryPrimeMinisterPercent", politics.stateSalaryPrimeMinisterPercent(), 0, problems);
+        atLeast("politics.stateSalaryPresidentPercent", politics.stateSalaryPresidentPercent(), 0, problems);
         if (politics.ideologies() == null || politics.ideologies().isEmpty()) {
             problems.add("politics.ideologies é obrigatório");
         } else if (politics.ideologies().stream().anyMatch(i -> i == null || i.isBlank() || i.length() > 20)) {

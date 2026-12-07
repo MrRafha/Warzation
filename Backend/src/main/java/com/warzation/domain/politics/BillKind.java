@@ -3,33 +3,45 @@ package com.warzation.domain.politics;
 /**
  * Tipos de projeto já implementados (Docs/01, seção 8.5). Os demais da
  * tabela entram com os sistemas deles (guerra, fronteiras, imprensa,
- * transferências, formas de governo).
+ * transferências, monarquia e ditadura).
  */
 public enum BillKind {
     /** Proposta genérica, sem efeito automático. */
-    LEI_GENERICA(Majority.SIMPLES, true),
+    LEI_GENERICA(Majority.SIMPLES, true, true),
     /** Taxa de imposto de um tipo de fábrica, ou de todos, de 0% a 100%. */
-    IMPOSTO(Majority.SIMPLES, true),
+    IMPOSTO(Majority.SIMPLES, true, true),
     /** Gasto simbólico; não tira dinheiro do tesouro. */
-    ORCAMENTO(Majority.SIMPLES, true),
+    ORCAMENTO(Majority.SIMPLES, true, true),
     /** 50, 100, 150 ou 200 cadeiras, a partir da próxima eleição. */
-    TAMANHO_PARLAMENTO(Majority.SIMPLES, true),
+    TAMANHO_PARLAMENTO(Majority.SIMPLES, true, true),
     /** Novo nome do Estado, de 3 a 50 caracteres e único. */
-    NOME_DO_ESTADO(Majority.SIMPLES, false);
+    NOME_DO_ESTADO(Majority.SIMPLES, false, false),
+    /** Troca a forma de governo (por enquanto entre república e parlamentarismo). */
+    FORMA_DE_GOVERNO(Majority.ABSOLUTA, false, false),
+    /** Troca o primeiro-ministro pelo nome escrito na proposta. */
+    MOCAO_DE_CENSURA(Majority.ABSOLUTA, false, false);
 
     private final Majority majority;
     private final boolean vetoable;
+    private final boolean returnable;
 
-    BillKind(Majority majority, boolean vetoable) {
+    BillKind(Majority majority, boolean vetoable, boolean returnable) {
         this.majority = majority;
         this.vetoable = vetoable;
+        this.returnable = returnable;
     }
 
     public Majority majority() {
         return majority;
     }
 
+    /** O chefe de Estado da república pode vetar. */
     public boolean vetoable() {
         return vetoable;
+    }
+
+    /** No parlamentarismo e na monarquia, o chefe de Estado pode devolver ao parlamento uma vez. */
+    public boolean returnable() {
+        return returnable;
     }
 }

@@ -15,7 +15,12 @@ public record PoliticsView(
         String countryId,
         String countryName,
         GovernmentForm governmentForm,
+        /** Chefe de Estado: presidente, ou o presidente simbólico no parlamentarismo. */
         Person head,
+        /** Primeiro-ministro no parlamentarismo e na monarquia; nulo nas outras formas. */
+        Person primeMinister,
+        /** Até quando a forma de governo não pode mudar de novo; nulo se não há trava. */
+        OffsetDateTime formLockedUntil,
         /** Cadeiras a partir da próxima eleição. */
         int parliamentSize,
         ElectionView election,

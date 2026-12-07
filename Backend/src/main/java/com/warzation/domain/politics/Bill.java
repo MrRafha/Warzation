@@ -55,6 +55,10 @@ public class Bill {
     @Column(name = "ends_at", nullable = false)
     private OffsetDateTime endsAt;
 
+    /** Quando o chefe de Estado devolveu o projeto ao parlamento (uma vez só). */
+    @Column(name = "returned_at")
+    private OffsetDateTime returnedAt;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private Status status;
@@ -100,6 +104,16 @@ public class Bill {
         this.yesVotes = yes;
         this.noVotes = no;
         this.eligibleVoters = eligible;
+    }
+
+    /** Devolução ao parlamento: a votação recomeça com novo prazo (os votos são apagados à parte). */
+    public void returnToParliament(OffsetDateTime at, OffsetDateTime endsAt) {
+        this.returnedAt = at;
+        this.endsAt = endsAt;
+    }
+
+    public OffsetDateTime getReturnedAt() {
+        return returnedAt;
     }
 
     /** Encerra sem contagem (veto ou retirada). */

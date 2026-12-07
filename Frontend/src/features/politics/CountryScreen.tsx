@@ -4,10 +4,10 @@ import { factoryLabel } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import type { PlayerView } from "../world/types";
 import { AppointRow } from "./country/AppointRow";
-import { CABINET, cabinetLabel, governmentLabel } from "./labels";
+import { CABINET, cabinetLabel, governmentLabel, isParliamentary, rulerOf } from "./labels";
 import type { PoliticsSection } from "./PoliticsTab";
 import { answerAcademic, appointGovernor, appointMinister, getCitizens } from "./politicsApi";
-import type { Citizen, PoliticsView, VoteResult } from "./types";
+import type { CabinetRole, Citizen, PoliticsView, VoteResult } from "./types";
 import { Deadline, shortTime } from "./ui";
 
 type Props = {
@@ -29,14 +29,23 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
   const election = politics.election;
   const filled = CABINET.filter((role) => politics.cabinet[role]).length;
   const seats = politics.parliament?.seats ?? 0;
+  const parliamentary = isParliamentary(politics.governmentForm);
   const isHead = politics.head?.accountId === me.accountId;
+  const isPrimeMinister = politics.primeMinister?.accountId === me.accountId;
+  // Quem exerce os poderes do chefe de Estado: o primeiro-ministro no parlamentarismo e na monarquia.
+  const isRuler = rulerOf(politics)?.accountId === me.accountId;
   const isInterior = politics.cabinet.INTERIOR?.accountId === me.accountId;
-  const canAppoint = isHead || isInterior;
+  // No parlamentarismo, o presidente nomeia só o Ministro do Interior; o primeiro-ministro, os demais.
+  const appoints = (role: CabinetRole) =>
+    politics.governmentForm === "REPUBLICA_PARLAMENTARISTA" && role === "INTERIOR" ? isHead : isRuler;
+  const appointsSome = CABINET.some(appoints);
+  const canAppoint = isRuler || isInterior;
+  const needsCitizens = canAppoint || appointsSome;
   const { busy, error, run } = useCommand();
   const [citizens, setCitizens] = useState<Citizen[]>([]);
 
   useEffect(() => {
-    if (!canAppoint) {
+    if (!needsCitizens) {
       return;
     }
     let active = true;
@@ -47,13 +56,16 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
     return () => {
       active = false;
     };
-  }, [api, worldId, politics.countryId, canAppoint]);
+  }, [api, worldId, politics.countryId, needsCitizens]);
 
   // Um cargo de gabinete por pessoa, e o chefe de Estado já tem o dele.
   const inCabinet = useMemo(() => {
     const taken = new Map<string, string>();
     if (politics.head) {
-      taken.set(politics.head.accountId, "chefe de Estado");
+      taken.set(politics.head.accountId, parliamentary ? "presidente" : "chefe de Estado");
+    }
+    if (politics.primeMinister) {
+      taken.set(politics.primeMinister.accountId, "primeiro-ministro");
     }
     CABINET.forEach((role) => {
       const minister = politics.cabinet[role];
@@ -82,9 +94,29 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
               <dd>{governmentLabel[politics.governmentForm]}</dd>
             </div>
             <div>
-              <dt>Chefe de Estado</dt>
+              <dt>{parliamentary ? "Presidente" : "Chefe de Estado"}</dt>
               <dd>{politics.head ? (isHead ? `${politics.head.name} (você)` : politics.head.name) : "Vago"}</dd>
             </div>
+            {parliamentary && (
+              <div>
+                <dt>Primeiro-ministro</dt>
+                <dd>
+                  {politics.primeMinister
+                    ? isPrimeMinister
+                      ? `${politics.primeMinister.name} (você)`
+                      : politics.primeMinister.name
+                    : "Vago"}
+                </dd>
+              </div>
+            )}
+            {politics.formLockedUntil && Date.parse(politics.formLockedUntil) > Date.now() && (
+              <div>
+                <dt>Nova troca de forma</dt>
+                <dd>
+                  <Deadline at={politics.formLockedUntil} prefix="libera em" />
+                </dd>
+              </div>
+            )}
             <div>
               <dt>Parlamento</dt>
               <dd>{seats > 0 ? `${seats} cadeiras` : "Ainda não eleito"}</dd>
@@ -129,13 +161,14 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
               {filled} de {CABINET.length} ministérios ocupados
             </span>
           </div>
-          {isHead ? (
-            <ul className="pol-list" aria-label="Ministérios">
-              {CABINET.map((role) => (
+          <ul className="pol-list" aria-label="Ministérios">
+            {CABINET.map((role) => {
+              const minister = politics.cabinet[role];
+              return appoints(role) ? (
                 <AppointRow
                   key={role}
                   label={cabinetLabel[role]}
-                  current={politics.cabinet[role] ?? null}
+                  current={minister ?? null}
                   citizens={citizens}
                   unavailable={inCabinet}
                   busy={busy}
@@ -143,24 +176,27 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
                     void apply(() => appointMinister(api, worldId, politics.countryId, role, accountId))
                   }
                 />
-              ))}
-            </ul>
-          ) : (
-            <ul className="pol-list" aria-label="Ministérios">
-              {CABINET.map((role) => {
-                const minister = politics.cabinet[role];
-                return (
-                  <li key={role}>
-                    <span className="pol-grow">{cabinetLabel[role]}</span>
-                    <span className={minister ? undefined : "pol-muted"}>
-                      {minister ? (minister.accountId === me.accountId ? `${minister.name} (você)` : minister.name) : "Vago"}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+              ) : (
+                <li key={role}>
+                  <span className="pol-grow">{cabinetLabel[role]}</span>
+                  <span className={minister ? undefined : "pol-muted"}>
+                    {minister ? (minister.accountId === me.accountId ? `${minister.name} (você)` : minister.name) : "Vago"}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {appointsSome && (
+            <p className="pol-help">
+              {isPrimeMinister
+                ? politics.governmentForm === "REPUBLICA_PARLAMENTARISTA"
+                  ? "Você é o primeiro-ministro: escolha os ministros. O do Interior é escolha do presidente."
+                  : "Você é o primeiro-ministro: escolha um cidadão do país para cada ministério."
+                : parliamentary
+                  ? "No parlamentarismo, o presidente nomeia e demite o Ministro do Interior."
+                  : "Você é o chefe de Estado: escolha um cidadão do país para cada ministério."}
+            </p>
           )}
-          {isHead && <p className="pol-help">Você é o chefe de Estado: escolha um cidadão do país para cada ministério.</p>}
         </section>
 
         <section className="pol-section" aria-labelledby="pais-governadores">

@@ -193,7 +193,7 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 ## 9. Implementação atual
 
-> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`), prédios, tesouro da província e carreira acadêmica (migration `V16`) e cota diária de diamantes (migration `V17`). Da Etapa A2: partidos (migration `V18`), eleições com parlamento (migration `V19`) leis com imposto (migration `V20`), gabinete e governadores (migration `V21`) a virada do dia da política (migration `V22`) prédios de partido com mudança de sede (migration `V23`) e o início da obra do partido (migration `V24`), usado na barra de progresso das telas. Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
+> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`), prédios, tesouro da província e carreira acadêmica (migration `V16`) e cota diária de diamantes (migration `V17`). Da Etapa A2: partidos (migration `V18`), eleições com parlamento (migration `V19`) leis com imposto (migration `V20`), gabinete e governadores (migration `V21`) a virada do dia da política (migration `V22`) prédios de partido com mudança de sede (migration `V23`), o início da obra do partido (migration `V24`), usado na barra de progresso das telas, e o parlamentarismo com primeiro-ministro, devolução de lei e moção de censura (migration `V25`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
 
 ### 9.1 Migração para o modelo novo
 
@@ -229,7 +229,9 @@ nomear alguém não bloqueie linha de jogador nem de província); `V22` a
 virada do dia da política (`last_seen_at` em `world_players` e o salário por
 cargo em `parties`) e `V23` os prédios de partido (níveis, obra em curso,
 total investido, dívida de manutenção e a última mudança de sede em `parties`);
-`V24` grava o início da obra (`build_started_at`).
+`V24` grava o início da obra (`build_started_at`); `V25` traz o primeiro-ministro
+e a última troca de forma em `world_countries` (a coluna da forma cresce para
+caber `REPUBLICA_PARLAMENTARISTA`) e a hora da devolução em `bills`.
 
 ### Habilidades (Etapa A1, parte 3)
 
@@ -347,15 +349,16 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/worlds/{id}/parties/{partyId}/donate` | Doa ao caixa: `{ commandId, amount }` (mínimo R$ 1.000). | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/withdraw` | Saca do caixa (líder): `{ commandId, amount }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/dissolve` | Dissolve (líder): o caixa se divide entre quem tem 3+ dias de partido. | `201`, `200` reenvio |
-| `GET /api/v1/worlds/{id}/countries/{countryId}/politics` | Forma de governo, chefe de Estado, eleição em curso (fase, horários, candidaturas, votos e eleitores), a anterior com resultado, parlamento por partido (deputados e vagas) e os votos do jogador. Aplica antes o calendário vencido. | `200` |
+| `GET /api/v1/worlds/{id}/countries/{countryId}/politics` | Forma de governo, chefe de Estado, primeiro-ministro (parlamentarismo), até quando a forma não pode mudar, eleição em curso (fase, horários, candidaturas, votos e eleitores), a anterior com resultado, parlamento por partido (deputados e vagas) e os votos do jogador. Aplica antes o calendário vencido. | `200` |
 | `GET /api/v1/worlds/{id}/countries/{countryId}/citizens` | Cidadãos ativos do país (id, nome, nível), do maior nível para o menor: as opções de quem nomeia ministros e governadores. | `200` |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/vote` | Vota: `{ commandId, kind, partyId }` (`PRESIDENCIAL` ou `PARLAMENTAR`). Cidadão, nível 15, um voto por tipo. | `201`, `200` reenvio |
-| `GET /api/v1/worlds/{id}/countries/{countryId}/bills` | Projetos em votação e os últimos 20 decididos, com votos públicos; diz se o jogador pode propor e vetar. | `200` |
-| `POST /api/v1/worlds/{id}/countries/{countryId}/bills` | Propõe: `{ commandId, kind, title, description }` e, conforme o tipo, `resource` e `percent` (`IMPOSTO`), `size` (`TAMANHO_PARLAMENTO`) ou `name` (`NOME_DO_ESTADO`). O id do projeto é o `commandId`. | `201`, `200` reenvio |
+| `GET /api/v1/worlds/{id}/countries/{countryId}/bills` | Projetos em votação e os últimos 20 decididos, com votos públicos; diz se o jogador pode propor, vetar (república) e devolver (parlamentarismo), e se cada projeto pode ser devolvido ou já foi. | `200` |
+| `POST /api/v1/worlds/{id}/countries/{countryId}/bills` | Propõe: `{ commandId, kind, title, description }` e, conforme o tipo, `resource` e `percent` (`IMPOSTO`), `size` (`TAMANHO_PARLAMENTO`), `name` (`NOME_DO_ESTADO`), `form` (`FORMA_DE_GOVERNO`, por enquanto entre `REPUBLICA` e `REPUBLICA_PARLAMENTARISTA`) ou `accountId` (`MOCAO_DE_CENSURA`, o novo primeiro-ministro). O id do projeto é o `commandId`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/bills/{billId}/vote` | `{ commandId, approve }`; deputados e gabinete, um voto. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/bills/{billId}/veto` | Veto do chefe de Estado da república. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/countries/{countryId}/bills/{billId}/return` | No parlamentarismo, o presidente devolve o projeto ao parlamento uma vez: votos zerados, prazo inteiro de novo e 60% de sim entre os votos dados. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/bills/{billId}/withdraw` | Quem propôs retira. | `201`, `200` reenvio |
-| `POST /api/v1/worlds/{id}/countries/{countryId}/cabinet/{role}` | Chefe de Estado nomeia (`{ commandId, accountId }`) ou demite (`accountId` vazio) o ministro do cargo. | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/countries/{countryId}/cabinet/{role}` | Chefe de Estado (no parlamentarismo, o primeiro-ministro; o Interior, o presidente) nomeia (`{ commandId, accountId }`) ou demite (`accountId` vazio) o ministro do cargo. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/cabinet/resign` | O ministro renuncia. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/head` | Na república, o chefe de Estado passa o cargo: `{ commandId, accountId }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/governors/{provinceId}` | Chefe de Estado ou Interior nomeia ou demite o governador. | `201`, `200` reenvio |

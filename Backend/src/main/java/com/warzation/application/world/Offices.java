@@ -29,9 +29,13 @@ public class Offices {
         this.governors = governors;
     }
 
+    /**
+     * Exerce os poderes do chefe de Estado: o chefe de Estado na república e
+     * na ditadura, o primeiro-ministro no parlamentarismo e na monarquia.
+     */
     public boolean isHead(String worldId, String countryId, String accountId) {
         return countries.findById(new WorldKey(worldId, countryId))
-                .map(WorldCountry::getHeadAccountId)
+                .map(WorldCountry::getRulerAccountId)
                 .filter(accountId::equals)
                 .isPresent();
     }

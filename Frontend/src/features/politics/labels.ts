@@ -5,6 +5,7 @@ import type {
   GovernmentForm,
   LedgerKind,
   PartyBuilding,
+  Person,
   PartyRole,
 } from "./types";
 
@@ -50,6 +51,14 @@ export const governmentLabel: Record<GovernmentForm, string> = {
   DITADURA: "Ditadura",
 };
 
+/** Governa um primeiro-ministro; o chefe de Estado devolve leis em vez de vetar. */
+export const isParliamentary = (form: GovernmentForm) =>
+  form === "REPUBLICA_PARLAMENTARISTA" || form === "MONARQUIA_CONSTITUCIONAL";
+
+/** Quem exerce os poderes do chefe de Estado: o primeiro-ministro no parlamentarismo e na monarquia. */
+export const rulerOf = (politics: { governmentForm: GovernmentForm; head: Person | null; primeMinister: Person | null }) =>
+  isParliamentary(politics.governmentForm) ? politics.primeMinister : politics.head;
+
 export const CABINET: CabinetRole[] = [
   "DEFESA",
   "INTERIOR",
@@ -76,6 +85,8 @@ export const billKindLabel: Record<BillKind, string> = {
   ORCAMENTO: "Orçamento",
   TAMANHO_PARLAMENTO: "Tamanho do parlamento",
   NOME_DO_ESTADO: "Nome do Estado",
+  FORMA_DE_GOVERNO: "Forma de governo",
+  MOCAO_DE_CENSURA: "Moção de censura",
 };
 
 export const billStatusLabel: Record<BillStatus, string> = {

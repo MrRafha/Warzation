@@ -111,5 +111,11 @@ export function politicsRules(): PoliticsRules {
     partyHqMoveDays: 7,
     partyHqMoveCostSameCountry: 5000000,
     partyHqMoveCostOtherCountry: 25000000,
+    formLockDays: 7,
+    returnedBillMinPercent: 60,
+    officeCandidateLevel: 20,
+    officeCandidateAccountDays: 14,
+    stateSalaryPrimeMinisterPercent: 25,
+    stateSalaryPresidentPercent: 10,
   };
 }

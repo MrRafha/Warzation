@@ -8,6 +8,7 @@ import com.warzation.domain.politics.Election;
 import com.warzation.domain.politics.ElectionCandidate;
 import com.warzation.domain.politics.ElectionCandidateRepository;
 import com.warzation.domain.politics.ElectionKind;
+import com.warzation.domain.politics.GovernmentForm;
 import com.warzation.domain.politics.ElectionRepository;
 import com.warzation.domain.politics.ElectionVote;
 import com.warzation.domain.politics.ElectionVoteRepository;
@@ -81,6 +82,7 @@ public class ElectionService {
     private final GameRules rules;
     private final Clock clock;
     private final BillResolver billResolver;
+    private final PrimeMinisters primeMinisters;
     private final com.warzation.domain.politics.CabinetMemberRepository cabinet;
     private final com.warzation.domain.politics.ProvinceGovernorRepository governors;
     private final com.warzation.domain.politics.AcademicRequestRepository academicRequests;
@@ -103,7 +105,9 @@ public class ElectionService {
             BillResolver billResolver,
             com.warzation.domain.politics.CabinetMemberRepository cabinet,
             com.warzation.domain.politics.ProvinceGovernorRepository governors,
-            com.warzation.domain.politics.AcademicRequestRepository academicRequests) {
+            com.warzation.domain.politics.AcademicRequestRepository academicRequests,
+            PrimeMinisters primeMinisters) {
+        this.primeMinisters = primeMinisters;
         this.billResolver = billResolver;
         this.cabinet = cabinet;
         this.governors = governors;
@@ -190,6 +194,13 @@ public class ElectionService {
     // -------------------------------------------------------------- resolução
 
     /** Aplica o calendário até {@code now}: abre, congela e fecha eleições; acerta as cadeiras. */
+    /** Há eleição em votação no país (chamar depois de {@link #lockCountry}). */
+    boolean inVoting(String worldId, String countryId, OffsetDateTime now) {
+        return elections.findFirstByWorldIdAndCountryIdAndClosedAtIsNullOrderByVotingStartsAt(worldId, countryId)
+                .filter(e -> !now.isBefore(e.getVotingStartsAt()) && now.isBefore(e.getVotingEndsAt()))
+                .isPresent();
+    }
+
     WorldCountry lockCountry(World world, String countryId, OffsetDateTime now) {
         WorldCountry country = lockCountry(world.getId(), countryId);
         settle(world, country, now);
@@ -206,7 +217,7 @@ public class ElectionService {
         }
         while (true) {
             if (!current.isFrozen() && !now.isBefore(current.getVotingStartsAt())) {
-                freeze(current);
+                freeze(current, country);
             }
             if (now.isBefore(current.getVotingEndsAt())) {
                 break;
@@ -219,7 +230,7 @@ public class ElectionService {
             current = open(world, country, nextStart.minus(candidacyDuration()), nextStart);
         }
         billResolver.closeDue(world.getId(), country, now);
-        settleSeats(world.getId(), country.getId());
+        settleSeats(world.getId(), country);
     }
 
     private Election open(World world, WorldCountry country, OffsetDateTime candidacy, OffsetDateTime start) {
@@ -237,15 +248,20 @@ public class ElectionService {
     }
 
     /** Congela as candidaturas: os partidos do país fundados até o início da votação. */
-    private void freeze(Election election) {
-        for (ElectionCandidate candidate : preview(election)) {
+    private void freeze(Election election, WorldCountry country) {
+        for (ElectionCandidate candidate : preview(election, country)) {
             candidates.save(candidate);
         }
         election.freeze();
     }
 
-    /** Candidaturas como estariam se a lista congelasse agora (usado na fase de candidatura). */
-    private List<ElectionCandidate> preview(Election election) {
+    /**
+     * Candidaturas como estariam se a lista congelasse agora (usado na fase de
+     * candidatura). O candidato a presidente é o líder do partido; no
+     * parlamentarismo, é o vice, ou o membro de maior nível sem o líder e o
+     * primeiro-ministro (Docs/01, seção 8.1).
+     */
+    private List<ElectionCandidate> preview(Election election, WorldCountry country) {
         Map<String, String> owners = owners(election.getWorldId());
         List<ElectionCandidate> result = new ArrayList<>();
         for (Party party : parties.findActive(election.getWorldId())) {
@@ -253,13 +269,28 @@ public class ElectionService {
                     || party.getFoundedAt().isAfter(election.getVotingStartsAt())) {
                 continue;
             }
-            String leader = players.findByPartyIdOrderByPartyJoinedAt(party.getId()).stream()
-                    .filter(m -> m.getPartyRole() == PartyRole.LIDER && m.isActive()
-                            && election.getCountryId().equals(m.getCitizenshipCountryId()))
-                    .map(WorldPlayer::getAccountId)
-                    .findFirst()
-                    .orElse(null);
-            result.add(new ElectionCandidate(election.getId(), ElectionKind.PRESIDENCIAL, party.getId(), leader));
+            List<WorldPlayer> members = players.findByPartyIdOrderByPartyJoinedAt(party.getId()).stream()
+                    .filter(m -> m.isActive() && election.getCountryId().equals(m.getCitizenshipCountryId()))
+                    .toList();
+            String candidate;
+            if (country.getGovernmentForm() == GovernmentForm.REPUBLICA_PARLAMENTARISTA) {
+                List<WorldPlayer> eligible = members.stream()
+                        .filter(m -> m.getPartyRole() != PartyRole.LIDER
+                                && !m.getAccountId().equals(country.getPrimeMinisterAccountId()))
+                        .toList();
+                candidate = eligible.stream().filter(m -> m.getPartyRole() == PartyRole.VICE)
+                        .findFirst()
+                        .or(() -> eligible.stream().max(Comparator.comparingInt(WorldPlayer::getLevel)
+                                .thenComparingLong(WorldPlayer::getXp)))
+                        .map(WorldPlayer::getAccountId)
+                        .orElse(null);
+            } else {
+                candidate = members.stream().filter(m -> m.getPartyRole() == PartyRole.LIDER)
+                        .map(WorldPlayer::getAccountId)
+                        .findFirst()
+                        .orElse(null);
+            }
+            result.add(new ElectionCandidate(election.getId(), ElectionKind.PRESIDENCIAL, party.getId(), candidate));
             result.add(new ElectionCandidate(election.getId(), ElectionKind.PARLAMENTAR, party.getId(), null));
         }
         return result;
@@ -291,7 +322,7 @@ public class ElectionService {
             }
             Party party = partyById.get(candidate.getPartyId());
             boolean valid = candidate.getAccountId() != null && partyStands(party, countryId, owners)
-                    && stillLeads(worldId, candidate.getAccountId(), party, countryId);
+                    && stillStands(worldId, candidate.getAccountId(), party, country);
             long count = counts.getOrDefault(ElectionKind.PRESIDENCIAL, Map.of()).getOrDefault(party == null
                     ? candidate.getPartyId() : party.getId(), 0L);
             candidate.result(valid ? count : null, null);
@@ -311,7 +342,8 @@ public class ElectionService {
             president = tied.get(Math.floorMod(election.getId().hashCode(), tied.size()));
             country.setHead(president);
             // Novo chefe de Estado na república: todos os ministérios ficam vagos, mesmo se for a mesma pessoa.
-            if (country.getGovernmentForm() == com.warzation.domain.politics.GovernmentForm.REPUBLICA) {
+            // No parlamentarismo, o gabinete fica (Docs/01, seção 8.1).
+            if (country.getGovernmentForm() == GovernmentForm.REPUBLICA) {
                 cabinet.deleteAll(cabinet.findByWorldIdAndCountryId(country.getWorldId(), countryId));
             }
         }
@@ -351,6 +383,14 @@ public class ElectionService {
             seats.flush();
         }
 
+        if (country.getGovernmentForm().parliamentary()) {
+            // Depois de cada eleição, o primeiro-ministro sai do parlamento novo; sem ninguém que possa, o atual fica.
+            seats.flush();
+            String primeMinister = primeMinisters.choose(worldId, country, election).orElse(null);
+            if (primeMinister != null) {
+                billResolver.changePrimeMinister(worldId, country, primeMinister, election.getVotingEndsAt());
+            }
+        }
         election.close(election.getVotingEndsAt(), president);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("countryId", countryId);
@@ -364,19 +404,30 @@ public class ElectionService {
         return party != null && !party.isDissolved() && countryId.equals(owners.get(party.getHqProvinceId()));
     }
 
-    private boolean stillLeads(String worldId, String accountId, Party party, String countryId) {
+    /**
+     * O candidato a presidente continua válido: membro ativo e cidadão; líder
+     * do partido na república; no parlamentarismo, nem líder nem primeiro-ministro.
+     */
+    private boolean stillStands(String worldId, String accountId, Party party, WorldCountry country) {
+        boolean parliamentary = country.getGovernmentForm() == GovernmentForm.REPUBLICA_PARLAMENTARISTA;
         return players.findById(new WorldPlayerKey(worldId, accountId))
                 .filter(p -> p.isActive() && party.getId().equals(p.getPartyId())
-                        && p.getPartyRole() == PartyRole.LIDER && countryId.equals(p.getCitizenshipCountryId()))
+                        && country.getId().equals(p.getCitizenshipCountryId()))
+                .filter(p -> parliamentary
+                        ? p.getPartyRole() != PartyRole.LIDER && !accountId.equals(country.getPrimeMinisterAccountId())
+                        : p.getPartyRole() == PartyRole.LIDER)
                 .isPresent();
     }
 
     /**
      * Cadeira de quem saiu do partido, deixou o mundo ou mudou de cidadania
      * fica vaga; vagas vão para os membros cidadãos de nível mínimo ainda sem
-     * cadeira, por nível e XP.
+     * cadeira, por nível e XP. O presidente do parlamentarismo não é deputado.
      */
-    private void settleSeats(String worldId, String countryId) {
+    private void settleSeats(String worldId, WorldCountry country) {
+        String countryId = country.getId();
+        String president = country.getGovernmentForm() == GovernmentForm.REPUBLICA_PARLAMENTARISTA
+                ? country.getHeadAccountId() : null;
         List<ParliamentSeat> all = seats.findByWorldIdAndCountryIdOrderBySeatNo(worldId, countryId);
         if (all.isEmpty()) {
             return;
@@ -389,7 +440,8 @@ public class ElectionService {
             List<WorldPlayer> members = players.findByPartyIdOrderByPartyJoinedAt(partyId);
             Set<String> eligible = new HashSet<>();
             members.stream()
-                    .filter(m -> m.isActive() && countryId.equals(m.getCitizenshipCountryId()))
+                    .filter(m -> m.isActive() && countryId.equals(m.getCitizenshipCountryId())
+                            && !m.getAccountId().equals(president))
                     .forEach(m -> eligible.add(m.getAccountId()));
             Set<String> seated = new HashSet<>();
             for (ParliamentSeat seat : entry.getValue()) {
@@ -431,12 +483,13 @@ public class ElectionService {
         List<ElectionVote> currentVotes = votes.findByElectionIdOrderByVotedAt(current.getId());
         List<ElectionVote> lastVotes = last == null ? List.of() : votes.findByElectionIdOrderByVotedAt(last.getId());
         List<ElectionCandidate> currentCandidates = current.isFrozen()
-                ? candidates.findByElectionId(current.getId()) : preview(current);
+                ? candidates.findByElectionId(current.getId()) : preview(current, country);
         List<ElectionCandidate> lastCandidates = last == null ? List.of() : candidates.findByElectionId(last.getId());
         List<ParliamentSeat> seatList = seats.findByWorldIdAndCountryIdOrderBySeatNo(worldId, countryId);
 
         List<String> accountIds = new ArrayList<>();
         accountIds.add(country.getHeadAccountId());
+        accountIds.add(country.getPrimeMinisterAccountId());
         if (last != null) {
             accountIds.add(last.getPresidentAccountId());
         }
@@ -466,7 +519,7 @@ public class ElectionService {
                 .filter(g -> countryProvinces.contains(g.getProvinceId()))
                 .forEach(g -> governorOf.put(g.getProvinceId(), g.getAccountId()));
         accountIds.addAll(governorOf.values());
-        boolean approver = viewerId.equals(country.getHeadAccountId()) || ministers.stream().anyMatch(m ->
+        boolean approver = viewerId.equals(country.getRulerAccountId()) || ministers.stream().anyMatch(m ->
                 m.getRole() == com.warzation.domain.politics.CabinetRole.EDUCACAO
                         && m.getAccountId().equals(viewerId));
         List<com.warzation.domain.politics.AcademicRequest> pending = !approver ? List.of()
@@ -495,7 +548,8 @@ public class ElectionService {
                 .toList();
 
         return new PoliticsView(countryId, country.getName(), country.getGovernmentForm(),
-                person.apply(country.getHeadAccountId()), country.getParliamentSize(),
+                person.apply(country.getHeadAccountId()), person.apply(country.getPrimeMinisterAccountId()),
+                billResolver.formLockedUntil(country), country.getParliamentSize(),
                 electionView(current, currentCandidates, currentVotes, now, person, partyNames),
                 last == null ? null : electionView(last, lastCandidates, lastVotes, now, person, partyNames),
                 new PoliticsView.Parliament(seatList.size(), parliament),
