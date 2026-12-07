@@ -117,6 +117,10 @@ public class StateSalaryDay implements DayStep {
                     ministersPaid++;
                 }
             }
+            if (!headPaid && ministersPaid == 0 && governorsPaid == 0) {
+                // Sem ninguém no cargo, nada a registrar.
+                continue;
+            }
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("countryId", countryId);
             data.put("day", day);
