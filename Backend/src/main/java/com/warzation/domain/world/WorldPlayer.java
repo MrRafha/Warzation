@@ -424,6 +424,18 @@ public class WorldPlayer {
         this.partyRequestedAt = null;
     }
 
+    /** Último ataque grátis numa guerra: há um por hora (Docs/01, seção 9.3). */
+    @Column(name = "free_attack_at")
+    private OffsetDateTime freeAttackAt;
+
+    public OffsetDateTime getFreeAttackAt() {
+        return freeAttackAt;
+    }
+
+    public void useFreeAttack(OffsetDateTime at) {
+        this.freeAttackAt = at;
+    }
+
     /** Nova cidadania: entrar num país fundado por independência (Docs/01, seção 8.7). */
     public void changeCitizenship(String countryId) {
         this.citizenshipCountryId = countryId;

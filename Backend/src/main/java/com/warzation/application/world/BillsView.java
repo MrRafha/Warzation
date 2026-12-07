@@ -21,7 +21,9 @@ public record BillsView(
         List<BillView> open,
         List<BillView> recent,
         /** Para a lei de transferência: províncias que o país pode entregar e os países; nulo para quem não legisla. */
-        ProvinceTransfers.Options transfer) {
+        ProvinceTransfers.Options transfer,
+        /** Para a autorização de guerra: províncias do país e as vizinhas que podem ser alvo; nulo para quem não legisla. */
+        List<WarService.Front> war) {
 
     public record BillView(
             String id,

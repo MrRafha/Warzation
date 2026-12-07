@@ -1,0 +1,83 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import type { ApiClient } from "../../lib/apiClient";
+import { playerView } from "../../test/worldFixtures";
+import type { WarView, WarsView } from "./types";
+import { WarsPanel } from "./WarsPanel";
+
+const WARS = "/api/v1/worlds/w1/wars";
+
+function war(overrides: Partial<WarView> = {}): WarView {
+  return {
+    id: "g1",
+    kind: "CONQUISTA",
+    attacker: { id: "PI", name: "Piauí" },
+    defender: { id: "CE", name: "Ceará" },
+    attackerProvince: { id: "pi-teresina", name: "Teresina" },
+    targetProvince: { id: "ce-sobral", name: "Sobral" },
+    declaredAt: "2026-12-07T10:00:00Z",
+    startsAt: "2026-12-07T10:30:00Z",
+    endsAt: "2099-12-08T10:30:00Z",
+    attackDamage: 0,
+    defenseDamage: 0,
+    result: null,
+    mySide: null,
+    myDamage: 0,
+    top: [],
+    ...overrides,
+  };
+}
+
+function wars(overrides: Partial<WarsView> = {}): WarsView {
+  return {
+    active: [war()],
+    recent: [],
+    freeAttackReadyAt: null,
+    attackHpCost: 100,
+    location: { id: "pi-teresina", name: "Teresina" },
+    ...overrides,
+  };
+}
+
+describe("WarsPanel", () => {
+  it("ataca da zona de guerra e manda viajar para defender", async () => {
+    const me = playerView();
+    const get = vi.fn((path: string) => Promise.resolve(path === WARS ? wars() : me));
+    const post = vi.fn().mockResolvedValue({
+      commandId: "c",
+      status: "APPLIED",
+      hit: { damage: 600, xp: 60, free: true, casualties: {} },
+      wars: wars({ active: [war({ attackDamage: 600, mySide: "ATAQUE", myDamage: 600 })] }),
+    });
+    const onPlayer = vi.fn();
+    render(<WarsPanel api={{ get, post } as unknown as ApiClient} worldId="w1" me={me} onPlayer={onPlayer} />);
+    expect(await screen.findByText("Ataque grátis pronto.")).toBeTruthy();
+    expect(screen.getByText("Para lutar deste lado, esteja em Sobral.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Viajar para Sobral" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Atacar" }));
+    expect(await screen.findByText("Golpe de 600 de dano, +60 XP (ataque grátis).")).toBeTruthy();
+    expect(post).toHaveBeenCalledWith(`${WARS}/g1/attack`, expect.objectContaining({ side: "ATAQUE" }));
+    expect(screen.getByText("Você já luta do outro lado.")).toBeTruthy();
+    expect(onPlayer).toHaveBeenCalledWith(me);
+  });
+
+  it("mostra a preparação e o resultado das últimas guerras", async () => {
+    const get = vi.fn().mockResolvedValue(
+      wars({
+        active: [war({ startsAt: "2099-01-01T00:00:00Z" })],
+        recent: [war({ id: "g0", result: "DEFESA", attackDamage: 10, defenseDamage: 20 })],
+      }),
+    );
+    render(
+      <WarsPanel
+        api={{ get, post: vi.fn() } as unknown as ApiClient}
+        worldId="w1"
+        me={playerView()}
+        onPlayer={vi.fn()}
+      />,
+    );
+    expect((await screen.findAllByText(/Em preparação: a luta começa em/)).length).toBe(2);
+    expect(screen.getByText(/a defesa resistiu/)).toBeTruthy();
+  });
+});

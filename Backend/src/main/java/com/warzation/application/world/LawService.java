@@ -62,6 +62,7 @@ public class LawService {
     private final Monarchy monarchy;
     private final ProvinceTransfers transfers;
     private final Independence independence;
+    private final WarService wars;
 
     public LawService(
             BillRepository bills,
@@ -77,7 +78,9 @@ public class LawService {
             Offices offices,
             PrimeMinisters primeMinisters,
             Monarchy monarchy, ProvinceTransfers transfers,
-            @org.springframework.context.annotation.Lazy Independence independence) {
+            @org.springframework.context.annotation.Lazy Independence independence,
+            @org.springframework.context.annotation.Lazy WarService wars) {
+        this.wars = wars;
         this.independence = independence;
         this.transfers = transfers;
         this.offices = offices;
@@ -98,7 +101,7 @@ public class LawService {
     /** Parâmetros de um projeto, conforme o tipo; os que não se aplicam ficam nulos. */
     public record Proposal(BillKind kind, String title, String description, String resource, Integer percent,
             Integer size, String name, GovernmentForm form, String accountId, String provinceId,
-            String countryId, Boolean closed) {
+            String countryId, Boolean closed, String targetProvinceId) {
     }
 
     @Transactional
@@ -127,7 +130,7 @@ public class LawService {
         WorldCountry country = electionService.lockCountry(world, countryId, now);
 
         requireLegislator(world, country, player);
-        requireDictatorshipRole(country, player, proposal.kind());
+        requireDictatorshipRole(country, player, proposal.kind(), false);
         checkGovernment(worldId, country, player.id(), proposal.kind(), params, now);
         if ((proposal.kind() == BillKind.DECLARACAO_DE_DITADURA)
                 && now.isBefore(world.getOpensAt().plus(rules.gameMinutes(
@@ -159,7 +162,8 @@ public class LawService {
         // Menos a transferência, que espera o prazo.
         if (country.getGovernmentForm() == GovernmentForm.DITADURA
                 && player.id().equals(country.getHeadAccountId())
-                && bill.getKind() != BillKind.TRANSFERENCIA_DE_PROVINCIA) {
+                && bill.getKind() != BillKind.TRANSFERENCIA_DE_PROVINCIA
+                && bill.getKind() != BillKind.AUTORIZACAO_DE_GUERRA) {
             billResolver.resolveNow(worldId, country, bill, true, now, player.id());
         }
 
@@ -189,7 +193,7 @@ public class LawService {
         WorldCountry country = electionService.lockCountry(world, countryId, now);
         Bill bill = openBill(worldId, countryId, billId);
         requireLegislator(world, country, player);
-        requireDictatorshipRole(country, player, bill.getKind());
+        requireDictatorshipRole(country, player, bill.getKind(), true);
         if (billVotes.existsById(new BillVote.Key(billId, player.id()))) {
             throw new WorldRuleException(WorldRuleException.Reason.ALREADY_VOTED,
                     "Você já votou neste projeto; o voto não muda");
@@ -318,6 +322,11 @@ public class LawService {
      * devolução, nos do mesmo tipo.
      */
     private boolean resolvesAlone(String worldId, String countryId, Bill bill, Player player, OffsetDateTime now) {
+        // Autorização de guerra: o sim ou não do chefe do governo ou do Ministro das Relações Exteriores decide.
+        if (bill.getKind() == BillKind.AUTORIZACAO_DE_GUERRA) {
+            return offices.headOr(worldId, countryId, player.id(),
+                    com.warzation.domain.politics.CabinetRole.RELACOES_EXTERIORES);
+        }
         return bill.getKind() == BillKind.IMPOSTO && bill.getReturnedAt() == null
                 && offices.ministry(worldId, countryId, player.id())
                         .filter(role -> role == com.warzation.domain.politics.CabinetRole.ECONOMIA).isPresent()
@@ -337,6 +346,12 @@ public class LawService {
             String[] parts = params.split(":", 2);
             transfers.problem(worldId, country, parts[0], parts[1], now, null).ifPresent(problem -> {
                 throw new InvalidCommandException("Comando inválido", Map.of("provinceId", problem));
+            });
+        } else if (kind == BillKind.AUTORIZACAO_DE_GUERRA) {
+            String[] parts = params.split(":", 2);
+            World world = playerService.require(worldId);
+            wars.problem(world, country, parts[0], parts[1], null, now).ifPresent(problem -> {
+                throw new InvalidCommandException("Comando inválido", Map.of("targetProvinceId", problem));
             });
         } else if (kind == BillKind.POLITICA_DE_FRONTEIRAS) {
             if ("FECHADAS".equals(params) == country.isBordersClosed()) {
@@ -438,11 +453,27 @@ public class LawService {
      * Na ditadura, só o ditador propõe e vota; o Ministro da Economia, só nas
      * leis de imposto (Docs/01, seção 8.1).
      */
-    private static void requireDictatorshipRole(WorldCountry country, Player player, BillKind kind) {
-        if (country.getGovernmentForm() == GovernmentForm.DITADURA
-                && !player.id().equals(country.getHeadAccountId()) && kind != BillKind.IMPOSTO) {
+    /**
+     * Na ditadura só o ditador propõe e vota; o Ministro da Economia, imposto;
+     * os da Defesa e das Relações Exteriores, a autorização de guerra (a
+     * Defesa só propõe).
+     */
+    private void requireDictatorshipRole(WorldCountry country, Player player, BillKind kind, boolean voting) {
+        if (country.getGovernmentForm() != GovernmentForm.DITADURA
+                || player.id().equals(country.getHeadAccountId())) {
+            return;
+        }
+        var role = offices.ministry(country.getWorldId(), country.getId(), player.id()).orElse(null);
+        boolean allowed = switch (kind) {
+            case IMPOSTO -> role == com.warzation.domain.politics.CabinetRole.ECONOMIA;
+            case AUTORIZACAO_DE_GUERRA -> role == com.warzation.domain.politics.CabinetRole.RELACOES_EXTERIORES
+                    || (!voting && role == com.warzation.domain.politics.CabinetRole.DEFESA);
+            default -> false;
+        };
+        if (!allowed) {
             throw new WorldRuleException(WorldRuleException.Reason.NOT_A_LEGISLATOR,
-                    "Na ditadura, só o ditador propõe e vota; o Ministro da Economia, só imposto");
+                    "Na ditadura, só o ditador propõe e vota; o Ministro da Economia, só imposto; Defesa e Relações"
+                            + " Exteriores, a autorização de guerra");
         }
     }
 
@@ -493,6 +524,17 @@ public class LawService {
                     problems.put("size", "um de " + politics.parliamentSizes());
                 }
                 params = String.valueOf(proposal.size());
+            }
+            case AUTORIZACAO_DE_GUERRA -> {
+                String from = proposal.provinceId() == null ? "" : proposal.provinceId().trim();
+                String target = proposal.targetProvinceId() == null ? "" : proposal.targetProvinceId().trim();
+                if (from.isEmpty()) {
+                    problems.put("provinceId", "a província atacante é obrigatória");
+                }
+                if (target.isEmpty()) {
+                    problems.put("targetProvinceId", "a província alvo é obrigatória");
+                }
+                params = from + ":" + target;
             }
             case POLITICA_DE_FRONTEIRAS -> {
                 if (proposal.closed() == null) {
@@ -618,7 +660,8 @@ public class LawService {
                         names, viewerId)).toList(),
                 recent.stream().map(b -> billView(world.getId(), b, votesByBill.getOrDefault(b.getId(), List.of()),
                         names, viewerId)).toList(),
-                legislator ? transfers.options(world.getId(), country) : null);
+                legislator ? transfers.options(world.getId(), country) : null,
+                legislator ? wars.options(world, country) : null);
     }
 
     private BillsView.BillView billView(String worldId, Bill bill, List<BillVote> votes, Map<String, String> names,
@@ -641,7 +684,8 @@ public class LawService {
                 bill.getKind() == BillKind.TRANSFERENCIA_DE_PROVINCIA
                         || bill.getKind() == BillKind.APROVACAO_DE_TRANSFERENCIA
                         || bill.getKind() == BillKind.INDEPENDENCIA_DE_PROVINCIA
-                        ? transfers.subject(worldId, bill) : null);
+                        ? transfers.subject(worldId, bill)
+                        : bill.getKind() == BillKind.AUTORIZACAO_DE_GUERRA ? wars.subject(worldId, bill) : null);
     }
 
     private Map<String, String> names(Collection<String> accountIds) {

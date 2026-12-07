@@ -237,6 +237,9 @@ public class ElectionService {
     }
 
     private void settleOwn(World world, WorldCountry country, OffsetDateTime now) {
+        if (country.isExtinct()) {
+            return;
+        }
         if (country.isAwaitingFounding()) {
             // Província independente: só a eleição de fundação corre (Docs/01, seção 8.7).
             independence.settle(world, country, now);

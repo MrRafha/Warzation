@@ -523,13 +523,22 @@ Páginas Birimler & Silahlar e Kışla da wiki (custo por unidade; NTE = TRM, De
 ### 9.2 Dano
 
 ```text
-dano = poder bruto × (1 + bônus aditivos) × (1 + índice militar) × (1 + classe) × (1 + QG do partido)
+dano = poder bruto × (1 + aditivos) × (1 + índice do exército da região) × (1 + classe) × (1 + nação) × (1 + QG de guerra do partido)
 ```
+
+- **Aditivos** (somam entre si): +3% por nível acima do 1; Quartel +0,30% por nível; Técnicas de Guerra +0,5% por nível; arma do inventário (+25 a +200 pontos de Técnicas); Ministro da Defesa +20% nas guerras do próprio país; Academia de Artilharia +3% a +20% pela posição no ranking.
+- **Multiplicativos:** índice do exército da região onde se luta × 2% (máx. 20%; 1º lugar mundial 10+ = 30%); classe (Militar +20% em toda guerra; Rebelde +30% só em revolta e independência, do lado rebelde); nação (+25% na região da própria nação; +30% em revolta e independência); QG de guerra do partido +1,5% por nível (máx. 7,5%); Premium +50% só em operação militar. Na guerra de independência, a distância tira de 10% a 70%, por último.
+- Exemplo da wiki: nível 20, Quartel 50, Técnicas 100, poder bruto 300, classe Militar, índice 5: 300 × 2,22 × 1,10 × 1,20 ≈ 879 de dano.
 
 ### 9.3 Conquista
 
 - Exige lei de Autorização de Guerra. A província atacante precisa fazer fronteira com o alvo.
-- 30 minutos de preparação e **24 horas de luta**. Vence quem somar mais poder.
+- **A lei (página Savaş Mekaniği):** na república, no parlamentarismo e na monarquia, propõem deputados e gabinete; o sim do chefe de Estado (o primeiro-ministro no parlamentarismo e na monarquia) ou do Ministro das Relações Exteriores passa na hora, o não derruba na hora; senão, em 24 h passa com mais sim que não. Na ditadura, propõem o ditador e os ministros da Defesa e das Relações Exteriores; passa com o sim do ditador ou do Ministro das Relações Exteriores e cai sem voto deles. Não vale contra região independente nem em paz (a independência dá 5 dias de paz); uma guerra e uma proposta por alvo; se uma das regiões muda de dono durante a votação, a lei não tem efeito.
+- 30 minutos de preparação e **24 horas de luta**. Vence quem somar mais poder. Empate na conquista: sem vencedor, vale como cessar-fogo.
+- **Golpe:** escolhe-se o lado e envia-se o poder; cada hora dá um ataque grátis, e fora dele cada golpe custa 100 HP, sem espera. XP de guerra = dano ÷ 10, no mínimo 5. Depois de cada golpe, 9% de chance de perder 1% do exército principal (mínimo 1), sorteado pelo peso de cada tipo; a reserva repõe na hora o mesmo tipo.
+- Se as províncias mudam de dono durante a guerra, ela segue com os novos donos; se o atacante passa a ser dono do alvo, fecha sem efeito.
+- Caída a capital, a região restante com maior tesouro vira capital. Caída a última região, o país acaba: cidadãos passam ao vencedor, 50% do tesouro vai a ele e as outras guerras do país terminam.
+- **Decisões do Warzation na parte 3b (provisórias):** o saque vai ao tesouro da província atacante, porque o tesouro do país não recebe dinheiro no Warzation; o valor dos prédios é a soma do preço de compra de cada um; a guerra que acaba é fechada quando alguém abre a lista de guerras, golpeia ou na virada do dia; classe, nação, arma do inventário, Academia de Artilharia e Premium entram com esses sistemas.
 - Quem conquista leva a província e o tesouro dela. Metade dos prédios (arredondada para baixo) é destruída ao acaso e o resto passa ao conquistador, que também saqueia 30% do valor dos prédios: o dinheiro vai ao tesouro do país dele e os recursos ao depósito do país. Prédios sobrevivem a uma guerra de independência.
 - **Zona de guerra:** para lutar, o jogador precisa estar na província do lado escolhido, com atalho para viajar até lá.
 

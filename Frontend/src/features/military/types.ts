@@ -25,3 +25,41 @@ export type ArmyView = {
 };
 
 export type ArmyResult = { commandId: string; status: string; army: ArmyView };
+
+export type WarSide = "ATAQUE" | "DEFESA";
+export type WarResult = "ATAQUE" | "DEFESA" | "EMPATE" | "SEM_EFEITO";
+type Place = { id: string; name: string };
+
+export type WarView = {
+  id: string;
+  kind: "CONQUISTA";
+  attacker: { id: string; name: string };
+  defender: { id: string; name: string };
+  attackerProvince: Place;
+  targetProvince: Place;
+  declaredAt: string;
+  startsAt: string;
+  endsAt: string;
+  attackDamage: number;
+  defenseDamage: number;
+  result: WarResult | null;
+  mySide: WarSide | null;
+  myDamage: number;
+  top: { accountId: string; name: string | null; side: WarSide; damage: number; hits: number }[];
+};
+
+/** Guerras do mundo (GET /worlds/{id}/wars). */
+export type WarsView = {
+  active: WarView[];
+  recent: WarView[];
+  freeAttackReadyAt: string | null;
+  attackHpCost: number;
+  location: Place;
+};
+
+export type AttackResult = {
+  commandId: string;
+  status: string;
+  hit: { damage: number; xp: number; free: boolean; casualties: Record<string, number> } | null;
+  wars: WarsView;
+};

@@ -152,7 +152,15 @@ public class WorldRuleException extends RuntimeException {
         /** O exército de destino está cheio. */
         ARMY_FULL,
         /** Não há tantas unidades desse tipo para dispensar ou mover. */
-        NOT_ENOUGH_UNITS;
+        NOT_ENOUGH_UNITS,
+        /** A guerra está em preparação ou já acabou. */
+        WAR_NOT_ACTIVE,
+        /** Para lutar, é preciso estar na província do lado escolhido, sem viajar. */
+        NOT_IN_WAR_ZONE,
+        /** Depois do primeiro golpe, o lado não muda. */
+        WAR_SIDE_LOCKED,
+        /** Sem soldado no exército principal, não se contribui. */
+        NO_ARMY;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED

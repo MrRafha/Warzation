@@ -5,6 +5,7 @@ import { money, number, percentOf, resourceName } from "../economy/format";
 import type { PlayerView } from "../world/types";
 import { getMe } from "../world/worldApi";
 import { dismissUnits, getArmy, moveUnits, trainUnits } from "./armyApi";
+import { WarsPanel } from "./WarsPanel";
 import type { ArmyResult, ArmyTarget, ArmyView, UnitType, UnitView } from "./types";
 
 export const unitLabel: Record<UnitType, string> = {
@@ -133,6 +134,8 @@ export function ArmyTab({ api, worldId, me, onPlayer }: Props) {
           capacidade.
         </p>
       </div>
+
+      <WarsPanel api={api} worldId={worldId} me={me} onPlayer={onPlayer} />
 
       <ul className="rows" aria-label="Unidades">
         {army.units.map((item) => (

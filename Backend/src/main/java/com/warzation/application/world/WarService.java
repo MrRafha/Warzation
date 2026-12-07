@@ -1,0 +1,587 @@
+package com.warzation.application.world;
+
+import com.warzation.application.CommandConflictException;
+import com.warzation.application.ResourceNotFoundException;
+import com.warzation.application.map.ProvinceGraph;
+import com.warzation.application.map.ScenarioCatalog;
+import com.warzation.application.player.Player;
+import com.warzation.application.rules.GameRules;
+import com.warzation.application.rules.GameRulesFile;
+import com.warzation.domain.economy.Resource;
+import com.warzation.domain.military.ArmyUnit;
+import com.warzation.domain.military.ArmyUnitRepository;
+import com.warzation.domain.military.War;
+import com.warzation.domain.military.WarParticipant;
+import com.warzation.domain.military.WarParticipantRepository;
+import com.warzation.domain.military.WarRepository;
+import com.warzation.domain.politics.Bill;
+import com.warzation.domain.politics.BillKind;
+import com.warzation.domain.politics.BillRepository;
+import com.warzation.domain.politics.CabinetMemberRepository;
+import com.warzation.domain.politics.CabinetRole;
+import com.warzation.domain.politics.ProvinceGovernor;
+import com.warzation.domain.politics.ProvinceGovernorRepository;
+import com.warzation.domain.province.BuildingMath;
+import com.warzation.domain.province.BuildingType;
+import com.warzation.domain.skill.Skill;
+import com.warzation.domain.world.Account;
+import com.warzation.domain.world.AccountRepository;
+import com.warzation.domain.world.World;
+import com.warzation.domain.world.WorldCommand;
+import com.warzation.domain.world.WorldCommandRepository;
+import com.warzation.domain.world.WorldCountry;
+import com.warzation.domain.world.WorldCountryRepository;
+import com.warzation.domain.world.WorldEvent;
+import com.warzation.domain.world.WorldKey;
+import com.warzation.domain.world.WorldPlayer;
+import com.warzation.domain.world.WorldPlayerKey;
+import com.warzation.domain.world.WorldPlayerRepository;
+import com.warzation.domain.world.WorldProvince;
+import com.warzation.domain.world.WorldProvinceRepository;
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Random;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Guerra de conquista (Docs/01, seção 9.3, página Savaş Mekaniği): a lei
+ * Autorização de guerra abre a guerra entre uma província do país e uma
+ * vizinha de outro; 30 minutos de preparação e 24 horas de luta, em que cada
+ * jogador na zona de guerra golpeia com o exército principal. Vence o lado
+ * com mais dano; o atacante leva a província.
+ */
+@Service
+public class WarService {
+
+    public record Country(String id, String name) {
+    }
+
+    public record Fighter(String accountId, String name, War.Side side, long damage, int hits) {
+    }
+
+    public record WarView(String id, War.Kind kind, Country attacker, Country defender,
+            PlayerView.Place attackerProvince, PlayerView.Place targetProvince, OffsetDateTime declaredAt,
+            OffsetDateTime startsAt, OffsetDateTime endsAt, long attackDamage, long defenseDamage, War.Result result,
+            /** Lado do jogador, fixo depois do primeiro golpe; nulo se ainda não lutou. */
+            War.Side mySide, long myDamage, List<Fighter> top) {
+    }
+
+    public record WarsView(List<WarView> active, List<WarView> recent,
+            /** Quando o próximo ataque grátis fica pronto; nulo se já está. */
+            OffsetDateTime freeAttackReadyAt, int attackHpCost,
+            /** Onde o jogador está (ou para onde viaja). */
+            PlayerView.Place location) {
+    }
+
+    public record Hit(long damage, long xp, boolean free, Map<String, Long> casualties) {
+    }
+
+    public record AttackResult(UUID commandId, WorldCommandResult.Status status, Hit hit, WarsView wars) {
+    }
+
+    public record Target(String provinceId, String provinceName, String countryId, String countryName) {
+    }
+
+    public record Front(PlayerView.Place province, List<Target> targets) {
+    }
+
+    private final WarRepository wars;
+    private final WarParticipantRepository participants;
+    private final WorldProvinceRepository provinces;
+    private final WorldCountryRepository countries;
+    private final WorldPlayerRepository players;
+    private final AccountRepository accounts;
+    private final ProvinceGovernorRepository governors;
+    private final CabinetMemberRepository cabinet;
+    private final BillRepository bills;
+    private final ArmyService army;
+    private final ArmyUnitRepository units;
+    private final IndexService indices;
+    private final PartyPerks partyPerks;
+    private final Offices offices;
+    private final ProvinceTransfers transfers;
+    private final ScenarioCatalog scenarios;
+    private final PlayerService playerService;
+    private final WorldCommandRepository commands;
+    private final WorldEventLog eventLog;
+    private final GameRules rules;
+    private final Clock clock;
+
+    public WarService(WarRepository wars, WarParticipantRepository participants, WorldProvinceRepository provinces,
+            WorldCountryRepository countries, WorldPlayerRepository players, AccountRepository accounts,
+            ProvinceGovernorRepository governors, CabinetMemberRepository cabinet, BillRepository bills,
+            ArmyService army, ArmyUnitRepository units, IndexService indices, PartyPerks partyPerks, Offices offices,
+            ProvinceTransfers transfers, ScenarioCatalog scenarios, PlayerService playerService,
+            WorldCommandRepository commands, WorldEventLog eventLog, GameRules rules, Clock clock) {
+        this.wars = wars;
+        this.participants = participants;
+        this.provinces = provinces;
+        this.countries = countries;
+        this.players = players;
+        this.accounts = accounts;
+        this.governors = governors;
+        this.cabinet = cabinet;
+        this.bills = bills;
+        this.army = army;
+        this.units = units;
+        this.indices = indices;
+        this.partyPerks = partyPerks;
+        this.offices = offices;
+        this.transfers = transfers;
+        this.scenarios = scenarios;
+        this.playerService = playerService;
+        this.commands = commands;
+        this.eventLog = eventLog;
+        this.rules = rules;
+        this.clock = clock;
+    }
+
+    // ------------------------------------------------------------- declaração
+
+    /** Por que o país não pode declarar esta guerra agora; vazio se pode. */
+    public Optional<String> problem(World world, WorldCountry country, String attackerProvinceId,
+            String targetProvinceId, String ignoreBillId, OffsetDateTime now) {
+        String worldId = world.getId();
+        WorldProvince from = provinces.findById(new WorldKey(worldId, attackerProvinceId)).orElse(null);
+        WorldProvince target = provinces.findById(new WorldKey(worldId, targetProvinceId)).orElse(null);
+        if (from == null || !country.getId().equals(from.getCountryId())) {
+            return Optional.of("a província atacante precisa ser do país");
+        }
+        if (target == null || country.getId().equals(target.getCountryId())) {
+            return Optional.of("o alvo precisa ser província de outro país");
+        }
+        if (!graph(world).areAdjacent(attackerProvinceId, targetProvinceId)) {
+            return Optional.of("o alvo precisa fazer fronteira com a província atacante");
+        }
+        WorldCountry defender = countries.findById(new WorldKey(worldId, target.getCountryId())).orElseThrow();
+        if (defender.isAwaitingFounding()) {
+            return Optional.of("não se declara guerra contra província independente");
+        }
+        if (atPeace(country, now) || atPeace(defender, now)) {
+            return Optional.of("a província está em paz depois da independência");
+        }
+        boolean warOpen = wars.findByWorldIdAndClosedAtIsNullOrderByEndsAt(worldId).stream()
+                .anyMatch(w -> w.getAttackerCountryId().equals(country.getId())
+                        && w.getTargetProvinceId().equals(targetProvinceId));
+        if (warOpen) {
+            return Optional.of("já há guerra do país contra esta província");
+        }
+        boolean pending = bills.findByWorldIdAndStatus(worldId, Bill.Status.ABERTO).stream()
+                .filter(b -> !b.getId().equals(ignoreBillId))
+                .filter(b -> b.getKind() == BillKind.AUTORIZACAO_DE_GUERRA
+                        && b.getCountryId().equals(country.getId()))
+                .anyMatch(b -> b.getParams() != null && b.getParams().endsWith(":" + targetProvinceId));
+        if (pending) {
+            return Optional.of("já há autorização de guerra contra esta província em votação");
+        }
+        return Optional.empty();
+    }
+
+    /** A lei passou: a guerra entra em preparação. Sem efeito se uma das províncias mudou de dono. */
+    public boolean declare(World world, WorldCountry country, Bill bill, OffsetDateTime at) {
+        String[] parts = bill.getParams().split(":", 2);
+        if (problem(world, country, parts[0], parts[1], bill.getId(), at).isPresent()) {
+            return false;
+        }
+        GameRulesFile.Military military = rules.military();
+        String defender = provinces.findById(new WorldKey(world.getId(), parts[1])).orElseThrow().getCountryId();
+        OffsetDateTime starts = at.plus(rules.gameMinutes(military.warPreparationMinutes()));
+        War war = wars.save(new War(UUID.randomUUID().toString(), world.getId(), War.Kind.CONQUISTA, country.getId(),
+                defender, parts[0], parts[1], at, starts, starts.plus(rules.gameMinutes(military.warHours() * 60L))));
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("warId", war.getId());
+        data.put("attacker", country.getId());
+        data.put("defender", defender);
+        data.put("from", parts[0]);
+        data.put("target", parts[1]);
+        eventLog.record(world.getId(), WorldEvent.WAR_DECLARED, null, null, at, data);
+        return true;
+    }
+
+    /** Frentes para a lei: cada província do país com as vizinhas de outros países que podem ser alvo. */
+    public List<Front> options(World world, WorldCountry country) {
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        if (atPeace(country, now)) {
+            return List.of();
+        }
+        Map<String, WorldProvince> byId = provinces.findByWorldId(world.getId()).stream()
+                .collect(Collectors.toMap(WorldProvince::getId, Function.identity()));
+        Map<String, WorldCountry> countryById = countries.findByWorldId(world.getId()).stream()
+                .collect(Collectors.toMap(WorldCountry::getId, Function.identity()));
+        ProvinceGraph graph = graph(world);
+        List<Front> fronts = new ArrayList<>();
+        byId.values().stream().filter(p -> country.getId().equals(p.getCountryId()))
+                .sorted(Comparator.comparing(WorldProvince::getId)).forEach(own -> {
+                    List<Target> targets = graph.neighbours(own.getId()).stream().sorted()
+                            .map(byId::get).filter(Objects::nonNull)
+                            .filter(p -> !country.getId().equals(p.getCountryId()))
+                            .filter(p -> {
+                                WorldCountry other = countryById.get(p.getCountryId());
+                                return other != null && !other.isAwaitingFounding() && !atPeace(other, now);
+                            })
+                            .map(p -> new Target(p.getId(), transfers.provinceNameOf(world.getId(), p.getId()),
+                                    p.getCountryId(), countryById.get(p.getCountryId()).getName()))
+                            .toList();
+                    if (!targets.isEmpty()) {
+                        fronts.add(new Front(place(world.getId(), own.getId()), targets));
+                    }
+                });
+        return fronts;
+    }
+
+    /** "Parnaíba contra Sobral (Ceará)". */
+    public String subject(String worldId, Bill bill) {
+        String[] parts = bill.getParams() == null ? new String[0] : bill.getParams().split(":", 2);
+        if (parts.length < 2) {
+            return null;
+        }
+        String owner = provinces.findById(new WorldKey(worldId, parts[1])).map(WorldProvince::getCountryId)
+                .flatMap(id -> countries.findById(new WorldKey(worldId, id))).map(WorldCountry::getName).orElse("");
+        return transfers.provinceNameOf(worldId, parts[0]) + " contra " + transfers.provinceNameOf(worldId, parts[1])
+                + (owner.isEmpty() ? "" : " (" + owner + ")");
+    }
+
+    // --------------------------------------------------------------- consulta
+
+    @Transactional
+    public WarsView view(Player player, String worldId) {
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        settleDue(world, now);
+        WorldPlayer me = players.findById(new WorldPlayerKey(worldId, player.id()))
+                .filter(WorldPlayer::isActive).orElseThrow(PlayerService::notInWorld);
+        return view(world, me, now);
+    }
+
+    private WarsView view(World world, WorldPlayer me, OffsetDateTime now) {
+        String worldId = world.getId();
+        Map<String, String> countryNames = countries.findByWorldId(worldId).stream()
+                .collect(Collectors.toMap(WorldCountry::getId, WorldCountry::getName));
+        Function<War, WarView> toView = war -> {
+            List<WarParticipant> fighters = participants.findByWarIdOrderByDamageDesc(war.getId());
+            List<WarParticipant> top = fighters.stream().limit(5).toList();
+            Map<String, String> names = accounts.findAllById(top.stream().map(WarParticipant::getAccountId).toList())
+                    .stream().collect(Collectors.toMap(Account::getId, Account::getName));
+            WarParticipant my = fighters.stream().filter(f -> f.getAccountId().equals(me.getAccountId()))
+                    .findFirst().orElse(null);
+            return new WarView(war.getId(), war.getKind(),
+                    new Country(war.getAttackerCountryId(), countryNames.get(war.getAttackerCountryId())),
+                    new Country(war.getDefenderCountryId(), countryNames.get(war.getDefenderCountryId())),
+                    place(worldId, war.getAttackerProvinceId()), place(worldId, war.getTargetProvinceId()),
+                    war.getDeclaredAt(), war.getStartsAt(), war.getEndsAt(), war.getAttackDamage(),
+                    war.getDefenseDamage(), war.getResult(), my == null ? null : my.getSide(),
+                    my == null ? 0 : my.getDamage(),
+                    top.stream().map(f -> new Fighter(f.getAccountId(), names.get(f.getAccountId()), f.getSide(),
+                            f.getDamage(), f.getHits())).toList());
+        };
+        return new WarsView(wars.findByWorldIdAndClosedAtIsNullOrderByEndsAt(worldId).stream().map(toView).toList(),
+                wars.findTop10ByWorldIdAndClosedAtIsNotNullOrderByClosedAtDesc(worldId).stream().map(toView).toList(),
+                freeAttackReadyAt(me, now), rules.military().attackHpCost(), place(worldId, me.locationAt(now)));
+    }
+
+    // ----------------------------------------------------------------- golpe
+
+    /**
+     * Um golpe (Docs/01, seção 9.3): usa o ataque grátis da hora ou 100 HP;
+     * dano pela fórmula da seção 9.2; XP de um décimo do dano; 9% de chance de
+     * baixas, repostas pela reserva.
+     */
+    @Transactional
+    public AttackResult attack(Player player, UUID commandId, String worldId, String warId, War.Side side) {
+        String argument = warId + ":" + side;
+        Optional<WorldCommand> previous = commands.findById(commandId);
+        if (previous.isPresent()) {
+            if (!previous.get().sameAction(player.id(), WorldCommand.WAR_ATTACK, worldId, argument)) {
+                throw new CommandConflictException("O commandId " + commandId + " já foi usado por outro comando");
+            }
+            return new AttackResult(commandId, WorldCommandResult.Status.DUPLICATE, null, view(player, worldId));
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldPlayer me = players.findByIdForUpdate(worldId, player.id()).filter(WorldPlayer::isActive)
+                .orElseThrow(PlayerService::notInWorld);
+        playerService.settle(me, now);
+        War war = wars.findByIdForUpdate(warId).filter(w -> w.getWorldId().equals(worldId))
+                .orElseThrow(() -> new ResourceNotFoundException("Guerra não encontrada: " + warId));
+        if (war.getClosedAt() == null && !now.isBefore(war.getEndsAt())) {
+            resolve(world, war);
+        }
+        if (!war.isActiveAt(now)) {
+            throw new WorldRuleException(WorldRuleException.Reason.WAR_NOT_ACTIVE,
+                    war.getClosedAt() != null ? "A guerra acabou"
+                            : "A guerra está em preparação até " + war.getStartsAt());
+        }
+        WarParticipant participant = participants.findById(new WarParticipant.Key(warId, player.id()))
+                .orElse(null);
+        if (participant != null && participant.getSide() != side) {
+            throw new WorldRuleException(WorldRuleException.Reason.WAR_SIDE_LOCKED,
+                    "Você já luta do lado " + participant.getSide());
+        }
+        String zone = side == War.Side.ATAQUE ? war.getAttackerProvinceId() : war.getTargetProvinceId();
+        if (me.isTravelingAt(now) || !zone.equals(me.getLocationProvinceId())) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_IN_WAR_ZONE,
+                    "Para lutar deste lado, esteja em " + transfers.provinceNameOf(worldId, zone));
+        }
+        long raw = army.power(worldId, player.id());
+        if (raw <= 0) {
+            throw new WorldRuleException(WorldRuleException.Reason.NO_ARMY,
+                    "Sem soldado no exército principal não há golpe");
+        }
+        GameRulesFile.Military military = rules.military();
+        boolean free = freeAttackReadyAt(me, now) == null;
+        if (free) {
+            me.useFreeAttack(now);
+        } else {
+            if (me.getHp() < military.attackHpCost()) {
+                throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_HP,
+                        "O golpe custa " + military.attackHpCost() + " HP e você tem " + me.getHp());
+            }
+            me.spendHp(military.attackHpCost());
+        }
+        long damage = damage(worldId, war, me, Math.max(raw, military.minRawPower()), zone, now);
+        war.hit(side, damage);
+        if (participant == null) {
+            participant = participants.save(new WarParticipant(warId, player.id(), side));
+        }
+        participant.hit(damage, now);
+        long xp = Math.max(military.xpMin(), damage / military.xpDamageDivisor());
+        me.gainXp(xp, rules.player().xpPerLevel());
+        Map<String, Long> losses = casualties(worldId, player.id(),
+                new Random(Objects.hash(warId, player.id(), participant.getHits())));
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.WAR_ATTACK, worldId, argument, now));
+        return new AttackResult(commandId, WorldCommandResult.Status.APPLIED, new Hit(damage, xp, free, losses),
+                view(world, me, now));
+    }
+
+    /**
+     * Dano = poder bruto × (1 + aditivos) × (1 + índice militar da zona) ×
+     * (1 + QG do partido). Aditivos: +3% por nível acima do 1, Quartel,
+     * Técnicas de Guerra e o Ministro da Defesa nas guerras do próprio país.
+     * Classe e nação entram com esses sistemas.
+     */
+    long damage(String worldId, War war, WorldPlayer me, long raw, String zone, OffsetDateTime now) {
+        GameRulesFile.Military military = rules.military();
+        GameRulesFile.Skills skills = rules.skills();
+        long additive = (long) Math.max(0, me.getLevel() - 1) * military.levelDamageBp()
+                + (long) me.skillAt(Skill.QUARTEL, now) * skills.quartelPowerBp()
+                + (long) me.skillAt(Skill.TECNICAS_DE_GUERRA, now) * skills.tecnicasDamageBp();
+        boolean defenseMinister = offices.ministryOf(worldId, me.getAccountId())
+                .filter(m -> m.role() == CabinetRole.DEFESA)
+                .filter(m -> war.sideOf(m.countryId()) != null).isPresent();
+        if (defenseMinister) {
+            additive += military.defenseMinisterBp();
+        }
+        long armyBp = indices.militaryBp(indices.of(worldId, zone, BuildingType.BASE_MILITAR));
+        long partyBp = partyPerks.damageBp(me, now);
+        long damage = raw * (10_000 + additive) / 10_000;
+        damage = damage * (10_000 + armyBp) / 10_000;
+        return damage * (10_000 + partyBp) / 10_000;
+    }
+
+    /** 9% de chance de perder 1% do exército principal (mínimo 1), sorteado pelo peso de cada tipo; a reserva repõe. */
+    private Map<String, Long> casualties(String worldId, String accountId, Random random) {
+        GameRulesFile.Military military = rules.military();
+        if (random.nextInt(100) >= military.casualtyChancePercent()) {
+            return Map.of();
+        }
+        List<ArmyUnit> army = units.findByWorldIdAndAccountId(worldId, accountId).stream()
+                .filter(u -> u.getMain() > 0).sorted(Comparator.comparing(ArmyUnit::getUnit)).toList();
+        long total = army.stream().mapToLong(ArmyUnit::getMain).sum();
+        long dead = Math.min(total, Math.max(1, total * military.casualtyBp() / 10_000));
+        Map<ArmyUnit, Long> left = new LinkedHashMap<>();
+        army.forEach(u -> left.put(u, u.getMain()));
+        Map<String, Long> losses = new LinkedHashMap<>();
+        long remaining = total;
+        for (long i = 0; i < dead; i++) {
+            long pick = (long) (random.nextDouble() * remaining);
+            for (Map.Entry<ArmyUnit, Long> entry : left.entrySet()) {
+                if (pick < entry.getValue()) {
+                    entry.setValue(entry.getValue() - 1);
+                    losses.merge(entry.getKey().getUnit().name(), 1L, Long::sum);
+                    break;
+                }
+                pick -= entry.getValue();
+            }
+            remaining--;
+        }
+        for (ArmyUnit unit : army) {
+            long lost = losses.getOrDefault(unit.getUnit().name(), 0L);
+            long refill = Math.min(lost, unit.getReserve());
+            unit.add(-lost + refill, -refill);
+        }
+        return losses;
+    }
+
+    private OffsetDateTime freeAttackReadyAt(WorldPlayer me, OffsetDateTime now) {
+        if (me.getFreeAttackAt() == null) {
+            return null;
+        }
+        OffsetDateTime ready = me.getFreeAttackAt().plus(rules.gameMinutes(rules.military().freeAttackMinutes()));
+        return now.isBefore(ready) ? ready : null;
+    }
+
+    // -------------------------------------------------------------- resultado
+
+    /** Fecha as guerras vencidas, na ordem do fim. */
+    @Transactional
+    public void settleDue(World world, OffsetDateTime now) {
+        for (War due : wars.findByWorldIdAndClosedAtIsNullOrderByEndsAt(world.getId())) {
+            if (now.isBefore(due.getEndsAt())) {
+                break;
+            }
+            War war = wars.findByIdForUpdate(due.getId()).orElseThrow();
+            if (war.getClosedAt() == null) {
+                resolve(world, war);
+            }
+        }
+    }
+
+    private void resolve(World world, War war) {
+        String worldId = world.getId();
+        OffsetDateTime at = war.getEndsAt();
+        WorldProvince target = provinces.findByIdForUpdate(worldId, war.getTargetProvinceId()).orElseThrow();
+        // Se as províncias trocaram de dono, a guerra segue com os donos de agora.
+        String attacker = provinces.findById(new WorldKey(worldId, war.getAttackerProvinceId()))
+                .map(WorldProvince::getCountryId).orElse(war.getAttackerCountryId());
+        String defender = target.getCountryId();
+        War.Result result;
+        if (attacker.equals(defender)) {
+            result = War.Result.SEM_EFEITO;
+        } else if (war.getAttackDamage() > war.getDefenseDamage()) {
+            result = War.Result.ATAQUE;
+        } else if (war.getAttackDamage() == war.getDefenseDamage()) {
+            result = War.Result.EMPATE;
+        } else {
+            result = War.Result.DEFESA;
+        }
+        war.close(result, at);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("warId", war.getId());
+        data.put("result", result.name());
+        data.put("attackDamage", war.getAttackDamage());
+        data.put("defenseDamage", war.getDefenseDamage());
+        eventLog.record(worldId, WorldEvent.WAR_ENDED, null, null, at, data);
+        if (result == War.Result.ATAQUE) {
+            conquer(world, war, target, attacker, defender, at);
+        }
+    }
+
+    /**
+     * A província passa ao atacante (Docs/01, seção 9.3): metade dos prédios,
+     * para baixo, cai ao acaso; 30% do valor dos prédios vira saque no tesouro
+     * da província atacante; o governador sai. Caída a capital, a província
+     * restante com maior tesouro vira capital; sem província, o país acaba.
+     */
+    private void conquer(World world, War war, WorldProvince target, String attacker, String defender,
+            OffsetDateTime at) {
+        String worldId = world.getId();
+        WorldCountry loser = countries.findById(new WorldKey(worldId, defender)).orElseThrow();
+        boolean capitalFell = target.getId().equals(transfers.capitalOf(worldId, loser));
+        GameRulesFile.Buildings buildings = rules.buildings();
+        int lootPercent = rules.military().lootPercent();
+        long lootMoney = 0;
+        Map<Resource, Long> lootResources = new EnumMap<>(Resource.class);
+        int standing = 0;
+        for (BuildingType type : BuildingType.values()) {
+            int count = target.buildings(type);
+            standing += count;
+            GameRulesFile.BuildingRule rule = buildings.types().get(type);
+            lootMoney += value(rule.money(), count) * lootPercent / 100;
+            for (Map.Entry<Resource, Integer> cost : rule.resources().entrySet()) {
+                lootResources.merge(cost.getKey(), value(cost.getValue(), count) * lootPercent / 100, Long::sum);
+            }
+        }
+        Random random = new Random(war.getId().hashCode());
+        Map<String, Integer> destroyed = new LinkedHashMap<>();
+        for (int i = 0; i < standing / 2; i++) {
+            int left = 0;
+            for (BuildingType type : BuildingType.values()) {
+                left += target.buildings(type);
+            }
+            int pick = random.nextInt(left);
+            for (BuildingType type : BuildingType.values()) {
+                if (pick < target.buildings(type)) {
+                    target.addBuildings(type, -1);
+                    destroyed.merge(type.name(), 1, Integer::sum);
+                    break;
+                }
+                pick -= target.buildings(type);
+            }
+        }
+        long loot = lootMoney;
+        provinces.findByIdForUpdate(worldId, war.getAttackerProvinceId())
+                .ifPresent(base -> base.changeTreasury(loot, lootResources));
+        target.transferTo(attacker);
+        governors.findById(new ProvinceGovernor.Key(worldId, target.getId())).ifPresent(governor -> {
+            governors.delete(governor);
+            governors.flush();
+        });
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("warId", war.getId());
+        data.put("provinceId", target.getId());
+        data.put("from", defender);
+        data.put("to", attacker);
+        data.put("destroyed", destroyed);
+        data.put("lootMoney", lootMoney);
+        eventLog.record(worldId, WorldEvent.PROVINCE_CONQUERED, null, null, at, data);
+
+        List<WorldProvince> remaining = provinces.findByWorldId(worldId).stream()
+                .filter(p -> defender.equals(p.getCountryId())).toList();
+        if (remaining.isEmpty()) {
+            extinguish(worldId, loser, attacker, war, at);
+        } else if (capitalFell) {
+            remaining.stream().max(Comparator.comparingLong(WorldProvince::treasuryMoney)
+                    .thenComparing(WorldProvince::getId, Comparator.reverseOrder()))
+                    .ifPresent(p -> loser.moveCapital(p.getId()));
+        }
+    }
+
+    /** O país perdeu a última província: os cidadãos passam ao vencedor e as outras guerras dele acabam. */
+    private void extinguish(String worldId, WorldCountry loser, String winner, War war, OffsetDateTime at) {
+        loser.extinguish(at);
+        cabinet.deleteAll(cabinet.findByWorldIdAndCountryId(worldId, loser.getId()));
+        cabinet.flush();
+        int citizens = 0;
+        for (WorldPlayer citizen : players.findByWorldIdAndCitizenshipCountryId(worldId, loser.getId())) {
+            citizen.changeCitizenship(winner);
+            citizens++;
+        }
+        for (War other : wars.findByWorldIdAndClosedAtIsNullOrderByEndsAt(worldId)) {
+            if (!other.getId().equals(war.getId()) && other.sideOf(loser.getId()) != null) {
+                other.close(War.Result.SEM_EFEITO, at);
+            }
+        }
+        eventLog.record(worldId, WorldEvent.COUNTRY_EXTINCT, null, null, at, Map.of(
+                "countryId", loser.getId(), "winner", winner, "citizens", citizens));
+    }
+
+    private long value(long base, int count) {
+        GameRulesFile.Buildings b = rules.buildings();
+        return BuildingMath.total(base, 0, count, b.priceStepPercent(), b.priceStepEvery());
+    }
+
+    private boolean atPeace(WorldCountry country, OffsetDateTime now) {
+        return country.getIndependentSince() != null && now.isBefore(country.getIndependentSince()
+                .plus(rules.gameMinutes(rules.military().peaceDaysAfterIndependence() * 24L * 60)));
+    }
+
+    private ProvinceGraph graph(World world) {
+        return scenarios.get(world.getScenarioId()).graph();
+    }
+
+    private PlayerView.Place place(String worldId, String provinceId) {
+        return new PlayerView.Place(provinceId, transfers.provinceNameOf(worldId, provinceId));
+    }
+}

@@ -176,6 +176,19 @@
       "MISSIL": { "power": 5, "money": 94500, "resources": { "PETROLEO": 540, "TRM": 380, "OURO": 60 }, "quartelLevel": 50 }
     },
     "baseCapacity": 400,
-    "startingUnits": { "INFANTARIA": 200, "CACA": 100 }
+    "startingUnits": { "INFANTARIA": 200, "CACA": 100 },
+    "warPreparationMinutes": 30,
+    "warHours": 24,
+    "freeAttackMinutes": 60,
+    "attackHpCost": 100,
+    "minRawPower": 10,
+    "levelDamageBp": 300,
+    "defenseMinisterBp": 2000,
+    "xpDamageDivisor": 10,
+    "xpMin": 5,
+    "casualtyChancePercent": 9,
+    "casualtyBp": 100,
+    "lootPercent": 30,
+    "peaceDaysAfterIndependence": 5
   }
 }

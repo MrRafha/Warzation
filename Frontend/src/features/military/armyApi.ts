@@ -1,8 +1,13 @@
 import type { ApiClient } from "../../lib/apiClient";
 import { newId } from "../../lib/realtimeClient";
-import type { ArmyResult, ArmyTarget, ArmyView, UnitType } from "./types";
+import type { ArmyResult, ArmyTarget, ArmyView, AttackResult, UnitType, WarSide, WarsView } from "./types";
 
 const army = (w: string) => `/api/v1/worlds/${encodeURIComponent(w)}/me/army`;
+const wars = (w: string) => `/api/v1/worlds/${encodeURIComponent(w)}/wars`;
+
+export const getWars = (api: ApiClient, w: string) => api.get<WarsView>(wars(w));
+export const attackWar = (api: ApiClient, w: string, warId: string, side: WarSide) =>
+  api.post<AttackResult>(`${wars(w)}/${encodeURIComponent(warId)}/attack`, { commandId: newId(), side });
 
 export const getArmy = (api: ApiClient, w: string) => api.get<ArmyView>(army(w));
 export const trainUnits = (api: ApiClient, w: string, unit: UnitType, amount: number, target: ArmyTarget) =>

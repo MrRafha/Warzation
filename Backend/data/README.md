@@ -247,6 +247,14 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `politics.bordersFeePerProvince` | **Provisório:** taxa noturna de fronteira fechada por província, multiplicada pelo número de países fechados no mundo. Valor e fórmula reais a levantar. |
 | `military.units` | Poder, custo por unidade (dinheiro e recursos do armazém) e nível de Quartel que libera cada unidade (Diplomacia, Birimler & Silahlar; NTE = TRM, Deri = couro, Altın = ouro). |
 | `military.baseCapacity` | Capacidade do exército principal = 400 + nível do Quartel; a reserva tem metade, para baixo (Diplomacia, Kışla). |
+| `military.warPreparationMinutes` / `warHours` | Guerra de conquista: 30 min de preparação e 24 h de luta (Diplomacia, Savaş Mekaniği). |
+| `military.freeAttackMinutes` / `attackHpCost` | Um ataque grátis por hora; fora dele, cada ataque custa 100 HP (Diplomacia). |
+| `military.minRawPower` | Poder bruto mínimo considerado no dano: 10 (sem soldado nenhum, não contribui). |
+| `military.levelDamageBp` / `defenseMinisterBp` | Bônus aditivos: +3% por nível acima do 1; Ministro da Defesa +20% nas guerras do próprio país (Diplomacia). |
+| `military.xpDamageDivisor` / `xpMin` | XP de cada golpe = dano ÷ 10, no mínimo 5 (Diplomacia). |
+| `military.casualtyChancePercent` / `casualtyBp` | Depois de cada golpe, 9% de chance de perder 1% do exército principal, no mínimo 1 unidade (Diplomacia). |
+| `military.lootPercent` | Saque da conquista: 30% do valor dos prédios da província (Diplomacia). |
+| `military.peaceDaysAfterIndependence` | Dias de paz da província que ficou independente (Diplomacia: 5). |
 | `military.startingUnits` | Exército de quem entra no mundo: 200 infantarias e 100 caças (Diplomacia). |
 | `politics.announcementMax` | Tamanho do anúncio do país (Diplomacia: 500 caracteres). |
 | `politics.stateSalaryPrimeMinisterPercent` / `stateSalaryPresidentPercent` | Parte do salário do Estado do primeiro-ministro e do presidente no parlamentarismo (Diplomacia: 25% e 10%, no lugar dos 35% do chefe de Estado). |

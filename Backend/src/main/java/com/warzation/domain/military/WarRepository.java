@@ -1,0 +1,20 @@
+package com.warzation.domain.military;
+
+import jakarta.persistence.LockModeType;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface WarRepository extends JpaRepository<War, String> {
+
+    List<War> findByWorldIdAndClosedAtIsNullOrderByEndsAt(String worldId);
+
+    List<War> findTop10ByWorldIdAndClosedAtIsNotNullOrderByClosedAtDesc(String worldId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select w from War w where w.id = :id")
+    Optional<War> findByIdForUpdate(@Param("id") String id);
+}
