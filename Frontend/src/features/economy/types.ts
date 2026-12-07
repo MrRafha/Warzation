@@ -1,4 +1,5 @@
 /** Formatos da API de economia, habilidades e províncias (Docs/03, seção 9). */
+import type { PoliticsRules } from "../politics/types";
 import type { Place, PlayerView, SkillName } from "../world/types";
 
 export type CommandStatus = "APPLIED" | "DUPLICATE";
@@ -105,6 +106,7 @@ export type RulesView = {
     provinceDailyQuota: number;
     factories: Record<string, { buildCost: number; scientistRequired: number }>;
   };
+  politics: PoliticsRules;
 };
 
 export type { SkillName };

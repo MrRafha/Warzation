@@ -1,0 +1,560 @@
+/*
+ * Telas da política (Etapa A2, parte 5), na direção visual aprovada nos
+ * mockups v2: fundo calmo, listas direto no fundo separadas por linhas finas,
+ * poço só para blocos de outro tipo, um botão principal por vista.
+ */
+:root {
+  --pol-bg: #101820;
+  --pol-raised: #17222a;
+  --pol-raised-2: #1e2b34;
+  --pol-rule: #2a3944;
+  --pol-edge: #6f8590;
+  --pol-ink: #eef4f1;
+  --pol-ink-2: #b7c8c3;
+  --pol-muted: #8fa39e;
+  --pol-accent: #7ed6b2;
+  --pol-accent-hover: #a3e6cb;
+  --pol-accent-ink: #0c1a16;
+  --pol-accent-well: #163029;
+  --pol-warn: #e2b765;
+  --pol-warn-well: #29261a;
+  --pol-danger: #e58a83;
+  --pol-danger-well: #2e1f1f;
+  --pol-condensed: "IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+.pol {
+  display: grid;
+  gap: 24px;
+  color: var(--pol-ink);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.pol h2,
+.pol h3,
+.pol h4 {
+  margin: 0;
+  font-family: var(--pol-condensed);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.pol h2 {
+  font-size: 28px;
+}
+
+.pol h3 {
+  font-size: 20px;
+}
+
+.pol h4 {
+  font-size: 16px;
+}
+
+.pol p {
+  margin: 0;
+}
+
+.pol-muted {
+  color: var(--pol-muted);
+}
+
+.pol-ink-2 {
+  color: var(--pol-ink-2);
+}
+
+.pol-small {
+  font-size: 13px;
+}
+
+.pol-figure {
+  font-family: var(--pol-condensed);
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+/* Sub-navegação: País · Parlamento · Eleição · Partido. */
+.pol-subnav {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  border-bottom: 1px solid var(--pol-rule);
+  overflow-x: auto;
+}
+
+.pol-subnav .pol-country {
+  padding: 10px 0;
+  font-family: var(--pol-condensed);
+  font-weight: 600;
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.pol-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.pol-tabs button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--pol-muted);
+  font-size: 15px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pol-tabs button:hover {
+  color: var(--pol-ink);
+}
+
+.pol-tabs button[aria-selected="true"],
+.pol-tabs button[aria-current="page"] {
+  border-bottom-color: var(--pol-accent);
+  color: var(--pol-ink);
+  font-weight: 600;
+}
+
+.pol-tabs-row {
+  border-bottom: 1px solid var(--pol-rule);
+}
+
+/* Corpo: uma coluna no celular; resumo à esquerda e trabalho à direita no desktop. */
+.pol-layout {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+.pol-column {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .pol-layout {
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .pol-layout.pol-wide-left {
+    grid-template-columns: minmax(0, 488px) minmax(0, 1fr);
+  }
+
+  .pol-layout.pol-three {
+    grid-template-columns: 300px minmax(0, 1fr) 280px;
+  }
+}
+
+.pol-section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.pol-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* Poço: bloco de outro tipo (caixa, pedidos, regras). Nunca um dentro do outro. */
+.pol-well {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--pol-raised);
+}
+
+@media (min-width: 1024px) {
+  .pol-well {
+    padding: 24px;
+  }
+}
+
+.pol-well.warn {
+  background: var(--pol-warn-well);
+}
+
+.pol-well.danger {
+  background: var(--pol-danger-well);
+}
+
+.pol-well.accent {
+  background: var(--pol-accent-well);
+}
+
+/* Lista direto no fundo, linhas separadas por traço fino. */
+.pol-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pol-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--pol-rule);
+}
+
+.pol-list > li:last-child {
+  border-bottom: 1px solid var(--pol-rule);
+}
+
+.pol-grow {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+/* Pares rótulo/valor. */
+.pol-facts {
+  display: grid;
+  margin: 0;
+}
+
+.pol-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--pol-rule);
+}
+
+.pol-facts dt {
+  color: var(--pol-muted);
+}
+
+.pol-facts dd {
+  margin: 0;
+  text-align: right;
+}
+
+.pol-table-wrap {
+  overflow-x: auto;
+}
+
+.pol-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.pol-table th {
+  padding: 8px;
+  color: var(--pol-muted);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  border-bottom: 1px solid var(--pol-rule);
+}
+
+.pol-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--pol-rule);
+}
+
+.pol-table th:first-child,
+.pol-table td:first-child {
+  padding-left: 0;
+}
+
+.pol-table .num {
+  text-align: right;
+}
+
+/* Botões: um primário por vista; os outros secundários ou fantasmas. */
+.pol-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--pol-edge);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pol-ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pol-button:hover:not(:disabled) {
+  border-color: var(--pol-ink-2);
+}
+
+.pol-button.primary {
+  border-color: var(--pol-accent);
+  background: var(--pol-accent);
+  color: var(--pol-accent-ink);
+  font-weight: 600;
+}
+
+.pol-button.primary:hover:not(:disabled) {
+  border-color: var(--pol-accent-hover);
+  background: var(--pol-accent-hover);
+}
+
+.pol-button.accent {
+  border-color: var(--pol-accent);
+  color: var(--pol-accent);
+}
+
+.pol-button.danger {
+  color: var(--pol-danger);
+}
+
+.pol-button.ghost {
+  border-color: transparent;
+  color: var(--pol-muted);
+  padding: 0 8px;
+}
+
+.pol-button.ghost:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--pol-ink);
+  text-decoration: underline;
+}
+
+.pol-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pol-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* Campos: rótulo acima, ajuda abaixo. */
+.pol-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pol-field > span:first-child {
+  color: var(--pol-muted);
+  font-size: 13px;
+}
+
+.pol-field input,
+.pol-field select,
+.pol-field textarea {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--pol-edge);
+  border-radius: 8px;
+  background: var(--pol-bg);
+  color: var(--pol-ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.pol-field textarea {
+  min-height: 96px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.pol-field input:focus-visible,
+.pol-field select:focus-visible,
+.pol-field textarea:focus-visible {
+  outline: 2px solid var(--pol-accent);
+  outline-offset: -1px;
+}
+
+.pol-help {
+  color: var(--pol-muted);
+  font-size: 13px;
+}
+
+.pol-error {
+  margin: 0;
+  color: var(--pol-danger);
+  font-size: 14px;
+}
+
+/* Escolha em lista (cédula, tipo de lei): rádio de verdade com a linha inteira clicável. */
+.pol-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--pol-rule);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pol-choice:has(input:checked) {
+  border-color: var(--pol-accent);
+  background: var(--pol-accent-well);
+}
+
+.pol-choice:has(input:disabled) {
+  cursor: default;
+}
+
+.pol-choice input {
+  accent-color: var(--pol-accent);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.pol-choices {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pol-choices legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-family: var(--pol-condensed);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+/* Chip de cargo ou contagem. */
+.pol-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--pol-raised-2);
+  color: var(--pol-ink-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.pol-chip.accent {
+  color: var(--pol-accent);
+}
+
+.pol-chip.warn {
+  color: var(--pol-warn);
+}
+
+.pol-chip.danger {
+  color: var(--pol-danger);
+}
+
+/* Marca de partido: quadradinho antes da sigla. */
+.pol-swatch {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.pol-party-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Prazo: relógio + tempo em âmbar. */
+.pol-deadline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pol-warn);
+  white-space: nowrap;
+}
+
+.pol-deadline.done {
+  color: var(--pol-muted);
+}
+
+/* Barra de progresso e placar. */
+.pol-track {
+  display: flex;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--pol-raised-2);
+}
+
+.pol-track > span {
+  display: block;
+  height: 100%;
+}
+
+.pol-track.tall {
+  height: 10px;
+  border-radius: 4px;
+}
+
+/* Nível de prédio em 5 segmentos. */
+.pol-segments {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.pol-segments > span {
+  width: 20px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--pol-raised-2);
+}
+
+.pol-segments > span.built {
+  background: var(--pol-accent);
+}
+
+.pol-segments > span.building {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--pol-warn);
+}
+
+/* Hemiciclo. */
+.pol-hemicycle {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+}
+
+.pol-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.pol-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pol :focus-visible {
+  outline: 2px solid var(--pol-accent);
+  outline-offset: 2px;
+}

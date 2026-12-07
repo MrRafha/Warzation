@@ -1,4 +1,5 @@
 import type { FactoryView, ProvinceView, RulesView } from "../features/economy/types";
+import type { PoliticsRules } from "../features/politics/types";
 
 export function factoryView(overrides: Partial<FactoryView> = {}): FactoryView {
   return {
@@ -70,5 +71,45 @@ export function rulesView(): RulesView {
         OURO: { buildCost: 10000, scientistRequired: 100 },
       },
     },
+    politics: politicsRules(),
+  };
+}
+
+/** Seção "politics" das regras, com os valores de Backend/data/rules/game-rules.json. */
+export function politicsRules(): PoliticsRules {
+  return {
+    partyFoundLevel: 20,
+    partyNameMin: 3,
+    partyNameMax: 50,
+    partyAcronymMax: 5,
+    partyManifestoMax: 500,
+    partyMinDonation: 1000,
+    ideologies: ["NACIONALISMO", "LIBERALISMO", "VERDE", "POPULISMO"],
+    voteLevel: 15,
+    seatLevel: 20,
+    electionCandidacyHours: 24,
+    electionVotingHours: 24,
+    electionIntervalDays: 7,
+    billVotingHours: 24,
+    billTitleMax: 100,
+    billDescriptionMax: 1000,
+    parliamentSizes: [50, 100, 150, 200],
+    stateNameMin: 3,
+    stateNameMax: 50,
+    partySalaryMax: 2500000,
+    partyEliteDays: 3,
+    partyEliteLevel: 70,
+    partyDiamondsPerElite: 10,
+    partyInactiveDays: 14,
+    partyBuildingCosts: [5000000, 15000000, 35000000, 75000000, 150000000],
+    partyBuildingHours: [1, 3, 8, 16, 24],
+    partyMaintenancePermille: 5,
+    partyBonusDays: 3,
+    partyXpBpPerLevel: 200,
+    partyDamageBpPerLevel: 150,
+    partyTravelBpPerLevel: 300,
+    partyHqMoveDays: 7,
+    partyHqMoveCostSameCountry: 5000000,
+    partyHqMoveCostOtherCountry: 25000000,
   };
 }

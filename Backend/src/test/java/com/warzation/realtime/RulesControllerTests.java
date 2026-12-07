@@ -37,6 +37,8 @@ class RulesControllerTests {
                 .andExpect(jsonPath("$.buildings.healthRegenTop", equalTo(7)))
                 .andExpect(jsonPath("$.economy.workHpCost", equalTo(100)))
                 .andExpect(jsonPath("$.economy.factories.DIAMANTE.buildCost", equalTo(10000)))
-                .andExpect(jsonPath("$.economy.factories.OURO.scientistRequired", equalTo(100)));
+                .andExpect(jsonPath("$.economy.factories.OURO.scientistRequired", equalTo(100)))
+                .andExpect(jsonPath("$.politics.partySalaryMax", equalTo(2500000)))
+                .andExpect(jsonPath("$.politics.partyBuildingCosts[0]", equalTo(5000000)));
     }
 }

@@ -1,7 +1,9 @@
 package com.warzation.realtime;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -103,6 +105,7 @@ class PartyTests {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.party.name", equalTo("Partido do Sertão")))
                 .andExpect(jsonPath("$.party.hqProvinceId", equalTo("pi-teresina")))
+                .andExpect(jsonPath("$.party.hqProvinceName", equalTo("Teresina")))
                 .andExpect(jsonPath("$.party.countryId", equalTo("PI")))
                 .andExpect(jsonPath("$.party.openAccess", equalTo(true)))
                 .andExpect(jsonPath("$.party.members[0].role", equalTo("LIDER")));
@@ -141,7 +144,9 @@ class PartyTests {
         command(P2, UUID.randomUUID(), "/" + party + "/join", Map.of())
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.party.members", hasSize(1)))
-                .andExpect(jsonPath("$.party.requests[0].accountId", equalTo(P2.id())));
+                .andExpect(jsonPath("$.party.requests[0].accountId", equalTo(P2.id())))
+                .andExpect(jsonPath("$.player.partyRequestId", equalTo(party)))
+                .andExpect(jsonPath("$.player.party", nullValue()));
         command(P2, UUID.randomUUID(), "/" + party + "/join", Map.of())
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("PARTY_REQUEST_PENDING")));
@@ -261,8 +266,11 @@ class PartyTests {
     }
 
     private String found() throws Exception {
-        return body(command(P1, UUID.randomUUID(), "", Map.of("name", "Partido do Sertão"))
-                .andExpect(status().isCreated())).at("/party/id").asText();
+        JsonNode founded = body(command(P1, UUID.randomUUID(), "", Map.of("name", "Partido do Sertão"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.player.party.role", equalTo("LIDER"))));
+        assertThat(founded.at("/player/party/id").asText()).isEqualTo(founded.at("/party/id").asText());
+        return founded.at("/party/id").asText();
     }
 
     private void setLevel(Player player, int level) {

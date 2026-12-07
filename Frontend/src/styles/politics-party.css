@@ -1,0 +1,372 @@
+/* Tela do Partido (Etapa A2, parte 5): complementos de politics.css. */
+
+.pol-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pol-strong {
+  color: var(--pol-ink);
+  font-weight: 600;
+}
+
+.pol-income {
+  color: var(--pol-accent);
+}
+
+.pol-danger-text {
+  color: var(--pol-danger);
+}
+
+.pol-warn-text {
+  color: var(--pol-warn);
+}
+
+.pol-ruled {
+  padding: 12px 0;
+  border-top: 1px solid var(--pol-rule);
+  border-bottom: 1px solid var(--pol-rule);
+}
+
+/* Rótulo que também é título da seção (caixa, sede atual): pequeno, sem caixa alta. */
+.pol .pol-label-heading {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--pol-muted);
+}
+
+.pol .pol-figure-small {
+  font-size: 28px;
+}
+
+/* Sem partido: no celular a lista vem antes do formulário de fundar. */
+@media (max-width: 1023px) {
+  .pol-party-none > .pol-column {
+    order: 2;
+  }
+}
+
+.pol-party-acronym {
+  margin-right: 6px;
+}
+
+/* Cabeçalho do partido: sigla em bloco menta (o partido do jogador), nome e cargo. */
+.pol-party-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pol-party-head .pol-grow {
+  flex-basis: 0;
+}
+
+.pol-party-head h2 {
+  font-size: 22px;
+  overflow-wrap: break-word;
+}
+
+.pol-party-badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--pol-accent);
+  color: var(--pol-accent-ink);
+  font-family: var(--pol-condensed);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.pol-party-role {
+  margin-top: 2px;
+  color: var(--pol-accent);
+  font-size: 13px;
+}
+
+.pol-party-cash {
+  display: grid;
+  text-align: right;
+}
+
+.pol-party-cash-value {
+  font-family: var(--pol-condensed);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.pol-party-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.pol-party-facts dt {
+  color: var(--pol-muted);
+}
+
+.pol-party-facts dd {
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .pol-party-aside {
+    position: sticky;
+    top: 88px;
+  }
+
+  .pol-party-head h2 {
+    font-size: 28px;
+  }
+
+  .pol-party-badge {
+    width: 48px;
+    height: 48px;
+    font-size: 17px;
+  }
+
+  .pol-party-role {
+    font-size: 14px;
+  }
+}
+
+.pol-tab-badge {
+  margin-left: 8px;
+  background: var(--pol-warn-well);
+  font-weight: 600;
+}
+
+.pol-party-block {
+  padding-top: 24px;
+  border-top: 1px solid var(--pol-rule);
+}
+
+/* Confirmação em dois passos. */
+.pol-confirm {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  color: var(--pol-ink-2);
+  font-size: 14px;
+}
+
+/* Caixa: Doar e Sacar lado a lado. */
+.pol-cash-buttons {
+  display: grid;
+  gap: 8px;
+}
+
+.pol-cash-buttons.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Formulário de salários e configurações: 2 colunas a partir de 640 px. */
+.pol-salary-grid,
+.pol-settings-grid {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .pol-salary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pol-settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .pol-settings-grid .pol-checkbox {
+    grid-column: 1 / -1;
+  }
+}
+
+.pol-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.pol-checkbox input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--pol-accent);
+}
+
+/* Caixa e Sede: trabalho à esquerda, poço à direita no desktop. */
+.pol-party-split {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .pol-party-split {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+/* Opções de um membro (cargo, liderança, expulsão). */
+.pol-member-panel {
+  display: grid;
+  gap: 12px;
+  padding: 4px 0 8px;
+}
+
+.pol-member-panel .pol-field {
+  min-width: 12rem;
+}
+
+.pol-member-menu {
+  text-align: right;
+}
+
+/* Tabela que vira bloco no celular: cada célula com o rótulo acima. */
+@media (max-width: 1023px) {
+  .pol-rtable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .pol-rtable,
+  .pol-rtable tbody {
+    display: block;
+  }
+
+  .pol-rtable tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--pol-rule);
+  }
+
+  .pol-rtable td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .pol-rtable td.num {
+    text-align: left;
+  }
+
+  .pol-rtable td.full {
+    grid-column: 1 / -1;
+  }
+
+  .pol-rtable td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--pol-muted);
+    font-size: 13px;
+  }
+
+  .pol-rtable td.pol-member-menu:empty {
+    display: none;
+  }
+
+  .pol-rtable td.pol-member-menu {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .pol-rtable tr.pol-member-options {
+    padding-top: 0;
+  }
+}
+
+.pol-buildings td {
+  vertical-align: middle;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.pol-level {
+  display: inline-flex;
+}
+
+/* Regras dos prédios: três blocos separados por linha, lado a lado no desktop. */
+.pol-rules-well > div {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.pol-rules-well > div + div {
+  padding-top: 16px;
+  border-top: 1px solid var(--pol-rule);
+}
+
+@media (min-width: 1024px) {
+  .pol-rules-well {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 24px;
+  }
+
+  .pol-rules-well > div + div {
+    padding-top: 0;
+    padding-left: 24px;
+    border-top: 0;
+    border-left: 1px solid var(--pol-rule);
+  }
+}
+
+.pol-cost-table td {
+  padding: 4px 8px;
+  border: 0;
+}
+
+/* Condições da mudança de sede. */
+.pol-conditions > li {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.pol-conditions > li > svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.pol-conditions > li.ok > svg {
+  color: var(--pol-accent);
+}
+
+.pol-conditions > li.wait > svg {
+  color: var(--pol-warn);
+}
+
+.pol-conditions > li.neutral > svg {
+  color: var(--pol-muted);
+}
+
+.pol-conditions > li.ok .pol-cond-state,
+.pol-conditions > li.neutral .pol-cond-state {
+  color: var(--pol-muted);
+}
+
+.pol-conditions > li.wait .pol-cond-state {
+  color: var(--pol-warn);
+}
+
+.pol-settings-note {
+  grid-column: 1 / -1;
+}

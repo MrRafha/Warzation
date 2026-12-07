@@ -345,6 +345,8 @@ public class PlayerService {
                 new PlayerView.Warehouse(me.stock(Resource.COURO), me.stock(Resource.TRM),
                         me.stock(Resource.PETROLEO), me.stock(Resource.OURO), me.stockTotal(), warehouseCapacity(me, now)),
                 skillsView(scenario, me, now),
+                me.getPartyId() == null ? null : new PlayerView.Party(me.getPartyId(), me.getPartyRole()),
+                me.getPartyRequestId(),
                 me.getJoinedAt());
     }
 
@@ -372,6 +374,11 @@ public class PlayerService {
         return players.findByIdForUpdate(worldId, player.id())
                 .filter(WorldPlayer::isActive)
                 .orElseThrow(PlayerService::notInWorld);
+    }
+
+    /** Nome da província no cenário do mundo; o próprio id se o cenário não a tiver. */
+    String provinceName(World world, String provinceId) {
+        return place(scenarios.get(world.getScenarioId()), provinceId).name();
     }
 
     World require(String worldId) {

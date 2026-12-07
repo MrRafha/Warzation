@@ -1,0 +1,261 @@
+/* Tela da Eleição (Etapa A2, parte 5): complementos de politics.css. */
+
+.pol-el-screen {
+  display: grid;
+  gap: 48px;
+}
+
+.pol-el-strong {
+  font-weight: 600;
+}
+
+.pol-el-accent {
+  color: var(--pol-accent);
+}
+
+.pol-el-warn {
+  color: var(--pol-warn);
+}
+
+.pol-el-block {
+  display: block;
+}
+
+.pol-el-stackgap {
+  display: grid;
+  gap: 8px;
+}
+
+.pol .pol-el-label,
+.pol .pol-el-h-small {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--pol-muted);
+}
+
+.pol .pol-el-h-small {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--pol-ink);
+}
+
+.pol-el-countdown .pol-deadline {
+  gap: 10px;
+}
+
+.pol-el-countdown .pol-deadline svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Pares rótulo/valor em grade de duas colunas. */
+.pol-el-pairs {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.pol-el-pairs dt {
+  color: var(--pol-muted);
+}
+
+.pol-el-pairs dd {
+  margin: 0;
+}
+
+/* Cédulas: uma sobre a outra; lado a lado quando a coluna do meio cabe. */
+.pol-el-ballots {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 1280px) {
+  .pol-el-ballots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pol-el-legend-help {
+  margin-top: -8px;
+}
+
+.pol-el-choice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pol-el-choice-body .pol-el-strong {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.pol-el-choice-count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.pol-choice.pol-el-locked {
+  cursor: default;
+}
+
+/* Confirmar: escolhas, botão e aviso. */
+.pol-el-confirm {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+
+@media (min-width: 640px) {
+  .pol-el-confirm {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+}
+
+.pol-el-confirm-foot {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--pol-rule);
+}
+
+.pol-el-warnline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--pol-warn);
+  font-size: 14px;
+}
+
+.pol-el-warnline svg,
+.pol-el-note svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.pol-el-done {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.pol-el-done > svg {
+  color: var(--pol-accent);
+  margin-top: 2px;
+}
+
+/* Tabela do Hamilton. */
+.pol-el-quota th[scope="row"] {
+  color: var(--pol-ink);
+  font-size: 14px;
+}
+
+.pol-el-quota tfoot th,
+.pol-el-quota tfoot td {
+  border-bottom: 0;
+}
+
+.pol-el-extra {
+  color: var(--pol-warn);
+  font-weight: 600;
+}
+
+.pol-el-reason {
+  display: block;
+}
+
+.pol-el-invalid s {
+  color: var(--pol-muted);
+}
+
+/* Barras do presidente. */
+.pol-el-bars th[scope="row"] {
+  color: var(--pol-ink);
+  font-size: 15px;
+}
+
+.pol-el-barcell {
+  width: 40%;
+  min-width: 96px;
+}
+
+.pol-el-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Barra empilhada das cadeiras. */
+.pol-el-seatbar {
+  display: grid;
+  gap: 12px;
+}
+
+.pol-el-stack {
+  display: flex;
+  gap: 2px;
+  height: 24px;
+}
+
+.pol-el-stack > span {
+  flex-basis: 0;
+  border-radius: 2px;
+}
+
+.pol-el-stack > span.vacant,
+.pol-el-vacant-swatch {
+  box-sizing: border-box;
+  border: 1.5px solid var(--pol-edge);
+  background: var(--pol-raised-2);
+}
+
+.pol-el-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--pol-rule);
+  color: var(--pol-ink-2);
+  font-size: 14px;
+}
+
+.pol-el-note svg {
+  color: var(--pol-muted);
+}
+
+/* Lista pública: a linha do jogador em leve destaque. */
+.pol-el-me {
+  background: var(--pol-raised);
+}
+
+.pol-el-public .pol-table th[scope="row"] {
+  color: var(--pol-ink);
+  font-size: 14px;
+}
+
+/* Resultado no celular: próxima eleição vai para o fim, como no mockup. */
+@media (max-width: 1023px) {
+  .pol-el-result .pol-el-result-aside {
+    display: contents;
+  }
+
+  .pol-el-result .pol-el-result-main {
+    order: 1;
+  }
+
+  .pol-el-result .pol-el-next {
+    order: 2;
+  }
+}
+

@@ -11,6 +11,7 @@ import { SkillsTab } from "../economy/SkillsTab";
 import type { RulesView } from "../economy/types";
 import { WorkTab } from "../economy/WorkTab";
 import { MapScreen } from "../map/MapScreen";
+import { PoliticsTab } from "../politics/PoliticsTab";
 import type { Scenario } from "../map/types";
 import { getMe, getWorld, getWorldMap, leaveWorld } from "./worldApi";
 import { buildWorldOverlay } from "./worldOverlay";
@@ -42,6 +43,7 @@ const TABS = [
   { id: "fabricas", label: "Fábricas" },
   { id: "habilidades", label: "Habilidades" },
   { id: "mapa", label: "Mapa" },
+  { id: "politica", label: "Política" },
   { id: "perfil", label: "Perfil" },
 ] as const;
 
@@ -203,6 +205,8 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       content = <FactoriesTab {...props} />;
     } else if (tab === "habilidades") {
       content = <SkillsTab {...props} />;
+    } else if (tab === "politica") {
+      content = <PoliticsTab {...props} />;
     } else if (tab === "perfil") {
       content = <ProfileTab me={me} />;
     } else {

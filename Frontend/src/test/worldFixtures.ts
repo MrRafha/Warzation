@@ -79,6 +79,8 @@ export function playerView(overrides: Partial<PlayerView> = {}): PlayerView {
       },
       academic: null,
     },
+    party: null,
+    partyRequestId: null,
     joinedAt: "2026-12-06T12:05:00Z",
     ...overrides,
   };

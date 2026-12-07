@@ -252,6 +252,8 @@ class LawTests {
                 .andExpect(status().isForbidden());
         command(P1, UUID.randomUUID(), "/countries/PI/governors/pi-teresina", Map.of("accountId", P2.id()))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.politics.governors[?(@.provinceId == 'pi-teresina')].provinceName",
+                        contains("Teresina")))
                 .andExpect(jsonPath("$.politics.governors[?(@.provinceId == 'pi-teresina')].governor.accountId",
                         contains(P2.id())));
         command(P1, UUID.randomUUID(), "/countries/PI/governors/ce-fortaleza", Map.of("accountId", P2.id()))
@@ -272,6 +274,27 @@ class LawTests {
                 .andExpect(jsonPath("$.politics.head.accountId", equalTo(P2.id())));
         bills(P2).andExpect(jsonPath("$.canVeto", equalTo(true)));
         bills(P1).andExpect(jsonPath("$.canVeto", equalTo(false)));
+    }
+
+    @Test
+    void aNewHeadOfStateLeavesEveryMinistryVacant() throws Exception {
+        command(P1, UUID.randomUUID(), "/countries/PI/cabinet/ECONOMIA", Map.of("accountId", P3.id()))
+                .andExpect(status().isCreated());
+
+        // Próxima eleição: o mesmo chefe é reeleito, e mesmo assim o gabinete fica vago.
+        clock.advance(Duration.ofDays(7));
+        politics(P1).andExpect(jsonPath("$.election.phase", equalTo("VOTACAO")));
+        vote(P1, "PRESIDENCIAL", partyA);
+        clock.advance(Duration.ofHours(24));
+        politics(P1)
+                .andExpect(jsonPath("$.previous.president.accountId", equalTo(P1.id())))
+                .andExpect(jsonPath("$.head.accountId", equalTo(P1.id())))
+                .andExpect(jsonPath("$.cabinet.ECONOMIA").doesNotExist());
+    }
+
+    private ResultActions politics(Player viewer) throws Exception {
+        return mockMvc.perform(get("/api/v1/worlds/{w}/countries/PI/politics", worldId)
+                .header("Authorization", TOKENS.get(viewer.id())));
     }
 
     private Map<String, Object> tax(String resource, int percent) {

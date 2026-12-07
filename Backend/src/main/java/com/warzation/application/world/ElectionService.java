@@ -310,6 +310,10 @@ public class ElectionService {
             // Sorteio reproduzível: a mesma eleição sorteia sempre o mesmo vencedor.
             president = tied.get(Math.floorMod(election.getId().hashCode(), tied.size()));
             country.setHead(president);
+            // Novo chefe de Estado na república: todos os ministérios ficam vagos, mesmo se for a mesma pessoa.
+            if (country.getGovernmentForm() == com.warzation.domain.politics.GovernmentForm.REPUBLICA) {
+                cabinet.deleteAll(cabinet.findByWorldIdAndCountryId(country.getWorldId(), countryId));
+            }
         }
 
         // Parlamentar.
@@ -501,11 +505,13 @@ public class ElectionService {
                         m -> person.apply(m.getAccountId()), (a, b) -> a,
                         () -> new EnumMap<>(com.warzation.domain.politics.CabinetRole.class))),
                 countryProvinces.stream()
-                        .map(id -> new PoliticsView.Governor(id, person.apply(governorOf.get(id))))
+                        .map(id -> new PoliticsView.Governor(id, playerService.provinceName(world, id),
+                                person.apply(governorOf.get(id))))
                         .toList(),
                 pending.stream()
                         .map(r -> new PoliticsView.AcademicPending(person.apply(r.getAccountId()),
-                                r.getProvinceId(), r.getRequestedAt()))
+                                r.getProvinceId(), playerService.provinceName(world, r.getProvinceId()),
+                                r.getRequestedAt()))
                         .toList());
     }
 

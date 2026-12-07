@@ -16,6 +16,8 @@ public record PartyView(
         String ideology,
         boolean openAccess,
         String hqProvinceId,
+        /** Nome da província sede, do cenário. */
+        String hqProvinceName,
         /** País do partido: o dono da província sede. */
         String countryId,
         long treasury,

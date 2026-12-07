@@ -1,0 +1,388 @@
+/* Tela do Parlamento (Etapa A2, parte 5): hemiciclo, projetos e proposta. */
+
+.pol-parl-header {
+  display: grid;
+  gap: 16px;
+}
+
+.pol-parl-role {
+  margin-top: 4px;
+  color: var(--pol-accent);
+  font-size: 14px;
+}
+
+.pol-parl-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.pol-parl-facts dt {
+  color: var(--pol-muted);
+}
+
+.pol-parl-facts dd {
+  margin: 0;
+}
+
+/* Hemiciclo e legenda. */
+.pol-parl-figure {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.pol-parl-figure .pol-hemicycle {
+  display: block;
+}
+
+.pol-parl-hemi-number {
+  font-family: var(--pol-condensed);
+}
+
+.pol-parl-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  color: var(--pol-muted);
+  font-size: 13px;
+}
+
+.pol-parl-caption > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pol-parl-mark-mine {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pol-accent);
+  box-shadow: 0 0 0 2px var(--pol-bg), 0 0 0 4px var(--pol-ink);
+}
+
+.pol-parl-mark-tick {
+  width: 2px;
+  height: 14px;
+  background: var(--pol-ink);
+}
+
+.pol-parl-mark-vacant {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--pol-edge);
+  border-radius: 50%;
+  background: var(--pol-raised-2);
+}
+
+.pol-parl-party-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--pol-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pol-table th.pol-parl-party-cell {
+  padding: 12px 8px 12px 0;
+  border-bottom: 1px solid var(--pol-rule);
+}
+
+.pol-parl-seats {
+  font-family: var(--pol-condensed);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.pol-parl-strong {
+  font-weight: 600;
+}
+
+/* Deputados por partido. */
+.pol-parl-segmented {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--pol-edge);
+  border-radius: 8px;
+}
+
+.pol-parl-segmented button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pol-muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pol-parl-segmented button[aria-pressed="true"] {
+  background: var(--pol-rule);
+  color: var(--pol-ink);
+  font-weight: 600;
+}
+
+.pol-parl-deputies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.pol-parl-deputies li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  border-bottom: 1px solid var(--pol-rule);
+}
+
+.pol-parl-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Projetos em votação. */
+.pol-parl-voting {
+  gap: 0;
+}
+
+.pol-parl-voting-head {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pol-rule);
+}
+
+.pol-parl-voting > p {
+  padding-top: 12px;
+}
+
+.pol-parl-bill {
+  display: grid;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--pol-rule);
+}
+
+@media (min-width: 1024px) {
+  .pol-parl-bill {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    gap: 32px;
+    padding: 24px 0;
+  }
+}
+
+.pol-parl-bill-main,
+.pol-parl-bill-side {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pol-parl-bill-head {
+  display: grid;
+  gap: 4px;
+}
+
+.pol-parl-bill-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.pol .pol-parl-bill-title h4 {
+  font-size: 22px;
+}
+
+.pol-parl-change {
+  font-weight: 600;
+}
+
+.pol-parl-desc {
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+.pol-parl-score {
+  display: grid;
+  gap: 10px;
+}
+
+.pol-parl-score-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 28px;
+  font-size: 14px;
+}
+
+.pol-parl-score-numbers strong {
+  font-family: var(--pol-condensed);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.pol-parl-none {
+  font-size: 18px;
+}
+
+.pol-parl-yes {
+  color: var(--pol-accent);
+}
+
+.pol-parl-bar {
+  gap: 2px;
+}
+
+.pol-parl-bar-yes {
+  background: var(--pol-accent);
+}
+
+.pol-parl-bar-no {
+  background: var(--pol-ink-2);
+}
+
+.pol-parl-note {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.pol-parl-note svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.pol-parl-vote {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pol-parl-voted {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--pol-rule);
+  border-bottom: 1px solid var(--pol-rule);
+}
+
+.pol-parl-side-block {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--pol-rule);
+}
+
+.pol-parl-confirm {
+  gap: 10px;
+}
+
+/* Propor lei. */
+.pol-parl-propose {
+  gap: 20px;
+}
+
+.pol-parl-propose-head {
+  display: grid;
+  gap: 8px;
+}
+
+@media (min-width: 1024px) {
+  .pol-parl-propose-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+    gap: 24px;
+  }
+
+  .pol-parl-limit {
+    text-align: right;
+  }
+}
+
+.pol-parl-kind-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pol-parl-kind-row .pol-choice {
+  min-height: 44px;
+  font-size: 14px;
+  background: var(--pol-bg);
+}
+
+.pol-parl-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
+}
+
+.pol-parl-preview {
+  grid-column: 1 / -1;
+  padding: 12px 0;
+  border-top: 1px solid var(--pol-rule);
+  border-bottom: 1px solid var(--pol-rule);
+  color: var(--pol-ink-2);
+  font-size: 14px;
+}
+
+.pol-parl-preview strong {
+  color: var(--pol-ink);
+  font-weight: 600;
+}
+
+.pol-parl-sizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.pol-parl-sizes .pol-choice {
+  background: var(--pol-bg);
+}
+
+.pol-parl-sizes .pol-choice:has(input:disabled) {
+  opacity: 0.55;
+}
+
+.pol-parl-name {
+  max-width: 420px;
+}
+
+/* Abas internas do celular. */
+.pol-parl-tabs button {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pol-parl-propose .pol-field > label {
+  color: var(--pol-muted);
+  font-size: 13px;
+}

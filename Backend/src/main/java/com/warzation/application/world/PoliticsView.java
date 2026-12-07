@@ -32,10 +32,11 @@ public record PoliticsView(
         /** Pedidos de carreira acadêmica em províncias do país; só para quem pode aprovar. */
         List<AcademicPending> academicRequests) {
 
-    public record Governor(String provinceId, Person governor) {
+    public record Governor(String provinceId, String provinceName, Person governor) {
     }
 
-    public record AcademicPending(Person player, String provinceId, java.time.OffsetDateTime requestedAt) {
+    public record AcademicPending(Person player, String provinceId, String provinceName,
+            java.time.OffsetDateTime requestedAt) {
     }
 
     public enum Phase {
