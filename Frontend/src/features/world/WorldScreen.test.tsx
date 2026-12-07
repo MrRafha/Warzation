@@ -5,12 +5,23 @@ import type { ApiClient } from "../../lib/apiClient";
 import { RealtimeClient } from "../../lib/realtimeClient";
 import { FakeSocket, fakeSocketFactory } from "../../test/fakeSocket";
 import { loadFixtureScenario } from "../../test/scenarioFixture";
+import { provinceView, rulesView } from "../../test/economyFixtures";
 import { playerView, worldMap, worldView } from "../../test/worldFixtures";
 import { WorldScreen } from "./WorldScreen";
 
 function fakeApi() {
   const get = vi.fn(async (path: string) =>
-    path.endsWith("/map") ? worldMap() : path.endsWith("/me") ? playerView() : worldView(),
+    path.endsWith("/rules")
+      ? rulesView()
+      : path.endsWith("/map")
+        ? worldMap()
+        : path.endsWith("/me")
+          ? playerView()
+          : path.includes("/provinces/")
+            ? provinceView()
+            : path.includes("/factories")
+              ? []
+              : worldView(),
   );
   const post = vi.fn().mockResolvedValue({});
   return { api: { get, post } as unknown as ApiClient, get, post };
@@ -30,7 +41,6 @@ async function renderScreen(realtime: RealtimeClient | null = null) {
       realtime={realtime}
     />,
   );
-  await screen.findByRole("group", { name: /Mapa/ });
   await screen.findByRole("list", { name: "Seu jogador" });
   return { ...fake, onBack, onLeft };
 }
@@ -52,8 +62,14 @@ describe("WorldScreen", () => {
     expect(card.getByText(/Teresina/)).toBeInTheDocument();
   });
 
+  async function openMap() {
+    fireEvent.click(screen.getByRole("button", { name: "Mapa" }));
+    await screen.findByRole("group", { name: /Mapa/ });
+  }
+
   it("colore o mapa por país e destaca onde o jogador está", async () => {
     await renderScreen();
+    await openMap();
 
     const teresina = document.querySelector('[data-province-id="pi-teresina"]')!;
     const salvador = document.querySelector('[data-province-id="ba-salvador"]')!;
@@ -103,6 +119,7 @@ describe("WorldScreen", () => {
       }),
     );
     expect(screen.getByText(/3\/300 jogadores/)).toBeInTheDocument();
+    await openMap();
     fireEvent.click(document.querySelector('[data-province-id="pi-teresina"]')!);
     expect(panel().getByText("Bahia", { selector: "dd" })).toBeInTheDocument();
   });

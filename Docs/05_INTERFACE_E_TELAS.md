@@ -2,7 +2,7 @@
 
 **Versão:** 1.0  
 **Última atualização:** 6 de dezembro de 2026  
-**Status:** Inventário de telas do jogo. Regras em `01`, etapas em `02`, contratos em `03`.
+**Status:** Inventário de telas do jogo. Regras em `01`, etapas em `02`, contratos em `03`. Telas da Etapa A1 entregues (ver seção 8).
 
 ---
 
@@ -212,3 +212,17 @@ Cada tela lista o conteúdo, as ações (comandos) e a etapa em que nasce.
 - `lib/realtimeClient`, `lib/apiClient`, `lib/playerSession`: conexão, reconexão e token.
 - `features/world` (`WorldLobby`, `WorldScreen`): lobby e tela do mundo da Etapa A0, nascidos do antigo lobby de partidas.
 - `features/match` e `features/devRoom` saíram na Etapa A0.
+
+---
+
+## 8. Estado da implementação (Etapa A1)
+
+- `features/world/WorldScreen`: cabeçalho do jogador (nível e XP, HP com o contador da regeneração, dinheiro, diamantes, pílulas, local e viagem) e as abas **Início, Trabalho, Fábricas, Habilidades, Mapa e Perfil**. As abas de Política, Guerra e Imprensa entram nas etapas delas.
+- `features/economy`:
+  - `WorkTab` (4.3): emprego, turno com o motivo quando não dá, último turno, pílulas e armazém. Sem emprego, lista as fábricas da província por salário.
+  - `FactoriesTab` (4.4): caixa, salário, nível e abrir fábrica (com o requisito de Cientista).
+  - `SkillsTab` (4.5): efeito atual e do próximo nível, custo e tempo, upgrade com contador, passivas e carreira acadêmica.
+  - `ProvinceActions` (4.7, dentro do Mapa): índices e prédios com o preço do próximo, tesouro, construir, doar, fábricas, viagem com custo e carreira acadêmica.
+  - `ProfileTab` (4.17): dados do jogador no mundo.
+- Quando um prazo vence (próximo HP, chegada da viagem, fim do upgrade), o cliente pede `GET /me` de novo.
+- Fora da A1 por enquanto: cotas do dia no painel da província (o servidor ainda não expõe) e o "ganho esperado" do turno (o servidor ainda não calcula antes de trabalhar).

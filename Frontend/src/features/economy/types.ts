@@ -1,0 +1,106 @@
+/** Formatos da API de economia, habilidades e províncias (Docs/03, seção 9). */
+import type { Place, PlayerView, SkillName } from "../world/types";
+
+export type CommandStatus = "APPLIED" | "DUPLICATE";
+
+export type PlayerCommandResult = { commandId: string; status: CommandStatus; player: PlayerView };
+
+export type FactoryView = {
+  id: string;
+  type: string;
+  /** Nulo na fábrica de diamante, que rende dinheiro. */
+  resource: string | null;
+  province: Place;
+  owner: Place;
+  level: number;
+  wage: { mode: "FIXED" | "PERCENT"; value: number };
+  cash: number;
+  workers: number;
+  slots: number;
+  upgradeDiamonds: number;
+};
+
+export type WorkView = {
+  unit: string;
+  produced: number;
+  workerShare: number;
+  ownerShare: number;
+  ownerLost: number;
+  wagePaid: number;
+  quotaLeft: number | null;
+  hpSpent: number;
+  xpGained: number;
+};
+
+export type FactoryCommandResult = {
+  commandId: string;
+  status: CommandStatus;
+  player: PlayerView;
+  factory: FactoryView | null;
+  work: WorkView | null;
+};
+
+export type TravelQuote = {
+  from: Place;
+  to: Place;
+  route: Place[];
+  hops: number;
+  cost: number;
+  seconds: number;
+  affordable: boolean;
+};
+
+export type ProvinceView = {
+  id: string;
+  name: string;
+  countryId: string;
+  countryName: string;
+  terrain: string;
+  coastal: boolean;
+  deposits: Array<{ resource: string; abundance: string }>;
+  playersHere: number;
+  buildings: Array<{
+    type: string;
+    /** "0" a "10" ou "10+". */
+    index: string;
+    count: number;
+    nextMoney: number;
+    nextResources: Record<string, number>;
+  }>;
+  treasury: { money: number; couro: number; trm: number; petroleo: number; ouro: number };
+};
+
+export type ProvinceCommandResult = {
+  commandId: string;
+  status: CommandStatus;
+  province: ProvinceView;
+  player: PlayerView;
+};
+
+/** Parte de GET /api/v1/rules que as telas usam para descrever custos e efeitos. */
+export type RulesView = {
+  speed: number;
+  skills: {
+    maxLevel: number;
+    quartelPowerBp: number;
+    quartelCapacityPerLevel: number;
+    tecnicasDamageBp: number;
+    suprimentoXpBp: number;
+    suprimentoUnitCostBp: number;
+    propagandaMinutesPerPoint: number;
+    impostosBpPerPoint: number;
+    vooRapidoBpPerPoint: number;
+    armazemGrandeBpPerPoint: number;
+  };
+  buildings: { maxPerAction: number };
+  economy: {
+    workHpCost: number;
+    scientistIncomeBp: number;
+    scientistProductionBp: number;
+    scientistWarehouseBp: number;
+    provinceDailyQuota: number;
+    factories: Record<string, { buildCost: number; scientistRequired: number }>;
+  };
+};
+
+export type { SkillName };

@@ -1,0 +1,200 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import type { ApiClient } from "../../lib/apiClient";
+import { factoryView, provinceView, rulesView } from "../../test/economyFixtures";
+import { playerView } from "../../test/worldFixtures";
+import type { PlayerView } from "../world/types";
+import { FactoriesTab } from "./FactoriesTab";
+import { ProvinceActions } from "./ProvinceActions";
+import { SkillsTab } from "./SkillsTab";
+import { WorkTab } from "./WorkTab";
+
+function fakeApi(routes: Record<string, unknown>, post: unknown = {}) {
+  const get = vi.fn(async (path: string) => {
+    const key = Object.keys(routes).find((prefix) => path.includes(prefix));
+    return key ? routes[key] : {};
+  });
+  const postFn = vi.fn().mockResolvedValue(post);
+  return { api: { get, post: postFn } as unknown as ApiClient, get, post: postFn };
+}
+
+const W = "/api/v1/worlds/w1";
+
+describe("Trabalho", () => {
+  it("lista as fábricas da província por salário e emprega o jogador", async () => {
+    const fixed = factoryView({ id: "f2", wage: { mode: "FIXED", value: 300 }, owner: { id: "j3", name: "Dono Fixo" } });
+    const { api, post } = fakeApi(
+      { "/factories?province=pi-teresina": [factoryView(), fixed] },
+      { player: playerView({ job: { factoryId: "f2", type: "DIAMANTE", province: { id: "pi-teresina", name: "Teresina" } } }) },
+    );
+    const onPlayer = vi.fn();
+    render(<WorkTab api={api} worldId="w1" me={playerView()} rules={rulesView()} onPlayer={onPlayer} />);
+
+    const list = within(await screen.findByRole("list", { name: "Fábricas com vaga" }));
+    const rows = list.getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("Dono Fixo");
+    expect(rows[0]).toHaveTextContent(/R\$\s?300 por turno/);
+    expect(rows[1]).toHaveTextContent("50% da produção");
+
+    fireEvent.click(within(rows[0]).getByRole("button", { name: "Empregar-se" }));
+    await vi.waitFor(() => expect(post).toHaveBeenCalledWith(`${W}/factories/f2/job`, { commandId: expect.any(String) }));
+    await vi.waitFor(() => expect(onPlayer).toHaveBeenCalled());
+  });
+
+  it("explica por que não dá para trabalhar e mostra o resultado do turno", async () => {
+    const job = { factoryId: "f1", type: "DIAMANTE", province: { id: "pi-teresina", name: "Teresina" } };
+    const tired = playerView({ job, hp: 40 });
+    const { api } = fakeApi({ "/factories/f1": factoryView() });
+    const { rerender } = render(<WorkTab api={api} worldId="w1" me={tired} rules={rulesView()} onPlayer={vi.fn()} />);
+
+    const button = await screen.findByRole("button", { name: "Trabalhar" });
+    expect(button).toBeDisabled();
+    expect(screen.getByText("Precisa de 100 HP")).toBeInTheDocument();
+
+    const rested = playerView({ job });
+    const after: PlayerView = playerView({ job, hp: 0, xp: 20 });
+    const worked = fakeApi({ "/factories/f1": factoryView() }, {
+      player: after,
+      factory: factoryView({ cash: 0 }),
+      work: { unit: "MONEY", produced: 90, workerShare: 45, ownerShare: 45, ownerLost: 0, wagePaid: 0, quotaLeft: null, hpSpent: 100, xpGained: 20 },
+    });
+    rerender(<WorkTab api={worked.api} worldId="w1" me={rested} rules={rulesView()} onPlayer={vi.fn()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Trabalhar" }));
+    expect(await screen.findByText(/Produziu 90 reais; sua parte 45/)).toBeInTheDocument();
+    expect(worked.post).toHaveBeenCalledWith(`${W}/me/work`, { commandId: expect.any(String) });
+  });
+});
+
+describe("Habilidades", () => {
+  it("mostra efeito, custo e tempo e começa o upgrade", async () => {
+    const { api, post } = fakeApi({}, { player: playerView() });
+    render(<SkillsTab api={api} worldId="w1" me={playerView()} rules={rulesView()} onPlayer={vi.fn()} />);
+
+    const scientist = within(screen.getByRole("listitem", { name: "Cientista" }));
+    expect(scientist.getByText(/Agora: \+0,5% de produção, \+0,25% de renda/)).toBeInTheDocument();
+    fireEvent.click(scientist.getByRole("button", { name: /Subir · R\$\s?1\.000 · 1 min 08 s/ }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`${W}/me/skills/upgrade`, { commandId: expect.any(String), skill: "CIENTISTA" }),
+    );
+  });
+
+  it("bloqueia um segundo upgrade e mostra o contador", () => {
+    const me = playerView();
+    me.skills.upgrade = { skill: "QUARTEL", toLevel: 2, endsAt: new Date(Date.now() + 65_000).toISOString() };
+    render(<SkillsTab api={fakeApi({}).api} worldId="w1" me={me} rules={rulesView()} onPlayer={vi.fn()} />);
+
+    expect(screen.getByRole("status")).toHaveTextContent(/Quartel subindo para o nível 2: termina em 1 min 0[45] s/);
+    for (const button of screen.getAllByRole("button", { name: /^Subir/ })) {
+      expect(button).toBeDisabled();
+    }
+  });
+
+  it("valida os pontos passivos antes de enviar", async () => {
+    const { api, post } = fakeApi({}, { player: playerView() });
+    const me = playerView({ level: 3 });
+    me.skills.passives.points = 3;
+    render(<SkillsTab api={api} worldId="w1" me={me} rules={rulesView()} onPlayer={vi.fn()} />);
+    const passives = within(screen.getByLabelText("Passivas"));
+    const [propaganda, , voo] = passives.getAllByRole("spinbutton");
+
+    fireEvent.change(voo, { target: { value: "4" } });
+    expect(passives.getByText("Você distribuiu mais pontos do que tem.")).toBeInTheDocument();
+    expect(passives.getByRole("button", { name: "Salvar passivas" })).toBeDisabled();
+
+    fireEvent.change(voo, { target: { value: "2" } });
+    fireEvent.change(propaganda, { target: { value: "1" } });
+    expect(passives.getByText(/−4% no tempo de viagem/)).toBeInTheDocument();
+    fireEvent.click(passives.getByRole("button", { name: "Salvar passivas" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`${W}/me/passives`, {
+        commandId: expect.any(String),
+        propaganda: 1,
+        impostos: 0,
+        vooRapido: 2,
+        armazemGrande: 0,
+      }),
+    );
+  });
+});
+
+describe("Fábricas", () => {
+  it("só abre fábrica de recurso com Cientista 100", async () => {
+    const { api, post } = fakeApi({ "/me/factories": [] }, { player: playerView() });
+    render(<FactoriesTab api={api} worldId="w1" me={playerView({ money: 20000 })} rules={rulesView()} onPlayer={vi.fn()} />);
+    await screen.findByText("Você ainda não tem fábricas.");
+    const form = within(screen.getByLabelText("Abrir fábrica"));
+
+    fireEvent.change(form.getByRole("combobox", { name: "Tipo de fábrica" }), { target: { value: "OURO" } });
+    expect(form.getByText("Exige Cientista 100 (você tem 1)")).toBeInTheDocument();
+    expect(form.getByRole("button", { name: "Abrir fábrica" })).toBeDisabled();
+
+    fireEvent.change(form.getByRole("combobox", { name: "Tipo de fábrica" }), { target: { value: "DIAMANTE" } });
+    fireEvent.click(form.getByRole("button", { name: "Abrir fábrica" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`${W}/factories`, {
+        commandId: expect.any(String),
+        type: "DIAMANTE",
+        wageMode: "PERCENT",
+        wageValue: 50,
+      }),
+    );
+  });
+});
+
+describe("Província", () => {
+  it("mostra índices e tesouro, constrói e escolhe a carreira acadêmica", async () => {
+    const built = provinceView({ treasury: { money: 150000, couro: 0, trm: 0, petroleo: 0, ouro: 0 } });
+    const { api, post } = fakeApi(
+      { "/provinces/pi-teresina": provinceView(), "/factories?province=": [] },
+      { province: built, player: playerView() },
+    );
+    render(<ProvinceActions api={api} worldId="w1" provinceId="pi-teresina" me={playerView()} rules={rulesView()} onPlayer={vi.fn()} />);
+
+    const table = within(await screen.findByRole("table"));
+    const hospital = table.getByText("Hospital").closest("tr")!;
+    expect(hospital).toHaveTextContent("Saúde 10+");
+    expect(screen.getByLabelText("Tesouro")).toHaveTextContent(/R\$\s?250\.000/);
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Prédio" }), { target: { value: "HOSPITAL" } });
+    fireEvent.click(screen.getByRole("button", { name: "Construir com o tesouro" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`${W}/provinces/pi-teresina/build`, {
+        commandId: expect.any(String),
+        type: "HOSPITAL",
+        count: 1,
+      }),
+    );
+    expect(await screen.findByText(/R\$\s?150\.000/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Fazer carreira acadêmica aqui/ }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`${W}/me/academic`, { commandId: expect.any(String), provinceId: "pi-teresina" }),
+    );
+  });
+
+  it("não deixa construir fora do próprio país e cota a viagem", async () => {
+    const recife = provinceView({ id: "pe-recife", name: "Recife", countryId: "PE", countryName: "Pernambuco" });
+    const quote = {
+      from: { id: "pi-teresina", name: "Teresina" },
+      to: { id: "pe-recife", name: "Recife" },
+      route: [{ id: "pi-teresina", name: "Teresina" }, { id: "pe-recife", name: "Recife" }],
+      hops: 1,
+      cost: 200,
+      seconds: 600,
+      affordable: true,
+    };
+    const { api, post } = fakeApi(
+      { "/provinces/pe-recife": recife, "/factories?province=": [], "/me/travel?to=": quote },
+      { player: playerView() },
+    );
+    render(<ProvinceActions api={api} worldId="w1" provinceId="pe-recife" me={playerView()} rules={rulesView()} onPlayer={vi.fn()} />);
+
+    expect(await screen.findByText("Só cidadãos de Pernambuco constroem aqui.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Ver custo da viagem" }));
+    expect(await screen.findByText(/1 fronteira\(s\) · R\$\s?200 · 10 min 00 s/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Viajar para Recife" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`${W}/me/travel`, { commandId: expect.any(String), provinceId: "pe-recife" }),
+    );
+  });
+});

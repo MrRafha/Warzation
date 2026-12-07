@@ -49,7 +49,7 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
 - Quatro habilidades com timer e as passivas (**parte 3, #49**); carreira acadêmica (**parte 4**).
 - Prédios, tesouro da província e índices (**parte 4**); viagem (**parte 1**).
 - Virada do dia: zera cotas, recalcula índices.
-- Telas: Início, Trabalho, Habilidades, Província, Fábrica, Perfil.
+- Telas: Início, Trabalho, Habilidades, Província, Fábrica, Perfil (**parte 5**).
 - **Portão:** os ganhos de um turno batem com os do Diplomacia para o mesmo nível, fábrica e habilidades.
 
 ### Etapa A2 — Política
