@@ -121,7 +121,12 @@ public class PrimeMinisters {
     private boolean canLead(String worldId, WorldCountry country, WorldPlayer player) {
         return player.isActive() && country.getId().equals(player.getCitizenshipCountryId())
                 && !player.getAccountId().equals(country.getHeadAccountId())
+                && !isHeir(country, player.getAccountId())
                 && !leadsAnotherCountry(worldId, country.getId(), player.getAccountId());
+    }
+
+    public static boolean isHeir(WorldCountry country, String accountId) {
+        return accountId.equals(country.getHeir1AccountId()) || accountId.equals(country.getHeir2AccountId());
     }
 
     /**
@@ -131,12 +136,18 @@ public class PrimeMinisters {
      */
     public Optional<String> officeCandidateProblem(String worldId, WorldCountry country, String accountId,
             OffsetDateTime now) {
+        return officeCandidateProblem(worldId, country, accountId, now, false);
+    }
+
+    /** Com {@code headAllowed}, o chefe de Estado atual também pode (candidato a monarca). */
+    public Optional<String> officeCandidateProblem(String worldId, WorldCountry country, String accountId,
+            OffsetDateTime now, boolean headAllowed) {
         var politics = rules.politics();
         WorldPlayer player = players.findById(new WorldPlayerKey(worldId, accountId)).orElse(null);
         if (player == null || !player.isActive() || !country.getId().equals(player.getCitizenshipCountryId())) {
             return Optional.of("precisa ser cidadão ativo do país");
         }
-        if (accountId.equals(country.getHeadAccountId())) {
+        if (!headAllowed && accountId.equals(country.getHeadAccountId())) {
             return Optional.of("o chefe de Estado não pode");
         }
         if (leadsAnotherCountry(worldId, country.getId(), accountId)) {
@@ -159,7 +170,7 @@ public class PrimeMinisters {
         return countries.findByWorldId(worldId).stream()
                 .filter(c -> !c.getId().equals(countryId))
                 .anyMatch(c -> accountId.equals(c.getHeadAccountId())
-                        || accountId.equals(c.getPrimeMinisterAccountId()));
+                        || accountId.equals(c.getPrimeMinisterAccountId()) || isHeir(c, accountId));
     }
 
     /** Põe o primeiro-ministro no cargo; quem chefia o governo deixa o ministério que tinha. */

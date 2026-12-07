@@ -84,6 +84,7 @@ export function politicsView(overrides: Partial<PoliticsView> = {}): PoliticsVie
     head: person("jogador-1", "Jogador 1"),
     primeMinister: null,
     formLockedUntil: null,
+    monarchy: null,
     parliamentSize: 50,
     election: electionView(),
     previous: closedElection(),

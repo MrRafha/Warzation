@@ -54,6 +54,11 @@ public class GovernmentService {
     private final Offices offices;
     private final PlayerService playerService;
     private final Clock clock;
+    private final BillResolver billResolver;
+    private final PrimeMinisters primeMinisters;
+    private final Monarchy monarchy;
+    private final com.warzation.domain.politics.NobleTitleRepository titles;
+    private final com.warzation.application.rules.GameRules rules;
 
     public GovernmentService(
             CabinetMemberRepository cabinet,
@@ -66,7 +71,17 @@ public class GovernmentService {
             ElectionService electionService,
             Offices offices,
             PlayerService playerService,
-            Clock clock) {
+            Clock clock,
+            BillResolver billResolver,
+            PrimeMinisters primeMinisters,
+            Monarchy monarchy,
+            com.warzation.domain.politics.NobleTitleRepository titles,
+            com.warzation.application.rules.GameRules rules) {
+        this.billResolver = billResolver;
+        this.primeMinisters = primeMinisters;
+        this.monarchy = monarchy;
+        this.titles = titles;
+        this.rules = rules;
         this.cabinet = cabinet;
         this.governors = governors;
         this.academicRequests = academicRequests;
@@ -110,6 +125,7 @@ public class GovernmentService {
         if (accountId != null) {
             requireCitizen(worldId, countryId, accountId);
             if (accountId.equals(country.getHeadAccountId()) || accountId.equals(country.getPrimeMinisterAccountId())
+                    || PrimeMinisters.isHeir(country, accountId)
                     || cabinet.findByWorldIdAndAccountId(worldId, accountId).isPresent()) {
                 throw new WorldRuleException(WorldRuleException.Reason.CABINET_TAKEN,
                         "Esse jogador já tem um cargo de gabinete; um por vez");
@@ -261,7 +277,110 @@ public class GovernmentService {
         return result(commandId, worldId, countryId, player);
     }
 
+    /**
+     * Na monarquia, com o cargo vago, o monarca ou o regente nomeia um
+     * primeiro-ministro interino (Docs/01, seção 8.1), até a próxima eleição
+     * ou moção de censura.
+     */
+    @Transactional
+    public VoteResult appointPrimeMinister(Player player, UUID commandId, String worldId, String countryId,
+            String accountId) {
+        String argument = countryId + ":" + accountId;
+        Optional<VoteResult> duplicate = duplicate(player, commandId, WorldCommand.APPOINT_PRIME_MINISTER, worldId,
+                countryId, argument);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldCountry country = electionService.lockCountry(world, countryId, now);
+        requireMonarchy(country);
+        boolean crown = player.id().equals(country.getHeadAccountId())
+                || monarchy.regent(country, now).filter(player.id()::equals).isPresent();
+        if (!crown) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_HEAD_OF_STATE,
+                    "Só o monarca ou o regente nomeia o primeiro-ministro interino");
+        }
+        if (country.getPrimeMinisterAccountId() != null) {
+            throw new WorldRuleException(WorldRuleException.Reason.OFFICE_TAKEN,
+                    "Há primeiro-ministro; só a moção de censura o troca");
+        }
+        if (PrimeMinisters.isHeir(country, accountId)) {
+            throw new com.warzation.application.InvalidCommandException("Comando inválido",
+                    Map.of("accountId", "o herdeiro não pode ser primeiro-ministro"));
+        }
+        primeMinisters.officeCandidateProblem(worldId, country, accountId, now).ifPresent(problem -> {
+            throw new com.warzation.application.InvalidCommandException("Comando inválido",
+                    Map.of("accountId", problem));
+        });
+        billResolver.changePrimeMinister(worldId, country, accountId, now);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.APPOINT_PRIME_MINISTER, worldId,
+                argument, now));
+        return result(commandId, worldId, countryId, player);
+    }
+
+    /**
+     * O monarca dá (ou, com {@code rank} nulo, tira) um título de nobreza a um
+     * cidadão: até 3 duques, 5 condes e 10 barões, um título por pessoa.
+     */
+    @Transactional
+    public VoteResult grantTitle(Player player, UUID commandId, String worldId, String countryId, String accountId,
+            com.warzation.domain.politics.NobleTitle.Rank rank) {
+        String argument = countryId + ":" + accountId + ":" + rank;
+        Optional<VoteResult> duplicate = duplicate(player, commandId, WorldCommand.GRANT_TITLE, worldId, countryId,
+                argument);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldCountry country = electionService.lockCountry(world, countryId, now);
+        requireMonarchy(country);
+        if (!player.id().equals(country.getHeadAccountId())) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_HEAD_OF_STATE, "Só o monarca dá títulos");
+        }
+        var key = new com.warzation.domain.politics.NobleTitle.Key(worldId, accountId);
+        titles.findById(key).ifPresent(current -> {
+            titles.delete(current);
+            titles.flush();
+        });
+        if (rank != null) {
+            requireCitizen(worldId, countryId, accountId);
+            if (accountId.equals(country.getHeadAccountId())) {
+                throw new com.warzation.application.InvalidCommandException("Comando inválido",
+                        Map.of("accountId", "o monarca não recebe título"));
+            }
+            var politics = rules.politics();
+            int limit = switch (rank) {
+                case DUQUE -> politics.titleDukes();
+                case CONDE -> politics.titleCounts();
+                case BARAO -> politics.titleBarons();
+            };
+            long given = titles.findByWorldIdAndCountryIdOrderByGrantedAt(worldId, countryId).stream()
+                    .filter(t -> t.getRank() == rank).count();
+            if (given >= limit) {
+                throw new WorldRuleException(WorldRuleException.Reason.TITLE_LIMIT,
+                        "Os " + limit + " títulos de " + rank + " já foram dados");
+            }
+            titles.saveAndFlush(new com.warzation.domain.politics.NobleTitle(worldId, countryId, accountId, rank,
+                    now));
+        }
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.GRANT_TITLE, worldId, argument, now));
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("countryId", countryId);
+        data.put("accountId", accountId);
+        data.put("rank", rank == null ? null : rank.name());
+        eventLog.record(worldId, WorldEvent.TITLE_GRANTED, player.id(), commandId, now, data);
+        return result(commandId, worldId, countryId, player);
+    }
+
     // ------------------------------------------------------------- auxiliares
+
+    private static void requireMonarchy(WorldCountry country) {
+        if (country.getGovernmentForm() != GovernmentForm.MONARQUIA_CONSTITUCIONAL) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_MONARCHY, "Só na monarquia");
+        }
+    }
 
     private void requireHead(WorldCountry country, Player player) {
         if (!player.id().equals(country.getRulerAccountId())) {

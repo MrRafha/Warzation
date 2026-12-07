@@ -35,7 +35,20 @@ public record PoliticsView(
         /** Governador de cada província do país (nulo se vaga), na ordem do cenário. */
         List<Governor> governors,
         /** Pedidos de carreira acadêmica em províncias do país; só para quem pode aprovar. */
-        List<AcademicPending> academicRequests) {
+        List<AcademicPending> academicRequests,
+        /** Monarquia: prestígio, herdeiros, regente e títulos; nulo nas outras formas. */
+        MonarchyView monarchy) {
+
+    /**
+     * {@code monarchActiveAt}: último voto do monarca (ou a coroação); sem
+     * votar por 48 horas, o 1º herdeiro vira regente.
+     */
+    public record MonarchyView(int prestige, Person heir1, Person heir2, Person regent,
+            OffsetDateTime monarchActiveAt, List<Noble> titles) {
+    }
+
+    public record Noble(Person person, com.warzation.domain.politics.NobleTitle.Rank rank) {
+    }
 
     public record Governor(String provinceId, String provinceName, Person governor) {
     }

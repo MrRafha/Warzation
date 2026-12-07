@@ -62,6 +62,10 @@ public class WorldEvent {
     public static final String GOVERNMENT_FORM_CHANGED = "GOVERNMENT_FORM_CHANGED";
     public static final String PRIME_MINISTER_CHANGED = "PRIME_MINISTER_CHANGED";
     public static final String BILL_RETURNED = "BILL_RETURNED";
+    public static final String MONARCH_CROWNED = "MONARCH_CROWNED";
+    public static final String MONARCHY_ENDED = "MONARCHY_ENDED";
+    public static final String DYNASTY_PRESTIGE = "DYNASTY_PRESTIGE";
+    public static final String TITLE_GRANTED = "TITLE_GRANTED";
 
     @Id
     @Column(name = "id", nullable = false)

@@ -74,6 +74,22 @@ export type PoliticsView = {
   cabinet: Partial<Record<CabinetRole, Person>>;
   governors: Array<{ provinceId: string; provinceName: string; governor: Person | null }>;
   academicRequests: Array<{ player: Person; provinceId: string; provinceName: string; requestedAt: string }>;
+  /** Monarquia: prestígio, herdeiros, regente e títulos; nulo nas outras formas. */
+  monarchy: MonarchyView | null;
+};
+
+export type NobleRank = "DUQUE" | "CONDE" | "BARAO";
+
+export type MonarchyView = {
+  /** Prestígio dinástico, de 0 a 100. */
+  prestige: number;
+  heir1: Person | null;
+  heir2: Person | null;
+  /** 1º herdeiro quando o monarca passa 48 h sem votar. */
+  regent: Person | null;
+  /** Último voto do monarca (ou a coroação). */
+  monarchActiveAt: string | null;
+  titles: Array<{ person: Person; rank: NobleRank }>;
 };
 
 export type VoteResult = { commandId: string; status: CommandStatus; politics: PoliticsView };
@@ -85,7 +101,8 @@ export type BillKind =
   | "TAMANHO_PARLAMENTO"
   | "NOME_DO_ESTADO"
   | "FORMA_DE_GOVERNO"
-  | "MOCAO_DE_CENSURA";
+  | "MOCAO_DE_CENSURA"
+  | "APROVACAO_DE_HERDEIRO";
 export type BillStatus = "ABERTO" | "APROVADO" | "NAO_APLICADO" | "REJEITADO" | "VETADO" | "RETIRADO";
 
 export type BillView = {
@@ -101,7 +118,8 @@ export type BillView = {
   description: string;
   /**
    * IMPOSTO: "OURO:10" ou "TODOS:10"; TAMANHO_PARLAMENTO: "100"; NOME_DO_ESTADO: o nome;
-   * FORMA_DE_GOVERNO: a forma nova; MOCAO_DE_CENSURA: o id do novo primeiro-ministro.
+   * FORMA_DE_GOVERNO: a forma nova ("MONARQUIA_CONSTITUCIONAL:<id do monarca>");
+   * MOCAO_DE_CENSURA: o id do novo primeiro-ministro; APROVACAO_DE_HERDEIRO: o id do herdeiro.
    */
   params: string | null;
   proposer: Person | null;
@@ -262,4 +280,13 @@ export type PoliticsRules = {
   officeCandidateAccountDays: number;
   stateSalaryPrimeMinisterPercent: number;
   stateSalaryPresidentPercent: number;
+  monarchRegentHours: number;
+  monarchInactiveDays: number;
+  prestigeVotedPoints: number;
+  prestigeIdlePenalty: number;
+  titleDukes: number;
+  titleCounts: number;
+  titleBarons: number;
+  stateSalaryMonarchMinPercent: number;
+  stateSalaryMonarchMaxPercent: number;
 };

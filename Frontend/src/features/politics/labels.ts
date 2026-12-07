@@ -4,6 +4,7 @@ import type {
   CabinetRole,
   GovernmentForm,
   LedgerKind,
+  NobleRank,
   PartyBuilding,
   Person,
   PartyRole,
@@ -87,6 +88,22 @@ export const billKindLabel: Record<BillKind, string> = {
   NOME_DO_ESTADO: "Nome do Estado",
   FORMA_DE_GOVERNO: "Forma de governo",
   MOCAO_DE_CENSURA: "Moção de censura",
+  APROVACAO_DE_HERDEIRO: "Aprovação de herdeiro",
+};
+
+export const RANKS: NobleRank[] = ["DUQUE", "CONDE", "BARAO"];
+
+export const rankLabel: Record<NobleRank, string> = {
+  DUQUE: "Duque",
+  CONDE: "Conde",
+  BARAO: "Barão",
+};
+
+/** Plural do grau, para os limites ("3 duques"). */
+export const rankPlural: Record<NobleRank, string> = {
+  DUQUE: "duques",
+  CONDE: "condes",
+  BARAO: "barões",
 };
 
 export const billStatusLabel: Record<BillStatus, string> = {

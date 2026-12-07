@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ApiClient } from "../../lib/apiClient";
+import { politicsRules } from "../../test/economyFixtures";
 import { politicsView } from "../../test/politicsFixtures";
 import { playerView } from "../../test/worldFixtures";
 import { CountryScreen } from "./CountryScreen";
@@ -123,6 +124,54 @@ describe("País", () => {
     expect(screen.queryByRole("combobox", { name: "Teresina" })).not.toBeInTheDocument();
     expect(screen.getByText("No parlamentarismo, o presidente nomeia e demite o Ministro do Interior.")).toBeInTheDocument();
     await screen.findAllByRole("option", { name: /Jogador 3, nível 40/ });
+  });
+
+  it("na monarquia mostra a coroa, e o monarca dá título e nomeia o primeiro-ministro interino", async () => {
+    const kingdom = politicsView({
+      governmentForm: "MONARQUIA_CONSTITUCIONAL",
+      primeMinister: null,
+      cabinet: {},
+      monarchy: {
+        prestige: 42,
+        heir1: { accountId: "jogador-2", name: "Jogador 2" },
+        heir2: null,
+        regent: null,
+        monarchActiveAt: "2026-12-07T10:00:00Z",
+        titles: [{ person: { accountId: "jogador-3", name: "Jogador 3" }, rank: "DUQUE" }],
+      },
+    });
+    const { api, post } = fakeApi(kingdom);
+    render(
+      <CountryScreen api={api} worldId="w1" me={playerView()} politics={kingdom} onPolitics={vi.fn()} onSection={vi.fn()} rules={politicsRules()} />,
+    );
+    expect(screen.getByText("Monarca").nextSibling).toHaveTextContent("Jogador 1 (você)");
+    expect(screen.getByText("Prestígio dinástico").nextSibling).toHaveTextContent("42 de 100");
+    expect(screen.getByText("1º herdeiro").nextSibling).toHaveTextContent("Jogador 2");
+    expect(screen.getByText(/Até 3 duques \(1 dados\), 5 condes \(0 dados\), 10 barões \(0 dados\)/)).toBeInTheDocument();
+
+    // O herdeiro não pode ser primeiro-ministro.
+    const interim = screen.getByRole("combobox", { name: "Primeiro-ministro interino" });
+    expect(await within(interim).findByRole("option", { name: /Jogador 2, nível 81 \(herdeiro\)/ })).toBeDisabled();
+    fireEvent.change(interim, { target: { value: "jogador-3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Nomear" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`${W}/prime-minister`, { commandId: expect.any(String), accountId: "jogador-3" }),
+    );
+
+    expect(screen.getByRole("button", { name: "Dar título" })).toBeDisabled();
+    expect(screen.getByText("Escolha quem recebe o título.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Dar título a"), { target: { value: "jogador-2" } });
+    fireEvent.change(screen.getByLabelText("Título"), { target: { value: "CONDE" } });
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Dar título" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Dar título" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`${W}/titles`, { commandId: expect.any(String), accountId: "jogador-2", rank: "CONDE" }),
+    );
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Tirar título" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Tirar título" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`${W}/titles`, { commandId: expect.any(String), accountId: "jogador-3", rank: null }),
+    );
   });
 });
 

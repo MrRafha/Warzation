@@ -73,6 +73,27 @@ public class GovernmentController {
                 countryId, request.accountId()));
     }
 
+    @PostMapping("/prime-minister")
+    public ResponseEntity<VoteResult> appointPrimeMinister(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String countryId, @Valid @RequestBody HeadRequest request) {
+        return respond(governmentService.appointPrimeMinister(player, UUID.fromString(request.commandId()), worldId,
+                countryId, request.accountId()));
+    }
+
+    /** {@code rank} nulo tira o título. */
+    public record TitleRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            @NotBlank String accountId,
+            com.warzation.domain.politics.NobleTitle.Rank rank) {
+    }
+
+    @PostMapping("/titles")
+    public ResponseEntity<VoteResult> grantTitle(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String countryId, @Valid @RequestBody TitleRequest request) {
+        return respond(governmentService.grantTitle(player, UUID.fromString(request.commandId()), worldId,
+                countryId, request.accountId(), request.rank()));
+    }
+
     @PostMapping("/governors/{provinceId}")
     public ResponseEntity<VoteResult> appointGovernor(@CurrentPlayer Player player, @PathVariable String worldId,
             @PathVariable String countryId, @PathVariable String provinceId,

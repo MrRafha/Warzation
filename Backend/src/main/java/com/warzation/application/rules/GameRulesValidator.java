@@ -209,6 +209,20 @@ public final class GameRulesValidator {
         atLeast("politics.officeCandidateAccountDays", politics.officeCandidateAccountDays(), 0, problems);
         atLeast("politics.stateSalaryPrimeMinisterPercent", politics.stateSalaryPrimeMinisterPercent(), 0, problems);
         atLeast("politics.stateSalaryPresidentPercent", politics.stateSalaryPresidentPercent(), 0, problems);
+        atLeast("politics.monarchRegentHours", politics.monarchRegentHours(), 1, problems);
+        atLeast("politics.monarchInactiveDays", politics.monarchInactiveDays(), 1, problems);
+        atLeast("politics.prestigeVotedPoints", politics.prestigeVotedPoints(), 0, problems);
+        atLeast("politics.prestigeIdlePenalty", politics.prestigeIdlePenalty(), 0, problems);
+        atLeast("politics.titleDukes", politics.titleDukes(), 0, problems);
+        atLeast("politics.titleCounts", politics.titleCounts(), 0, problems);
+        atLeast("politics.titleBarons", politics.titleBarons(), 0, problems);
+        atLeast("politics.stateSalaryMonarchMinPercent", politics.stateSalaryMonarchMinPercent(), 0, problems);
+        if (politics.stateSalaryMonarchMaxPercent() == null || politics.stateSalaryMonarchMinPercent() == null
+                || politics.stateSalaryMonarchMaxPercent() < politics.stateSalaryMonarchMinPercent()
+                || (politics.stateSalaryHeadPercent() != null
+                        && politics.stateSalaryMonarchMaxPercent() > politics.stateSalaryHeadPercent())) {
+            problems.add("politics.stateSalaryMonarchMaxPercent vai do mínimo do monarca até stateSalaryHeadPercent");
+        }
         if (politics.ideologies() == null || politics.ideologies().isEmpty()) {
             problems.add("politics.ideologies é obrigatório");
         } else if (politics.ideologies().stream().anyMatch(i -> i == null || i.isBlank() || i.length() > 20)) {

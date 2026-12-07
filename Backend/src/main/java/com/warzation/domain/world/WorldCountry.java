@@ -43,6 +43,21 @@ public class WorldCountry {
     @Column(name = "form_changed_at")
     private java.time.OffsetDateTime formChangedAt;
 
+    /** Prestígio dinástico da monarquia, de 0 a 100 (Docs/01, seção 8.1). */
+    @Column(name = "dynasty_prestige", nullable = false)
+    private int dynastyPrestige;
+
+    /** Herdeiros aprovados do monarca; o 2º só existe com o 1º. */
+    @Column(name = "heir1_account_id", length = 50)
+    private String heir1AccountId;
+
+    @Column(name = "heir2_account_id", length = 50)
+    private String heir2AccountId;
+
+    /** Último voto do monarca (ou a coroação): sem votar por 48 h, o 1º herdeiro vira regente. */
+    @Column(name = "monarch_active_at")
+    private java.time.OffsetDateTime monarchActiveAt;
+
     /** Cadeiras do parlamento a partir da próxima eleição (lei Tamanho do parlamento). */
     @Column(name = "parliament_size", nullable = false)
     private int parliamentSize = 50;
@@ -127,6 +142,50 @@ public class WorldCountry {
         if (!form.parliamentary()) {
             this.primeMinisterAccountId = null;
         }
+        if (form != com.warzation.domain.politics.GovernmentForm.MONARQUIA_CONSTITUCIONAL) {
+            this.dynastyPrestige = 0;
+            this.heir1AccountId = null;
+            this.heir2AccountId = null;
+            this.monarchActiveAt = null;
+        }
+    }
+
+    /** Põe o monarca no trono; a dinastia nova começa com prestígio 0. */
+    public void crown(String accountId, java.time.OffsetDateTime at, boolean newDynasty) {
+        this.headAccountId = accountId;
+        this.monarchActiveAt = at;
+        if (newDynasty) {
+            this.dynastyPrestige = 0;
+        }
+    }
+
+    public void setHeirs(String first, String second) {
+        this.heir1AccountId = first;
+        this.heir2AccountId = first == null ? null : second;
+    }
+
+    public void monarchVoted(java.time.OffsetDateTime at) {
+        this.monarchActiveAt = at;
+    }
+
+    public void addPrestige(int delta) {
+        this.dynastyPrestige = Math.max(0, Math.min(100, dynastyPrestige + delta));
+    }
+
+    public int getDynastyPrestige() {
+        return dynastyPrestige;
+    }
+
+    public String getHeir1AccountId() {
+        return heir1AccountId;
+    }
+
+    public String getHeir2AccountId() {
+        return heir2AccountId;
+    }
+
+    public java.time.OffsetDateTime getMonarchActiveAt() {
+        return monarchActiveAt;
     }
 
     public String getPrimeMinisterAccountId() {

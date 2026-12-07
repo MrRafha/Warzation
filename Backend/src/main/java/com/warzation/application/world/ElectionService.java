@@ -83,6 +83,8 @@ public class ElectionService {
     private final Clock clock;
     private final BillResolver billResolver;
     private final PrimeMinisters primeMinisters;
+    private final Monarchy monarchy;
+    private final com.warzation.domain.politics.NobleTitleRepository titles;
     private final com.warzation.domain.politics.CabinetMemberRepository cabinet;
     private final com.warzation.domain.politics.ProvinceGovernorRepository governors;
     private final com.warzation.domain.politics.AcademicRequestRepository academicRequests;
@@ -106,8 +108,12 @@ public class ElectionService {
             com.warzation.domain.politics.CabinetMemberRepository cabinet,
             com.warzation.domain.politics.ProvinceGovernorRepository governors,
             com.warzation.domain.politics.AcademicRequestRepository academicRequests,
-            PrimeMinisters primeMinisters) {
+            PrimeMinisters primeMinisters,
+            Monarchy monarchy,
+            com.warzation.domain.politics.NobleTitleRepository titles) {
         this.primeMinisters = primeMinisters;
+        this.monarchy = monarchy;
+        this.titles = titles;
         this.billResolver = billResolver;
         this.cabinet = cabinet;
         this.governors = governors;
@@ -185,6 +191,10 @@ public class ElectionService {
                     "Esse partido não concorre nesta eleição");
         }
         votes.saveAndFlush(new ElectionVote(election.getId(), kind, player.id(), partyId, now));
+        if (country.getGovernmentForm() == GovernmentForm.MONARQUIA_CONSTITUCIONAL
+                && player.id().equals(country.getHeadAccountId())) {
+            country.monarchVoted(now);
+        }
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.VOTE, worldId, argument, now));
         eventLog.record(worldId, WorldEvent.VOTED, player.id(), commandId, now, Map.of(
                 "countryId", countryId, "electionId", election.getId(), "kind", kind.name(), "partyId", partyId));
@@ -208,6 +218,7 @@ public class ElectionService {
     }
 
     void settle(World world, WorldCountry country, OffsetDateTime now) {
+        monarchy.settle(world.getId(), country, now);
         Election current = elections
                 .findFirstByWorldIdAndCountryIdAndClosedAtIsNullOrderByVotingStartsAt(world.getId(), country.getId())
                 .orElse(null);
@@ -273,7 +284,11 @@ public class ElectionService {
                     .filter(m -> m.isActive() && election.getCountryId().equals(m.getCitizenshipCountryId()))
                     .toList();
             String candidate;
-            if (country.getGovernmentForm() == GovernmentForm.REPUBLICA_PARLAMENTARISTA) {
+            if (country.getGovernmentForm() == GovernmentForm.MONARQUIA_CONSTITUCIONAL) {
+                // Na monarquia só há eleição parlamentar.
+                result.add(new ElectionCandidate(election.getId(), ElectionKind.PARLAMENTAR, party.getId(), null));
+                continue;
+            } else if (country.getGovernmentForm() == GovernmentForm.REPUBLICA_PARLAMENTARISTA) {
                 List<WorldPlayer> eligible = members.stream()
                         .filter(m -> m.getPartyRole() != PartyRole.LIDER
                                 && !m.getAccountId().equals(country.getPrimeMinisterAccountId()))
@@ -426,8 +441,18 @@ public class ElectionService {
      */
     private void settleSeats(String worldId, WorldCountry country) {
         String countryId = country.getId();
-        String president = country.getGovernmentForm() == GovernmentForm.REPUBLICA_PARLAMENTARISTA
-                ? country.getHeadAccountId() : null;
+        // O presidente do parlamentarismo e os herdeiros do monarca não são deputados.
+        Set<String> barred = new HashSet<>();
+        if (country.getGovernmentForm() == GovernmentForm.REPUBLICA_PARLAMENTARISTA
+                && country.getHeadAccountId() != null) {
+            barred.add(country.getHeadAccountId());
+        }
+        if (country.getHeir1AccountId() != null) {
+            barred.add(country.getHeir1AccountId());
+        }
+        if (country.getHeir2AccountId() != null) {
+            barred.add(country.getHeir2AccountId());
+        }
         List<ParliamentSeat> all = seats.findByWorldIdAndCountryIdOrderBySeatNo(worldId, countryId);
         if (all.isEmpty()) {
             return;
@@ -441,7 +466,7 @@ public class ElectionService {
             Set<String> eligible = new HashSet<>();
             members.stream()
                     .filter(m -> m.isActive() && countryId.equals(m.getCitizenshipCountryId())
-                            && !m.getAccountId().equals(president))
+                            && !barred.contains(m.getAccountId()))
                     .forEach(m -> eligible.add(m.getAccountId()));
             Set<String> seated = new HashSet<>();
             for (ParliamentSeat seat : entry.getValue()) {
@@ -490,6 +515,12 @@ public class ElectionService {
         List<String> accountIds = new ArrayList<>();
         accountIds.add(country.getHeadAccountId());
         accountIds.add(country.getPrimeMinisterAccountId());
+        accountIds.add(country.getHeir1AccountId());
+        accountIds.add(country.getHeir2AccountId());
+        List<com.warzation.domain.politics.NobleTitle> nobles =
+                country.getGovernmentForm() == GovernmentForm.MONARQUIA_CONSTITUCIONAL
+                        ? titles.findByWorldIdAndCountryIdOrderByGrantedAt(worldId, countryId) : List.of();
+        nobles.forEach(t -> accountIds.add(t.getAccountId()));
         if (last != null) {
             accountIds.add(last.getPresidentAccountId());
         }
@@ -566,7 +597,14 @@ public class ElectionService {
                         .map(r -> new PoliticsView.AcademicPending(person.apply(r.getAccountId()),
                                 r.getProvinceId(), playerService.provinceName(world, r.getProvinceId()),
                                 r.getRequestedAt()))
-                        .toList());
+                        .toList(),
+                country.getGovernmentForm() != GovernmentForm.MONARQUIA_CONSTITUCIONAL ? null
+                        : new PoliticsView.MonarchyView(country.getDynastyPrestige(),
+                                person.apply(country.getHeir1AccountId()), person.apply(country.getHeir2AccountId()),
+                                monarchy.regent(country, now).map(person).orElse(null),
+                                country.getMonarchActiveAt(),
+                                nobles.stream().map(t -> new PoliticsView.Noble(person.apply(t.getAccountId()),
+                                        t.getRank())).toList()));
     }
 
     static Map<com.warzation.domain.economy.FactoryType, Integer> taxes(WorldCountry country) {

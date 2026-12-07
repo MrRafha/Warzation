@@ -4,10 +4,11 @@ import { factoryLabel } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import type { PlayerView } from "../world/types";
 import { AppointRow } from "./country/AppointRow";
+import { CrownSection } from "./country/CrownSection";
 import { CABINET, cabinetLabel, governmentLabel, isParliamentary, rulerOf } from "./labels";
 import type { PoliticsSection } from "./PoliticsTab";
 import { answerAcademic, appointGovernor, appointMinister, getCitizens } from "./politicsApi";
-import type { CabinetRole, Citizen, PoliticsView, VoteResult } from "./types";
+import type { CabinetRole, Citizen, PoliticsRules, PoliticsView, VoteResult } from "./types";
 import { Deadline, shortTime } from "./ui";
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
   politics: PoliticsView;
   onPolitics: (politics: PoliticsView) => void;
   onSection: (section: PoliticsSection) => void;
+  rules?: PoliticsRules | null;
 };
 
 /**
@@ -25,7 +27,7 @@ type Props = {
  * ministro do Interior, os governadores; ele ou o da Educação aprova a carreira
  * acadêmica.
  */
-export function CountryScreen({ api, worldId, me, politics, onPolitics, onSection }: Props) {
+export function CountryScreen({ api, worldId, me, politics, onPolitics, onSection, rules = null }: Props) {
   const election = politics.election;
   const filled = CABINET.filter((role) => politics.cabinet[role]).length;
   const seats = politics.parliament?.seats ?? 0;
@@ -40,7 +42,9 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
     politics.governmentForm === "REPUBLICA_PARLAMENTARISTA" && role === "INTERIOR" ? isHead : isRuler;
   const appointsSome = CABINET.some(appoints);
   const canAppoint = isRuler || isInterior;
-  const needsCitizens = canAppoint || appointsSome;
+  const kingdom = politics.governmentForm === "MONARQUIA_CONSTITUCIONAL";
+  const crown = kingdom && (isHead || politics.monarchy?.regent?.accountId === me.accountId);
+  const needsCitizens = canAppoint || appointsSome || crown;
   const { busy, error, run } = useCommand();
   const [citizens, setCitizens] = useState<Citizen[]>([]);
 
@@ -62,11 +66,12 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
   const inCabinet = useMemo(() => {
     const taken = new Map<string, string>();
     if (politics.head) {
-      taken.set(politics.head.accountId, parliamentary ? "presidente" : "chefe de Estado");
+      taken.set(politics.head.accountId, kingdom ? "monarca" : parliamentary ? "presidente" : "chefe de Estado");
     }
     if (politics.primeMinister) {
       taken.set(politics.primeMinister.accountId, "primeiro-ministro");
     }
+    [politics.monarchy?.heir1, politics.monarchy?.heir2].forEach((heir) => heir && taken.set(heir.accountId, "herdeiro"));
     CABINET.forEach((role) => {
       const minister = politics.cabinet[role];
       if (minister) {
@@ -94,7 +99,7 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
               <dd>{governmentLabel[politics.governmentForm]}</dd>
             </div>
             <div>
-              <dt>{parliamentary ? "Presidente" : "Chefe de Estado"}</dt>
+              <dt>{kingdom ? "Monarca" : parliamentary ? "Presidente" : "Chefe de Estado"}</dt>
               <dd>{politics.head ? (isHead ? `${politics.head.name} (você)` : politics.head.name) : "Vago"}</dd>
             </div>
             {parliamentary && (
@@ -129,6 +134,17 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
             )}
           </dl>
         </section>
+
+        <CrownSection
+          api={api}
+          worldId={worldId}
+          myAccountId={me.accountId}
+          politics={politics}
+          rules={rules}
+          citizens={citizens}
+          busy={busy}
+          apply={(action) => void apply(action)}
+        />
 
         {election && (
           <section className="pol-well" aria-labelledby="pais-eleicao">

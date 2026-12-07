@@ -117,5 +117,14 @@ export function politicsRules(): PoliticsRules {
     officeCandidateAccountDays: 14,
     stateSalaryPrimeMinisterPercent: 25,
     stateSalaryPresidentPercent: 10,
+    monarchRegentHours: 48,
+    monarchInactiveDays: 7,
+    prestigeVotedPoints: 2,
+    prestigeIdlePenalty: 3,
+    titleDukes: 3,
+    titleCounts: 5,
+    titleBarons: 10,
+    stateSalaryMonarchMinPercent: 10,
+    stateSalaryMonarchMaxPercent: 20,
   };
 }

@@ -264,6 +264,32 @@ class PartyDayTests {
         assertThat(diamonds(P3)).isZero();
     }
 
+    @Test
+    void inAMonarchyTheMonarchsShareGrowsWithPrestigeAndThePrimeMinisterTakesTheRest() throws Exception {
+        transactions.executeWithoutResult(status -> {
+            var country = countries.findById(new WorldKey(worldId, "PI")).orElseThrow();
+            country.changeForm(com.warzation.domain.politics.GovernmentForm.MONARQUIA_CONSTITUCIONAL,
+                    clock.offsetNow());
+            country.crown(P1.id(), clock.offsetNow().minusDays(3), true);
+            country.addPrestige(50);
+            country.setPrimeMinister(P2.id());
+        });
+        var indices = indexService.all(worldId);
+        long countryValue = 0;
+        for (WorldProvince province : provinces.findByWorldId(worldId)) {
+            if (province.getCountryId().equals("PI")) {
+                countryValue += stateSalary.provinceValue(indices.get(province.getId()));
+            }
+        }
+
+        clock.advance(Duration.ofDays(1));
+        days.processWorld(worldId, clock.offsetNow());
+
+        // O monarca não votou: o prestígio cai de 50 para 47 antes do salário (10% + 10% × 47/100 = 14%).
+        assertThat(diamonds(P1)).isEqualTo(countryValue * 14 / 100);
+        assertThat(diamonds(P2)).isEqualTo(countryValue * 21 / 100);
+    }
+
     // ------------------------------------------------------------- auxiliares
 
     private void setLevel(Player player, int level) {

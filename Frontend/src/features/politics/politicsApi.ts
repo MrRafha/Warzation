@@ -6,6 +6,7 @@ import type {
   CabinetRole,
   Citizen,
   ElectionKind,
+  NobleRank,
   PartyBuilding,
   PartyCommandResult,
   PartyRole,
@@ -45,6 +46,12 @@ export const proposeBill = (api: ApiClient, w: string, c: string, proposal: Prop
   api.post<BillCommandResult>(`${country(w, c)}/bills`, command(proposal));
 export const voteBill = (api: ApiClient, w: string, c: string, billId: string, approve: boolean) =>
   api.post<BillCommandResult>(`${country(w, c)}/bills/${encodeURIComponent(billId)}/vote`, command({ approve }));
+export const appointPrimeMinister = (api: ApiClient, w: string, c: string, accountId: string) =>
+  api.post<VoteResult>(`${country(w, c)}/prime-minister`, command({ accountId }));
+
+export const grantTitle = (api: ApiClient, w: string, c: string, accountId: string, rank: NobleRank | null) =>
+  api.post<VoteResult>(`${country(w, c)}/titles`, command({ accountId, rank }));
+
 export const returnBill = (api: ApiClient, w: string, c: string, billId: string) =>
   api.post<BillCommandResult>(`${country(w, c)}/bills/${encodeURIComponent(billId)}/return`, command());
 
