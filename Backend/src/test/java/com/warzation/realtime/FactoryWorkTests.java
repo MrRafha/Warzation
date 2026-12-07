@@ -151,20 +151,24 @@ class FactoryWorkTests {
         command(WORKER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("ALREADY_EMPLOYED")));
 
-        // 100% para quem trabalha: R$ 90 numa fábrica nível 1 com jogador nível 1.
+        // 100% para quem trabalha: base R$ 1.293 da fábrica nível 1 + Cientista 1 (0,25%, R$ 3).
+        // Os 20 diamantes vão sempre para quem trabalha e saem da cota diária da província.
         UUID turn = UUID.randomUUID();
         command(WORKER, turn, "/me/work", Map.of()).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.work.unit", equalTo("MONEY")))
-                .andExpect(jsonPath("$.work.produced", equalTo(90)))
-                .andExpect(jsonPath("$.work.workerShare", equalTo(90)))
+                .andExpect(jsonPath("$.work.produced", equalTo(1_296)))
+                .andExpect(jsonPath("$.work.workerShare", equalTo(1_296)))
                 .andExpect(jsonPath("$.work.ownerShare", equalTo(0)))
-                .andExpect(jsonPath("$.work.quotaLeft", nullValue()))
-                .andExpect(jsonPath("$.player.money", equalTo(5_090)))
+                .andExpect(jsonPath("$.work.diamonds", equalTo(20)))
+                .andExpect(jsonPath("$.work.quotaLeft", equalTo(1_680)))
+                .andExpect(jsonPath("$.player.diamonds", equalTo(20)))
+                .andExpect(jsonPath("$.player.money", equalTo(6_296)))
                 .andExpect(jsonPath("$.player.hp", equalTo(0)))
                 .andExpect(jsonPath("$.player.xp", equalTo(20)));
         command(WORKER, turn, "/me/work", Map.of()).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status", equalTo("DUPLICATE")))
-                .andExpect(jsonPath("$.player.money", equalTo(5_090)))
+                .andExpect(jsonPath("$.player.money", equalTo(6_296)))
+                .andExpect(jsonPath("$.player.diamonds", equalTo(20)))
                 .andExpect(jsonPath("$.work", nullValue()));
         command(WORKER, "/me/work", Map.of()).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_HP")));
@@ -183,15 +187,18 @@ class FactoryWorkTests {
                 .andExpect(jsonPath("$.player.money", equalTo(9_000)));
         command(WORKER, "/me/work", Map.of()).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.work.wagePaid", equalTo(500)))
-                .andExpect(jsonPath("$.work.ownerShare", equalTo(90)))
-                .andExpect(jsonPath("$.player.money", equalTo(5_590)))
+                .andExpect(jsonPath("$.work.ownerShare", equalTo(1_296)))
+                .andExpect(jsonPath("$.work.diamonds", equalTo(20)))
+                .andExpect(jsonPath("$.player.diamonds", equalTo(40)))
+                .andExpect(jsonPath("$.player.money", equalTo(6_796)))
                 .andExpect(jsonPath("$.factory.cash", equalTo(500)));
-        me(OWNER).andExpect(jsonPath("$.money", equalTo(9_090)));
+        me(OWNER).andExpect(jsonPath("$.money", equalTo(10_296)))
+                .andExpect(jsonPath("$.diamonds", equalTo(0)));
 
         command(OWNER, "/factories/" + factoryId + "/withdraw", Map.of("amount", 600)).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_CASH")));
         command(OWNER, "/factories/" + factoryId + "/withdraw", Map.of("amount", 500)).andExpect(status().isCreated())
-                .andExpect(jsonPath("$.player.money", equalTo(9_590)));
+                .andExpect(jsonPath("$.player.money", equalTo(10_796)));
 
         command(WORKER, "/me/job/leave", Map.of()).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.player.job", nullValue()))

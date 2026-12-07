@@ -15,5 +15,7 @@ public record WorkView(
         /** Cota que sobrou na província hoje; nulo na fábrica de diamante. */
         Long quotaLeft,
         int hpSpent,
-        int xpGained) {
+        int xpGained,
+        /** Diamantes ganhos no turno (só na fábrica de diamante). */
+        int diamonds) {
 }

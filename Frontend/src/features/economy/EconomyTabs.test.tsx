@@ -56,11 +56,12 @@ describe("Trabalho", () => {
     const worked = fakeApi({ "/factories/f1": factoryView() }, {
       player: after,
       factory: factoryView({ cash: 0 }),
-      work: { unit: "MONEY", produced: 90, workerShare: 45, ownerShare: 45, ownerLost: 0, wagePaid: 0, quotaLeft: null, hpSpent: 100, xpGained: 20 },
+      work: { unit: "MONEY", produced: 90, workerShare: 45, ownerShare: 45, ownerLost: 0, wagePaid: 0, quotaLeft: 1680, hpSpent: 100, xpGained: 20, diamonds: 20 },
     });
     rerender(<WorkTab api={worked.api} worldId="w1" me={rested} rules={rulesView()} onPlayer={vi.fn()} />);
     fireEvent.click(await screen.findByRole("button", { name: "Trabalhar" }));
-    expect(await screen.findByText(/Produziu 90 reais; sua parte 45/)).toBeInTheDocument();
+    expect(await screen.findByText(/Produziu 90 reais; sua parte 45.*\+20 diamantes/)).toBeInTheDocument();
+    expect(screen.getByText(/Diamantes restantes hoje na província: 1\.680/)).toBeInTheDocument();
     expect(worked.post).toHaveBeenCalledWith(`${W}/me/work`, { commandId: expect.any(String) });
   });
 });

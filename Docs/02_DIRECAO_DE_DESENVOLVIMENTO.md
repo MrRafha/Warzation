@@ -50,7 +50,7 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
 - Prédios, tesouro da província e índices (**parte 4**); viagem (**parte 1**).
 - Virada do dia: zera cotas, recalcula índices.
 - Telas: Início, Trabalho, Habilidades, Província, Fábrica, Perfil (**parte 5**).
-- **Portão:** os ganhos de um turno batem com os do Diplomacia para o mesmo nível, fábrica e habilidades.
+- **Portão:** os ganhos de um turno batem com os do Diplomacia para o mesmo nível, fábrica e habilidades. **Fechado:** `ProductionTests` reproduz no real um turno de R$ 21.602 (jogador nível 50, fábrica 141, Cientista 100) e a base de outras fábricas de Buenos Aires. Ficam a levantar: bônus da região no mapa próprio, produção das fábricas de recurso, classes e éditos.
 
 ### Etapa A2 — Política
 

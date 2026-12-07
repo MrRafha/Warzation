@@ -319,6 +319,10 @@ public class WorldPlayer {
         this.money -= amount;
     }
 
+    public void addDiamonds(int amount) {
+        this.diamonds += amount;
+    }
+
     public void spendDiamonds(int amount) {
         if (amount > diamonds) {
             throw new IllegalArgumentException("Diamantes insuficientes");

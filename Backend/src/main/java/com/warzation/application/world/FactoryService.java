@@ -327,7 +327,7 @@ public class FactoryService {
 
         int xp = playerService.workXp(me, now);
         WorkView work = factory.getType().producesMoney()
-                ? workForMoney(me, owner, factory, fixed, economy, xp, now)
+                ? workForMoney(world, me, owner, factory, fixed, economy, xp, now)
                 : workForResource(world, me, owner, factory, fixed, economy, xp, now);
 
         me.spendHp(economy.workHpCost());
@@ -340,6 +340,9 @@ public class FactoryService {
         data.put("workerShare", work.workerShare());
         data.put("ownerShare", work.ownerShare());
         data.put("wagePaid", work.wagePaid());
+        if (work.diamonds() > 0) {
+            data.put("diamonds", work.diamonds());
+        }
         if (work.ownerLost() > 0) {
             data.put("ownerLost", work.ownerLost());
         }
@@ -349,12 +352,15 @@ public class FactoryService {
 
     // -------------------------------------------------------------- produção
 
-    private WorkView workForMoney(WorldPlayer me, WorldPlayer owner, Factory factory, boolean fixed,
+    private WorkView workForMoney(World world, WorldPlayer me, WorldPlayer owner, Factory factory, boolean fixed,
             GameRulesFile.Economy economy, int xp, OffsetDateTime now) {
-        long income = Production.diamondIncome(economy.diamondIncomePerFactoryLevel(), factory.getLevel(),
-                me.getLevel(), economy.incomeBonusPerPlayerLevelBp(), playerService.scientistOf(me, now),
-                economy.scientistIncomeBp(), indices.developmentDiamondBp(
-                        indices.of(factory.getWorldId(), factory.getProvinceId(), BuildingType.ESTRADA)));
+        long base = Production.diamondBase(economy.diamondBase(), economy.diamondBaseGrowthBp(),
+                economy.diamondBaseMaxLevel(), factory.getLevel());
+        // Região, imposto, Édito e classe entram quando os sistemas existirem.
+        long income = Production.diamondTurn(base, me.getLevel(), economy.incomeBonusPerPlayerLevelBp(),
+                playerService.scientistOf(me, now), economy.scientistIncomeBp(), 0, 0,
+                indices.developmentDiamondBp(indices.of(world.getId(), factory.getProvinceId(), BuildingType.ESTRADA)),
+                0, 0).total();
         long workerShare;
         long wagePaid = 0;
         if (fixed) {
@@ -367,8 +373,16 @@ public class FactoryService {
         long ownerShare = fixed ? income : income - workerShare;
         me.earn(workerShare);
         owner.earn(ownerShare);
-        return new WorkView(MONEY, income, workerShare, ownerShare, 0, wagePaid, null,
-                economy.workHpCost(), xp);
+
+        // Os diamantes vão sempre para quem trabalha, até a cota diária da província.
+        WorldProvince province = provinces.findByIdForUpdate(world.getId(), factory.getProvinceId()).orElseThrow();
+        long day = world.getDaysProcessed();
+        long diamondsLeft = Math.max(0, economy.provinceDailyDiamondQuota() - province.diamondQuotaUsed(day));
+        int diamonds = (int) Math.min(economy.diamondsPerTurn(), diamondsLeft);
+        me.addDiamonds(diamonds);
+        province.consumeDiamondQuota(day, diamonds);
+        return new WorkView(MONEY, income, workerShare, ownerShare, 0, wagePaid, diamondsLeft - diamonds,
+                economy.workHpCost(), xp, diamonds);
     }
 
     private WorkView workForResource(World world, WorldPlayer me, WorldPlayer owner, Factory factory, boolean fixed,
@@ -408,7 +422,7 @@ public class FactoryService {
         owner.store(resource, ownerKept);
         province.consumeQuota(resource, day, produced);
         return new WorkView(resource.name(), produced, workerShare, ownerKept, ownerShare - ownerKept, wagePaid,
-                left - produced, economy.workHpCost(), xp);
+                left - produced, economy.workHpCost(), xp, 0);
     }
 
     // ------------------------------------------------------------- auxiliares
