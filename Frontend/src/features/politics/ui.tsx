@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { formatDuration, secondsUntil, useNow } from "../../lib/time";
 
 /** Relógio de traço que acompanha os prazos. */
@@ -62,4 +62,21 @@ export function shortTime(iso: string): string {
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(iso));
+}
+
+/** Largura de desktop (a partir de 1024 px, como o .pol-layout); falso onde não há matchMedia, como no jsdom. */
+export function useIsDesktop(): boolean {
+  const query = "(min-width: 1024px)";
+  const supported = typeof window !== "undefined" && typeof window.matchMedia === "function";
+  const [desktop, setDesktop] = useState(() => supported && window.matchMedia(query).matches);
+  useEffect(() => {
+    if (!supported) {
+      return;
+    }
+    const list = window.matchMedia(query);
+    const onChange = () => setDesktop(list.matches);
+    list.addEventListener("change", onChange);
+    return () => list.removeEventListener("change", onChange);
+  }, [supported]);
+  return desktop;
 }

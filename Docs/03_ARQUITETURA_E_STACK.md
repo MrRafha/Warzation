@@ -309,7 +309,7 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/worlds` | Abre mundo: `{ commandId, scenarioId, name? }` (exige identificação; provisório até o admin). | `201` aberto, `200` reenvio |
 | `POST /api/v1/worlds/{id}/join` | Entra com cidadania: `{ commandId, countryId }` (exige identificação). | `201` entrou, `200` reenvio |
 | `POST /api/v1/worlds/{id}/leave` | Sai do mundo: `{ commandId }` (exige identificação). | `201` saiu, `200` reenvio |
-| `GET /api/v1/worlds/{id}/me` | Estado do próprio jogador (só jogadores ativos): HP já regenerado, `regen` (`nextAt`, `fullAt`), `xpToNextLevel`, `pillReadyAt`, localização e viagem em curso (`travel`). | `200` |
+| `GET /api/v1/worlds/{id}/me` | Estado do próprio jogador (só jogadores ativos): HP já regenerado, `regen` (`nextAt`, `fullAt`), `xpToNextLevel`, `pillReadyAt`, localização e viagem em curso (`travel`), partido e cargo (`party`, nulo sem partido) e o pedido de entrada pendente (`partyRequestId`). | `200` |
 | `POST /api/v1/worlds/{id}/me/pills` | Usa pílulas: `{ commandId, amount }`. 1 pílula = 1 HP, no máximo o que falta para o HP cheio, com espera entre usos. | `201`, `200` reenvio |
 | `GET /api/v1/worlds/{id}/me/travel?to=` | Cotação da viagem: rota, saltos, custo, segundos e se o jogador pode pagar. | `200` |
 | `GET /api/v1/worlds/{id}/factories?province=` | Fábricas de uma província: tipo, dono, nível, salário, caixa, empregados e vagas. | `200` |
@@ -359,7 +359,7 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/worlds/{id}/countries/{countryId}/governors/{provinceId}` | Chefe de Estado ou Interior nomeia ou demite o governador. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/countries/{countryId}/academic/{accountId}` | Chefe de Estado ou Educação aprova ou recusa (`{ commandId, approve }`) o pedido de carreira acadêmica. | `201`, `200` reenvio |
 | `GET /api/v1/worlds/{id}/events` | Log de eventos do mundo, público. | `200` |
-| `GET /api/v1/rules` | Regras v0 em vigor (`world`, `clock`, `player`, `travel`) e a duração do dia em segundos, já com `GAME_SPEED`. | `200` |
+| `GET /api/v1/rules` | Regras v0 em vigor (`world`, `clock`, `player`, `travel`, `skills`, `buildings`, `economy`, `politics`) e a duração do dia em segundos, já com `GAME_SPEED`. | `200` |
 | `GET /api/v1/scenarios` | Lista os cenários carregados. | `200` |
 | `GET /api/v1/scenarios/{id}` | Cenário completo: `scenario` (conteúdo de `scenario.json`) e `geometry` (GeoJSON). Envia `ETag`; com `If-None-Match` igual responde `304`. | `200` |
 | `GET /api/v1/scenarios/{id}/provinces/{provinceId}/neighbours` | Vizinhos de uma província. | `200` |
