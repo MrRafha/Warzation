@@ -123,7 +123,7 @@ export function ProvinceActions({ api, worldId, provinceId, me, rules, onPlayer 
         {number.format(t.petroleo)} petróleo · {number.format(t.ouro)} ouro
       </p>
       {citizen ? (
-        <div className="actions">
+        <div className="actions" title="Só com cargo: governador, chefe de Estado ou Ministro de Urbanismo">
           <select aria-label="Prédio" value={buildType} onChange={(e) => setBuildType(e.target.value)}>
             {Object.entries(buildingLabel).map(([type, label]) => (
               <option key={type} value={type}>
@@ -140,7 +140,9 @@ export function ProvinceActions({ api, worldId, provinceId, me, rules, onPlayer 
           </button>
         </div>
       ) : (
-        <p className="muted small">Só cidadãos de {province.countryName} constroem aqui.</p>
+        <p className="muted small">
+          Constroem aqui o governador, o chefe de Estado e o Ministro de Urbanismo de {province.countryName}.
+        </p>
       )}
       <details>
         <summary>Doar ao tesouro</summary>
@@ -214,7 +216,7 @@ export function ProvinceActions({ api, worldId, provinceId, me, rules, onPlayer 
       ) : (
         <button type="button" className="link-button" disabled={busy}
           onClick={() => void afterPlayer(() => setAcademic(api, worldId, province.id))}>
-          Fazer carreira acadêmica aqui (Educação {province.buildings.find((b) => b.type === "ESCOLA")?.index ?? "0"})
+          Pedir carreira acadêmica aqui (Educação {province.buildings.find((b) => b.type === "ESCOLA")?.index ?? "0"})
         </button>
       )}
       <ErrorLine message={error} />

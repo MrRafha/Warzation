@@ -220,7 +220,7 @@ Quatro habilidades, de 1 a 999:
 - Todas começam no nível 1. Só uma sobe por vez, paga com dinheiro ou diamante, com timer. O nível sobe no horário salvo, mesmo com o servidor desligado no meio. Pagar com diamante: a levantar (no código, só dinheiro).
 - O custo cresce linear com o nível; o tempo cresce bem mais rápido (dobrar o nível multiplica o tempo por ~5,7). Tabela exata a levantar.
 - **Provisório no código:** custo de R$ 500 × nível; tempo de 12 s × nível^2,511 em segundos de jogo. O expoente reproduz a curva levantada (×5,7 ao dobrar); a escala é estimada (nível 10: ~65 min; nível 50: ~2,5 dias; nível 100: ~15 dias).
-- **Carreira acadêmica:** o jogador pede a carreira na página de uma província, e o Ministro da Educação ou o chefe de Estado do país dela aprova. Só um pedido ou carreira por vez, e dá para cancelar. Enquanto ativa, o tempo das habilidades cai pelo índice de Educação **da província da carreira**, esteja o jogador onde estiver (seção 7.1). **Provisório até a política (Etapa A2):** o pedido é aprovado na hora.
+- **Carreira acadêmica:** o jogador pede a carreira na página de uma província, e o Ministro da Educação ou o chefe de Estado do país dela aprova. Só um pedido ou carreira por vez, e dá para cancelar. Enquanto ativa, o tempo das habilidades cai pelo índice de Educação **da província da carreira**, esteja o jogador onde estiver (seção 7.1). Um pedido novo troca o anterior; a carreira em curso continua até a aprovação do novo.
 - Efeitos já aplicados no código: Cientista (requisito e bônus das fábricas, armazém) e Suprimento (XP do trabalho). Quartel e Técnicas de Guerra entram com a guerra; o desconto do Suprimento, com as unidades.
 
 ### 6.2 Habilidades passivas
@@ -258,7 +258,7 @@ Quatro habilidades, de 1 a 999:
 
 - **Preço:** o N-ésimo prédio do tipo na província custa `base × (1 + 0,1 × ⌊(N−1) ÷ 25⌋)`: ×1,0 do 1º ao 25º, ×1,1 do 26º ao 50º, e assim por diante. Ex.: a 101ª escola custa R$ 140 mil, 616 ouro, 560 couro e 420 TRM.
 - **Quem paga:** o **tesouro da província**, abastecido pelos impostos da província e por doações de jogadores. Quem constrói não gasta do próprio bolso. Prédio não tem manutenção.
-- **Quem constrói:** governador da província, chefe de Estado ou Ministro de Urbanismo, só em províncias do próprio país. Até 100 prédios por ação; sem limite por província. **Provisório até a política (Etapa A2):** qualquer cidadão do país dono constrói.
+- **Quem constrói:** governador da província, chefe de Estado ou Ministro de Urbanismo, só em províncias do próprio país. Até 100 prédios por ação; sem limite por província.
 - **Tempo de construção:** a levantar (não aparece sem acesso de governador ou ministro). **Provisório:** instantâneo.
 
 **Índice (0 a 10+):** ranking mundial das províncias pela quantidade de prédios do tipo, contando só as que têm pelo menos um. O 1º lugar fica com **10+**; os 10% seguintes com 10, os próximos 10% com 9, e assim até 1. Província sem prédio do tipo fica com 0. No empate, todas ficam com o rank pior (ex.: com 200 províncias com hospital, o 1º leva 10+, do 2º ao 21º 10, do 22º ao 41º 9).
@@ -388,7 +388,7 @@ Levantado na wiki do Diplomacia (páginas de partidos, eleições, parlamento, g
   - **Tipos implementados:** lei genérica, imposto, orçamento, tamanho do parlamento e nome do Estado. Os demais entram com os seus sistemas.
   - **Imposto cobrado:** no turno das fábricas de diamante, sobre o bruto, e vai para o tesouro do país dono da província. O Especialista em Impostos de quem trabalha desconta 0,5 ponto percentual por ponto.
   - **Fábricas de recurso:** o imposto ainda não é cobrado, porque o país não tem tesouro de recursos.
-  - **Resolução imediata:** depende dos ministros e entra com o gabinete (parte 4).
+  - **Resolução imediata:** o voto do Ministro da Economia decide o imposto na hora (parte 4). As demais entram com os seus tipos de lei.
   - **Quem vota:** deputados com cadeira e o chefe de Estado. Os votos de quem perdeu o direito antes do fim da votação são anulados.
   - **Um projeto por tema:** vale para todos os tipos, exceto lei genérica e orçamento (decisão do Warzation, a conferir).
 
@@ -408,6 +408,12 @@ O chefe de Estado e 7 ministros. Um jogador tem um cargo de gabinete por vez, em
 | Educação | aprova a carreira acadêmica |
 
 - Na república, o chefe pode passar o cargo a outro cidadão, mas não deixá-lo vago.
+- **No Warzation (parte 4 da A2):**
+  - **Já valem:** nomear e demitir ministros, renúncia, passar a chefia, nomear governadores e aprovar a carreira acadêmica.
+  - **Em leis:** ministros propõem e votam (sem limite diário), e a Economia resolve o imposto na hora.
+  - **Em construção:** constroem o governador, o chefe de Estado e o Urbanismo.
+  - **Quem vira chefe de Estado:** deixa o ministério que ocupava.
+  - **Outros poderes:** entram com os seus sistemas (guerra, diplomacia, cidadania, anúncios e dossiê).
 
 ### 8.7 Transferência de província por lei
 

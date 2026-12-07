@@ -24,7 +24,19 @@ public record PoliticsView(
         /** Em que partido o jogador votou na eleição em curso, por tipo. */
         Map<ElectionKind, String> myVotes,
         /** Imposto do país por tipo de fábrica, em %. */
-        Map<com.warzation.domain.economy.FactoryType, Integer> taxes) {
+        Map<com.warzation.domain.economy.FactoryType, Integer> taxes,
+        /** Ministros por cargo; cargo vago não aparece. */
+        Map<com.warzation.domain.politics.CabinetRole, Person> cabinet,
+        /** Governador de cada província do país (nulo se vaga), na ordem do cenário. */
+        List<Governor> governors,
+        /** Pedidos de carreira acadêmica em províncias do país; só para quem pode aprovar. */
+        List<AcademicPending> academicRequests) {
+
+    public record Governor(String provinceId, Person governor) {
+    }
+
+    public record AcademicPending(Person player, String provinceId, java.time.OffsetDateTime requestedAt) {
+    }
 
     public enum Phase {
         /** Candidaturas abertas; a votação ainda não começou. */

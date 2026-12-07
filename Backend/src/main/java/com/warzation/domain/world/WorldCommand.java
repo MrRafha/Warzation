@@ -47,6 +47,11 @@ public class WorldCommand {
     public static final String VOTE_BILL = "VOTE_BILL";
     public static final String VETO_BILL = "VETO_BILL";
     public static final String WITHDRAW_BILL = "WITHDRAW_BILL";
+    public static final String APPOINT_MINISTER = "APPOINT_MINISTER";
+    public static final String RESIGN_MINISTER = "RESIGN_MINISTER";
+    public static final String TRANSFER_HEAD = "TRANSFER_HEAD";
+    public static final String APPOINT_GOVERNOR = "APPOINT_GOVERNOR";
+    public static final String ANSWER_ACADEMIC = "ANSWER_ACADEMIC";
 
     @Id
     @Column(name = "command_id", nullable = false)

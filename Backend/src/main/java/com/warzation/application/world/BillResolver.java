@@ -5,6 +5,8 @@ import com.warzation.domain.politics.Bill;
 import com.warzation.domain.politics.BillRepository;
 import com.warzation.domain.politics.BillVote;
 import com.warzation.domain.politics.BillVoteRepository;
+import com.warzation.domain.politics.CabinetMember;
+import com.warzation.domain.politics.CabinetMemberRepository;
 import com.warzation.domain.politics.ParliamentSeat;
 import com.warzation.domain.politics.ParliamentSeatRepository;
 import com.warzation.domain.world.WorldCountry;
@@ -31,9 +33,11 @@ public class BillResolver {
     private final ParliamentSeatRepository seats;
     private final WorldCountryRepository countries;
     private final WorldEventLog eventLog;
+    private final CabinetMemberRepository cabinet;
 
     public BillResolver(BillRepository bills, BillVoteRepository billVotes, ParliamentSeatRepository seats,
-            WorldCountryRepository countries, WorldEventLog eventLog) {
+            WorldCountryRepository countries, WorldEventLog eventLog, CabinetMemberRepository cabinet) {
+        this.cabinet = cabinet;
         this.bills = bills;
         this.billVotes = billVotes;
         this.seats = seats;
@@ -42,8 +46,8 @@ public class BillResolver {
     }
 
     /**
-     * Quem propõe e vota: deputados com cadeira e o gabinete (por enquanto,
-     * o chefe de Estado; os ministros entram na parte 4).
+     * Quem propõe e vota: deputados com cadeira e o gabinete (chefe de Estado
+     * e ministros). Ministro deputado conta uma vez.
      */
     public Set<String> legislators(String worldId, WorldCountry country) {
         Set<String> result = new LinkedHashSet<>();
@@ -53,6 +57,9 @@ public class BillResolver {
         seats.findByWorldIdAndCountryIdOrderBySeatNo(worldId, country.getId()).stream()
                 .map(ParliamentSeat::getAccountId)
                 .filter(Objects::nonNull)
+                .forEach(result::add);
+        cabinet.findByWorldIdAndCountryId(worldId, country.getId()).stream()
+                .map(CabinetMember::getAccountId)
                 .forEach(result::add);
         return result;
     }
@@ -93,6 +100,34 @@ public class BillResolver {
         data.put("no", no);
         data.put("eligible", eligible.size());
         eventLog.record(worldId, WorldEvent.BILL_CLOSED, null, null, bill.getEndsAt(), data);
+    }
+
+    /**
+     * Resolução imediata (Docs/01, seção 8.5): o voto de quem tem o poder
+     * decide o projeto na hora. Os votos dados até aqui ficam registrados.
+     */
+    public void resolveNow(String worldId, WorldCountry country, Bill bill, boolean approve,
+            OffsetDateTime at, String accountId) {
+        int yes = 0;
+        int no = 0;
+        for (BillVote vote : billVotes.findByBillId(bill.getId())) {
+            if (vote.isApprove()) {
+                yes++;
+            } else {
+                no++;
+            }
+        }
+        int eligible = legislators(worldId, country).size();
+        Bill.Status status = !approve ? Bill.Status.REJEITADO
+                : apply(worldId, country, bill) ? Bill.Status.APROVADO : Bill.Status.NAO_APLICADO;
+        bill.decide(status, at, yes, no, eligible);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("countryId", country.getId());
+        data.put("billId", bill.getId());
+        data.put("kind", bill.getKind().name());
+        data.put("status", status.name());
+        data.put("immediate", true);
+        eventLog.record(worldId, WorldEvent.BILL_CLOSED, accountId, null, at, data);
     }
 
     /** Aplica o efeito; falso se a lei passou mas não dá para aplicar. */

@@ -1,0 +1,293 @@
+package com.warzation.application.world;
+
+import com.warzation.application.CommandConflictException;
+import com.warzation.application.ResourceNotFoundException;
+import com.warzation.application.player.Player;
+import com.warzation.domain.politics.AcademicRequest;
+import com.warzation.domain.politics.AcademicRequestRepository;
+import com.warzation.domain.politics.CabinetMember;
+import com.warzation.domain.politics.CabinetMemberRepository;
+import com.warzation.domain.politics.CabinetRole;
+import com.warzation.domain.politics.GovernmentForm;
+import com.warzation.domain.politics.ProvinceGovernor;
+import com.warzation.domain.politics.ProvinceGovernorRepository;
+import com.warzation.domain.world.World;
+import com.warzation.domain.world.WorldCommand;
+import com.warzation.domain.world.WorldCommandRepository;
+import com.warzation.domain.world.WorldCountry;
+import com.warzation.domain.world.WorldEvent;
+import com.warzation.domain.world.WorldKey;
+import com.warzation.domain.world.WorldPlayer;
+import com.warzation.domain.world.WorldPlayerKey;
+import com.warzation.domain.world.WorldPlayerRepository;
+import com.warzation.domain.world.WorldProvince;
+import com.warzation.domain.world.WorldProvinceRepository;
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Gabinete, chefe de Estado e governadores (Docs/01, seções 8.6 e 8.10), e a
+ * aprovação da carreira acadêmica (seção 6).
+ *
+ * <p>Nomear e demitir bloqueia só o país (depois de aplicar o calendário
+ * político); os cargos ficam em tabelas próprias, então nenhuma linha de
+ * jogador ou de província é bloqueada aqui. A aprovação da carreira bloqueia
+ * só o jogador que pediu.
+ */
+@Service
+public class GovernmentService {
+
+    private final CabinetMemberRepository cabinet;
+    private final ProvinceGovernorRepository governors;
+    private final AcademicRequestRepository academicRequests;
+    private final WorldPlayerRepository players;
+    private final WorldProvinceRepository provinces;
+    private final WorldCommandRepository commands;
+    private final WorldEventLog eventLog;
+    private final ElectionService electionService;
+    private final Offices offices;
+    private final PlayerService playerService;
+    private final Clock clock;
+
+    public GovernmentService(
+            CabinetMemberRepository cabinet,
+            ProvinceGovernorRepository governors,
+            AcademicRequestRepository academicRequests,
+            WorldPlayerRepository players,
+            WorldProvinceRepository provinces,
+            WorldCommandRepository commands,
+            WorldEventLog eventLog,
+            ElectionService electionService,
+            Offices offices,
+            PlayerService playerService,
+            Clock clock) {
+        this.cabinet = cabinet;
+        this.governors = governors;
+        this.academicRequests = academicRequests;
+        this.players = players;
+        this.provinces = provinces;
+        this.commands = commands;
+        this.eventLog = eventLog;
+        this.electionService = electionService;
+        this.offices = offices;
+        this.playerService = playerService;
+        this.clock = clock;
+    }
+
+    /** Nomeia (ou, com {@code accountId} nulo, demite) o ministro de um cargo. Só o chefe de Estado. */
+    @Transactional
+    public VoteResult appoint(Player player, UUID commandId, String worldId, String countryId, CabinetRole role,
+            String accountId) {
+        String argument = countryId + ":" + role + ":" + (accountId == null ? "-" : accountId);
+        Optional<VoteResult> duplicate = duplicate(player, commandId, WorldCommand.APPOINT_MINISTER, worldId,
+                countryId, argument);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldCountry country = electionService.lockCountry(world, countryId, now);
+        requireHead(country, player);
+
+        cabinet.findById(new CabinetMember.Key(worldId, countryId, role)).ifPresent(current -> {
+            cabinet.delete(current);
+            cabinet.flush();
+        });
+        if (accountId != null) {
+            requireCitizen(worldId, countryId, accountId);
+            if (accountId.equals(country.getHeadAccountId())
+                    || cabinet.findByWorldIdAndAccountId(worldId, accountId).isPresent()) {
+                throw new WorldRuleException(WorldRuleException.Reason.CABINET_TAKEN,
+                        "Esse jogador já tem um cargo de gabinete; um por vez");
+            }
+            cabinet.saveAndFlush(new CabinetMember(worldId, countryId, role, accountId, now));
+        }
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.APPOINT_MINISTER, worldId, argument,
+                now));
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("countryId", countryId);
+        data.put("role", role.name());
+        data.put("accountId", accountId);
+        eventLog.record(worldId, WorldEvent.MINISTER_APPOINTED, player.id(), commandId, now, data);
+        return result(commandId, worldId, countryId, player);
+    }
+
+    /** O ministro deixa o cargo. */
+    @Transactional
+    public VoteResult resign(Player player, UUID commandId, String worldId, String countryId) {
+        Optional<VoteResult> duplicate = duplicate(player, commandId, WorldCommand.RESIGN_MINISTER, worldId,
+                countryId, countryId);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        electionService.lockCountry(world, countryId, now);
+        CabinetMember member = cabinet.findByWorldIdAndAccountId(worldId, player.id())
+                .filter(m -> m.getCountryId().equals(countryId))
+                .orElseThrow(() -> new WorldRuleException(WorldRuleException.Reason.NOT_IN_CABINET,
+                        "Você não é ministro deste país"));
+        cabinet.delete(member);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.RESIGN_MINISTER, worldId, countryId,
+                now));
+        eventLog.record(worldId, WorldEvent.MINISTER_APPOINTED, player.id(), commandId, now, Map.of(
+                "countryId", countryId, "role", member.getRole().name(), "resigned", true));
+        return result(commandId, worldId, countryId, player);
+    }
+
+    /** Na república, o chefe de Estado passa o cargo a outro cidadão; não pode deixá-lo vago. */
+    @Transactional
+    public VoteResult transferHead(Player player, UUID commandId, String worldId, String countryId,
+            String accountId) {
+        String argument = countryId + ":" + accountId;
+        Optional<VoteResult> duplicate = duplicate(player, commandId, WorldCommand.TRANSFER_HEAD, worldId,
+                countryId, argument);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldCountry country = electionService.lockCountry(world, countryId, now);
+        requireHead(country, player);
+        if (country.getGovernmentForm() != GovernmentForm.REPUBLICA) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_HEAD_OF_STATE,
+                    "Só na república o chefe de Estado passa o cargo");
+        }
+        requireCitizen(worldId, countryId, accountId);
+        if (accountId.equals(player.id())) {
+            throw new WorldRuleException(WorldRuleException.Reason.CABINET_TAKEN, "Você já é o chefe de Estado");
+        }
+        // Um cargo de gabinete por vez: quem vira chefe de Estado deixa o ministério.
+        cabinet.findByWorldIdAndAccountId(worldId, accountId).ifPresent(cabinet::delete);
+        country.setHead(accountId);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.TRANSFER_HEAD, worldId, argument,
+                now));
+        eventLog.record(worldId, WorldEvent.HEAD_TRANSFERRED, player.id(), commandId, now, Map.of(
+                "countryId", countryId, "accountId", accountId));
+        return result(commandId, worldId, countryId, player);
+    }
+
+    /** Nomeia (ou demite, com {@code accountId} nulo) o governador. Chefe de Estado ou Interior. */
+    @Transactional
+    public VoteResult appointGovernor(Player player, UUID commandId, String worldId, String countryId,
+            String provinceId, String accountId) {
+        String argument = provinceId + ":" + (accountId == null ? "-" : accountId);
+        Optional<VoteResult> duplicate = duplicate(player, commandId, WorldCommand.APPOINT_GOVERNOR, worldId,
+                countryId, argument);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        electionService.lockCountry(world, countryId, now);
+        WorldProvince province = provinces.findById(new WorldKey(worldId, provinceId))
+                .orElseThrow(() -> new ResourceNotFoundException("Província " + provinceId + " não encontrada"));
+        if (!province.getCountryId().equals(countryId)) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_CITIZEN,
+                    "A província " + provinceId + " não é deste país");
+        }
+        if (!offices.headOr(worldId, countryId, player.id(), CabinetRole.INTERIOR)) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_IN_CABINET,
+                    "Só o chefe de Estado ou o Ministro do Interior nomeiam governadores");
+        }
+        Optional<ProvinceGovernor> current = governors.findById(new ProvinceGovernor.Key(worldId, provinceId));
+        if (accountId == null) {
+            current.ifPresent(governors::delete);
+        } else {
+            requireCitizen(worldId, countryId, accountId);
+            if (current.isPresent()) {
+                current.get().replace(accountId, now);
+            } else {
+                governors.save(new ProvinceGovernor(worldId, provinceId, accountId, now));
+            }
+        }
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.APPOINT_GOVERNOR, worldId, argument,
+                now));
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("countryId", countryId);
+        data.put("provinceId", provinceId);
+        data.put("accountId", accountId);
+        eventLog.record(worldId, WorldEvent.GOVERNOR_APPOINTED, player.id(), commandId, now, data);
+        return result(commandId, worldId, countryId, player);
+    }
+
+    /**
+     * Aprova ou recusa um pedido de carreira acadêmica numa província do país:
+     * chefe de Estado ou Ministro da Educação. Bloqueia só quem pediu.
+     */
+    @Transactional
+    public VoteResult answerAcademic(Player player, UUID commandId, String worldId, String countryId,
+            String accountId, boolean approve) {
+        String argument = countryId + ":" + accountId + ":" + approve;
+        Optional<VoteResult> duplicate = duplicate(player, commandId, WorldCommand.ANSWER_ACADEMIC, worldId,
+                countryId, argument);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        if (!offices.headOr(worldId, countryId, player.id(), CabinetRole.EDUCACAO)) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_IN_CABINET,
+                    "Só o chefe de Estado ou o Ministro da Educação aprovam a carreira acadêmica");
+        }
+        WorldPlayer target = players.findByIdForUpdate(worldId, accountId).orElse(null);
+        AcademicRequest request = academicRequests.findById(new AcademicRequest.Key(worldId, accountId))
+                .filter(r -> provinces.findById(new WorldKey(worldId, r.getProvinceId()))
+                        .map(p -> p.getCountryId().equals(countryId)).orElse(false))
+                .orElseThrow(() -> new WorldRuleException(WorldRuleException.Reason.NO_ACADEMIC_REQUEST,
+                        "Não há pedido de carreira desse jogador numa província deste país"));
+        if (approve && target != null && target.isActive()) {
+            target.setAcademicProvince(request.getProvinceId());
+        }
+        academicRequests.delete(request);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.ANSWER_ACADEMIC, worldId, argument,
+                now));
+        eventLog.record(worldId, WorldEvent.ACADEMIC_CAREER_SET, player.id(), commandId, now, Map.of(
+                "accountId", accountId, "provinceId", request.getProvinceId(), "approved", approve));
+        return result(commandId, worldId, countryId, player);
+    }
+
+    // ------------------------------------------------------------- auxiliares
+
+    private void requireHead(WorldCountry country, Player player) {
+        if (!player.id().equals(country.getHeadAccountId())) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_HEAD_OF_STATE,
+                    "Só o chefe de Estado faz isso");
+        }
+    }
+
+    private void requireCitizen(String worldId, String countryId, String accountId) {
+        boolean citizen = players.findById(new WorldPlayerKey(worldId, accountId))
+                .filter(p -> p.isActive() && countryId.equals(p.getCitizenshipCountryId()))
+                .isPresent();
+        if (!citizen) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_CITIZEN,
+                    "O cargo exige um cidadão ativo de " + countryId);
+        }
+    }
+
+    private VoteResult result(UUID commandId, String worldId, String countryId, Player player) {
+        cabinet.flush();
+        return new VoteResult(commandId, WorldCommandResult.Status.APPLIED,
+                electionService.politics(player, worldId, countryId));
+    }
+
+    private Optional<VoteResult> duplicate(Player player, UUID commandId, String type, String worldId,
+            String countryId, String argument) {
+        Optional<WorldCommand> previous = commands.findById(commandId);
+        if (previous.isEmpty()) {
+            return Optional.empty();
+        }
+        if (!previous.get().sameAction(player.id(), type, worldId, argument)) {
+            throw new CommandConflictException("O commandId " + commandId + " já foi usado por outro comando");
+        }
+        return Optional.of(new VoteResult(commandId, WorldCommandResult.Status.DUPLICATE,
+                electionService.politics(player, worldId, countryId)));
+    }
+}

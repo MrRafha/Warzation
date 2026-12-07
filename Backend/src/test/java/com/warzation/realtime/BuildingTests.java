@@ -54,6 +54,9 @@ class BuildingTests {
     private WorldPlayerRepository players;
 
     @Autowired
+    private com.warzation.domain.world.WorldCountryRepository countries;
+
+    @Autowired
     private TransactionTemplate transactions;
 
     @Autowired
@@ -77,6 +80,9 @@ class BuildingTests {
             me.store(Resource.COURO, 500);
             me.store(Resource.TRM, 1_000);
             me.store(Resource.PETROLEO, 500);
+            // Constrói e aprova carreira quem tem cargo: aqui, o chefe de Estado do Piauí.
+            countries.findById(new com.warzation.domain.world.WorldKey(worldId, "PI")).orElseThrow()
+                    .setHead(PLAYER.id());
         });
     }
 
@@ -117,10 +123,10 @@ class BuildingTests {
         command(UUID.randomUUID(), "/provinces/" + HOME + "/donate", Map.of("money", -1))
                 .andExpect(status().isBadRequest());
 
-        // Ceará não é o país do jogador.
+        // No Ceará o jogador não tem cargo.
         command(UUID.randomUUID(), "/provinces/ce-fortaleza/build", Map.of("type", "HOSPITAL", "count", 1))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code", equalTo("NOT_CITIZEN")));
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code", equalTo("NOT_A_BUILDER")));
         command(UUID.randomUUID(), "/provinces/" + HOME + "/build", Map.of("type", "HOSPITAL", "count", 101))
                 .andExpect(status().isBadRequest());
         command(UUID.randomUUID(), "/provinces/" + HOME + "/build", Map.of("type", "HOSPITAL", "count", 3))
@@ -146,13 +152,23 @@ class BuildingTests {
         command(UUID.randomUUID(), "/provinces/" + HOME + "/build", Map.of("type", "ESCOLA", "count", 1))
                 .andExpect(status().isCreated());
 
-        // Carreira em Teresina (Educação 10+): −30% no tempo. Vale estando em outra província.
+        // O pedido espera a aprovação do chefe de Estado ou do Ministro da Educação.
         command(UUID.randomUUID(), "/me/academic", Map.of("provinceId", HOME)).andExpect(status().isCreated())
-                .andExpect(jsonPath("$.player.skills.academic.province.id", equalTo(HOME)))
-                .andExpect(jsonPath("$.player.skills.academic.educationIndex", equalTo("10+")))
-                .andExpect(jsonPath("$.player.skills.academic.reductionBp", equalTo(3_000)))
+                .andExpect(jsonPath("$.player.skills.academic").doesNotExist());
+        command(UUID.randomUUID(), "/countries/PI/academic/" + PLAYER.id(), Map.of("approve", true))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.politics.academicRequests").isEmpty());
+        command(UUID.randomUUID(), "/countries/PI/academic/" + PLAYER.id(), Map.of("approve", true))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NO_ACADEMIC_REQUEST")));
+
+        // Carreira em Teresina (Educação 10+): −30% no tempo. Vale estando em outra província.
+        mockMvc.perform(get("/api/v1/worlds/" + worldId + "/me").header("Authorization", TOKEN))
+                .andExpect(jsonPath("$.skills.academic.province.id", equalTo(HOME)))
+                .andExpect(jsonPath("$.skills.academic.educationIndex", equalTo("10+")))
+                .andExpect(jsonPath("$.skills.academic.reductionBp", equalTo(3_000)))
                 // 68 s × 0,7.
-                .andExpect(jsonPath("$.player.skills.levels[2].nextSeconds", equalTo(47)));
+                .andExpect(jsonPath("$.skills.levels[2].nextSeconds", equalTo(47)));
 
         command(UUID.randomUUID(), "/me/academic", Map.of("provinceId", "nao-existe"))
                 .andExpect(status().isNotFound());

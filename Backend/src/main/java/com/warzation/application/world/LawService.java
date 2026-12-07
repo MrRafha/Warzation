@@ -57,6 +57,7 @@ public class LawService {
     private final PlayerService playerService;
     private final GameRules rules;
     private final Clock clock;
+    private final Offices offices;
 
     public LawService(
             BillRepository bills,
@@ -68,7 +69,9 @@ public class LawService {
             WorldEventLog eventLog,
             PlayerService playerService,
             GameRules rules,
-            Clock clock) {
+            Clock clock,
+            Offices offices) {
+        this.offices = offices;
         this.bills = bills;
         this.billVotes = billVotes;
         this.billResolver = billResolver;
@@ -118,7 +121,7 @@ public class LawService {
             throw new WorldRuleException(WorldRuleException.Reason.BILL_LIMIT,
                     "Você já tem um projeto em votação; espere ele fechar");
         }
-        boolean cabinet = player.id().equals(country.getHeadAccountId());
+        boolean cabinet = offices.inCabinet(worldId, countryId, player.id());
         if (!cabinet && bills.countByWorldIdAndCountryIdAndProposerAccountIdAndProposedAtAfter(worldId, countryId,
                 player.id(), now.minusHours(24)) > 0) {
             throw new WorldRuleException(WorldRuleException.Reason.BILL_LIMIT,
@@ -163,6 +166,9 @@ public class LawService {
                     "Você já votou neste projeto; o voto não muda");
         }
         billVotes.saveAndFlush(new BillVote(billId, player.id(), approve, now));
+        if (resolvesAlone(worldId, countryId, bill, player)) {
+            billResolver.resolveNow(worldId, country, bill, approve, now, player.id());
+        }
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.VOTE_BILL, worldId, argument, now));
         eventLog.record(worldId, WorldEvent.BILL_VOTED, player.id(), commandId, now, Map.of(
                 "countryId", countryId, "billId", bill.getId(), "approve", approve));
@@ -225,6 +231,12 @@ public class LawService {
     }
 
     // ------------------------------------------------------------- auxiliares
+
+    /** Imposto: o voto do Ministro da Economia decide na hora (Docs/01, seção 8.5). */
+    private boolean resolvesAlone(String worldId, String countryId, Bill bill, Player player) {
+        return bill.getKind() == BillKind.IMPOSTO && offices.ministry(worldId, countryId, player.id())
+                .filter(role -> role == com.warzation.domain.politics.CabinetRole.ECONOMIA).isPresent();
+    }
 
     /**
      * Um projeto por tema ao mesmo tempo. A lei genérica e o orçamento
