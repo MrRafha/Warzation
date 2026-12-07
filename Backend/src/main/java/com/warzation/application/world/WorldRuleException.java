@@ -146,7 +146,13 @@ public class WorldRuleException extends RuntimeException {
         /** Já há pedido em análise ou visto aprovado; ou o pedido não está mais em análise. */
         VISA_STATE,
         /** Só o chefe de Estado e o Ministro das Relações Exteriores decidem vistos (403). */
-        NOT_FOREIGN_MINISTER;
+        NOT_FOREIGN_MINISTER,
+        /** A unidade pede nível de Quartel maior. */
+        UNIT_LOCKED,
+        /** O exército de destino está cheio. */
+        ARMY_FULL,
+        /** Não há tantas unidades desse tipo para dispensar ou mover. */
+        NOT_ENOUGH_UNITS;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED

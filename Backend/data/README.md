@@ -245,6 +245,9 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `politics.independentParliamentSize` | Cadeiras do parlamento da república nascida de independência (Diplomacia: 20). |
 | `politics.visaMaxApproved` | Vistos aprovados ao mesmo tempo por jogador; o 4º derruba o mais antigo (Diplomacia: 3). |
 | `politics.bordersFeePerProvince` | **Provisório:** taxa noturna de fronteira fechada por província, multiplicada pelo número de países fechados no mundo. Valor e fórmula reais a levantar. |
+| `military.units` | Poder, custo por unidade (dinheiro e recursos do armazém) e nível de Quartel que libera cada unidade (Diplomacia, Birimler & Silahlar; NTE = TRM, Deri = couro, Altın = ouro). |
+| `military.baseCapacity` | Capacidade do exército principal = 400 + nível do Quartel; a reserva tem metade, para baixo (Diplomacia, Kışla). |
+| `military.startingUnits` | Exército de quem entra no mundo: 200 infantarias e 100 caças (Diplomacia). |
 | `politics.announcementMax` | Tamanho do anúncio do país (Diplomacia: 500 caracteres). |
 | `politics.stateSalaryPrimeMinisterPercent` / `stateSalaryPresidentPercent` | Parte do salário do Estado do primeiro-ministro e do presidente no parlamentarismo (Diplomacia: 25% e 10%, no lugar dos 35% do chefe de Estado). |
 | `politics.stateSalary*Percent` | Parte do valor que cada cargo recebe por noite: governador 40% da província, chefe de Estado 35% e gabinete 25% do país (Diplomacia). |

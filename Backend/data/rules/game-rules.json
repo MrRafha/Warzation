@@ -166,5 +166,16 @@
     "independentParliamentSize": 20,
     "visaMaxApproved": 3,
     "bordersFeePerProvince": 500
+  },
+  "military": {
+    "units": {
+      "INFANTARIA": { "power": 1, "money": 5250, "resources": { "COURO": 122, "OURO": 61 }, "quartelLevel": 1 },
+      "TANQUE": { "power": 2, "money": 10500, "resources": { "TRM": 182, "PETROLEO": 122 }, "quartelLevel": 5 },
+      "NAVIO": { "power": 3, "money": 21000, "resources": { "TRM": 122, "OURO": 122 }, "quartelLevel": 15 },
+      "CACA": { "power": 4, "money": 42000, "resources": { "PETROLEO": 122, "COURO": 243 }, "quartelLevel": 30 },
+      "MISSIL": { "power": 5, "money": 94500, "resources": { "PETROLEO": 540, "TRM": 380, "OURO": 60 }, "quartelLevel": 50 }
+    },
+    "baseCapacity": 400,
+    "startingUnits": { "INFANTARIA": 200, "CACA": 100 }
   }
 }

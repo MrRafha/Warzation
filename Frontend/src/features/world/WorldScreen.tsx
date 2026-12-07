@@ -1,5 +1,6 @@
 import { CountryChat } from "../chat/CountryChat";
 import { FoundingCard } from "../founding/FoundingCard";
+import { ArmyTab } from "../military/ArmyTab";
 import { getInbox } from "../chat/chatApi";
 import { MessagesTab } from "../chat/MessagesTab";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -46,6 +47,7 @@ const TABS = [
   { id: "trabalho", label: "Trabalho" },
   { id: "fabricas", label: "Fábricas" },
   { id: "habilidades", label: "Habilidades" },
+  { id: "guerra", label: "Guerra" },
   { id: "mapa", label: "Mapa" },
   { id: "politica", label: "Política" },
   { id: "mensagens", label: "Mensagens" },
@@ -235,6 +237,8 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       content = <FactoriesTab {...props} />;
     } else if (tab === "habilidades") {
       content = <SkillsTab {...props} />;
+    } else if (tab === "guerra") {
+      content = <ArmyTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
     } else if (tab === "politica") {
       content = <PoliticsTab {...props} />;
     } else if (tab === "mensagens") {
