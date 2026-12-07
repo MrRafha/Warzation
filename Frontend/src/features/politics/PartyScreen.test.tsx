@@ -175,7 +175,7 @@ describe("Com partido", () => {
   });
 
   it("Prédios: obra em curso bloqueia com o motivo", async () => {
-    const { api } = fakeApi(partyView({ construction: { building: "AGENCIA_VIAGENS", endsAt: inHours(5) } }));
+    const { api } = fakeApi(partyView({ construction: { building: "AGENCIA_VIAGENS", startedAt: null, endsAt: inHours(5) } }));
     renderScreen(api, leader());
 
     fireEvent.click(await screen.findByRole("tab", { name: "Prédios" }));
@@ -186,6 +186,17 @@ describe("Com partido", () => {
     expect(sede.getByText("+4% de XP")).toBeInTheDocument();
     expect(sede.getByText(/8 h de jogo/)).toBeInTheDocument();
     expect(within(screen.getByRole("row", { name: "Agência de viagens" })).getByText("Em obra")).toBeInTheDocument();
+  });
+
+  it("Prédios: mostra o andamento da obra pelo início e o fim", async () => {
+    const startedAt = new Date(Date.now() - 3 * 3_600_000).toISOString();
+    const { api } = fakeApi(partyView({ construction: { building: "AGENCIA_VIAGENS", startedAt, endsAt: inHours(1) } }));
+    renderScreen(api, leader());
+
+    fireEvent.click(await screen.findByRole("tab", { name: "Prédios" }));
+    const bar = screen.getByRole("progressbar", { name: "Andamento da obra" });
+    expect(Number(bar.getAttribute("aria-valuenow"))).toBeGreaterThanOrEqual(74);
+    expect(Number(bar.getAttribute("aria-valuenow"))).toBeLessThanOrEqual(75);
   });
 
   it("Prédios: constrói o próximo nível", async () => {
@@ -216,6 +227,17 @@ describe("Com partido", () => {
     expect(button).toBeDisabled();
     expect(button).toHaveAccessibleDescription(/A sede só muda de novo a partir de/);
     expect(screen.getByText("7 dias desde a última mudança")).toBeInTheDocument();
+  });
+
+  it("Sede: o líder vê o custo certo quando a mudança é para outro país", async () => {
+    const hqMove = { provinceId: "ce-sobral", provinceName: "Sobral", countryId: "CE", otherCountry: true, cost: 25000000, traveling: false };
+    const { api } = fakeApi(partyView({ construction: null, hqMove }));
+    renderScreen(api, leader({ location: { id: "ce-sobral", name: "Sobral" } }));
+
+    fireEvent.click(await screen.findByRole("tab", { name: "Sede" }));
+    expect(screen.getByText(/Mudar para Sobral custa R\$\s?25\.000\.000 e troca de país/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Mudar a sede para Sobral" }));
+    expect(screen.getByText(/Sobral é de outro país: o partido perde as cadeiras/)).toBeInTheDocument();
   });
 
   it("Sede: muda com confirmação", async () => {

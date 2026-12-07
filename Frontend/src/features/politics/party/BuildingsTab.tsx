@@ -3,7 +3,7 @@ import { ErrorLine, useCommand } from "../../economy/useCommand";
 import { BUILDINGS, buildingLabel } from "../labels";
 import { buildParty } from "../politicsApi";
 import type { PartyBuilding, PoliticsRules } from "../types";
-import { Deadline, LevelSegments } from "../ui";
+import { Deadline, LevelSegments, TimeProgress } from "../ui";
 import { Blocked, maxBuildingLevel, type PartyContext } from "./shared";
 
 type Effect = { rule: string; at: (level: number) => string; note?: string };
@@ -70,6 +70,9 @@ export function BuildingsTab({ ctx }: { ctx: PartyContext }) {
             </h3>
             <Deadline at={work.endsAt} prefix="termina em" doneLabel="terminando" />
           </div>
+          {work.startedAt && (
+            <TimeProgress startedAt={work.startedAt} endsAt={work.endsAt} label="Andamento da obra" />
+          )}
           <p className="pol-ink-2 pol-small">
             Só uma obra por vez. As outras liberam quando esta terminar, e só o líder constrói.
           </p>

@@ -120,6 +120,7 @@ class PartyBuildingTests {
                 .andExpect(jsonPath("$.party.maintenancePerDay", equalTo(25_000)))
                 .andExpect(jsonPath("$.party.buildings.AGENCIA_VIAGENS", equalTo(0)))
                 .andExpect(jsonPath("$.party.construction.building", equalTo("AGENCIA_VIAGENS")))
+                .andExpect(jsonPath("$.party.construction.startedAt", equalTo("2026-11-16T12:01:00Z")))
                 .andExpect(jsonPath("$.party.construction.endsAt", equalTo("2026-11-16T13:01:00Z")))
                 .andExpect(jsonPath("$.party.ledger[0].kind", equalTo("PREDIO")));
         build(P1, "SEDE_FORMACAO")
@@ -175,6 +176,13 @@ class PartyBuildingTests {
 
         // Fim da votação: o partido tem as cadeiras do PI. Mudança no mesmo país: R$ 5 mi.
         clock.set(ClockTestSupport.T0.plus(Duration.ofHours(49)));
+        // Só o líder vê a cotação: a província onde ele está e o custo.
+        party(P1)
+                .andExpect(jsonPath("$.hqMove.provinceId", equalTo("pi-floriano")))
+                .andExpect(jsonPath("$.hqMove.otherCountry", equalTo(false)))
+                .andExpect(jsonPath("$.hqMove.cost", equalTo(5_000_000)))
+                .andExpect(jsonPath("$.hqMove.traveling", equalTo(false)));
+        party(P2).andExpect(jsonPath("$.hqMove", nullValue()));
         moveHq()
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.party.hqProvinceId", equalTo("pi-floriano")))
@@ -192,6 +200,10 @@ class PartyBuildingTests {
 
         // Para outro país: R$ 25 mi, e o partido perde as cadeiras no antigo.
         clock.set(ClockTestSupport.T0.plus(Duration.ofDays(10)).plus(Duration.ofHours(1)));
+        party(P1)
+                .andExpect(jsonPath("$.hqMove.countryId", equalTo("CE")))
+                .andExpect(jsonPath("$.hqMove.otherCountry", equalTo(true)))
+                .andExpect(jsonPath("$.hqMove.cost", equalTo(25_000_000)));
         moveHq()
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.party.hqProvinceId", equalTo("ce-sobral")))

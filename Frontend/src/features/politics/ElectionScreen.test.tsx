@@ -15,7 +15,7 @@ function fakeApi(post: unknown = {}, get: unknown = {}) {
 }
 
 const W = "/api/v1/worlds/w1/countries/PI";
-const voter = (id: string, name: string) => ({ accountId: id, name });
+const voter = (id: string, name: string, at = "2026-12-07T22:00:00Z") => ({ accountId: id, name, at });
 
 function renderScreen(politics: PoliticsView, options: { level?: number; post?: unknown } = {}) {
   const fake = fakeApi(options.post ?? { politics });
@@ -96,7 +96,7 @@ describe("Votação", () => {
     });
     renderScreen(politicsView({ election, myVotes: { PRESIDENCIAL: "mca", PARLAMENTAR: "mca" } }));
 
-    expect(screen.getByRole("status")).toHaveTextContent("Você votou");
+    expect(screen.getByRole("status")).toHaveTextContent(/Você votou às \d{2}:\d{2}/);
     expect(screen.queryByRole("button", { name: "Confirmar os votos" })).not.toBeInTheDocument();
     screen.getAllByRole("radio").forEach((radio) => expect(radio).toBeDisabled());
     expect(screen.getByRole("radio", { name: /Jogador 1/ })).toBeChecked();
@@ -107,6 +107,7 @@ describe("Votação", () => {
     const list = within(screen.getByRole("table", { name: "Quem votou em quem" }));
     expect(list.getByRole("row", { name: /Xique/ })).toHaveTextContent("não votou");
     expect(list.getByRole("row", { name: /Jogador 1, você/ })).toHaveTextContent("Movimento Caatinga");
+    expect(list.getByRole("row", { name: /Jogador 1, você/ })).toHaveTextContent(/às \d{2}:\d{2}/);
   });
 
   it("vota só na cédula que falta", async () => {

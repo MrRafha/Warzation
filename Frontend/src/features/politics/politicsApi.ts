@@ -4,6 +4,7 @@ import type {
   BillCommandResult,
   BillsView,
   CabinetRole,
+  Citizen,
   ElectionKind,
   PartyBuilding,
   PartyCommandResult,
@@ -25,6 +26,8 @@ const command = (body: Record<string, unknown> = {}) => ({ commandId: newId(), .
 // País, eleição e gabinete
 export const getPolitics = (api: ApiClient, w: string, c: string) =>
   api.get<PoliticsView>(`${country(w, c)}/politics`);
+export const getCitizens = (api: ApiClient, w: string, c: string) =>
+  api.get<Citizen[]>(`${country(w, c)}/citizens`);
 export const vote = (api: ApiClient, w: string, c: string, kind: ElectionKind, partyId: string) =>
   api.post<VoteResult>(`${country(w, c)}/vote`, command({ kind, partyId }));
 export const appointMinister = (api: ApiClient, w: string, c: string, role: CabinetRole, accountId: string | null) =>

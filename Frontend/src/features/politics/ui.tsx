@@ -80,3 +80,26 @@ export function useIsDesktop(): boolean {
   }, [supported]);
   return desktop;
 }
+
+/** Andamento de algo que vai de {@code startedAt} a {@code endsAt}: trilho em âmbar e a porcentagem escrita. */
+export function TimeProgress({ startedAt, endsAt, label }: { startedAt: string; endsAt: string; label: string }) {
+  const now = useNow();
+  const start = Date.parse(startedAt);
+  const total = Date.parse(endsAt) - start;
+  const percent = total <= 0 ? 100 : Math.min(100, Math.max(0, Math.floor(((now - start) / total) * 100)));
+  return (
+    <div className="pol-actions">
+      <div
+        className="pol-track pol-grow"
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+      >
+        <span style={{ width: `${percent}%`, background: "var(--pol-warn)" }} />
+      </div>
+      <span className="pol-small">{percent}%</span>
+    </div>
+  );
+}

@@ -50,6 +50,12 @@ export function VotingView({ api, worldId, me, rules, politics, election, colors
   const mine = politics.myVotes;
   const block = voteBlock(me, politics, rules);
   const voters = distinctVoters(election.presidential, election.parliamentary);
+  const myLastVote = [...election.presidential, ...election.parliamentary]
+    .flatMap((candidate) => candidate.voters)
+    .filter((voter) => voter.accountId === me.accountId)
+    .map((voter) => voter.at)
+    .sort()
+    .pop();
   const lists: Record<ElectionKind, Candidate[]> = {
     PRESIDENCIAL: election.presidential,
     PARLAMENTAR: election.parliamentary,
@@ -204,7 +210,7 @@ export function VotingView({ api, worldId, me, rules, politics, election, colors
               <path d="M5 12l5 5 9-10" />
             </svg>
             <div className="pol-el-stackgap">
-              <h3 id="pol-el-votou">Você votou</h3>
+              <h3 id="pol-el-votou">Você votou{myLastVote ? ` às ${timeOf(myLastVote)}` : ""}</h3>
               <p>
                 Presidente: <strong>{nameOf("PRESIDENCIAL", mine.PRESIDENCIAL)}</strong>. Parlamento:{" "}
                 <strong>{nameOf("PARLAMENTAR", mine.PARLAMENTAR)}</strong>.
@@ -372,27 +378,37 @@ function Ballot({
   );
 }
 
+/** Hora local do voto: "07:18". */
+function timeOf(iso: string): string {
+  return new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+}
+
 /** Quem votou em quem: uma linha por eleitor, com as duas cédulas. */
 function PublicList({ election, colors, me }: { election: ElectionView; colors: Map<string, string>; me: PlayerView }) {
-  type Ballots = { accountId: string; name: string; pres?: Candidate; parl?: Candidate };
+  type Ballots = { accountId: string; name: string; at: string; pres?: Candidate; parl?: Candidate };
   const byVoter = new Map<string, Ballots>();
   const add = (list: Candidate[], key: "pres" | "parl") =>
     list.forEach((candidate) =>
       candidate.voters.forEach((voter) => {
-        const entry = byVoter.get(voter.accountId) ?? { accountId: voter.accountId, name: voter.name };
+        const entry = byVoter.get(voter.accountId) ?? { accountId: voter.accountId, name: voter.name, at: voter.at };
         entry[key] = candidate;
+        if (Date.parse(voter.at) > Date.parse(entry.at)) {
+          entry.at = voter.at;
+        }
         byVoter.set(voter.accountId, entry);
       }),
     );
   add(election.presidential, "pres");
   add(election.parliamentary, "parl");
-  const rows = [...byVoter.values()].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  const rows = [...byVoter.values()].sort(
+    (a, b) => Date.parse(b.at) - Date.parse(a.at) || a.name.localeCompare(b.name, "pt-BR"),
+  );
 
   return (
     <section className="pol-section pol-el-public" aria-labelledby="pol-el-lista">
       <div>
         <h3 id="pol-el-lista">Quem votou em quem</h3>
-        <p className="pol-help">Lista pública, em ordem alfabética</p>
+        <p className="pol-help">Lista pública, do voto mais recente ao mais antigo</p>
       </div>
       {rows.length === 0 ? (
         <p className="pol-muted">Ninguém votou ainda.</p>
@@ -412,6 +428,7 @@ function PublicList({ election, colors, me }: { election: ElectionView; colors: 
                   <th scope="row" className="pol-el-strong">
                     {row.name}
                     {row.accountId === me.accountId && <span className="pol-muted">, você</span>}
+                    <span className="pol-muted pol-small pol-el-when"> às {timeOf(row.at)}</span>
                   </th>
                   <td>
                     {row.pres ? (

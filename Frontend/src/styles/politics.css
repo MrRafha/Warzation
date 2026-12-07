@@ -558,3 +558,21 @@
   outline: 2px solid var(--pol-accent);
   outline-offset: 2px;
 }
+
+/* Seletor de nomeação (ministro, governador). */
+.pol-appoint-select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--pol-edge);
+  border-radius: 8px;
+  background: var(--pol-bg);
+  color: var(--pol-ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.pol-appoint-select:focus-visible {
+  outline: 2px solid var(--pol-accent);
+  outline-offset: -1px;
+}

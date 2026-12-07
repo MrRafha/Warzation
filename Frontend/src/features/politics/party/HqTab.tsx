@@ -10,8 +10,8 @@ type Condition = { text: string; ok: boolean; state: ReactNode };
 
 /**
  * Aba Sede: onde está a sede, onde o líder está e o que falta para mudar.
- * O servidor decide se a mudança é para outro país (o cliente não sabe o país
- * da província do jogador); a tela mostra as duas tarifas.
+ * Para o líder, o servidor manda {@code hqMove}: o país da província onde ele
+ * está e o custo certo. Os outros membros veem as duas tarifas.
  */
 export function HqTab({ ctx }: { ctx: PartyContext }) {
   const { api, worldId, party, role, rules, me, apply } = ctx;
@@ -21,8 +21,9 @@ export function HqTab({ ctx }: { ctx: PartyContext }) {
   const sameProvince = here.id === party.hqProvinceId;
   const locked = party.hqMoveAllowedAt !== null && Date.parse(party.hqMoveAllowedAt) > now;
   const inDebt = party.maintenanceDebt > 0;
-  const cheapest = rules?.partyHqMoveCostSameCountry ?? null;
-  const poor = cheapest !== null && party.treasury < cheapest;
+  const quote = party.hqMove;
+  const cost = quote?.cost ?? rules?.partyHqMoveCostSameCountry ?? null;
+  const poor = cost !== null && party.treasury < cost;
 
   const conditions: Condition[] = [
     {
@@ -67,9 +68,19 @@ export function HqTab({ ctx }: { ctx: PartyContext }) {
     );
   } else if (inDebt) {
     reason = "O partido está em dívida; uma doação que cubra a dívida libera a mudança";
-  } else if (poor && cheapest !== null) {
-    reason = `O caixa tem ${money.format(party.treasury)}; a mudança mais barata custa ${money.format(cheapest)}`;
+  } else if (poor && cost !== null) {
+    reason = quote
+      ? `O caixa tem ${money.format(party.treasury)}; a mudança custa ${money.format(cost)}`
+      : `O caixa tem ${money.format(party.treasury)}; a mudança mais barata custa ${money.format(cost)}`;
   }
+
+  const warning = quote
+    ? quote.otherCountry
+      ? `Custa ${money.format(quote.cost)}. ${quote.provinceName} é de outro país: o partido perde as cadeiras no parlamento de agora.`
+      : `Custa ${money.format(quote.cost)}, dentro do mesmo país. O partido mantém as cadeiras.`
+    : rules
+      ? `Custa ${money.format(rules.partyHqMoveCostSameCountry)} se ${here.name} for do mesmo país, ou ${money.format(rules.partyHqMoveCostOtherCountry)} se for de outro. Mudar de país faz o partido perder as cadeiras no parlamento de agora.`
+      : "Mudar de país faz o partido perder as cadeiras no parlamento de agora.";
 
   return (
     <div className="pol-party-split">
@@ -85,6 +96,13 @@ export function HqTab({ ctx }: { ctx: PartyContext }) {
           Você está em <strong className="pol-strong">{me.travel ? `viagem para ${me.travel.to.name}` : here.name}</strong>.
           A sede muda para a província onde o líder está.
         </p>
+        {quote && !sameProvince && (
+          <p className={quote.otherCountry ? "pol-chip warn" : "pol-chip"}>
+            {quote.otherCountry
+              ? `Mudar para ${quote.provinceName} custa ${money.format(quote.cost)} e troca de país`
+              : `Mudar para ${quote.provinceName} custa ${money.format(quote.cost)}`}
+          </p>
+        )}
         {rules && (
           <dl className="pol-facts">
             <div>
@@ -112,11 +130,7 @@ export function HqTab({ ctx }: { ctx: PartyContext }) {
               <ConfirmAction
                 label={`Mudar a sede para ${here.name}`}
                 confirmLabel={`Confirmar a mudança para ${here.name}`}
-                warning={
-                  rules
-                    ? `Custa ${money.format(rules.partyHqMoveCostSameCountry)} se ${here.name} for do mesmo país, ou ${money.format(rules.partyHqMoveCostOtherCountry)} se for de outro. Mudar de país faz o partido perder as cadeiras no parlamento de agora.`
-                    : "Mudar de país faz o partido perder as cadeiras no parlamento de agora."
-                }
+                warning={warning}
                 busy={busy}
                 onConfirm={async () => apply(await run(() => moveHq(api, worldId, party.id)))}
               />

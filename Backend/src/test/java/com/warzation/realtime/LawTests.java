@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -290,6 +291,17 @@ class LawTests {
                 .andExpect(jsonPath("$.previous.president.accountId", equalTo(P1.id())))
                 .andExpect(jsonPath("$.head.accountId", equalTo(P1.id())))
                 .andExpect(jsonPath("$.cabinet.ECONOMIA").doesNotExist());
+    }
+
+    @Test
+    void citizensAreListedForAppointmentsAndVotesShowWhenTheyWereCast() throws Exception {
+        mockMvc.perform(get("/api/v1/worlds/{w}/countries/PI/citizens", worldId)
+                        .header("Authorization", TOKENS.get(P3.id())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$[2].accountId", equalTo(P3.id())))
+                .andExpect(jsonPath("$[2].level", equalTo(15)));
+        politics(P1).andExpect(jsonPath("$.previous.presidential[0].voters[0].at", notNullValue()));
     }
 
     private ResultActions politics(Player viewer) throws Exception {
