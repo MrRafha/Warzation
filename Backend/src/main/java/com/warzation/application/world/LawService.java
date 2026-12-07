@@ -60,6 +60,7 @@ public class LawService {
     private final Offices offices;
     private final PrimeMinisters primeMinisters;
     private final Monarchy monarchy;
+    private final ProvinceTransfers transfers;
 
     public LawService(
             BillRepository bills,
@@ -74,7 +75,8 @@ public class LawService {
             Clock clock,
             Offices offices,
             PrimeMinisters primeMinisters,
-            Monarchy monarchy) {
+            Monarchy monarchy, ProvinceTransfers transfers) {
+        this.transfers = transfers;
         this.offices = offices;
         this.primeMinisters = primeMinisters;
         this.monarchy = monarchy;
@@ -92,7 +94,8 @@ public class LawService {
 
     /** Parâmetros de um projeto, conforme o tipo; os que não se aplicam ficam nulos. */
     public record Proposal(BillKind kind, String title, String description, String resource, Integer percent,
-            Integer size, String name, GovernmentForm form, String accountId) {
+            Integer size, String name, GovernmentForm form, String accountId, String provinceId,
+            String countryId) {
     }
 
     @Transactional
@@ -150,8 +153,10 @@ public class LawService {
                 description, params, player.id(), now,
                 now.plus(rules.gameMinutes(politics.billVotingHours() * 60L))));
         // Na ditadura, a lei do ditador passa na hora (Docs/01, seção 8.1).
+        // Menos a transferência, que espera o prazo.
         if (country.getGovernmentForm() == GovernmentForm.DITADURA
-                && player.id().equals(country.getHeadAccountId())) {
+                && player.id().equals(country.getHeadAccountId())
+                && bill.getKind() != BillKind.TRANSFERENCIA_DE_PROVINCIA) {
             billResolver.resolveNow(worldId, country, bill, true, now, player.id());
         }
 
@@ -196,7 +201,8 @@ public class LawService {
             country.monarchVoted(now);
         }
         boolean dictator = country.getGovernmentForm() == GovernmentForm.DITADURA
-                && player.id().equals(country.getHeadAccountId());
+                && player.id().equals(country.getHeadAccountId())
+                && bill.getKind() != BillKind.TRANSFERENCIA_DE_PROVINCIA;
         if (dictator || resolvesAlone(worldId, countryId, bill, player, now)) {
             billResolver.resolveNow(worldId, country, bill, approve, now, player.id());
         }
@@ -324,7 +330,12 @@ public class LawService {
      */
     private void checkGovernment(String worldId, WorldCountry country, String proposer, BillKind kind,
             String params, OffsetDateTime now) {
-        if (kind == BillKind.DECLARACAO_DE_DITADURA) {
+        if (kind == BillKind.TRANSFERENCIA_DE_PROVINCIA) {
+            String[] parts = params.split(":", 2);
+            transfers.problem(worldId, country, parts[0], parts[1], now, null).ifPresent(problem -> {
+                throw new InvalidCommandException("Comando inválido", Map.of("provinceId", problem));
+            });
+        } else if (kind == BillKind.DECLARACAO_DE_DITADURA) {
             if (country.getGovernmentForm() != GovernmentForm.REPUBLICA
                     || !proposer.equals(country.getHeadAccountId())) {
                 throw new WorldRuleException(WorldRuleException.Reason.NOT_HEAD_OF_STATE,
@@ -484,7 +495,7 @@ public class LawService {
                 if (proposal.form() == null) {
                     problems.put("form", "obrigatório");
                 } else if (proposal.form() == GovernmentForm.DITADURA) {
-                    problems.put("form", "a ditadura vem da declaração de ditadura, que ainda não está disponível");
+                    problems.put("form", "a ditadura vem da lei Declaração de ditadura");
                 } else if (proposal.form() == GovernmentForm.MONARQUIA_CONSTITUCIONAL && monarch.isEmpty()) {
                     problems.put("accountId", "a monarquia precisa do candidato a monarca");
                 }
@@ -499,6 +510,19 @@ public class LawService {
                 }
                 params = heir;
             }
+            case TRANSFERENCIA_DE_PROVINCIA -> {
+                String province = proposal.provinceId() == null ? "" : proposal.provinceId().trim();
+                String receiver = proposal.countryId() == null ? "" : proposal.countryId().trim();
+                if (province.isEmpty()) {
+                    problems.put("provinceId", "a província é obrigatória");
+                }
+                if (receiver.isEmpty()) {
+                    problems.put("countryId", "o país que recebe é obrigatório");
+                }
+                params = province + ":" + receiver;
+            }
+            case APROVACAO_DE_TRANSFERENCIA ->
+                problems.put("kind", "a aprovação abre sozinha quando o outro país aprova a transferência");
             case MOCAO_DE_CENSURA -> {
                 String accountId = proposal.accountId() == null ? "" : proposal.accountId().trim();
                 if (accountId.isEmpty()) {
@@ -565,13 +589,14 @@ public class LawService {
                 && country.getGovernmentForm() == GovernmentForm.REPUBLICA;
         boolean canReturn = canReturn(country, viewerId, OffsetDateTime.now(clock));
         return new BillsView(country.getId(), legislator, canVeto, canReturn,
-                open.stream().map(b -> billView(b, votesByBill.getOrDefault(b.getId(), List.of()), names, viewerId))
-                        .toList(),
-                recent.stream().map(b -> billView(b, votesByBill.getOrDefault(b.getId(), List.of()), names,
-                        viewerId)).toList());
+                open.stream().map(b -> billView(world.getId(), b, votesByBill.getOrDefault(b.getId(), List.of()),
+                        names, viewerId)).toList(),
+                recent.stream().map(b -> billView(world.getId(), b, votesByBill.getOrDefault(b.getId(), List.of()),
+                        names, viewerId)).toList(),
+                legislator ? transfers.options(world.getId(), country) : null);
     }
 
-    private static BillsView.BillView billView(Bill bill, List<BillVote> votes, Map<String, String> names,
+    private BillsView.BillView billView(String worldId, Bill bill, List<BillVote> votes, Map<String, String> names,
             String viewerId) {
         List<PoliticsView.Person> yes = votes.stream().filter(BillVote::isApprove)
                 .map(v -> new PoliticsView.Person(v.getVoterAccountId(), names.get(v.getVoterAccountId())))
@@ -587,7 +612,10 @@ public class LawService {
                 new PoliticsView.Person(bill.getProposerAccountId(), names.get(bill.getProposerAccountId())),
                 bill.getProposedAt(), bill.getEndsAt(), bill.getStatus(), bill.getClosedAt(),
                 counted ? bill.getYesVotes() : yes.size(), counted ? bill.getNoVotes() : no.size(),
-                bill.getEligibleVoters(), mine, yes, no);
+                bill.getEligibleVoters(), mine, yes, no,
+                bill.getKind() == BillKind.TRANSFERENCIA_DE_PROVINCIA
+                        || bill.getKind() == BillKind.APROVACAO_DE_TRANSFERENCIA
+                        ? transfers.subject(worldId, bill) : null);
     }
 
     private Map<String, String> names(Collection<String> accountIds) {

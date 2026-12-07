@@ -226,6 +226,8 @@ public final class GameRulesValidator {
         atLeast("politics.dictatorshipCountryAgeDays", politics.dictatorshipCountryAgeDays(), 0, problems);
         atLeast("politics.dictatorshipSalaryPercent", politics.dictatorshipSalaryPercent(), 0, problems);
         atLeast("politics.dictatorshipSalaryAfterDays", politics.dictatorshipSalaryAfterDays(), 0, problems);
+        atLeast("politics.provinceTransferApprovalHours", politics.provinceTransferApprovalHours(), 1, problems);
+        atLeast("politics.provinceTransferLockHours", politics.provinceTransferLockHours(), 0, problems);
         if (politics.ideologies() == null || politics.ideologies().isEmpty()) {
             problems.add("politics.ideologies é obrigatório");
         } else if (politics.ideologies().stream().anyMatch(i -> i == null || i.isBlank() || i.length() > 20)) {

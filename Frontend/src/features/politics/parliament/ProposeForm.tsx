@@ -24,6 +24,7 @@ const BASE_KINDS: BillKind[] = [
   "TAMANHO_PARLAMENTO",
   "NOME_DO_ESTADO",
   "FORMA_DE_GOVERNO",
+  "TRANSFERENCIA_DE_PROVINCIA",
 ];
 
 /** Tipos com um projeto por vez em votação (LawService.singleTopic). */
@@ -74,6 +75,10 @@ const kindHelp: Record<BillKind, string> = {
     "Troca a forma de governo. Maioria absoluta, sem veto nem devolução. Depois da troca, a forma fica 7 dias sem mudar de novo.",
   MOCAO_DE_CENSURA:
     "Troca o primeiro-ministro pelo cidadão escolhido; o resto do gabinete fica. Maioria absoluta, sem veto nem devolução.",
+  TRANSFERENCIA_DE_PROVINCIA:
+    "Entrega uma província (não a capital) a outro país, com prédios, tesouro e fábricas; o governador sai. Maioria absoluta aqui e, depois, aprovação de 1 hora no outro país, com o voto do chefe do governo de lá.",
+  APROVACAO_DE_TRANSFERENCIA:
+    "Abre sozinha quando outro país aprova entregar uma província a este. Maioria simples em 1 hora, e o chefe do governo precisa votar.",
   DECLARACAO_DE_DITADURA:
     "O chefe de Estado vira ditador: o parlamento é dissolvido, as outras leis em votação caem e as eleições param. Precisa de maioria absoluta e de 80% de sim, e o Estado precisa ter 14 dias.",
   DECLARACAO_DE_REPUBLICA:
@@ -104,6 +109,8 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
   const [name, setName] = useState("");
   const [target, setTarget] = useState<GovernmentForm | null>(null);
   const [nominee, setNominee] = useState("");
+  const [province, setProvince] = useState("");
+  const [receiver, setReceiver] = useState("");
   const [citizens, setCitizens] = useState<Citizen[]>([]);
 
   const parliamentary = isParliamentary(politics.governmentForm);
@@ -265,6 +272,12 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
     blocked = "Escolha a nova forma de governo.";
   } else if (kind === "FORMA_DE_GOVERNO" && target === "MONARQUIA_CONSTITUCIONAL" && !nominee) {
     blocked = "Escolha o candidato a monarca.";
+  } else if (kind === "TRANSFERENCIA_DE_PROVINCIA" && (bills.transfer?.provinces.length ?? 0) === 0) {
+    blocked = "O país não tem província para entregar: a capital fica, e ele precisa de mais uma.";
+  } else if (kind === "TRANSFERENCIA_DE_PROVINCIA" && !province) {
+    blocked = "Escolha a província.";
+  } else if (kind === "TRANSFERENCIA_DE_PROVINCIA" && !receiver) {
+    blocked = "Escolha o país que recebe.";
   } else if (kind === "MOCAO_DE_CENSURA" && !nominee) {
     blocked = "Escolha o novo primeiro-ministro.";
   } else if (kind === "APROVACAO_DE_HERDEIRO" && !nominee) {
@@ -291,6 +304,9 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
       }
     } else if (kind === "MOCAO_DE_CENSURA" || kind === "APROVACAO_DE_HERDEIRO") {
       proposal.accountId = nominee;
+    } else if (kind === "TRANSFERENCIA_DE_PROVINCIA") {
+      proposal.provinceId = province;
+      proposal.countryId = receiver;
     }
     const result = await run(() => proposeBill(api, worldId, politics.countryId, proposal));
     if (result) {
@@ -496,6 +512,39 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
             próxima etapa.
           </p>
         </fieldset>
+      ) : null}
+
+      {kind === "TRANSFERENCIA_DE_PROVINCIA" && bills.transfer ? (
+        <>
+          <div className="pol-field">
+            <label htmlFor="parl-provincia">Província</label>
+            <select id="parl-provincia" value={province} onChange={(event) => setProvince(event.target.value)}>
+              <option value="">Escolha uma província</option>
+              {bills.transfer.provinces.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="pol-field">
+            <label htmlFor="parl-recebe">País que recebe</label>
+            <select id="parl-recebe" value={receiver} onChange={(event) => setReceiver(event.target.value)}>
+              <option value="">Escolha um país</option>
+              {bills.transfer.countries.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+            <span className="pol-help">
+              A capital não se transfere, e uma província só tem uma transferência em andamento por vez.
+              {rules
+                ? ` Nas ${rules.provinceTransferLockHours} h depois de trocar a forma de governo, não há transferência.`
+                : ""}
+            </span>
+          </div>
+        </>
       ) : null}
 
       {kind === "MOCAO_DE_CENSURA" ||

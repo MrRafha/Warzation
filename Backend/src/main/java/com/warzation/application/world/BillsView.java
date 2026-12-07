@@ -19,7 +19,9 @@ public record BillsView(
         /** O jogador é o chefe de Estado do parlamentarismo ou da monarquia e pode devolver projetos. */
         boolean canReturn,
         List<BillView> open,
-        List<BillView> recent) {
+        List<BillView> recent,
+        /** Para a lei de transferência: províncias que o país pode entregar e os países; nulo para quem não legisla. */
+        ProvinceTransfers.Options transfer) {
 
     public record BillView(
             String id,
@@ -44,6 +46,8 @@ public record BillsView(
             /** Voto do jogador: verdadeiro = sim; nulo se não votou. */
             Boolean myVote,
             List<PoliticsView.Person> yesVoters,
-            List<PoliticsView.Person> noVoters) {
+            List<PoliticsView.Person> noVoters,
+            /** Transferência: "Província para País" ou, na aprovação, "Província de País". */
+            String subject) {
     }
 }

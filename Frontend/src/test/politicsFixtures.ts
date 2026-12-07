@@ -131,6 +131,7 @@ export function billView(overrides: Partial<BillView> = {}): BillView {
     myVote: null,
     yesVoters: [],
     noVoters: [],
+    subject: null,
     ...overrides,
   };
 }
@@ -148,6 +149,13 @@ export function billsView(overrides: Partial<BillsView> = {}): BillsView {
     recent: [
       billView({ id: "b0", kind: "LEI_GENERICA", title: "Poços do sertão", params: null, status: "APROVADO", closedAt: "2026-12-06T09:00:00Z", yes: 31, no: 9 }),
     ],
+    transfer: {
+      provinces: [
+        { id: "pi-floriano", name: "Floriano" },
+        { id: "pi-parnaiba", name: "Parnaíba" },
+      ],
+      countries: [{ id: "CE", name: "Ceará" }],
+    },
     ...overrides,
   };
 }

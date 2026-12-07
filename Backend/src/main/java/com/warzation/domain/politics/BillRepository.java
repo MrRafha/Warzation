@@ -20,6 +20,8 @@ public interface BillRepository extends JpaRepository<Bill, String> {
 
     List<Bill> findByWorldIdAndCountryIdAndStatusOrderByEndsAt(String worldId, String countryId, Bill.Status status);
 
+    List<Bill> findByWorldIdAndStatus(String worldId, Bill.Status status);
+
     List<Bill> findTop20ByWorldIdAndCountryIdAndStatusNotOrderByClosedAtDesc(String worldId, String countryId,
             Bill.Status status);
 

@@ -337,6 +337,8 @@ Levantado na wiki do Diplomacia (páginas de partidos, eleições, parlamento, g
 
 - **Decisões do Warzation na parte 6c (provisórias, a conferir no original):** o Estado conta a idade desde a abertura do mundo; a eleição cancelada some com candidaturas e votos; na volta à república, o tamanho do parlamento é o que a última lei definiu e as cadeiras são distribuídas na primeira eleição; o ditador não propõe Forma de governo (da ditadura só se sai pela declaração).
 
+- **Decisões do Warzation na parte 6d (provisórias, a conferir no original):** "o chefe do governo precisa votar" vale com voto sim ou não, e a maioria simples decide; a janela de 1 hora começa quando a aprovação abre de fato (o país que entrega fecha a lei quando alguém o consulta, ou quando o país que recebe é consultado); a lei aprovada no país que entrega conta como aprovada mesmo que a aprovação caia depois; na ditadura, a transferência espera o prazo e passa só com o sim do ditador, e o Ministro da Economia não propõe transferência de província; quem mora na província mantém a cidadania.
+
 #### Troca de forma e devolução de lei
 
 - Lei **Forma de governo** (24 h, sem veto nem devolução, uma por vez): república ↔ parlamentarismo com maioria absoluta; para monarquia, absoluta + 70% e o candidato a monarca na proposta; monarquia → república, absoluta. Da ditadura só se sai pela declaração de república; parlamentarismo e monarquia voltam à república antes de declarar ditadura.

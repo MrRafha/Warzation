@@ -104,7 +104,9 @@ export type BillKind =
   | "MOCAO_DE_CENSURA"
   | "APROVACAO_DE_HERDEIRO"
   | "DECLARACAO_DE_DITADURA"
-  | "DECLARACAO_DE_REPUBLICA";
+  | "DECLARACAO_DE_REPUBLICA"
+  | "TRANSFERENCIA_DE_PROVINCIA"
+  | "APROVACAO_DE_TRANSFERENCIA";
 export type BillStatus = "ABERTO" | "APROVADO" | "NAO_APLICADO" | "REJEITADO" | "VETADO" | "RETIRADO";
 
 export type BillView = {
@@ -137,6 +139,8 @@ export type BillView = {
   myVote: boolean | null;
   yesVoters: Person[];
   noVoters: Person[];
+  /** Transferência: "Província para País" ou, na aprovação, "Província de País". */
+  subject: string | null;
 };
 
 /** GET /worlds/{id}/countries/{countryId}/bills */
@@ -150,6 +154,13 @@ export type BillsView = {
   canReturn: boolean;
   open: BillView[];
   recent: BillView[];
+  /** Para a lei de transferência: o que o país pode entregar e a quem; nulo para quem não legisla. */
+  transfer: TransferOptions | null;
+};
+
+export type TransferOptions = {
+  provinces: Array<{ id: string; name: string }>;
+  countries: Array<{ id: string; name: string }>;
 };
 
 export type BillCommandResult = { commandId: string; status: CommandStatus; billId: string | null; bills: BillsView };
@@ -164,6 +175,8 @@ export type Proposal = {
   name?: string;
   form?: GovernmentForm;
   accountId?: string;
+  provinceId?: string;
+  countryId?: string;
 };
 
 export type PartyRole = "LIDER" | "VICE" | "PORTA_VOZ" | "SECRETARIO" | "MEMBRO";
@@ -294,4 +307,6 @@ export type PoliticsRules = {
   dictatorshipCountryAgeDays: number;
   dictatorshipSalaryPercent: number;
   dictatorshipSalaryAfterDays: number;
+  provinceTransferApprovalHours: number;
+  provinceTransferLockHours: number;
 };
