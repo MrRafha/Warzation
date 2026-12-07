@@ -187,7 +187,7 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 ## 9. Implementação atual
 
-> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
+> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`), prédios, tesouro da província e carreira acadêmica (migration `V16`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
 
 ### 9.1 Migração para o modelo novo
 
@@ -210,8 +210,9 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 Migrations novas não editam as antigas: `V10` cria as tabelas de mundo, `V11`
 remove as de partida, sala e nação, `V12` acrescenta pílulas, viagem e o
 argumento das ações em `world_commands`, `V13` deixa a temporada opcional e
-`V14` cria as fábricas, o emprego, o armazém e a cota diária, e `V15` as
-habilidades e passivas.
+`V14` cria as fábricas, o emprego, o armazém e a cota diária, `V15` as
+habilidades e passivas, e `V16` os prédios, o tesouro da província e a
+carreira acadêmica.
 
 ### Habilidades (Etapa A1, parte 3)
 
@@ -226,6 +227,20 @@ habilidades e passivas.
   próximo (segundos reais, já com `GAME_SPEED`), o upgrade em curso e as
   passivas (pontos, uso, valores e máximos).
 - As fórmulas do turno usam conta inteira em pontos-base, sem ponto flutuante.
+
+### Prédios e índices (Etapa A1, parte 4)
+
+- `world_provinces` ganhou a contagem de cada prédio (`building_*`) e o
+  tesouro da província (`treasury_money` e `treasury_*` por recurso).
+  `world_players` ganhou `academic_province_id`.
+- O índice não é gravado: `IndexService` monta o ranking do mundo na leitura,
+  a partir das contagens. Um prédio novo muda os índices na hora.
+- A regeneração de HP usa o índice de Saúde da província onde o jogador está
+  no momento da leitura ou da ação. Cada ação grava o HP, então a diferença só
+  aparece se o índice mudar sem o jogador agir.
+- O Desenvolvimento vale para a província da fábrica; a Educação, para a
+  província da carreira acadêmica.
+- Doação e construção bloqueiam o jogador e depois a província.
 
 ### Fábricas e trabalho (Etapa A1, parte 2)
 
@@ -284,7 +299,10 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/worlds/{id}/me/passives` | Distribui os pontos passivos: `{ commandId, propaganda, impostos, vooRapido, armazemGrande }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/me/travel` | Viaja pela menor rota: `{ commandId, provinceId }`. Paga na partida; a localização muda na chegada. | `201`, `200` reenvio |
 | `GET /api/v1/worlds/{id}/map` | País dono de cada província; a geometria vem de `/scenarios/{id}`. | `200` |
-| `GET /api/v1/worlds/{id}/provinces/{provinceId}` | Painel da província: país, terreno, litoral, depósitos, jogadores nela. | `200` |
+| `GET /api/v1/worlds/{id}/provinces/{provinceId}` | Painel da província: país, terreno, litoral, depósitos, jogadores nela, prédios (quantidade, índice e preço do próximo) e tesouro. | `200` |
+| `POST /api/v1/worlds/{id}/provinces/{provinceId}/donate` | Doa ao tesouro da província: `{ commandId, money, couro, trm, petroleo, ouro }` (campos ausentes valem 0). | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/provinces/{provinceId}/build` | Constrói pagando com o tesouro: `{ commandId, type, count }` (`ESCOLA`, `BASE_MILITAR`, `ESTRADA`, `HOSPITAL`; 1 a 100). | `201`, `200` reenvio |
+| `POST /api/v1/worlds/{id}/me/academic` | Escolhe a carreira acadêmica: `{ commandId, provinceId }`; `provinceId` nulo cancela. | `201`, `200` reenvio |
 | `GET /api/v1/worlds/{id}/events` | Log de eventos do mundo, público. | `200` |
 | `GET /api/v1/rules` | Regras v0 em vigor (`world`, `clock`, `player`, `travel`) e a duração do dia em segundos, já com `GAME_SPEED`. | `200` |
 | `GET /api/v1/scenarios` | Lista os cenários carregados. | `200` |
@@ -317,6 +335,7 @@ Erros seguem sempre o mesmo formato e nunca expõem stack traces:
 | 409 | `HP_FULL`, `NOT_ENOUGH_PILLS`, `PILL_COOLDOWN`, `NOT_ENOUGH_MONEY`, `ALREADY_TRAVELING`, `ALREADY_THERE` | Regra do jogador impede a ação. |
 | 409 | `SKILL_REQUIRED`, `FACTORY_FULL`, `ALREADY_EMPLOYED`, `NO_JOB`, `NOT_AT_FACTORY`, `TRAVELING`, `NOT_ENOUGH_HP`, `NOT_ENOUGH_DIAMONDS`, `NOT_ENOUGH_CASH`, `QUOTA_EXHAUSTED`, `WAREHOUSE_FULL` | Regra de fábrica ou trabalho impede a ação. |
 | 409 | `ALREADY_UPGRADING`, `MAX_LEVEL`, `NOT_ENOUGH_PASSIVE_POINTS` | Regra de habilidade impede a ação. |
+| 409 | `NOT_ENOUGH_RESOURCES`, `NOT_ENOUGH_TREASURY`, `NOT_CITIZEN` | Regra de doação ou de prédio impede a ação. |
 | 409 | `COMMAND_CONFLICT`, `CONFLICT` | `commandId` reutilizado com outra intenção ou conflito de gravação. |
 | 422 | `NO_ROUTE` | Não existe rota terrestre entre as províncias pedidas. |
 | 500 | `INTERNAL_ERROR` | Erro inesperado; o detalhe fica só no log do servidor. |

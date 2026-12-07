@@ -14,7 +14,6 @@
   },
   "player": {
     "xpPerLevel": 50,
-    "hpRegenPerTick": 5,
     "hpTickMinutes": 6,
     "pillCooldownMinutes": 10
   },
@@ -27,7 +26,6 @@
     "costPerLevel": 500,
     "timeBaseSeconds": 12,
     "timeExponentPermille": 2511,
-    "academicReductionPerIndexBp": 200,
     "quartelPowerBp": 30,
     "quartelCapacityPerLevel": 1,
     "tecnicasDamageBp": 50,
@@ -43,6 +41,30 @@
     "impostosBpPerPoint": 50,
     "vooRapidoBpPerPoint": 200,
     "armazemGrandeBpPerPoint": 100
+  },
+  "buildings": {
+    "types": {
+      "ESCOLA": { "money": 100000, "resources": { "OURO": 440, "COURO": 400, "TRM": 300 } },
+      "BASE_MILITAR": { "money": 120000, "resources": { "TRM": 400, "PETROLEO": 400, "COURO": 300 } },
+      "ESTRADA": { "money": 100000, "resources": { "COURO": 500, "PETROLEO": 400, "TRM": 400 } },
+      "HOSPITAL": { "money": 110000, "resources": { "OURO": 440, "TRM": 500, "PETROLEO": 300 } }
+    },
+    "priceStepPercent": 10,
+    "priceStepEvery": 25,
+    "maxPerAction": 100,
+    "indexBandPercent": 10,
+    "indexMinBandSize": 0,
+    "educationBpPerPoint": 200,
+    "educationTopBp": 3000,
+    "educationMaxBp": 9000,
+    "militaryBpPerPoint": 200,
+    "militaryTopBp": 3000,
+    "developmentDiamondBpPerPoint": 300,
+    "developmentDiamondTopBp": 4000,
+    "developmentResourceBpPerPoint": 200,
+    "developmentResourceTopBp": 3000,
+    "healthRegenByIndex": [3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6],
+    "healthRegenTop": 7
   },
   "economy": {
     "workHpCost": 100,

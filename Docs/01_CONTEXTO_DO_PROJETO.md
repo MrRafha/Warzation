@@ -15,6 +15,7 @@
 | 06/12/2026 | Pivô (v3.0): mundo persistente por temporadas, no estilo do Diplomacia (Targan Labs). Saem eras, interface rica e movimento de tropas. |
 | 06/12/2026 | **Plano em três fases (v4.0):** a **Fase A** é um clone fiel das regras e números do Diplomacia, num mundo único e sem fim; a **Fase B** testa melhorias uma de cada vez, com métricas contra o clone; a **Fase C** apresenta os resultados à Targan Labs. As temporadas viram uma melhoria da Fase B. |
 | 06/12/2026 | Sem cidades: a província é a menor unidade do mapa, cada uma com seu governador. Recursos iguais aos do Diplomacia (diamante, couro, TRM, petróleo e ouro); o dono da fábrica escolhe salário fixo ou porcentagem da produção. |
+| 06/12/2026 | Prédios levantados na wiki do Diplomacia: custo, preço por faixa, índice por ranking e efeitos. Quem paga é o **tesouro da província**, não o do país. |
 
 **Regra da Fase A:** regras e números são os do Diplomacia. Número desconhecido fica **a levantar** e é medido no jogo antes de implementar; não se inventa valor. Toda diferença em relação ao original é uma melhoria da Fase B, registrada na análise.
 
@@ -101,7 +102,7 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 
 ### 4.3 Energia (HP) e pílulas
 
-- HP máximo 100. Regenera **de 3 a 7 HP a cada 6 minutos**, conforme o índice de Saúde da província onde o jogador está. Enquanto o índice não existe, o código usa 5 (provisório); a tabela índice → HP é a levantar.
+- HP máximo 100. Regenera **de 3 a 7 HP a cada 6 minutos**, conforme o índice de Saúde da província onde o jogador está (tabela na seção 7.1).
 - O HP é calculado na leitura a partir do último valor salvo e do tempo passado.
 - Pílulas recarregam HP na hora (**1 pílula = 1 HP**), com espera de **10 minutos** entre usos.
 - **1 diamante = 5 pílulas.**
@@ -188,7 +189,7 @@ Quatro habilidades, de 1 a 999:
 - Todas começam no nível 1. Só uma sobe por vez, paga com dinheiro ou diamante, com timer. O nível sobe no horário salvo, mesmo com o servidor desligado no meio. Pagar com diamante: a levantar (no código, só dinheiro).
 - O custo cresce linear com o nível; o tempo cresce bem mais rápido (dobrar o nível multiplica o tempo por ~5,7). Tabela exata a levantar.
 - **Provisório no código:** custo de R$ 500 × nível; tempo de 12 s × nível^2,511 em segundos de jogo. O expoente reproduz a curva levantada (×5,7 ao dobrar); a escala é estimada (nível 10: ~65 min; nível 50: ~2,5 dias; nível 100: ~15 dias).
-- **Carreira acadêmica:** escolher uma província com índice de Educação alto reduz o tempo das habilidades (ex.: índice 10 → −20%, ou seja, 2% por ponto de índice). Entra com os prédios e índices.
+- **Carreira acadêmica:** o jogador pede a carreira na página de uma província, e o Ministro da Educação ou o chefe de Estado do país dela aprova. Só um pedido ou carreira por vez, e dá para cancelar. Enquanto ativa, o tempo das habilidades cai pelo índice de Educação **da província da carreira**, esteja o jogador onde estiver (seção 7.1). **Provisório até a política (Etapa A2):** o pedido é aprovado na hora.
 - Efeitos já aplicados no código: Cientista (requisito e bônus das fábricas, armazém) e Suprimento (XP do trabalho). Quartel e Técnicas de Guerra entram com a guerra; o desconto do Suprimento, com as unidades.
 
 ### 6.2 Habilidades passivas
@@ -215,12 +216,39 @@ Quatro habilidades, de 1 a 999:
 | Estrada | Desenvolvimento | Aumenta a renda das fábricas |
 | Hospital | Saúde | Acelera a regeneração de HP |
 
-- Pagos pelo **tesouro do país** com dinheiro e recursos (valores a levantar). O preço sobe 10% a cada 25 prédios do tipo.
-- O **índice de 0 a 10** é um ranking no mundo pela contagem de prédios do tipo, recalculado na virada do dia.
+**Custo base** (TRM aparece como "NTE" na wiki):
+
+| Prédio | Dinheiro | Recursos |
+|---|---|---|
+| Escola | R$ 100.000 | 440 ouro, 400 couro, 300 TRM |
+| Base Militar | R$ 120.000 | 400 TRM, 400 petróleo, 300 couro |
+| Estrada | R$ 100.000 | 500 couro, 400 petróleo, 400 TRM |
+| Hospital | R$ 110.000 | 440 ouro, 500 TRM, 300 petróleo |
+
+- **Preço:** o N-ésimo prédio do tipo na província custa `base × (1 + 0,1 × ⌊(N−1) ÷ 25⌋)`: ×1,0 do 1º ao 25º, ×1,1 do 26º ao 50º, e assim por diante. Ex.: a 101ª escola custa R$ 140 mil, 616 ouro, 560 couro e 420 TRM.
+- **Quem paga:** o **tesouro da província**, abastecido pelos impostos da província e por doações de jogadores. Quem constrói não gasta do próprio bolso. Prédio não tem manutenção.
+- **Quem constrói:** governador da província, chefe de Estado ou Ministro de Urbanismo, só em províncias do próprio país. Até 100 prédios por ação; sem limite por província. **Provisório até a política (Etapa A2):** qualquer cidadão do país dono constrói.
+- **Tempo de construção:** a levantar (não aparece sem acesso de governador ou ministro). **Provisório:** instantâneo.
+
+**Índice (0 a 10+):** ranking mundial das províncias pela quantidade de prédios do tipo, contando só as que têm pelo menos um. O 1º lugar fica com **10+**; os 10% seguintes com 10, os próximos 10% com 9, e assim até 1. Província sem prédio do tipo fica com 0. No empate, todas ficam com o rank pior (ex.: com 200 províncias com hospital, o 1º leva 10+, do 2º ao 21º 10, do 22º ao 41º 9).
+
+- No código, o índice é calculado na leitura: um prédio novo muda os índices na hora. Quando o original recalcula: a levantar.
+- **Mundo pequeno:** com 24 províncias, cada faixa de 10% tem ~2,4 províncias, e os índices pulam mais que no original. O clone mantém a fórmula; `buildings.indexMinBandSize` (0 = desligado) permite um mínimo de províncias por faixa (ex.: 3) se for preciso suavizar no teste.
+
+**Efeitos:**
+
+| Índice | Efeito por ponto | Com 10+ |
+|---|---|---|
+| Educação | −2% no tempo de habilidade (carreira acadêmica); teto de −90% | −30% |
+| Militar | +2% de dano, multiplicando por cima dos outros bônus | +30% |
+| Desenvolvimento | +3% no lucro das fábricas de diamante e +2% nas de recurso, sobre a renda líquida (depois dos impostos) | +40% e +30% |
+| Saúde | HP a cada 6 minutos: 0–3 → 3; 4–6 → 4; 7–9 → 5; 10 → 6 | 7 |
+
+- No código já valem Educação, Desenvolvimento (na fábrica da província) e Saúde (na província onde o jogador está). Militar entra com a guerra. Os impostos ainda não existem, então o Desenvolvimento vale sobre a renda inteira.
 
 ### 7.2 Governador
 
-- Cada província tem um governador, que pede obras ao tesouro e define o imposto da província dentro do limite da lei. Como ele é escolhido: a levantar.
+- Cada província tem um governador, que constrói com o tesouro da província e define o imposto dela dentro do limite da lei. Como ele é escolhido: a levantar.
 
 ---
 
@@ -292,7 +320,7 @@ dano = poder bruto × (1 + bônus aditivos) × (1 + índice militar) × (1 + cla
 
 - Exige lei de Autorização de Guerra. A província atacante precisa fazer fronteira com o alvo.
 - 30 minutos de preparação e **24 horas de luta**. Vence quem somar mais poder.
-- Quem conquista leva a província, o tesouro dela e 30% do valor dos prédios; metade dos prédios é destruída.
+- Quem conquista leva a província e o tesouro dela. Metade dos prédios (arredondada para baixo) é destruída ao acaso e o resto passa ao conquistador, que também saqueia 30% do valor dos prédios: o dinheiro vai ao tesouro do país dele e os recursos ao depósito do país. Prédios sobrevivem a uma guerra de independência.
 - **Zona de guerra:** para lutar, o jogador precisa estar na província do lado escolhido, com atalho para viajar até lá.
 
 ### 9.4 Formas de lutar
@@ -309,6 +337,7 @@ dano = poder bruto × (1 + bônus aditivos) × (1 + índice militar) × (1 + cla
 
 - 3 assinaturas de jogadores **nível 20+** presentes na província, **250 diamantes** cada.
 - O dano cai com a distância (até −70%).
+- Só pode declarar independência a província cujos quatro índices somam menos de 15.
 
 ### 9.7 Paz e cessar-fogo
 

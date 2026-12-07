@@ -78,20 +78,21 @@ class PlayerActionsTests {
         setHp(10, 3);
         clock.advance(Duration.ofMinutes(13));
 
-        me().andExpect(jsonPath("$.hp", equalTo(20)))
+        // Província sem hospital: índice de Saúde 0, 3 HP a cada 6 minutos.
+        me().andExpect(jsonPath("$.hp", equalTo(16)))
                 .andExpect(jsonPath("$.maxHp", equalTo(100)))
-                .andExpect(jsonPath("$.regen.perTick", equalTo(5)))
+                .andExpect(jsonPath("$.regen.perTick", equalTo(3)))
                 .andExpect(jsonPath("$.regen.tickSeconds", equalTo(360)))
                 .andExpect(jsonPath("$.regen.nextAt", equalTo("2026-11-16T12:18:00Z")))
-                .andExpect(jsonPath("$.regen.fullAt", equalTo("2026-11-16T13:48:00Z")))
+                .andExpect(jsonPath("$.regen.fullAt", equalTo("2026-11-16T15:00:00Z")))
                 .andExpect(jsonPath("$.xpToNextLevel", equalTo(50)));
 
         // Usar uma pílula grava o HP; o minuto parcial não se perde.
         command("/me/pills", Map.of("amount", 1)).andExpect(status().isCreated())
-                .andExpect(jsonPath("$.player.hp", equalTo(21)))
+                .andExpect(jsonPath("$.player.hp", equalTo(17)))
                 .andExpect(jsonPath("$.player.pills", equalTo(2)));
         clock.advance(Duration.ofMinutes(5));
-        me().andExpect(jsonPath("$.hp", equalTo(26)));
+        me().andExpect(jsonPath("$.hp", equalTo(20)));
 
         clock.advance(Duration.ofHours(10));
         me().andExpect(jsonPath("$.hp", equalTo(100)))
@@ -124,10 +125,10 @@ class PlayerActionsTests {
         command("/me/pills", Map.of("amount", 1)).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("PILL_COOLDOWN")));
         clock.advance(Duration.ofMinutes(10));
-        // Em 10 minutos regeneraram 5 HP (um intervalo de 6 min); faltam 43.
-        command("/me/pills", Map.of("amount", 44)).andExpect(status().isBadRequest());
+        // Em 10 minutos regeneraram 3 HP (um intervalo de 6 min); faltam 45.
+        command("/me/pills", Map.of("amount", 46)).andExpect(status().isBadRequest());
         command("/me/pills", Map.of("amount", 3)).andExpect(status().isCreated())
-                .andExpect(jsonPath("$.player.hp", equalTo(60)))
+                .andExpect(jsonPath("$.player.hp", equalTo(58)))
                 .andExpect(jsonPath("$.player.pills", equalTo(0)));
     }
 

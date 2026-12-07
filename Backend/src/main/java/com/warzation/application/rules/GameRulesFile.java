@@ -1,6 +1,9 @@
 package com.warzation.application.rules;
 
 import com.warzation.domain.economy.FactoryType;
+import com.warzation.domain.economy.Resource;
+import com.warzation.domain.province.BuildingType;
+import java.util.List;
 import com.warzation.domain.skill.Passive;
 import java.util.Map;
 
@@ -18,6 +21,7 @@ public record GameRulesFile(
         Player player,
         Travel travel,
         Skills skills,
+        Buildings buildings,
         Economy economy) {
 
     /**
@@ -40,12 +44,11 @@ public record GameRulesFile(
 
     /**
      * Nível, HP e pílulas (Docs/01, seções 4.2 e 4.3). O XP para subir do nível
-     * n é {@code xpPerLevel × n}. O HP regenera {@code hpRegenPerTick} a cada
-     * {@code hpTickMinutes}; cada pílula devolve 1 HP.
+     * n é {@code xpPerLevel × n}. O HP regenera a cada {@code hpTickMinutes},
+     * conforme o índice de Saúde (seção {@code buildings}); cada pílula devolve 1 HP.
      */
     public record Player(
             Integer xpPerLevel,
-            Integer hpRegenPerTick,
             Integer hpTickMinutes,
             Integer pillCooldownMinutes) {
     }
@@ -84,7 +87,6 @@ public record GameRulesFile(
             Integer costPerLevel,
             Integer timeBaseSeconds,
             Integer timeExponentPermille,
-            Integer academicReductionPerIndexBp,
             Integer quartelPowerBp,
             Integer quartelCapacityPerLevel,
             Integer tecnicasDamageBp,
@@ -95,6 +97,35 @@ public record GameRulesFile(
             Integer impostosBpPerPoint,
             Integer vooRapidoBpPerPoint,
             Integer armazemGrandeBpPerPoint) {
+    }
+
+    /**
+     * Prédios e índices (Docs/01, seção 7), todos do Diplomacia. Bônus em
+     * pontos-base por ponto de índice; {@code *TopBp} é o valor do 10+.
+     * {@code healthRegenByIndex} tem o HP a cada intervalo para os índices 0 a
+     * 10; {@code healthRegenTop}, para o 10+.
+     */
+    public record Buildings(
+            Map<BuildingType, BuildingRule> types,
+            Integer priceStepPercent,
+            Integer priceStepEvery,
+            Integer maxPerAction,
+            Integer indexBandPercent,
+            Integer indexMinBandSize,
+            Integer educationBpPerPoint,
+            Integer educationTopBp,
+            Integer educationMaxBp,
+            Integer militaryBpPerPoint,
+            Integer militaryTopBp,
+            Integer developmentDiamondBpPerPoint,
+            Integer developmentDiamondTopBp,
+            Integer developmentResourceBpPerPoint,
+            Integer developmentResourceTopBp,
+            List<Integer> healthRegenByIndex,
+            Integer healthRegenTop) {
+    }
+
+    public record BuildingRule(Integer money, Map<Resource, Integer> resources) {
     }
 
     public record FactoryRule(Integer buildCost, Integer scientistRequired) {

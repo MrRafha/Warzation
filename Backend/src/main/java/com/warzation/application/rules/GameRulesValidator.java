@@ -1,6 +1,7 @@
 package com.warzation.application.rules;
 
 import com.warzation.domain.economy.FactoryType;
+import com.warzation.domain.province.BuildingType;
 import com.warzation.domain.skill.Passive;
 
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ public final class GameRulesValidator {
         validatePlayer(file.player(), file.world(), problems);
         validateTravel(file.travel(), problems);
         validateSkills(file.skills(), problems);
+        validateBuildings(file.buildings(), problems);
         validateEconomy(file.economy(), file.world(), problems);
         return problems;
     }
@@ -65,13 +67,8 @@ public final class GameRulesValidator {
             return;
         }
         atLeast("player.xpPerLevel", player.xpPerLevel(), 1, problems);
-        atLeast("player.hpRegenPerTick", player.hpRegenPerTick(), 1, problems);
         atLeast("player.hpTickMinutes", player.hpTickMinutes(), 1, problems);
         atLeast("player.pillCooldownMinutes", player.pillCooldownMinutes(), 0, problems);
-        if (world != null && world.maxHp() != null && player.hpRegenPerTick() != null
-                && player.hpRegenPerTick() > world.maxHp()) {
-            problems.add("player.hpRegenPerTick não pode passar de world.maxHp");
-        }
     }
 
     private static void validateTravel(GameRulesFile.Travel travel, List<String> problems) {
@@ -92,7 +89,6 @@ public final class GameRulesValidator {
         atLeast("skills.costPerLevel", skills.costPerLevel(), 0, problems);
         atLeast("skills.timeBaseSeconds", skills.timeBaseSeconds(), 1, problems);
         atLeast("skills.timeExponentPermille", skills.timeExponentPermille(), 0, problems);
-        atLeast("skills.academicReductionPerIndexBp", skills.academicReductionPerIndexBp(), 0, problems);
         atLeast("skills.quartelPowerBp", skills.quartelPowerBp(), 0, problems);
         atLeast("skills.quartelCapacityPerLevel", skills.quartelCapacityPerLevel(), 0, problems);
         atLeast("skills.tecnicasDamageBp", skills.tecnicasDamageBp(), 0, problems);
@@ -112,6 +108,57 @@ public final class GameRulesValidator {
         if (skills.vooRapidoBpPerPoint() != null && skills.passiveMax().get(Passive.VOO_RAPIDO) != null
                 && (long) skills.vooRapidoBpPerPoint() * skills.passiveMax().get(Passive.VOO_RAPIDO) >= 10_000) {
             problems.add("skills.vooRapidoBpPerPoint no máximo zeraria o tempo de viagem");
+        }
+    }
+
+    private static void validateBuildings(GameRulesFile.Buildings buildings, List<String> problems) {
+        if (buildings == null) {
+            problems.add("buildings é obrigatório");
+            return;
+        }
+        if (buildings.types() == null) {
+            problems.add("buildings.types é obrigatório");
+        } else {
+            for (BuildingType type : BuildingType.values()) {
+                GameRulesFile.BuildingRule rule = buildings.types().get(type);
+                String prefix = "buildings.types." + type.name();
+                if (rule == null) {
+                    problems.add(prefix + " é obrigatório");
+                    continue;
+                }
+                atLeast(prefix + ".money", rule.money(), 0, problems);
+                if (rule.resources() == null) {
+                    problems.add(prefix + ".resources é obrigatório");
+                } else {
+                    rule.resources().forEach((resource, amount) ->
+                            atLeast(prefix + ".resources." + resource.name(), amount, 0, problems));
+                }
+            }
+        }
+        atLeast("buildings.priceStepPercent", buildings.priceStepPercent(), 0, problems);
+        atLeast("buildings.priceStepEvery", buildings.priceStepEvery(), 1, problems);
+        atLeast("buildings.maxPerAction", buildings.maxPerAction(), 1, problems);
+        atLeast("buildings.indexBandPercent", buildings.indexBandPercent(), 1, problems);
+        atLeast("buildings.indexMinBandSize", buildings.indexMinBandSize(), 0, problems);
+        atLeast("buildings.educationBpPerPoint", buildings.educationBpPerPoint(), 0, problems);
+        atLeast("buildings.educationTopBp", buildings.educationTopBp(), 0, problems);
+        atLeast("buildings.educationMaxBp", buildings.educationMaxBp(), 0, problems);
+        if (buildings.educationMaxBp() != null && buildings.educationMaxBp() >= 10_000) {
+            problems.add("buildings.educationMaxBp precisa ser menor que 10000 (100%)");
+        }
+        atLeast("buildings.militaryBpPerPoint", buildings.militaryBpPerPoint(), 0, problems);
+        atLeast("buildings.militaryTopBp", buildings.militaryTopBp(), 0, problems);
+        atLeast("buildings.developmentDiamondBpPerPoint", buildings.developmentDiamondBpPerPoint(), 0, problems);
+        atLeast("buildings.developmentDiamondTopBp", buildings.developmentDiamondTopBp(), 0, problems);
+        atLeast("buildings.developmentResourceBpPerPoint", buildings.developmentResourceBpPerPoint(), 0, problems);
+        atLeast("buildings.developmentResourceTopBp", buildings.developmentResourceTopBp(), 0, problems);
+        atLeast("buildings.healthRegenTop", buildings.healthRegenTop(), 1, problems);
+        if (buildings.healthRegenByIndex() == null || buildings.healthRegenByIndex().size() != 11) {
+            problems.add("buildings.healthRegenByIndex precisa ter 11 valores (índices 0 a 10)");
+        } else {
+            for (int i = 0; i < 11; i++) {
+                atLeast("buildings.healthRegenByIndex[" + i + "]", buildings.healthRegenByIndex().get(i), 1, problems);
+            }
         }
     }
 

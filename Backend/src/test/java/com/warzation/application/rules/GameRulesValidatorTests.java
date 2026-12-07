@@ -67,6 +67,18 @@ class GameRulesValidatorTests {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void requiresTheBuildingsSectionWithEveryType() throws Exception {
+        assertThat(problemsAfter(rules -> rules.remove("buildings"))).contains("buildings é obrigatório");
+        assertThat(problemsAfter(rules -> ((Map<String, Object>) section(rules, "buildings").get("types"))
+                .remove("HOSPITAL"))).contains("buildings.types.HOSPITAL é obrigatório");
+        assertThat(problemsAfter(rules -> section(rules, "buildings").put("healthRegenByIndex", java.util.List.of(3))))
+                .contains("buildings.healthRegenByIndex precisa ter 11 valores (índices 0 a 10)");
+        assertThat(problemsAfter(rules -> section(rules, "buildings").put("educationMaxBp", 10_000)))
+                .contains("buildings.educationMaxBp precisa ser menor que 10000 (100%)");
+    }
+
+    @Test
     void rejectsWorldWithoutPlayers() throws Exception {
         assertThat(problemsAfter(rules -> section(rules, "world").put("maxPlayers", 0)))
                 .contains("world.maxPlayers precisa ser no mínimo 1");

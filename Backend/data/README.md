@@ -190,15 +190,23 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `world.maxHp` | HP máximo do jogador (Diplomacia: 100). |
 | `clock.maxCatchUpDays` | Quantas viradas do dia perdidas o servidor recupera depois de ficar desligado (v0: 3). |
 | `player.xpPerLevel` | XP para subir do nível n = este valor × n (provisório: 50; curva a levantar). |
-| `player.hpRegenPerTick` / `player.hpTickMinutes` | Regeneração do HP a cada 6 minutos de jogo. Diplomacia: 3 a 7 conforme o índice de Saúde; provisório 5 até o índice existir. |
+| `player.hpTickMinutes` | Intervalo da regeneração de HP (Diplomacia: 6 minutos de jogo). O HP por intervalo vem do índice de Saúde (`buildings.healthRegen*`). |
 | `player.pillCooldownMinutes` | Espera entre usos de pílulas, em minutos de jogo (Diplomacia: 10). |
 | `skills.maxLevel` | Nível máximo das habilidades (Diplomacia: 999). |
 | `skills.costPerLevel` | Custo para subir ao nível n = este valor × n (provisório: R$ 500). |
 | `skills.timeBaseSeconds` / `timeExponentPermille` | Tempo = base × n^(expoente/1000) segundos de jogo. Expoente 2511 reproduz o ×5,7 ao dobrar o nível (Diplomacia); base 12 é provisória. |
-| `skills.academicReductionPerIndexBp` | Redução de tempo por ponto do índice de Educação na carreira acadêmica (Diplomacia: 2%, índice 10 → −20%). |
 | `skills.*Bp` (Quartel, Técnicas, Suprimento) | Efeitos por nível (Diplomacia). |
 | `skills.passiveMax` | Máximo de cada passiva (Diplomacia: 30, 30, 25, 25). |
 | `skills.*PerPoint` | Efeito por ponto passivo: Propaganda −1 min, Impostos −0,5%, Armazém Grande +1% (Diplomacia); Voo Rápido −2% (provisório). |
+| `buildings.types` | Custo base de cada prédio em dinheiro e recursos (Diplomacia). |
+| `buildings.priceStepPercent` / `priceStepEvery` | O preço sobe 10% a cada 25 prédios do tipo na província (Diplomacia). |
+| `buildings.maxPerAction` | Prédios por ação (Diplomacia: 100). |
+| `buildings.indexBandPercent` | Tamanho das faixas do ranking dos índices (Diplomacia: 10%). |
+| `buildings.indexMinBandSize` | Mínimo de províncias por faixa; 0 = como no original. Serve para suavizar mundos pequenos. |
+| `buildings.education*` | Educação: −2% de tempo de habilidade por ponto, −30% com 10+, teto de −90% (Diplomacia). |
+| `buildings.military*` | Militar: +2% de dano por ponto, +30% com 10+ (Diplomacia). |
+| `buildings.development*` | Desenvolvimento: +3% por ponto nas fábricas de diamante (+40% com 10+) e +2% nas de recurso (+30% com 10+) (Diplomacia). |
+| `buildings.healthRegenByIndex` / `healthRegenTop` | HP a cada intervalo para os índices 0 a 10 e para o 10+ (Diplomacia: 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6 e 7). |
 | `economy.workHpCost` / `economy.xpPerWork` | HP gasto e XP ganho por turno de trabalho (Diplomacia: 100 e 20). |
 | `economy.*Bp` | Bônus em pontos-base (100 = 1%): nível do jogador na renda (provisório 75) e efeitos do Cientista na renda, na produção e no armazém (Diplomacia: 25, 50 e 50). |
 | `economy.diamondIncomePerFactoryLevel` / `resourceUnitsPerFactoryLevel` | Renda e produção por nível de fábrica (provisórios: R$ 90 e 10). |
