@@ -1,5 +1,6 @@
 package com.warzation.domain.world;
 
+import com.warzation.domain.economy.Resource;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -65,6 +66,23 @@ public class WorldPlayer {
 
     @Column(name = "travel_arrives_at")
     private OffsetDateTime travelArrivesAt;
+
+    /** Fábrica onde o jogador tem emprego (um por vez). */
+    @Column(name = "job_factory_id", length = 36)
+    private String jobFactoryId;
+
+    // Armazém pessoal (Docs/01, seção 5.2).
+    @Column(name = "stock_couro", nullable = false)
+    private long stockCouro;
+
+    @Column(name = "stock_trm", nullable = false)
+    private long stockTrm;
+
+    @Column(name = "stock_petroleo", nullable = false)
+    private long stockPetroleo;
+
+    @Column(name = "stock_ouro", nullable = false)
+    private long stockOuro;
 
     protected WorldPlayer() {
     }
@@ -156,6 +174,67 @@ public class WorldPlayer {
         Progression.Level next = Progression.gain(level, xp, amount, xpPerLevel);
         this.level = next.level();
         this.xp = next.xp();
+    }
+
+    /** Gasta HP depois de {@link #settle}. */
+    public void spendHp(int amount) {
+        if (amount > hp) {
+            throw new IllegalArgumentException("HP insuficiente");
+        }
+        this.hp -= amount;
+    }
+
+    public void earn(long amount) {
+        this.money += amount;
+    }
+
+    public void pay(long amount) {
+        if (amount > money) {
+            throw new IllegalArgumentException("Dinheiro insuficiente");
+        }
+        this.money -= amount;
+    }
+
+    public void spendDiamonds(int amount) {
+        if (amount > diamonds) {
+            throw new IllegalArgumentException("Diamantes insuficientes");
+        }
+        this.diamonds -= amount;
+    }
+
+    public void takeJob(String factoryId) {
+        this.jobFactoryId = factoryId;
+    }
+
+    public void leaveJob() {
+        this.jobFactoryId = null;
+    }
+
+    public String getJobFactoryId() {
+        return jobFactoryId;
+    }
+
+    public long stock(Resource resource) {
+        return switch (resource) {
+            case COURO -> stockCouro;
+            case TRM -> stockTrm;
+            case PETROLEO -> stockPetroleo;
+            case OURO -> stockOuro;
+        };
+    }
+
+    /** Total guardado no armazém, somando todos os recursos. */
+    public long stockTotal() {
+        return stockCouro + stockTrm + stockPetroleo + stockOuro;
+    }
+
+    public void store(Resource resource, long units) {
+        switch (resource) {
+            case COURO -> stockCouro += units;
+            case TRM -> stockTrm += units;
+            case PETROLEO -> stockPetroleo += units;
+            case OURO -> stockOuro += units;
+        }
     }
 
     public OffsetDateTime getPillUsedAt() {

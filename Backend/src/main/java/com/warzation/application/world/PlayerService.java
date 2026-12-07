@@ -10,6 +10,9 @@ import com.warzation.application.map.ScenarioFile;
 import com.warzation.application.player.Player;
 import com.warzation.application.rules.GameRules;
 import com.warzation.application.rules.GameRulesFile;
+import com.warzation.domain.economy.FactoryRepository;
+import com.warzation.domain.economy.Production;
+import com.warzation.domain.economy.Resource;
 import com.warzation.domain.world.Energy;
 import com.warzation.domain.world.Progression;
 import com.warzation.domain.world.World;
@@ -48,6 +51,7 @@ public class PlayerService {
     private final WorldEventLog eventLog;
     private final ScenarioCatalog scenarios;
     private final GameRules rules;
+    private final FactoryRepository factories;
     private final Clock clock;
 
     public PlayerService(
@@ -58,6 +62,7 @@ public class PlayerService {
             WorldEventLog eventLog,
             ScenarioCatalog scenarios,
             GameRules rules,
+            FactoryRepository factories,
             Clock clock) {
         this.worlds = worlds;
         this.countries = countries;
@@ -66,6 +71,7 @@ public class PlayerService {
         this.eventLog = eventLog;
         this.scenarios = scenarios;
         this.rules = rules;
+        this.factories = factories;
         this.clock = clock;
     }
 
@@ -184,7 +190,21 @@ public class PlayerService {
                 Math.max(1, duration.toSeconds()), money >= cost);
     }
 
-    private void settle(WorldPlayer me, OffsetDateTime now) {
+    /**
+     * Nível de Cientista do jogador. As habilidades entram na próxima parte da
+     * Etapa A1; até lá todo jogador tem 0.
+     */
+    int scientistOf(WorldPlayer me) {
+        return 0;
+    }
+
+    long warehouseCapacity(WorldPlayer me) {
+        GameRulesFile.Economy economy = rules.economy();
+        return Production.warehouseCapacity(economy.warehouseBaseCapacity(), scientistOf(me),
+                economy.scientistWarehouseBp());
+    }
+
+    void settle(WorldPlayer me, OffsetDateTime now) {
         GameRulesFile.Player p = rules.player();
         me.settle(now, rules.world().maxHp(), p.hpRegenPerTick(), tick());
     }
@@ -198,7 +218,7 @@ public class PlayerService {
                 : me.getPillUsedAt().plus(rules.gameMinutes(rules.player().pillCooldownMinutes()));
     }
 
-    private PlayerView view(World world, Player player, WorldPlayer me, OffsetDateTime now) {
+    PlayerView view(World world, Player player, WorldPlayer me, OffsetDateTime now) {
         LoadedScenario scenario = scenarios.get(world.getScenarioId());
         GameRulesFile.Player p = rules.player();
         int maxHp = rules.world().maxHp();
@@ -230,10 +250,15 @@ public class PlayerService {
                 new PlayerView.Place(me.getCitizenshipCountryId(), countryNames.get(me.getCitizenshipCountryId())),
                 place(scenario, me.locationAt(now)),
                 travel,
+                me.getJobFactoryId() == null ? null : factories.findById(me.getJobFactoryId())
+                        .map(f -> new PlayerView.Job(f.getId(), f.getType().name(), place(scenario, f.getProvinceId())))
+                        .orElse(null),
+                new PlayerView.Warehouse(me.stock(Resource.COURO), me.stock(Resource.TRM),
+                        me.stock(Resource.PETROLEO), me.stock(Resource.OURO), me.stockTotal(), warehouseCapacity(me)),
                 me.getJoinedAt());
     }
 
-    private static PlayerView.Place place(LoadedScenario scenario, String provinceId) {
+    static PlayerView.Place place(LoadedScenario scenario, String provinceId) {
         return new PlayerView.Place(provinceId,
                 scenario.province(provinceId).map(ScenarioFile.Province::name).orElse(provinceId));
     }
@@ -259,12 +284,12 @@ public class PlayerService {
                 .orElseThrow(PlayerService::notInWorld);
     }
 
-    private World require(String worldId) {
+    World require(String worldId) {
         return worlds.findById(worldId)
                 .orElseThrow(() -> new ResourceNotFoundException("Mundo não encontrado: " + worldId));
     }
 
-    private static WorldRuleException notInWorld() {
+    static WorldRuleException notInWorld() {
         return new WorldRuleException(WorldRuleException.Reason.NOT_IN_WORLD, "Você não está neste mundo");
     }
 }

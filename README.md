@@ -115,6 +115,6 @@ PostgreSQL (Flyway), com comandos idempotentes e log de eventos por mundo.
 
 ## Próximo passo
 
-Etapa A1 do roadmap: economia. HP, pílulas, nível e viagem já estão no
-Backend; faltam fábricas, trabalho, cotas, armazém, habilidades e prédios. Detalhes em
+Etapa A1 do roadmap: economia. HP, pílulas, nível, viagem, fábricas, trabalho,
+cotas e armazém já estão no Backend; faltam habilidades, prédios e as telas. Detalhes em
 [`02_DIRECAO_DE_DESENVOLVIMENTO.md`](Docs/02_DIRECAO_DE_DESENVOLVIMENTO.md).

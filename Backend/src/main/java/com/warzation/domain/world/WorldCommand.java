@@ -18,6 +18,14 @@ public class WorldCommand {
     public static final String LEAVE_WORLD = "LEAVE_WORLD";
     public static final String USE_PILLS = "USE_PILLS";
     public static final String TRAVEL = "TRAVEL";
+    public static final String BUILD_FACTORY = "BUILD_FACTORY";
+    public static final String SET_WAGE = "SET_WAGE";
+    public static final String FACTORY_DEPOSIT = "FACTORY_DEPOSIT";
+    public static final String FACTORY_WITHDRAW = "FACTORY_WITHDRAW";
+    public static final String UPGRADE_FACTORY = "UPGRADE_FACTORY";
+    public static final String TAKE_JOB = "TAKE_JOB";
+    public static final String LEAVE_JOB = "LEAVE_JOB";
+    public static final String WORK = "WORK";
 
     @Id
     @Column(name = "command_id", nullable = false)

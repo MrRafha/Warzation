@@ -1,5 +1,7 @@
 package com.warzation.application.rules;
 
+import com.warzation.domain.economy.FactoryType;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,6 +25,7 @@ public final class GameRulesValidator {
         validateClock(file.clock(), problems);
         validatePlayer(file.player(), file.world(), problems);
         validateTravel(file.travel(), problems);
+        validateEconomy(file.economy(), file.world(), problems);
         return problems;
     }
 
@@ -76,6 +79,44 @@ public final class GameRulesValidator {
         }
         atLeast("travel.costPerHop", travel.costPerHop(), 0, problems);
         atLeast("travel.minutesPerHop", travel.minutesPerHop(), 1, problems);
+    }
+
+    private static void validateEconomy(GameRulesFile.Economy economy, GameRulesFile.World world,
+            List<String> problems) {
+        if (economy == null) {
+            problems.add("economy é obrigatório");
+            return;
+        }
+        atLeast("economy.workHpCost", economy.workHpCost(), 1, problems);
+        if (world != null && world.maxHp() != null && economy.workHpCost() != null
+                && economy.workHpCost() > world.maxHp()) {
+            problems.add("economy.workHpCost não pode passar de world.maxHp");
+        }
+        atLeast("economy.xpPerWork", economy.xpPerWork(), 0, problems);
+        atLeast("economy.incomeBonusPerPlayerLevelBp", economy.incomeBonusPerPlayerLevelBp(), 0, problems);
+        atLeast("economy.diamondIncomePerFactoryLevel", economy.diamondIncomePerFactoryLevel(), 1, problems);
+        atLeast("economy.resourceUnitsPerFactoryLevel", economy.resourceUnitsPerFactoryLevel(), 1, problems);
+        atLeast("economy.scientistIncomeBp", economy.scientistIncomeBp(), 0, problems);
+        atLeast("economy.scientistProductionBp", economy.scientistProductionBp(), 0, problems);
+        atLeast("economy.scientistWarehouseBp", economy.scientistWarehouseBp(), 0, problems);
+        atLeast("economy.provinceDailyQuota", economy.provinceDailyQuota(), 1, problems);
+        atLeast("economy.warehouseBaseCapacity", economy.warehouseBaseCapacity(), 1, problems);
+        atLeast("economy.upgradeDiamondsPerLevel", economy.upgradeDiamondsPerLevel(), 0, problems);
+        atLeast("economy.workerSlotsBase", economy.workerSlotsBase(), 0, problems);
+        if (economy.factories() == null) {
+            problems.add("economy.factories é obrigatório");
+            return;
+        }
+        for (FactoryType type : FactoryType.values()) {
+            GameRulesFile.FactoryRule rule = economy.factories().get(type);
+            String prefix = "economy.factories." + type.name();
+            if (rule == null) {
+                problems.add(prefix + " é obrigatório");
+                continue;
+            }
+            atLeast(prefix + ".buildCost", rule.buildCost(), 0, problems);
+            atLeast(prefix + ".scientistRequired", rule.scientistRequired(), 0, problems);
+        }
     }
 
     private static void atLeast(String field, Integer value, int min, List<String> problems) {

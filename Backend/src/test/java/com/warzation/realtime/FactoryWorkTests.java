@@ -1,0 +1,352 @@
+package com.warzation.realtime;
+
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.warzation.application.clock.ClockTestSupport;
+import com.warzation.application.clock.ClockTestSupport.MutableClock;
+import com.warzation.application.player.Player;
+import com.warzation.application.world.WorldService;
+import com.warzation.domain.economy.Factory;
+import com.warzation.domain.economy.FactoryRepository;
+import com.warzation.domain.economy.FactoryType;
+import com.warzation.domain.economy.Resource;
+import com.warzation.domain.economy.WageMode;
+import com.warzation.domain.world.WorldKey;
+import com.warzation.domain.world.WorldPlayer;
+import com.warzation.domain.world.WorldPlayerKey;
+import com.warzation.domain.world.WorldPlayerRepository;
+import com.warzation.domain.world.WorldProvinceRepository;
+import com.warzation.domain.world.WorldRepository;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Consumer;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/** Fábricas, emprego e turno de trabalho (Docs/01, seção 5), com relógio controlado. */
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:factory-work;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000")
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import(ClockTestSupport.class)
+class FactoryWorkTests {
+
+    private static final Player OWNER = new Player("jogador-1", "Jogador 1");
+    private static final Player WORKER = new Player("jogador-2", "Jogador 2");
+    private static final Player FAR = new Player("jogador-3", "Jogador 3");
+    private static final Map<String, String> TOKENS = Map.of(
+            OWNER.id(), "Bearer token-de-teste-jogador-1",
+            WORKER.id(), "Bearer token-de-teste-jogador-2",
+            FAR.id(), "Bearer token-de-teste-jogador-3");
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private WorldService worldService;
+
+    @Autowired
+    private WorldRepository worlds;
+
+    @Autowired
+    private WorldPlayerRepository players;
+
+    @Autowired
+    private WorldProvinceRepository provinces;
+
+    @Autowired
+    private FactoryRepository factories;
+
+    @Autowired
+    private TransactionTemplate transactions;
+
+    @Autowired
+    private MutableClock clock;
+
+    @Autowired
+    private com.warzation.application.world.FactoryService factoryService;
+
+    private String worldId;
+
+    @BeforeEach
+    void joinAWorld() {
+        clock.set(ClockTestSupport.T0);
+        for (Player player : List.of(OWNER, WORKER, FAR)) {
+            String previous = worldService.account(player).activeWorldId();
+            if (previous != null) {
+                worldService.leave(player, UUID.randomUUID(), previous);
+            }
+        }
+        worldId = worldService.create(OWNER, UUID.randomUUID(), "nordeste-teste", "Mundo das fábricas").world().id();
+        worldService.join(OWNER, UUID.randomUUID(), worldId, "PI");
+        worldService.join(WORKER, UUID.randomUUID(), worldId, "PI");
+        worldService.join(FAR, UUID.randomUUID(), worldId, "BA");
+    }
+
+    @Test
+    void buildingChargesTheCostAndChecksTheRequirements() throws Exception {
+        command(OWNER, "/factories", build("DIAMANTE", "PERCENT", 100)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_MONEY")));
+        update(OWNER, me -> ReflectionTestUtils.setField(me, "money", 50_000L));
+        command(OWNER, "/factories", build("COURO", "PERCENT", 50)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("SKILL_REQUIRED")));
+        command(OWNER, "/factories", build("DIAMANTE", "PERCENT", 101)).andExpect(status().isBadRequest());
+
+        UUID commandId = UUID.randomUUID();
+        command(OWNER, commandId, "/factories", build("DIAMANTE", "PERCENT", 100)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.player.money", equalTo(40_000)))
+                .andExpect(jsonPath("$.factory.id", equalTo(commandId.toString())))
+                .andExpect(jsonPath("$.factory.type", equalTo("DIAMANTE")))
+                .andExpect(jsonPath("$.factory.resource", nullValue()))
+                .andExpect(jsonPath("$.factory.province.id", equalTo("pi-teresina")))
+                .andExpect(jsonPath("$.factory.owner.name", equalTo("Jogador 1")))
+                .andExpect(jsonPath("$.factory.level", equalTo(1)))
+                .andExpect(jsonPath("$.factory.slots", equalTo(4)))
+                .andExpect(jsonPath("$.factory.upgradeDiamonds", equalTo(10)));
+        command(OWNER, commandId, "/factories", build("DIAMANTE", "PERCENT", 100)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", equalTo("DUPLICATE")))
+                .andExpect(jsonPath("$.factory.id", equalTo(commandId.toString())))
+                .andExpect(jsonPath("$.player.money", equalTo(40_000)));
+
+        mockMvc.perform(get("/api/v1/worlds/{w}/factories", worldId).param("province", "pi-teresina"))
+                .andExpect(jsonPath("$", hasSize(1)));
+        mockMvc.perform(get("/api/v1/worlds/{w}/me/factories", worldId).header("Authorization", TOKENS.get(OWNER.id())))
+                .andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void workingAtADiamondFactoryPaysByPercentOrFixedWage() throws Exception {
+        String factoryId = diamondFactory();
+
+        command(FAR, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NOT_AT_FACTORY")));
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NO_JOB")));
+        command(WORKER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.player.job.factoryId", equalTo(factoryId)))
+                .andExpect(jsonPath("$.factory.workers", equalTo(1)));
+        command(WORKER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("ALREADY_EMPLOYED")));
+
+        // 100% para quem trabalha: R$ 90 numa fábrica nível 1 com jogador nível 1.
+        UUID turn = UUID.randomUUID();
+        command(WORKER, turn, "/me/work", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.work.unit", equalTo("MONEY")))
+                .andExpect(jsonPath("$.work.produced", equalTo(90)))
+                .andExpect(jsonPath("$.work.workerShare", equalTo(90)))
+                .andExpect(jsonPath("$.work.ownerShare", equalTo(0)))
+                .andExpect(jsonPath("$.work.quotaLeft", nullValue()))
+                .andExpect(jsonPath("$.player.money", equalTo(5_090)))
+                .andExpect(jsonPath("$.player.hp", equalTo(0)))
+                .andExpect(jsonPath("$.player.xp", equalTo(20)));
+        command(WORKER, turn, "/me/work", Map.of()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", equalTo("DUPLICATE")))
+                .andExpect(jsonPath("$.player.money", equalTo(5_090)))
+                .andExpect(jsonPath("$.work", nullValue()));
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_HP")));
+
+        // Salário fixo sai do caixa; a renda inteira vai para o dono.
+        command(WORKER, "/factories/" + factoryId + "/wage", Map.of("mode", "FIXED", "value", 500))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code", equalTo("NOT_FACTORY_OWNER")));
+        command(OWNER, "/factories/" + factoryId + "/wage", Map.of("mode", "FIXED", "value", 500))
+                .andExpect(status().isCreated());
+        clock.advance(Duration.ofHours(2));
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_CASH")));
+        command(OWNER, "/factories/" + factoryId + "/deposit", Map.of("amount", 1_000)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.factory.cash", equalTo(1_000)))
+                .andExpect(jsonPath("$.player.money", equalTo(9_000)));
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.work.wagePaid", equalTo(500)))
+                .andExpect(jsonPath("$.work.ownerShare", equalTo(90)))
+                .andExpect(jsonPath("$.player.money", equalTo(5_590)))
+                .andExpect(jsonPath("$.factory.cash", equalTo(500)));
+        me(OWNER).andExpect(jsonPath("$.money", equalTo(9_090)));
+
+        command(OWNER, "/factories/" + factoryId + "/withdraw", Map.of("amount", 600)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_CASH")));
+        command(OWNER, "/factories/" + factoryId + "/withdraw", Map.of("amount", 500)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.player.money", equalTo(9_590)));
+
+        command(WORKER, "/me/job/leave", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.player.job", nullValue()))
+                .andExpect(jsonPath("$.factory.workers", equalTo(0)));
+    }
+
+    @Test
+    void upgradingCostsDiamondsAndOpensSlots() throws Exception {
+        String factoryId = diamondFactory();
+        command(OWNER, "/factories/" + factoryId + "/upgrade", Map.of()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_DIAMONDS")));
+        update(OWNER, me -> ReflectionTestUtils.setField(me, "diamonds", 30));
+        command(OWNER, "/factories/" + factoryId + "/upgrade", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.factory.level", equalTo(2)))
+                .andExpect(jsonPath("$.factory.slots", equalTo(5)))
+                .andExpect(jsonPath("$.factory.upgradeDiamonds", equalTo(20)))
+                .andExpect(jsonPath("$.player.diamonds", equalTo(20)));
+        command(OWNER, "/factories/" + factoryId + "/upgrade", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.player.diamonds", equalTo(0)));
+    }
+
+    @Test
+    void resourceFactoriesShareTheDailyProvinceQuota() throws Exception {
+        String factoryId = transactions.execute(status -> factories.save(new Factory(UUID.randomUUID().toString(),
+                worldId, OWNER.id(), "pi-teresina", FactoryType.COURO, WageMode.PERCENT, 50,
+                clock.offsetNow())).getId());
+        command(WORKER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isCreated());
+
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.work.unit", equalTo("COURO")))
+                .andExpect(jsonPath("$.work.produced", equalTo(10)))
+                .andExpect(jsonPath("$.work.workerShare", equalTo(5)))
+                .andExpect(jsonPath("$.work.ownerShare", equalTo(5)))
+                .andExpect(jsonPath("$.work.quotaLeft", equalTo(1_690)))
+                .andExpect(jsonPath("$.player.warehouse.couro", equalTo(5)))
+                .andExpect(jsonPath("$.player.warehouse.capacity", equalTo(90_000)));
+        me(OWNER).andExpect(jsonPath("$.warehouse.couro", equalTo(5)));
+
+        // Sobram 4 na cota: o turno produz só isso; depois, ninguém produz até o dia virar.
+        transactions.executeWithoutResult(status -> provinces.findById(new WorldKey(worldId, "pi-teresina"))
+                .orElseThrow().consumeQuota(Resource.COURO, 0, 1_686));
+        rest(WORKER);
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.work.produced", equalTo(4)))
+                .andExpect(jsonPath("$.work.quotaLeft", equalTo(0)));
+        rest(WORKER);
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("QUOTA_EXHAUSTED")));
+
+        transactions.executeWithoutResult(status ->
+                worlds.findById(worldId).orElseThrow().dayApplied(Duration.ofDays(1)));
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.work.quotaLeft", equalTo(1_690)));
+
+        // Armazém cheio: a parte de quem trabalha precisa caber.
+        update(WORKER, me -> me.store(Resource.OURO, 90_000 - me.stockTotal()));
+        rest(WORKER);
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("WAREHOUSE_FULL")));
+    }
+
+    @Test
+    void workRequiresBeingAtTheFactoryProvince() throws Exception {
+        String factoryId = diamondFactory();
+        command(WORKER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isCreated());
+        command(WORKER, "/me/travel", Map.of("provinceId", "pi-parnaiba")).andExpect(status().isCreated());
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("TRAVELING")));
+        clock.advance(Duration.ofMinutes(10));
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NOT_AT_FACTORY")));
+    }
+
+    @Test
+    void simultaneousTurnsNeverPassTheQuotaNorPayTwice() throws Exception {
+        String factoryId = transactions.execute(status -> factories.save(new Factory(UUID.randomUUID().toString(),
+                worldId, OWNER.id(), "pi-teresina", FactoryType.COURO, WageMode.PERCENT, 100,
+                clock.offsetNow())).getId());
+        command(WORKER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isCreated());
+        command(OWNER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isCreated());
+        transactions.executeWithoutResult(status -> provinces.findById(new WorldKey(worldId, "pi-teresina"))
+                .orElseThrow().consumeQuota(Resource.COURO, 0, 1_685));
+
+        // Quatro turnos ao mesmo tempo: dois de cada jogador (clique duplo) e só 15 de cota.
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        List<java.util.concurrent.Future<Boolean>> turns = new java.util.ArrayList<>();
+        for (Player player : List.of(OWNER, WORKER, OWNER, WORKER)) {
+            turns.add(pool.submit(() -> {
+                start.await();
+                try {
+                    factoryService.work(player, UUID.randomUUID(), worldId);
+                    return true;
+                } catch (com.warzation.application.world.WorldRuleException refused) {
+                    return false;
+                }
+            }));
+        }
+        start.countDown();
+        int applied = 0;
+        for (java.util.concurrent.Future<Boolean> turn : turns) {
+            applied += turn.get(30, java.util.concurrent.TimeUnit.SECONDS) ? 1 : 0;
+        }
+        pool.shutdown();
+
+        long produced = transactions.execute(status ->
+                players.findById(new WorldPlayerKey(worldId, OWNER.id())).orElseThrow().stock(Resource.COURO)
+                        + players.findById(new WorldPlayerKey(worldId, WORKER.id())).orElseThrow()
+                                .stock(Resource.COURO));
+        long used = transactions.execute(status -> provinces.findById(new WorldKey(worldId, "pi-teresina"))
+                .orElseThrow().quotaUsed(Resource.COURO, 0));
+        org.assertj.core.api.Assertions.assertThat(applied).isEqualTo(2);
+        org.assertj.core.api.Assertions.assertThat(produced).isEqualTo(15);
+        org.assertj.core.api.Assertions.assertThat(used).isEqualTo(1_700);
+    }
+
+    private String diamondFactory() throws Exception {
+        update(OWNER, me -> ReflectionTestUtils.setField(me, "money", 20_000L));
+        JsonNode result = objectMapper.readTree(command(OWNER, "/factories", build("DIAMANTE", "PERCENT", 100))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        return result.path("factory").path("id").asText();
+    }
+
+    /** HP cheio de novo sem esperar. */
+    private void rest(Player player) {
+        update(player, me -> {
+            ReflectionTestUtils.setField(me, "hp", 100);
+            ReflectionTestUtils.setField(me, "hpUpdatedAt", clock.offsetNow());
+        });
+    }
+
+    private static Map<String, Object> build(String type, String mode, long value) {
+        return Map.of("type", type, "wageMode", mode, "wageValue", value);
+    }
+
+    private void update(Player player, Consumer<WorldPlayer> change) {
+        transactions.executeWithoutResult(status ->
+                change.accept(players.findById(new WorldPlayerKey(worldId, player.id())).orElseThrow()));
+    }
+
+    private ResultActions me(Player player) throws Exception {
+        return mockMvc.perform(get("/api/v1/worlds/" + worldId + "/me").header("Authorization", TOKENS.get(player.id())))
+                .andExpect(status().isOk());
+    }
+
+    private ResultActions command(Player player, String path, Map<String, Object> body) throws Exception {
+        return command(player, UUID.randomUUID(), path, body);
+    }
+
+    private ResultActions command(Player player, UUID commandId, String path, Map<String, Object> body)
+            throws Exception {
+        Map<String, Object> payload = new HashMap<>(body);
+        payload.put("commandId", commandId.toString());
+        return mockMvc.perform(post("/api/v1/worlds/" + worldId + path)
+                .header("Authorization", TOKENS.get(player.id()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(payload)));
+    }
+}

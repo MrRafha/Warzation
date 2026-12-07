@@ -1,5 +1,8 @@
 package com.warzation.application.rules;
 
+import com.warzation.domain.economy.FactoryType;
+import java.util.Map;
+
 /**
  * Formato de Backend/data/rules/game-rules.json, versão 2 (regras v0 do
  * Docs/01). Campos numéricos são objetos (Integer) para que a ausência seja
@@ -12,9 +15,9 @@ public record GameRulesFile(
         World world,
         Clock clock,
         Player player,
-        Travel travel) {
+        Travel travel,
+        Economy economy) {
 
-    /** Temporada e entrada de jogadores (Docs/01, seção 2). */
     /**
      * Com {@code seasonEnabled} falso (Fase A, como no Diplomacia), o mundo não
      * tem fim nem prazo de cadastro; {@code seasonDays} e
@@ -43,6 +46,32 @@ public record GameRulesFile(
             Integer hpRegenPerTick,
             Integer hpTickMinutes,
             Integer pillCooldownMinutes) {
+    }
+
+    /**
+     * Fábricas e trabalho (Docs/01, seção 5). Bônus em pontos-base por nível
+     * (100 = 1%). Do Diplomacia: custo de trabalho, XP por turno, efeitos do
+     * Cientista, custo e requisito das fábricas. Provisórios até serem
+     * levantados: renda e produção por nível de fábrica, bônus de nível do
+     * jogador, cota, armazém, upgrade e vagas (Docs/01, seção 5).
+     */
+    public record Economy(
+            Integer workHpCost,
+            Integer xpPerWork,
+            Integer incomeBonusPerPlayerLevelBp,
+            Integer diamondIncomePerFactoryLevel,
+            Integer resourceUnitsPerFactoryLevel,
+            Integer scientistIncomeBp,
+            Integer scientistProductionBp,
+            Integer scientistWarehouseBp,
+            Integer provinceDailyQuota,
+            Integer warehouseBaseCapacity,
+            Integer upgradeDiamondsPerLevel,
+            Integer workerSlotsBase,
+            Map<FactoryType, FactoryRule> factories) {
+    }
+
+    public record FactoryRule(Integer buildCost, Integer scientistRequired) {
     }
 
     /** Viagem entre províncias (Docs/01, seção 11): custo e tempo por fronteira cruzada. */

@@ -192,6 +192,12 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `player.xpPerLevel` | XP para subir do nível n = este valor × n (provisório: 50; curva a levantar). |
 | `player.hpRegenPerTick` / `player.hpTickMinutes` | Regeneração do HP a cada 6 minutos de jogo. Diplomacia: 3 a 7 conforme o índice de Saúde; provisório 5 até o índice existir. |
 | `player.pillCooldownMinutes` | Espera entre usos de pílulas, em minutos de jogo (Diplomacia: 10). |
+| `economy.workHpCost` / `economy.xpPerWork` | HP gasto e XP ganho por turno de trabalho (Diplomacia: 100 e 20). |
+| `economy.*Bp` | Bônus em pontos-base (100 = 1%): nível do jogador na renda (provisório 75) e efeitos do Cientista na renda, na produção e no armazém (Diplomacia: 25, 50 e 50). |
+| `economy.diamondIncomePerFactoryLevel` / `resourceUnitsPerFactoryLevel` | Renda e produção por nível de fábrica (provisórios: R$ 90 e 10). |
+| `economy.provinceDailyQuota` / `warehouseBaseCapacity` | Cota diária por recurso e província e armazém base (provisórios: 1.700 e 90.000). |
+| `economy.upgradeDiamondsPerLevel` / `workerSlotsBase` | Upgrade do nível n custa este valor × n diamantes; vagas = base + nível (provisórios: 10 e 3). |
+| `economy.factories` | Custo de construção e Cientista exigido de cada fábrica (Diplomacia). |
 | `travel.costPerHop` / `travel.minutesPerHop` | Custo e tempo por fronteira cruzada numa viagem (provisório: R$ 200 e 10 min; a levantar). |
 
 `GET /api/v1/rules` devolve esses valores e a duração do dia em segundos.
