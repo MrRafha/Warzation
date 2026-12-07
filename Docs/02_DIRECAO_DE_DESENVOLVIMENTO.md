@@ -114,9 +114,10 @@ A tabela de problemas, evidências, melhorias e métricas fica na análise, seç
 - **Coalizão:** existe só enquanto está montada: desfeita, acaba tudo que era dela. Tem chat próprio e o que mais precisar.
 - **Quem forma:** o governador da província, com o apoio do presidente ou dos ministros.
 - **Quem entra:** todo jogador do país que esteja na província onde a coalizão é formada.
+- **Como entra:** ao formar a coalizão, esses jogadores recebem um aviso de nova guerra a caminho, com a província alvo e uma breve descrição escrita por quem criou a coalizão. Cada um decide se entra ou não; quem entra leva as tropas para a coalizão.
 - **Comandantes:** só os jogadores marcados como comandantes da coalizão movem as tropas dela no mapa, de província em província.
 - **Estado de guerra:** a declaração de guerra vira um estado sem prazo. Ela dura até as partes fecharem um cessar-fogo ou até um lado perder todas as suas províncias.
-- **A definir:** como o apoio do presidente ou dos ministros é dado (voto, aprovação de um só, quantos ministros); quem escolhe os comandantes; se o jogador pode sair da coalizão ou da província depois de entrar; como as tropas de cada jogador entram nela e voltam; como se resolve o combate entre tropas numa província; tempo de movimento; o que acontece com a guerra se a coalizão se desfaz; como fica a lei de Autorização de guerra; métricas para comparar com o combate da Fase A.
+- **A definir:** como o apoio do presidente ou dos ministros é dado (voto, aprovação de um só, quantos ministros); quem escolhe os comandantes; se o jogador pode sair da coalizão ou da província depois de entrar; como as tropas voltam ao jogador (ao fim da guerra, ao sair ou se a coalizão se desfaz); se entram todas as tropas ou só parte; até quando o aviso pode ser aceito; como se resolve o combate entre tropas numa província; tempo de movimento; o que acontece com a guerra se a coalizão se desfaz; como fica a lei de Autorização de guerra; métricas para comparar com o combate da Fase A.
 - Copiar a mecânica, não nome, textos, artes ou visual do outro jogo.
 
 ## 4. Fase C — Apresentação
