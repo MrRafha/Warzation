@@ -119,14 +119,15 @@ public class WorldService {
 
         OffsetDateTime now = OffsetDateTime.now(clock);
         GameRulesFile.World season = rules.world();
+        boolean seasonal = Boolean.TRUE.equals(season.seasonEnabled());
         World created = new World(
                 scenario.id(),
                 finalName,
                 season.maxPlayers(),
-                season.seasonDays(),
+                seasonal ? season.seasonDays() : null,
                 now,
-                now.plus(rules.seasonDuration(season.registrationDays())),
-                now.plus(rules.seasonDuration(season.seasonDays())),
+                seasonal ? now.plus(rules.seasonDuration(season.registrationDays())) : null,
+                seasonal ? now.plus(rules.seasonDuration(season.seasonDays())) : null,
                 player.id());
         created.scheduleNextDay(now.plus(rules.dayDuration()));
         World world = worlds.save(created);

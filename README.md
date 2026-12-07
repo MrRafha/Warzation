@@ -2,16 +2,18 @@
 
 [![CI](https://github.com/MrRafha/Warzation/actions/workflows/ci.yml/badge.svg)](https://github.com/MrRafha/Warzation/actions/workflows/ci.yml)
 
-Jogo de estratégia política multiplayer para navegador, persistente e por
-temporadas. Cada jogador é um cidadão de um país num mapa real: trabalha,
+Jogo de estratégia política multiplayer para navegador, persistente. Cada jogador é um cidadão de um país num mapa real: trabalha,
 investe, sobe habilidades, entra num partido, vota, governa, escreve na
 imprensa e luta pelas províncias. Os países são governados pelos jogadores.
 
 > **Princípio central:** não basta conquistar o mundo; é preciso conseguir
 > governá-lo.
 
-O jogo roda em **mundos com temporada de 45 dias**: quando um mundo abre,
-todo mundo começa igual, e ninguém cai num mapa já dominado.
+O projeto segue três fases: **A**, um clone fiel das regras e números do
+Diplomacia num mundo único; **B**, melhorias testadas uma de cada vez contra
+esse clone, com métricas (a maior delas são mundos com temporada); **C**, a
+apresentação dos resultados à Targan Labs. Copiamos mecânica e números; nome,
+textos, artes e identidade visual são próprios.
 
 ## Ciclo principal
 
@@ -22,32 +24,32 @@ todo mundo começa igual, e ninguém cai num mapa já dominado.
 5. governar: impostos, leis, prédios, alianças;
 6. escrever na imprensa e disputar a opinião;
 7. recrutar unidades e lutar por províncias;
-8. terminar a temporada no hall da fama e começar num mundo novo.
+8. (Fase B) terminar a temporada no hall da fama e começar num mundo novo.
 
 ## Documentação
 
 | Documento | Conteúdo |
 |---|---|
-| [`01_CONTEXTO_DO_PROJETO.md`](Docs/01_CONTEXTO_DO_PROJETO.md) | Regras do jogo e números v0 |
+| [`01_CONTEXTO_DO_PROJETO.md`](Docs/01_CONTEXTO_DO_PROJETO.md) | Regras do jogo (Fase A) e números do Diplomacia |
 | [`02_DIRECAO_DE_DESENVOLVIMENTO.md`](Docs/02_DIRECAO_DE_DESENVOLVIMENTO.md) | Etapas, portões, critérios de aceitação, testes e riscos |
 | [`03_ARQUITETURA_E_STACK.md`](Docs/03_ARQUITETURA_E_STACK.md) | Arquitetura alvo, modelo de dados, contratos e o protótipo atual |
 | [`04_GUIA_DESENVOLVIMENTO_LOCAL.md`](Docs/04_GUIA_DESENVOLVIMENTO_LOCAL.md) | Como rodar e testar localmente |
 | [`05_INTERFACE_E_TELAS.md`](Docs/05_INTERFACE_E_TELAS.md) | Navegação e inventário de telas |
-| [Análise do Diplomacia](<Docs/Warzation — Análise do Diplomacia e plano de implementação.md>) | Levantamento do jogo de referência que originou o pivô |
+| [Análise do Diplomacia](<Docs/Warzation — Análise do Diplomacia e plano de implementação.md>) | Plano em três fases, números levantados e pontos fracos a melhorar |
 
 > **Pivô (06/12/2026):** o projeto deixou de ser um jogo de partidas com eras
 > e movimento de tropas e passou a ser focado em sistemas, no estilo do
-> Diplomacia. A Etapa 0 trocou o protótipo de partidas pelo modelo de mundos
-> com temporada.
+> Diplomacia. A Etapa A0 trocou o protótipo de partidas pelo modelo de mundos.
 
-## Escopo do beta
+## Escopo da Fase A
 
 - Mapa de teste do Nordeste com 24 províncias; os 9 estados começam como países.
-- Economia com trabalho, fábricas, aço, petróleo e eletrônicos.
+- Economia com trabalho, fábricas de diamante, couro, TRM, petróleo e ouro, cotas e armazém.
+- Habilidades e passivas, prédios e índices.
 - Política com partidos, eleições, parlamento e gabinete.
 - Guerra por dano acumulado em 24 horas, com cinco unidades e vagas no quartel.
 - Imprensa com votos ponderados e mercado sem taxa.
-- Temporadas, hall da fama e premium só cosmético.
+- Missões, premium, baús e itens, como no original.
 
 ## Princípios técnicos
 
@@ -105,7 +107,7 @@ GitHub para versionamento, em instalação local sem Docker.
 Os detalhes e responsabilidades da stack estão em
 [03_ARQUITETURA_E_STACK.md](Docs/03_ARQUITETURA_E_STACK.md).
 
-Etapa 0 concluída: contas, mundos com temporada de 45 dias, os 9 estados do
+Etapa A0 concluída: contas, mundos (na Fase A, um só e sem fim), os 9 estados do
 Nordeste como países, jogadores com cidadania que começam na capital do
 estado, lobby de mundos, mapa SVG colorido por país com painel da província,
 tempo real por WebSocket e virada do dia no servidor. Tudo persiste no
@@ -113,6 +115,6 @@ PostgreSQL (Flyway), com comandos idempotentes e log de eventos por mundo.
 
 ## Próximo passo
 
-Etapa 1 do roadmap: núcleo econômico (HP, fábricas, trabalho, cotas,
-habilidades, viagem e prédios), com as etapas da virada do dia. Detalhes em
+Etapa A1 do roadmap: economia. HP, pílulas, nível e viagem já estão no
+Backend; faltam fábricas, trabalho, cotas, armazém, habilidades e prédios. Detalhes em
 [`02_DIRECAO_DE_DESENVOLVIMENTO.md`](Docs/02_DIRECAO_DE_DESENVOLVIMENTO.md).

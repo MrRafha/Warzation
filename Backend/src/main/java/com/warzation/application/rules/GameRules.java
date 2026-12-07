@@ -65,7 +65,9 @@ public class GameRules implements InitializingBean {
             throw new GameRulesValidationException(location, problems);
         }
         file = loaded;
-        log.info("Regras de jogo carregadas: temporada de {} dias, dia de {}{}{}", loaded.world().seasonDays(),
+        log.info("Regras de jogo carregadas: {}, dia de {}{}{}",
+                Boolean.TRUE.equals(loaded.world().seasonEnabled())
+                        ? "temporada de " + loaded.world().seasonDays() + " dias" : "mundo sem temporada",
                 dayDuration(), speed > 1 ? " (velocidade x" + speed + ")" : "",
                 Boolean.TRUE.equals(loaded.provisional()) ? ", valores provisórios para teste" : "");
     }

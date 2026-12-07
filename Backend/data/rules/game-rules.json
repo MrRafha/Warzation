@@ -2,6 +2,7 @@
   "formatVersion": 2,
   "provisional": true,
   "world": {
+    "seasonEnabled": false,
     "seasonDays": 45,
     "registrationDays": 15,
     "maxPlayers": 300,

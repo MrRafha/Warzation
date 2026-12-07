@@ -15,7 +15,13 @@ public record GameRulesFile(
         Travel travel) {
 
     /** Temporada e entrada de jogadores (Docs/01, seção 2). */
+    /**
+     * Com {@code seasonEnabled} falso (Fase A, como no Diplomacia), o mundo não
+     * tem fim nem prazo de cadastro; {@code seasonDays} e
+     * {@code registrationDays} ficam guardados para a Fase B.
+     */
     public record World(
+            Boolean seasonEnabled,
             Integer seasonDays,
             Integer registrationDays,
             Integer maxPlayers,

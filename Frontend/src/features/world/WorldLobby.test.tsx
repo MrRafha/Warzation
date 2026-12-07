@@ -17,7 +17,7 @@ describe("WorldLobby", () => {
     render(<WorldLobby api={api} accountId={null} activeWorldId={null} onOpen={vi.fn()} />);
 
     expect(await screen.findByText("Mundo de teste")).toBeInTheDocument();
-    expect(screen.getByText(/cadastro aberto · dia 3\/45 · 2\/300 jogadores/)).toBeInTheDocument();
+    expect(screen.getByText(/cadastro aberto · dia 3 · 2\/300 jogadores/)).toBeInTheDocument();
     expect(screen.getByText(/Entre como jogador de teste/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Entrar" })).not.toBeInTheDocument();
   });

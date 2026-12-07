@@ -72,7 +72,10 @@ class WorldControllerTests {
                 .andExpect(jsonPath("$.players", equalTo(0)))
                 .andExpect(jsonPath("$.maxPlayers", equalTo(300)))
                 .andExpect(jsonPath("$.day", equalTo(0)))
-                .andExpect(jsonPath("$.seasonDays", equalTo(45)))
+                // Fase A: mundo único sem temporada, como no Diplomacia.
+                .andExpect(jsonPath("$.seasonDays").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.registrationEndsAt").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.endsAt").value(org.hamcrest.Matchers.nullValue()))
                 .andExpect(jsonPath("$.countries", hasSize(9)))
                 .andExpect(jsonPath("$.countries[0].id", equalTo("MA")))
                 .andExpect(jsonPath("$.countries[0].name", equalTo("Maranhão")))

@@ -32,16 +32,17 @@ public class World {
     @Column(name = "max_players", nullable = false)
     private int maxPlayers;
 
-    @Column(name = "season_days", nullable = false)
-    private int seasonDays;
+    /** Nulo em mundo sem temporada (Fase A). */
+    @Column(name = "season_days")
+    private Integer seasonDays;
 
     @Column(name = "opens_at", nullable = false)
     private OffsetDateTime opensAt;
 
-    @Column(name = "registration_ends_at", nullable = false)
+    @Column(name = "registration_ends_at")
     private OffsetDateTime registrationEndsAt;
 
-    @Column(name = "ends_at", nullable = false)
+    @Column(name = "ends_at")
     private OffsetDateTime endsAt;
 
     @Column(name = "created_by", nullable = false, length = 50)
@@ -68,7 +69,7 @@ public class World {
     protected World() {
     }
 
-    public World(String scenarioId, String name, int maxPlayers, int seasonDays, OffsetDateTime opensAt,
+    public World(String scenarioId, String name, int maxPlayers, Integer seasonDays, OffsetDateTime opensAt,
             OffsetDateTime registrationEndsAt, OffsetDateTime endsAt, String createdBy) {
         this.id = UUID.randomUUID().toString();
         this.scenarioId = scenarioId;
@@ -85,7 +86,7 @@ public class World {
     }
 
     public boolean acceptsPlayersAt(OffsetDateTime now) {
-        return status == WorldStatus.OPEN && now.isBefore(registrationEndsAt);
+        return status == WorldStatus.OPEN && (registrationEndsAt == null || now.isBefore(registrationEndsAt));
     }
 
     /** Agenda a próxima virada do dia. */
@@ -152,15 +153,23 @@ public class World {
         return maxPlayers;
     }
 
-    public int getSeasonDays() {
+    public Integer getSeasonDays() {
         return seasonDays;
     }
 
+    public boolean hasSeason() {
+        return endsAt != null;
+    }
+
     /**
-     * Dia da temporada em {@code now}, de 0 a {@code seasonDays}. A duração de
-     * um dia vem das datas gravadas, então não depende da velocidade atual.
+     * Dia do mundo em {@code now}. Com temporada, vai de 0 a {@code seasonDays}
+     * e a duração de um dia vem das datas gravadas, então não depende da
+     * velocidade atual. Sem temporada, é o número de viradas do dia aplicadas.
      */
     public int dayAt(OffsetDateTime now) {
+        if (!hasSeason()) {
+            return (int) daysProcessed;
+        }
         long total = java.time.Duration.between(opensAt, endsAt).toMillis();
         long elapsed = java.time.Duration.between(opensAt, now).toMillis();
         if (elapsed <= 0 || total <= 0) {

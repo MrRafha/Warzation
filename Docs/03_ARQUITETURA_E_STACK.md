@@ -2,7 +2,7 @@
 
 **Versão:** 3.0  
 **Última atualização:** 6 de dezembro de 2026  
-**Status:** Arquitetura alvo do mundo persistente por temporadas. A seção 9 descreve o que já existe no código (Etapa 0: mundos, países, jogadores, mapa e virada do dia).
+**Status:** Arquitetura alvo do mundo persistente. Na Fase A há um mundo único e sem fim; a temporada existe no código, desligada (`world.seasonEnabled`), para a Fase B. A seção 9 descreve o que já existe no código.
 
 ---
 
@@ -127,7 +127,7 @@ Tudo que termina no futuro grava `termina_em`: upgrade de habilidade, viagem, el
 3. cobra a taxa de fronteira fechada;
 4. paga o prêmio da imprensa;
 5. reinicia as missões diárias;
-6. avança o calendário da temporada.
+6. (Fase B) avança o calendário da temporada.
 
 O relógio já existe (`DayClock`, ver seção 9): cada item acima entra como uma `DayStep`.
 
@@ -139,7 +139,7 @@ O relógio já existe (`DayClock`, ver seção 9): cada item acima entra como um
 
 ### 6.4 Velocidade de teste
 
-`GAME_SPEED` divide todos os prazos. Com `GAME_SPEED=60`, uma temporada de 45 dias roda em 18 horas; com `GAME_SPEED=1440`, o dia dura 1 minuto e a temporada, 45 minutos. O máximo é `86400` (dia de 1 s).
+`GAME_SPEED` divide todos os prazos. Com `GAME_SPEED=60`, um dia de jogo dura 24 minutos; com `GAME_SPEED=1440`, dura 1 minuto. O máximo é `86400` (dia de 1 s).
 
 ---
 
@@ -174,7 +174,7 @@ Todas as rotas sob `/api/v1`, JSON, com o mesmo formato de erro da seção 9. Ro
 | `GET /worlds/{w}/market/{recurso}` | Ofertas e histórico |
 | `GET /worlds/{w}/events` | Log de eventos público |
 
-Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_UPGRADE`, `TRAVEL`, `BUILD` (Etapa 1); `FOUND_PARTY`, `JOIN_PARTY`, `VOTE`, `PROPOSE_LAW`, `VOTE_LAW`, `APPOINT`, `REQUEST_CITIZENSHIP` (Etapa 2); `RECRUIT`, `DISBAND`, `ATTACK`, `SIGN_INDEPENDENCE` (Etapa 3); `PUBLISH_ARTICLE`, `VOTE_ARTICLE`, `CREATE_LISTING`, `BUY`, `TRANSFER` (Etapa 4).
+Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_UPGRADE`, `TRAVEL`, `BUILD` (Etapa A1); `FOUND_PARTY`, `JOIN_PARTY`, `VOTE`, `PROPOSE_LAW`, `VOTE_LAW`, `APPOINT`, `REQUEST_CITIZENSHIP` (Etapa A2); `RECRUIT`, `DISBAND`, `ATTACK`, `SIGN_INDEPENDENCE` (Etapa A3); `PUBLISH_ARTICLE`, `VOTE_ARTICLE`, `CREATE_LISTING`, `BUY`, `TRANSFER` (Etapa A4).
 
 ### 8.2 WebSocket
 
@@ -187,7 +187,7 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 ## 9. Implementação atual
 
-> O código implementa a Etapa 0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e o começo da Etapa 1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
+> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e o começo da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
 
 ### 9.1 Migração para o modelo novo
 
@@ -200,18 +200,18 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 | `EconomyClock`, `EconomyScheduler`, `EconomyCycleStep` | Transformado | `DayClock`, `DayScheduler`, `DayStep` (virada do dia) |
 | `MatchEventLog`, `match_events` | Transformado | `WorldEventLog`, `world_events` |
 | Validação do `game-rules.json` | Reaproveitada | Regras v0 (formato 2) |
-| Tokens de jogador de teste | Mantidos até a Etapa 5 | `accounts` criadas no primeiro comando |
+| Tokens de jogador de teste | Mantidos até a Etapa A5 | `accounts` criadas no primeiro comando |
 | `Match`, `MatchParticipant`, `MatchProvince` | Transformados | `World`, `WorldPlayer`, `WorldProvince` com país |
-| `MatchProvinceStock` | Removido | `province_quota` na Etapa 1 |
+| `MatchProvinceStock` | Removido | `province_quota` na Etapa A1 |
 | `Room`, `RoomCommand`, `devRoom` | Removidos | Lobby de mundos |
-| `MatchUnit` (pilhas no mapa) | Removido | `unit_stack` no quartel do jogador (Etapa 3) |
+| `MatchUnit` (pilhas no mapa) | Removido | `unit_stack` no quartel do jogador (Etapa A3) |
 | Nações de teste, eras e construções do `game-rules.json` | Removidos | — |
 
 Migrations novas não editam as antigas: `V10` cria as tabelas de mundo, `V11`
-remove as de partida, sala e nação, e `V12` acrescenta pílulas, viagem e o
-argumento das ações em `world_commands`.
+remove as de partida, sala e nação, `V12` acrescenta pílulas, viagem e o
+argumento das ações em `world_commands`, e `V13` deixa a temporada opcional.
 
-### Jogador (Etapa 1, parte 1)
+### Jogador (Etapa A1, parte 1)
 
 - **HP:** guardado como `hp` + `hp_updated_at` e calculado na leitura. A regeneração anda por intervalos inteiros (5 HP a cada 6 min de jogo), então o tempo parcial não se perde quando uma ação grava o HP. Cheio, para de contar.
 - **Ações:** antes de cada ação, o jogador é bloqueado (`FOR UPDATE`) e "acertado": aplica a regeneração e a chegada da viagem. Dois cliques com `commandId` diferentes não gastam duas vezes.
@@ -232,7 +232,7 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `GET /api/v1/players/me` | Jogador do token enviado (exige identificação). | `200` com `id`, `name` |
 | `GET /api/v1/accounts/me` | Conta do token e o mundo ativo dela (exige identificação). | `200` com `id`, `name`, `activeWorldId` |
 | `GET /api/v1/worlds?status=OPEN` | Lista mundos (filtro opcional por status), do mais novo ao mais antigo. | `200` |
-| `GET /api/v1/worlds/{id}` | Mundo com dia da temporada, vagas, população de cada país e agenda da virada do dia (`clock`). | `200` |
+| `GET /api/v1/worlds/{id}` | Mundo com o dia, vagas, população de cada país e agenda da virada do dia (`clock`). | `200` |
 | `POST /api/v1/worlds` | Abre mundo: `{ commandId, scenarioId, name? }` (exige identificação; provisório até o admin). | `201` aberto, `200` reenvio |
 | `POST /api/v1/worlds/{id}/join` | Entra com cidadania: `{ commandId, countryId }` (exige identificação). | `201` entrou, `200` reenvio |
 | `POST /api/v1/worlds/{id}/leave` | Sai do mundo: `{ commandId }` (exige identificação). | `201` saiu, `200` reenvio |
@@ -310,11 +310,13 @@ Tabelas em `V10__create_worlds.sql` e `V11`: `accounts`, `worlds`,
   comando. `accounts.active_world_id` garante **um mundo ativo por conta**; a
   linha da conta é bloqueada (`FOR UPDATE`) em toda entrada e saída.
 - **Abrir mundo:** cada estado do cenário vira um país, dono das suas
-  províncias. Vagas, duração da temporada e do cadastro vêm da seção `world`
-  do `game-rules.json`. Com `GAME_SPEED`, as datas encolhem na mesma proporção;
-  o dia da temporada é calculado das datas gravadas.
-- **Entrar:** só com o mundo `OPEN` e antes de `registrationEndsAt`, com vaga
-  livre. O jogador começa no nível 1, com HP máximo e o dinheiro inicial, na
+  províncias. Vagas e temporada vêm da seção `world` do `game-rules.json`.
+  Com `world.seasonEnabled: false` (Fase A), o mundo não tem `seasonDays`,
+  `registrationEndsAt` nem `endsAt` (nulos), e o dia é o número de viradas
+  aplicadas. Com a temporada ligada (Fase B), as datas são gravadas na
+  abertura, encolhem com `GAME_SPEED` e o dia é calculado a partir delas.
+- **Entrar:** só com o mundo `OPEN`, antes de `registrationEndsAt` (se houver)
+  e com vaga livre. O jogador começa no nível 1, com HP máximo e o dinheiro inicial, na
   **capital do estado** que deu origem ao país. O mundo é bloqueado durante a
   entrada, então duas entradas simultâneas não estouram as vagas.
 - **Sair e voltar:** sair libera a conta para outro mundo e guarda o
@@ -338,18 +340,16 @@ Tabelas em `V10__create_worlds.sql` e `V11`: `accounts`, `worlds`,
 O dia do mundo avança no servidor, com ou sem jogadores conectados.
 
 - Cada mundo `OPEN` ou `RUNNING` guarda `next_day_at`. A primeira virada vence
-  um dia após a abertura, então a virada `n` coincide com o dia `n` da
-  temporada. Por enquanto o dia conta a partir da abertura do mundo, e não da
+  um dia após a abertura, então a virada `n` coincide com o dia `n` do mundo. Por enquanto o dia conta a partir da abertura do mundo, e não da
   meia-noite UTC−3 da seção 6.2; o alinhamento entra com as primeiras etapas
-  da virada, na Etapa 1.
+  da virada, na Etapa A1.
 - `DayScheduler` verifica a cada minuto, ou a cada dia se `GAME_SPEED` deixar o
   dia mais curto, quais mundos têm virada vencida. Cada mundo é processado na
   própria transação com a linha bloqueada (`FOR UPDATE`), então dois
   processamentos simultâneos, mesmo em instâncias diferentes, nunca aplicam o
   mesmo dia duas vezes.
 - Cada virada recebe o horário em que venceu, não o do processamento. As
-  etapas da virada (seção 6.2) implementam `DayStep`; na Etapa 0 ainda não há
-  nenhuma.
+  etapas da virada (seção 6.2) implementam `DayStep`; ainda não há nenhuma.
 - Depois de o servidor ficar desligado, recupera até `clock.maxCatchUpDays` (3)
   viradas perdidas; as mais antigas são descartadas e contadas em
   `days_skipped`.
