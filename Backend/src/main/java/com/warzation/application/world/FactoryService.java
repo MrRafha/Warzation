@@ -60,6 +60,7 @@ public class FactoryService {
     private final GameRules rules;
     private final IndexService indices;
     private final Clock clock;
+    private final com.warzation.domain.world.WorldCountryRepository countries;
 
     public FactoryService(
             FactoryRepository factories,
@@ -72,7 +73,9 @@ public class FactoryService {
             PlayerService playerService,
             GameRules rules,
             IndexService indices,
-            Clock clock) {
+            Clock clock,
+            com.warzation.domain.world.WorldCountryRepository countries) {
+        this.countries = countries;
         this.factories = factories;
         this.players = players;
         this.provinces = provinces;
@@ -356,12 +359,22 @@ public class FactoryService {
             GameRulesFile.Economy economy, int xp, OffsetDateTime now) {
         long base = Production.diamondBase(economy.diamondBase(), economy.diamondBaseGrowthBp(),
                 economy.diamondBaseMaxLevel(), factory.getLevel());
-        // Imposto, Édito e classe entram quando os sistemas existirem.
-        long income = Production.diamondTurn(base, me.getLevel(), economy.incomeBonusPerPlayerLevelBp(),
-                playerService.scientistOf(me, now), economy.scientistIncomeBp(),
-                regionBonusBp(world, factory), 0,
+        WorldProvince province = provinces.findByIdForUpdate(world.getId(), factory.getProvinceId()).orElseThrow();
+        // Imposto do país dono da província (lei de Imposto), menos o Especialista em Impostos de quem trabalha.
+        int taxPercent = countries.findById(new com.warzation.domain.world.WorldKey(world.getId(),
+                province.getCountryId())).map(c -> c.tax(factory.getType())).orElse(0);
+        long taxBp = Math.max(0, taxPercent * 100L
+                - (long) me.passive(com.warzation.domain.skill.Passive.IMPOSTOS) * rules.skills().impostosBpPerPoint());
+        // Édito e classe entram quando os sistemas existirem.
+        Production.DiamondTurn turn = Production.diamondTurn(base, me.getLevel(),
+                economy.incomeBonusPerPlayerLevelBp(), playerService.scientistOf(me, now), economy.scientistIncomeBp(),
+                regionBonusBp(world, factory), taxBp,
                 indices.developmentDiamondBp(indices.of(world.getId(), factory.getProvinceId(), BuildingType.ESTRADA)),
-                0, 0).total();
+                0, 0);
+        long income = turn.total();
+        if (turn.tax() > 0) {
+            countries.addTreasury(world.getId(), province.getCountryId(), turn.tax());
+        }
         long workerShare;
         long wagePaid = 0;
         if (fixed) {
@@ -376,7 +389,6 @@ public class FactoryService {
         owner.earn(ownerShare);
 
         // Os diamantes vão sempre para quem trabalha, até a cota diária da província.
-        WorldProvince province = provinces.findByIdForUpdate(world.getId(), factory.getProvinceId()).orElseThrow();
         long day = world.getDaysProcessed();
         long diamondsLeft = Math.max(0, economy.provinceDailyDiamondQuota() - province.diamondQuotaUsed(day));
         int diamonds = (int) Math.min(economy.diamondsPerTurn(), diamondsLeft);

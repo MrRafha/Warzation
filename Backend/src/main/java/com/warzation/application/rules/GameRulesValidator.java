@@ -144,6 +144,24 @@ public final class GameRulesValidator {
         atLeast("politics.electionCandidacyHours", politics.electionCandidacyHours(), 0, problems);
         atLeast("politics.electionVotingHours", politics.electionVotingHours(), 1, problems);
         atLeast("politics.electionIntervalDays", politics.electionIntervalDays(), 1, problems);
+        atLeast("politics.billVotingHours", politics.billVotingHours(), 1, problems);
+        atLeast("politics.billTitleMax", politics.billTitleMax(), 1, problems);
+        if (politics.billTitleMax() != null && politics.billTitleMax() > 100) {
+            problems.add("politics.billTitleMax não pode passar de 100 (tamanho da coluna)");
+        }
+        atLeast("politics.billDescriptionMax", politics.billDescriptionMax(), 1, problems);
+        if (politics.billDescriptionMax() != null && politics.billDescriptionMax() > 1000) {
+            problems.add("politics.billDescriptionMax não pode passar de 1000 (tamanho da coluna)");
+        }
+        if (politics.parliamentSizes() == null || politics.parliamentSizes().isEmpty()
+                || politics.parliamentSizes().stream().anyMatch(n -> n == null || n < 1)) {
+            problems.add("politics.parliamentSizes precisa de tamanhos positivos");
+        }
+        atLeast("politics.stateNameMin", politics.stateNameMin(), 1, problems);
+        atLeast("politics.stateNameMax", politics.stateNameMax(), 1, problems);
+        if (politics.stateNameMax() != null && politics.stateNameMax() > 100) {
+            problems.add("politics.stateNameMax não pode passar de 100 (tamanho da coluna)");
+        }
         if (politics.ideologies() == null || politics.ideologies().isEmpty()) {
             problems.add("politics.ideologies é obrigatório");
         } else if (politics.ideologies().stream().anyMatch(i -> i == null || i.isBlank() || i.length() > 20)) {

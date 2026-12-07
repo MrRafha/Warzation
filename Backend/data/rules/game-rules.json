@@ -105,6 +105,12 @@
     "seatLevel": 20,
     "electionCandidacyHours": 24,
     "electionVotingHours": 24,
-    "electionIntervalDays": 7
+    "electionIntervalDays": 7,
+    "billVotingHours": 24,
+    "billTitleMax": 100,
+    "billDescriptionMax": 1000,
+    "parliamentSizes": [50, 100, 150, 200],
+    "stateNameMin": 3,
+    "stateNameMax": 50
   }
 }

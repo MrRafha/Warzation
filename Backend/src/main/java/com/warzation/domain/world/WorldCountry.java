@@ -39,6 +39,22 @@ public class WorldCountry {
     @Column(name = "parliament_size", nullable = false)
     private int parliamentSize = 50;
 
+    /** Imposto por tipo de fábrica, em % (lei de Imposto, Docs/01, seção 8.5). */
+    @Column(name = "tax_diamante", nullable = false)
+    private int taxDiamante;
+
+    @Column(name = "tax_couro", nullable = false)
+    private int taxCouro;
+
+    @Column(name = "tax_trm", nullable = false)
+    private int taxTrm;
+
+    @Column(name = "tax_petroleo", nullable = false)
+    private int taxPetroleo;
+
+    @Column(name = "tax_ouro", nullable = false)
+    private int taxOuro;
+
     protected WorldCountry() {
     }
 
@@ -58,6 +74,34 @@ public class WorldCountry {
 
     public String getName() {
         return name;
+    }
+
+    public int tax(com.warzation.domain.economy.FactoryType type) {
+        return switch (type) {
+            case DIAMANTE -> taxDiamante;
+            case COURO -> taxCouro;
+            case TRM -> taxTrm;
+            case PETROLEO -> taxPetroleo;
+            case OURO -> taxOuro;
+        };
+    }
+
+    public void setTax(com.warzation.domain.economy.FactoryType type, int percent) {
+        switch (type) {
+            case DIAMANTE -> taxDiamante = percent;
+            case COURO -> taxCouro = percent;
+            case TRM -> taxTrm = percent;
+            case PETROLEO -> taxPetroleo = percent;
+            case OURO -> taxOuro = percent;
+        }
+    }
+
+    public void rename(String name) {
+        this.name = name;
+    }
+
+    public void setParliamentSize(int seats) {
+        this.parliamentSize = seats;
     }
 
     public void setHead(String accountId) {

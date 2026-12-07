@@ -1,0 +1,364 @@
+package com.warzation.application.world;
+
+import com.warzation.application.CommandConflictException;
+import com.warzation.application.InvalidCommandException;
+import com.warzation.application.ResourceNotFoundException;
+import com.warzation.application.player.Player;
+import com.warzation.application.rules.GameRules;
+import com.warzation.application.rules.GameRulesFile;
+import com.warzation.domain.economy.FactoryType;
+import com.warzation.domain.politics.Bill;
+import com.warzation.domain.politics.BillKind;
+import com.warzation.domain.politics.BillRepository;
+import com.warzation.domain.politics.BillVote;
+import com.warzation.domain.politics.BillVoteRepository;
+import com.warzation.domain.politics.GovernmentForm;
+import com.warzation.domain.world.Account;
+import com.warzation.domain.world.AccountRepository;
+import com.warzation.domain.world.World;
+import com.warzation.domain.world.WorldCommand;
+import com.warzation.domain.world.WorldCommandRepository;
+import com.warzation.domain.world.WorldCountry;
+import com.warzation.domain.world.WorldEvent;
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Projetos de lei (Docs/01, seção 8.5): propor, votar, vetar e retirar. Cada
+ * comando bloqueia o país e aplica antes o calendário político vencido
+ * (eleições e projetos que já fecharam).
+ *
+ * <p>O id do projeto é o {@code commandId} de quem propôs, então o reenvio
+ * devolve o mesmo projeto.
+ */
+@Service
+public class LawService {
+
+    private final BillRepository bills;
+    private final BillVoteRepository billVotes;
+    private final BillResolver billResolver;
+    private final ElectionService electionService;
+    private final AccountRepository accounts;
+    private final WorldCommandRepository commands;
+    private final WorldEventLog eventLog;
+    private final PlayerService playerService;
+    private final GameRules rules;
+    private final Clock clock;
+
+    public LawService(
+            BillRepository bills,
+            BillVoteRepository billVotes,
+            BillResolver billResolver,
+            ElectionService electionService,
+            AccountRepository accounts,
+            WorldCommandRepository commands,
+            WorldEventLog eventLog,
+            PlayerService playerService,
+            GameRules rules,
+            Clock clock) {
+        this.bills = bills;
+        this.billVotes = billVotes;
+        this.billResolver = billResolver;
+        this.electionService = electionService;
+        this.accounts = accounts;
+        this.commands = commands;
+        this.eventLog = eventLog;
+        this.playerService = playerService;
+        this.rules = rules;
+        this.clock = clock;
+    }
+
+    /** Parâmetros de um projeto, conforme o tipo; os que não se aplicam ficam nulos. */
+    public record Proposal(BillKind kind, String title, String description, String resource, Integer percent,
+            Integer size, String name) {
+    }
+
+    @Transactional
+    public BillsView bills(Player viewer, String worldId, String countryId) {
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldCountry country = electionService.lockCountry(world, countryId, now);
+        return view(world, country, viewer.id());
+    }
+
+    @Transactional
+    public BillCommandResult propose(Player player, UUID commandId, String worldId, String countryId,
+            Proposal proposal) {
+        GameRulesFile.Politics politics = rules.politics();
+        String title = proposal.title() == null ? "" : proposal.title().trim();
+        String description = proposal.description() == null ? "" : proposal.description().trim();
+        String params = validate(proposal, title, description, politics);
+        String argument = countryId + ":" + proposal.kind() + ":" + Objects.hash(title, description, params);
+        Optional<BillCommandResult> duplicate = duplicate(player, commandId, WorldCommand.PROPOSE_BILL, worldId,
+                countryId, argument, commandId.toString());
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldCountry country = electionService.lockCountry(world, countryId, now);
+
+        requireLegislator(world, country, player);
+        List<Bill> open = bills.findByWorldIdAndCountryIdAndStatusOrderByEndsAt(worldId, countryId,
+                Bill.Status.ABERTO);
+        if (open.stream().anyMatch(b -> b.getProposerAccountId().equals(player.id()))) {
+            throw new WorldRuleException(WorldRuleException.Reason.BILL_LIMIT,
+                    "Você já tem um projeto em votação; espere ele fechar");
+        }
+        boolean cabinet = player.id().equals(country.getHeadAccountId());
+        if (!cabinet && bills.countByWorldIdAndCountryIdAndProposerAccountIdAndProposedAtAfter(worldId, countryId,
+                player.id(), now.minusHours(24)) > 0) {
+            throw new WorldRuleException(WorldRuleException.Reason.BILL_LIMIT,
+                    "Deputado propõe no máximo 1 projeto a cada 24 horas");
+        }
+        if (singleTopic(proposal.kind()) && open.stream().anyMatch(b -> b.getKind() == proposal.kind())) {
+            throw new WorldRuleException(WorldRuleException.Reason.BILL_TOPIC_OPEN,
+                    "Já há um projeto de " + proposal.kind() + " em votação");
+        }
+        Bill bill = bills.save(new Bill(commandId.toString(), worldId, countryId, proposal.kind(), title,
+                description, params, player.id(), now,
+                now.plus(rules.gameMinutes(politics.billVotingHours() * 60L))));
+
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.PROPOSE_BILL, worldId, argument,
+                now));
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("countryId", countryId);
+        data.put("billId", bill.getId());
+        data.put("kind", proposal.kind().name());
+        data.put("params", params);
+        eventLog.record(worldId, WorldEvent.BILL_PROPOSED, player.id(), commandId, now, data);
+        return new BillCommandResult(commandId, WorldCommandResult.Status.APPLIED, bill.getId(),
+                view(world, country, player.id()));
+    }
+
+    @Transactional
+    public BillCommandResult vote(Player player, UUID commandId, String worldId, String countryId, String billId,
+            boolean approve) {
+        String argument = billId + ":" + approve;
+        Optional<BillCommandResult> duplicate = duplicate(player, commandId, WorldCommand.VOTE_BILL, worldId,
+                countryId, argument, billId);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldCountry country = electionService.lockCountry(world, countryId, now);
+        Bill bill = openBill(worldId, countryId, billId);
+        requireLegislator(world, country, player);
+        if (billVotes.existsById(new BillVote.Key(billId, player.id()))) {
+            throw new WorldRuleException(WorldRuleException.Reason.ALREADY_VOTED,
+                    "Você já votou neste projeto; o voto não muda");
+        }
+        billVotes.saveAndFlush(new BillVote(billId, player.id(), approve, now));
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.VOTE_BILL, worldId, argument, now));
+        eventLog.record(worldId, WorldEvent.BILL_VOTED, player.id(), commandId, now, Map.of(
+                "countryId", countryId, "billId", bill.getId(), "approve", approve));
+        return new BillCommandResult(commandId, WorldCommandResult.Status.APPLIED, billId,
+                view(world, country, player.id()));
+    }
+
+    /** Veto do chefe de Estado da república a um projeto em votação. */
+    @Transactional
+    public BillCommandResult veto(Player player, UUID commandId, String worldId, String countryId, String billId) {
+        Optional<BillCommandResult> duplicate = duplicate(player, commandId, WorldCommand.VETO_BILL, worldId,
+                countryId, billId, billId);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldCountry country = electionService.lockCountry(world, countryId, now);
+        Bill bill = openBill(worldId, countryId, billId);
+        if (!player.id().equals(country.getHeadAccountId())
+                || country.getGovernmentForm() != GovernmentForm.REPUBLICA) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_HEAD_OF_STATE,
+                    "Só o chefe de Estado da república veta");
+        }
+        if (!bill.getKind().vetoable()) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_VETOABLE,
+                    bill.getKind() + " não pode ser vetado");
+        }
+        bill.stop(Bill.Status.VETADO, now);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.VETO_BILL, worldId, billId, now));
+        eventLog.record(worldId, WorldEvent.BILL_CLOSED, player.id(), commandId, now, Map.of(
+                "countryId", countryId, "billId", billId, "status", Bill.Status.VETADO.name()));
+        return new BillCommandResult(commandId, WorldCommandResult.Status.APPLIED, billId,
+                view(world, country, player.id()));
+    }
+
+    /** Quem propôs retira o próprio projeto. */
+    @Transactional
+    public BillCommandResult withdraw(Player player, UUID commandId, String worldId, String countryId,
+            String billId) {
+        Optional<BillCommandResult> duplicate = duplicate(player, commandId, WorldCommand.WITHDRAW_BILL, worldId,
+                countryId, billId, billId);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldCountry country = electionService.lockCountry(world, countryId, now);
+        Bill bill = openBill(worldId, countryId, billId);
+        if (!player.id().equals(bill.getProposerAccountId())) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_PROPOSER, "Só quem propôs retira o projeto");
+        }
+        bill.stop(Bill.Status.RETIRADO, now);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.WITHDRAW_BILL, worldId, billId,
+                now));
+        eventLog.record(worldId, WorldEvent.BILL_CLOSED, player.id(), commandId, now, Map.of(
+                "countryId", countryId, "billId", billId, "status", Bill.Status.RETIRADO.name()));
+        return new BillCommandResult(commandId, WorldCommandResult.Status.APPLIED, billId,
+                view(world, country, player.id()));
+    }
+
+    // ------------------------------------------------------------- auxiliares
+
+    /**
+     * Um projeto por tema ao mesmo tempo. A lei genérica e o orçamento
+     * (simbólicos) não bloqueiam outros do mesmo tipo: decisão do Warzation,
+     * a conferir no original.
+     */
+    private static boolean singleTopic(BillKind kind) {
+        return kind != BillKind.LEI_GENERICA && kind != BillKind.ORCAMENTO;
+    }
+
+    private String validate(Proposal proposal, String title, String description, GameRulesFile.Politics politics) {
+        Map<String, String> problems = new LinkedHashMap<>();
+        if (proposal.kind() == null) {
+            throw new InvalidCommandException("Comando inválido", Map.of("kind", "obrigatório"));
+        }
+        if (title.isEmpty() || title.length() > politics.billTitleMax()) {
+            problems.put("title", "de 1 a " + politics.billTitleMax() + " caracteres");
+        }
+        if (description.isEmpty() || description.length() > politics.billDescriptionMax()) {
+            problems.put("description", "de 1 a " + politics.billDescriptionMax() + " caracteres");
+        }
+        String params = null;
+        switch (proposal.kind()) {
+            case IMPOSTO -> {
+                String resource = proposal.resource();
+                boolean known = "TODOS".equals(resource) || (resource != null
+                        && java.util.Arrays.stream(FactoryType.values()).anyMatch(t -> t.name().equals(resource)));
+                if (!known) {
+                    problems.put("resource", "um tipo de fábrica ou TODOS");
+                }
+                Integer percent = proposal.percent();
+                if (percent == null || percent < 0 || percent > 100) {
+                    problems.put("percent", "de 0 a 100");
+                }
+                params = resource + ":" + percent;
+            }
+            case TAMANHO_PARLAMENTO -> {
+                if (proposal.size() == null || !politics.parliamentSizes().contains(proposal.size())) {
+                    problems.put("size", "um de " + politics.parliamentSizes());
+                }
+                params = String.valueOf(proposal.size());
+            }
+            case NOME_DO_ESTADO -> {
+                String name = proposal.name() == null ? "" : proposal.name().trim();
+                if (name.length() < politics.stateNameMin() || name.length() > politics.stateNameMax()) {
+                    problems.put("name", "de " + politics.stateNameMin() + " a " + politics.stateNameMax()
+                            + " caracteres");
+                }
+                params = name;
+            }
+            default -> {
+            }
+        }
+        if (!problems.isEmpty()) {
+            throw new InvalidCommandException("Comando inválido", problems);
+        }
+        return params;
+    }
+
+    private void requireLegislator(World world, WorldCountry country, Player player) {
+        if (!billResolver.legislators(world.getId(), country).contains(player.id())) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_A_LEGISLATOR,
+                    "Só deputados e membros do gabinete propõem e votam projetos");
+        }
+    }
+
+    private Bill openBill(String worldId, String countryId, String billId) {
+        Bill bill = bills.findById(billId)
+                .filter(b -> b.getWorldId().equals(worldId) && b.getCountryId().equals(countryId))
+                .orElseThrow(() -> new ResourceNotFoundException("Projeto " + billId + " não encontrado"));
+        if (!bill.isOpen()) {
+            throw new WorldRuleException(WorldRuleException.Reason.BILL_CLOSED, "A votação deste projeto terminou");
+        }
+        return bill;
+    }
+
+    private Optional<BillCommandResult> duplicate(Player player, UUID commandId, String type, String worldId,
+            String countryId, String argument, String billId) {
+        Optional<WorldCommand> previous = commands.findById(commandId);
+        if (previous.isEmpty()) {
+            return Optional.empty();
+        }
+        if (!previous.get().sameAction(player.id(), type, worldId, argument)) {
+            throw new CommandConflictException("O commandId " + commandId + " já foi usado por outro comando");
+        }
+        return Optional.of(new BillCommandResult(commandId, WorldCommandResult.Status.DUPLICATE, billId,
+                bills(player, worldId, countryId)));
+    }
+
+    private BillsView view(World world, WorldCountry country, String viewerId) {
+        List<Bill> open = bills.findByWorldIdAndCountryIdAndStatusOrderByEndsAt(world.getId(), country.getId(),
+                Bill.Status.ABERTO);
+        List<Bill> recent = bills.findTop20ByWorldIdAndCountryIdAndStatusNotOrderByClosedAtDesc(world.getId(),
+                country.getId(), Bill.Status.ABERTO);
+        List<Bill> all = new ArrayList<>(open);
+        all.addAll(recent);
+        Map<String, List<BillVote>> votesByBill = all.isEmpty() ? Map.of()
+                : billVotes.findByBillIdIn(all.stream().map(Bill::getId).toList()).stream()
+                        .collect(Collectors.groupingBy(BillVote::getBillId));
+        Set<String> ids = new TreeSet<>();
+        all.forEach(b -> ids.add(b.getProposerAccountId()));
+        votesByBill.values().forEach(list -> list.forEach(v -> ids.add(v.getVoterAccountId())));
+        Map<String, String> names = names(ids);
+
+        boolean legislator = billResolver.legislators(world.getId(), country).contains(viewerId);
+        boolean canVeto = viewerId.equals(country.getHeadAccountId())
+                && country.getGovernmentForm() == GovernmentForm.REPUBLICA;
+        return new BillsView(country.getId(), legislator, canVeto,
+                open.stream().map(b -> billView(b, votesByBill.getOrDefault(b.getId(), List.of()), names, viewerId))
+                        .toList(),
+                recent.stream().map(b -> billView(b, votesByBill.getOrDefault(b.getId(), List.of()), names,
+                        viewerId)).toList());
+    }
+
+    private static BillsView.BillView billView(Bill bill, List<BillVote> votes, Map<String, String> names,
+            String viewerId) {
+        List<PoliticsView.Person> yes = votes.stream().filter(BillVote::isApprove)
+                .map(v -> new PoliticsView.Person(v.getVoterAccountId(), names.get(v.getVoterAccountId())))
+                .toList();
+        List<PoliticsView.Person> no = votes.stream().filter(v -> !v.isApprove())
+                .map(v -> new PoliticsView.Person(v.getVoterAccountId(), names.get(v.getVoterAccountId())))
+                .toList();
+        Boolean mine = votes.stream().filter(v -> v.getVoterAccountId().equals(viewerId))
+                .map(BillVote::isApprove).findFirst().orElse(null);
+        boolean counted = bill.getYesVotes() != null;
+        return new BillsView.BillView(bill.getId(), bill.getKind(), bill.getKind().majority(),
+                bill.getKind().vetoable(), bill.getTitle(), bill.getDescription(), bill.getParams(),
+                new PoliticsView.Person(bill.getProposerAccountId(), names.get(bill.getProposerAccountId())),
+                bill.getProposedAt(), bill.getEndsAt(), bill.getStatus(), bill.getClosedAt(),
+                counted ? bill.getYesVotes() : yes.size(), counted ? bill.getNoVotes() : no.size(),
+                bill.getEligibleVoters(), mine, yes, no);
+    }
+
+    private Map<String, String> names(Collection<String> accountIds) {
+        return accounts.findAllById(accountIds).stream().collect(Collectors.toMap(Account::getId, Account::getName));
+    }
+}

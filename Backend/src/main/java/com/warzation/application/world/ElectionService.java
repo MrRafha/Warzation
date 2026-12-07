@@ -80,6 +80,7 @@ public class ElectionService {
     private final PlayerService playerService;
     private final GameRules rules;
     private final Clock clock;
+    private final BillResolver billResolver;
 
     public ElectionService(
             ElectionRepository elections,
@@ -95,7 +96,9 @@ public class ElectionService {
             WorldEventLog eventLog,
             PlayerService playerService,
             GameRules rules,
-            Clock clock) {
+            Clock clock,
+            BillResolver billResolver) {
+        this.billResolver = billResolver;
         this.elections = elections;
         this.candidates = candidates;
         this.votes = votes;
@@ -178,6 +181,12 @@ public class ElectionService {
     // -------------------------------------------------------------- resolução
 
     /** Aplica o calendário até {@code now}: abre, congela e fecha eleições; acerta as cadeiras. */
+    WorldCountry lockCountry(World world, String countryId, OffsetDateTime now) {
+        WorldCountry country = lockCountry(world.getId(), countryId);
+        settle(world, country, now);
+        return country;
+    }
+
     void settle(World world, WorldCountry country, OffsetDateTime now) {
         Election current = elections
                 .findFirstByWorldIdAndCountryIdAndClosedAtIsNullOrderByVotingStartsAt(world.getId(), country.getId())
@@ -193,11 +202,14 @@ public class ElectionService {
             if (now.isBefore(current.getVotingEndsAt())) {
                 break;
             }
+            // Leis que venceram antes do fim da votação fecham com o parlamento antigo.
+            billResolver.closeDue(world.getId(), country, current.getVotingEndsAt());
             close(current, country);
             OffsetDateTime nextStart = current.getVotingEndsAt()
                     .plus(rules.gameMinutes(rules.politics().electionIntervalDays() * 24L * 60));
             current = open(world, country, nextStart.minus(candidacyDuration()), nextStart);
         }
+        billResolver.closeDue(world.getId(), country, now);
         settleSeats(world.getId(), country.getId());
     }
 
@@ -453,7 +465,17 @@ public class ElectionService {
                 electionView(current, currentCandidates, currentVotes, now, person, partyNames),
                 last == null ? null : electionView(last, lastCandidates, lastVotes, now, person, partyNames),
                 new PoliticsView.Parliament(seatList.size(), parliament),
-                mine);
+                mine,
+                taxes(country));
+    }
+
+    static Map<com.warzation.domain.economy.FactoryType, Integer> taxes(WorldCountry country) {
+        Map<com.warzation.domain.economy.FactoryType, Integer> taxes =
+                new EnumMap<>(com.warzation.domain.economy.FactoryType.class);
+        for (com.warzation.domain.economy.FactoryType type : com.warzation.domain.economy.FactoryType.values()) {
+            taxes.put(type, country.tax(type));
+        }
+        return taxes;
     }
 
     private static PoliticsView.ElectionView electionView(Election election, List<ElectionCandidate> running,
