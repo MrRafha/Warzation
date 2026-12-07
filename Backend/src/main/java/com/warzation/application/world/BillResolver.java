@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.application.rules.GameRules;
 import com.warzation.domain.economy.FactoryType;
 import com.warzation.domain.politics.Bill;
 import com.warzation.domain.politics.BillRepository;
@@ -7,6 +8,7 @@ import com.warzation.domain.politics.BillVote;
 import com.warzation.domain.politics.BillVoteRepository;
 import com.warzation.domain.politics.CabinetMember;
 import com.warzation.domain.politics.CabinetMemberRepository;
+import com.warzation.domain.politics.GovernmentForm;
 import com.warzation.domain.politics.ParliamentSeat;
 import com.warzation.domain.politics.ParliamentSeatRepository;
 import com.warzation.domain.world.WorldCountry;
@@ -34,10 +36,15 @@ public class BillResolver {
     private final WorldCountryRepository countries;
     private final WorldEventLog eventLog;
     private final CabinetMemberRepository cabinet;
+    private final PrimeMinisters primeMinisters;
+    private final GameRules rules;
 
     public BillResolver(BillRepository bills, BillVoteRepository billVotes, ParliamentSeatRepository seats,
-            WorldCountryRepository countries, WorldEventLog eventLog, CabinetMemberRepository cabinet) {
+            WorldCountryRepository countries, WorldEventLog eventLog, CabinetMemberRepository cabinet,
+            PrimeMinisters primeMinisters, GameRules rules) {
         this.cabinet = cabinet;
+        this.primeMinisters = primeMinisters;
+        this.rules = rules;
         this.bills = bills;
         this.billVotes = billVotes;
         this.seats = seats;
@@ -46,13 +53,14 @@ public class BillResolver {
     }
 
     /**
-     * Quem propõe e vota: deputados com cadeira e o gabinete (chefe de Estado
-     * e ministros). Ministro deputado conta uma vez.
+     * Quem propõe e vota: deputados com cadeira e o gabinete (quem governa e
+     * os ministros). Ministro deputado conta uma vez. No parlamentarismo, o
+     * presidente simbólico não vota; quem governa é o primeiro-ministro.
      */
     public Set<String> legislators(String worldId, WorldCountry country) {
         Set<String> result = new LinkedHashSet<>();
-        if (country.getHeadAccountId() != null) {
-            result.add(country.getHeadAccountId());
+        if (country.getRulerAccountId() != null) {
+            result.add(country.getRulerAccountId());
         }
         seats.findByWorldIdAndCountryIdOrderBySeatNo(worldId, country.getId()).stream()
                 .map(ParliamentSeat::getAccountId)
@@ -87,8 +95,9 @@ public class BillResolver {
             }
         }
         Bill.Status status = Bill.Status.REJEITADO;
-        if (bill.getKind().majority().approves(yes, no, eligible.size())) {
-            status = apply(worldId, country, bill) ? Bill.Status.APROVADO : Bill.Status.NAO_APLICADO;
+        if (approves(bill, yes, no, eligible.size())) {
+            status = apply(worldId, country, bill, bill.getEndsAt()) ? Bill.Status.APROVADO
+                    : Bill.Status.NAO_APLICADO;
         }
         bill.decide(status, bill.getEndsAt(), yes, no, eligible.size());
         Map<String, Object> data = new LinkedHashMap<>();
@@ -119,7 +128,7 @@ public class BillResolver {
         }
         int eligible = legislators(worldId, country).size();
         Bill.Status status = !approve ? Bill.Status.REJEITADO
-                : apply(worldId, country, bill) ? Bill.Status.APROVADO : Bill.Status.NAO_APLICADO;
+                : apply(worldId, country, bill, at) ? Bill.Status.APROVADO : Bill.Status.NAO_APLICADO;
         bill.decide(status, at, yes, no, eligible);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("countryId", country.getId());
@@ -130,8 +139,41 @@ public class BillResolver {
         eventLog.record(worldId, WorldEvent.BILL_CLOSED, accountId, null, at, data);
     }
 
+    /**
+     * A maioria do tipo; o projeto devolvido ao parlamento precisa ainda de um
+     * mínimo de sim entre os votos dados (Docs/01, seção 8.5).
+     */
+    private boolean approves(Bill bill, int yes, int no, int eligible) {
+        if (!bill.getKind().majority().approves(yes, no, eligible)) {
+            return false;
+        }
+        return bill.getReturnedAt() == null
+                || (long) yes * 100 >= (long) rules.politics().returnedBillMinPercent() * (yes + no);
+    }
+
+    /**
+     * Troca de forma permitida agora (Docs/01, seção 8.1): por enquanto entre
+     * república e parlamentarismo, e não antes de acabar a trava da última troca.
+     */
+    public boolean formChangeAllowed(WorldCountry country, GovernmentForm target, OffsetDateTime at) {
+        GovernmentForm current = country.getGovernmentForm();
+        boolean pair = (current == GovernmentForm.REPUBLICA && target == GovernmentForm.REPUBLICA_PARLAMENTARISTA)
+                || (current == GovernmentForm.REPUBLICA_PARLAMENTARISTA && target == GovernmentForm.REPUBLICA);
+        return pair && !formLocked(country, at);
+    }
+
+    public boolean formLocked(WorldCountry country, OffsetDateTime at) {
+        OffsetDateTime until = formLockedUntil(country);
+        return until != null && at.isBefore(until);
+    }
+
+    public OffsetDateTime formLockedUntil(WorldCountry country) {
+        return country.getFormChangedAt() == null ? null
+                : country.getFormChangedAt().plus(rules.gameMinutes(rules.politics().formLockDays() * 24L * 60));
+    }
+
     /** Aplica o efeito; falso se a lei passou mas não dá para aplicar. */
-    private boolean apply(String worldId, WorldCountry country, Bill bill) {
+    private boolean apply(String worldId, WorldCountry country, Bill bill, OffsetDateTime at) {
         String params = bill.getParams();
         switch (bill.getKind()) {
             case IMPOSTO -> {
@@ -159,10 +201,48 @@ public class BillResolver {
                 country.rename(params);
                 return true;
             }
+            case FORMA_DE_GOVERNO -> {
+                GovernmentForm target = GovernmentForm.valueOf(params);
+                if (!formChangeAllowed(country, target, at)) {
+                    return false;
+                }
+                GovernmentForm from = country.getGovernmentForm();
+                country.changeForm(target, at);
+                Map<String, Object> data = new LinkedHashMap<>();
+                data.put("countryId", country.getId());
+                data.put("from", from.name());
+                data.put("to", target.name());
+                eventLog.record(worldId, WorldEvent.GOVERNMENT_FORM_CHANGED, null, null, at, data);
+                if (target.parliamentary()) {
+                    // Sem eleição nova: vale o último resultado do parlamento.
+                    changePrimeMinister(worldId, country, primeMinisters.choose(worldId, country).orElse(null), at);
+                }
+                return true;
+            }
+            case MOCAO_DE_CENSURA -> {
+                if (!country.getGovernmentForm().parliamentary()
+                        || primeMinisters.officeCandidateProblem(worldId, country, params, at).isPresent()) {
+                    return false;
+                }
+                changePrimeMinister(worldId, country, params, at);
+                return true;
+            }
             default -> {
                 // Lei genérica e orçamento não têm efeito automático.
                 return true;
             }
         }
+    }
+
+    /** Troca o primeiro-ministro e registra o evento (também depois da eleição). */
+    public void changePrimeMinister(String worldId, WorldCountry country, String accountId, OffsetDateTime at) {
+        if (java.util.Objects.equals(accountId, country.getPrimeMinisterAccountId())) {
+            return;
+        }
+        primeMinisters.appoint(worldId, country, accountId);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("countryId", country.getId());
+        data.put("accountId", accountId);
+        eventLog.record(worldId, WorldEvent.PRIME_MINISTER_CHANGED, null, null, at, data);
     }
 }

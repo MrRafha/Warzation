@@ -27,13 +27,21 @@ public class WorldCountry {
     private long treasury;
 
     @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
-    @Column(name = "government_form", nullable = false, length = 20)
+    @Column(name = "government_form", nullable = false, length = 30)
     private com.warzation.domain.politics.GovernmentForm governmentForm =
             com.warzation.domain.politics.GovernmentForm.REPUBLICA;
 
     /** Chefe de Estado; nulo até a primeira eleição. */
     @Column(name = "head_account_id", length = 50)
     private String headAccountId;
+
+    /** Primeiro-ministro no parlamentarismo e na monarquia (Docs/01, seção 8.1). */
+    @Column(name = "prime_minister_account_id", length = 50)
+    private String primeMinisterAccountId;
+
+    /** Última troca de forma de governo: trava a próxima por 7 dias. */
+    @Column(name = "form_changed_at")
+    private java.time.OffsetDateTime formChangedAt;
 
     /** Cadeiras do parlamento a partir da próxima eleição (lei Tamanho do parlamento). */
     @Column(name = "parliament_size", nullable = false)
@@ -106,6 +114,35 @@ public class WorldCountry {
 
     public void setHead(String accountId) {
         this.headAccountId = accountId;
+    }
+
+    public void setPrimeMinister(String accountId) {
+        this.primeMinisterAccountId = accountId;
+    }
+
+    /** Troca a forma de governo; fora do parlamentarismo e da monarquia não há primeiro-ministro. */
+    public void changeForm(com.warzation.domain.politics.GovernmentForm form, java.time.OffsetDateTime at) {
+        this.governmentForm = form;
+        this.formChangedAt = at;
+        if (!form.parliamentary()) {
+            this.primeMinisterAccountId = null;
+        }
+    }
+
+    public String getPrimeMinisterAccountId() {
+        return primeMinisterAccountId;
+    }
+
+    public java.time.OffsetDateTime getFormChangedAt() {
+        return formChangedAt;
+    }
+
+    /**
+     * Quem exerce os poderes do chefe de Estado da república: o primeiro-ministro
+     * no parlamentarismo e na monarquia; o chefe de Estado nas demais.
+     */
+    public String getRulerAccountId() {
+        return governmentForm.parliamentary() ? primeMinisterAccountId : headAccountId;
     }
 
     public com.warzation.domain.politics.GovernmentForm getGovernmentForm() {

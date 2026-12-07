@@ -15,6 +15,9 @@ public interface BillRepository extends JpaRepository<Bill, String> {
     List<Bill> findDue(@Param("worldId") String worldId, @Param("countryId") String countryId,
             @Param("until") OffsetDateTime until);
 
+    boolean existsByWorldIdAndCountryIdAndKindAndReturnedAtAfter(String worldId, String countryId, BillKind kind,
+            java.time.OffsetDateTime after);
+
     List<Bill> findByWorldIdAndCountryIdAndStatusOrderByEndsAt(String worldId, String countryId, Bill.Status status);
 
     List<Bill> findTop20ByWorldIdAndCountryIdAndStatusNotOrderByClosedAtDesc(String worldId, String countryId,

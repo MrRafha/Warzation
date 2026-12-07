@@ -90,7 +90,9 @@ public class StateSalaryDay implements DayStep {
 
         for (String countryId : countryIds) {
             WorldCountry country = electionService.lockCountry(world, countryId, at);
-            if (country.getGovernmentForm() != GovernmentForm.REPUBLICA) {
+            // Monarquia e ditadura entram nas partes 6b e 6c.
+            boolean parliamentary = country.getGovernmentForm() == GovernmentForm.REPUBLICA_PARLAMENTARISTA;
+            if (country.getGovernmentForm() != GovernmentForm.REPUBLICA && !parliamentary) {
                 continue;
             }
             long countryValue = 0;
@@ -106,8 +108,12 @@ public class StateSalaryDay implements DayStep {
                     governorsPaid++;
                 }
             }
-            long head = percent(countryValue, politics.stateSalaryHeadPercent());
+            // No parlamentarismo, os 35% do chefe de Estado viram 25% do primeiro-ministro e 10% do presidente.
+            long head = percent(countryValue, parliamentary ? politics.stateSalaryPresidentPercent()
+                    : politics.stateSalaryHeadPercent());
             boolean headPaid = pay(everyone, country.getHeadAccountId(), head);
+            long primeMinister = parliamentary ? percent(countryValue, politics.stateSalaryPrimeMinisterPercent()) : 0;
+            boolean primeMinisterPaid = pay(everyone, country.getPrimeMinisterAccountId(), primeMinister);
             List<CabinetMember> ministers = cabinet.findByWorldIdAndCountryId(worldId, countryId);
             long perMinister = ministers.isEmpty() ? 0
                     : percent(countryValue, politics.stateSalaryCabinetPercent()) / ministers.size();
@@ -117,7 +123,7 @@ public class StateSalaryDay implements DayStep {
                     ministersPaid++;
                 }
             }
-            if (!headPaid && ministersPaid == 0 && governorsPaid == 0) {
+            if (!headPaid && !primeMinisterPaid && ministersPaid == 0 && governorsPaid == 0) {
                 // Sem ninguém no cargo, nada a registrar.
                 continue;
             }
@@ -126,6 +132,9 @@ public class StateSalaryDay implements DayStep {
             data.put("day", day);
             data.put("countryValue", countryValue);
             data.put("head", headPaid ? head : 0);
+            if (parliamentary) {
+                data.put("primeMinister", primeMinisterPaid ? primeMinister : 0);
+            }
             data.put("perMinister", perMinister);
             data.put("ministers", ministersPaid);
             data.put("governors", governorsPaid);

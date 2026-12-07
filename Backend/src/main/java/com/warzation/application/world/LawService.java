@@ -58,6 +58,7 @@ public class LawService {
     private final GameRules rules;
     private final Clock clock;
     private final Offices offices;
+    private final PrimeMinisters primeMinisters;
 
     public LawService(
             BillRepository bills,
@@ -70,8 +71,10 @@ public class LawService {
             PlayerService playerService,
             GameRules rules,
             Clock clock,
-            Offices offices) {
+            Offices offices,
+            PrimeMinisters primeMinisters) {
         this.offices = offices;
+        this.primeMinisters = primeMinisters;
         this.bills = bills;
         this.billVotes = billVotes;
         this.billResolver = billResolver;
@@ -86,7 +89,7 @@ public class LawService {
 
     /** Parâmetros de um projeto, conforme o tipo; os que não se aplicam ficam nulos. */
     public record Proposal(BillKind kind, String title, String description, String resource, Integer percent,
-            Integer size, String name) {
+            Integer size, String name, GovernmentForm form, String accountId) {
     }
 
     @Transactional
@@ -115,6 +118,7 @@ public class LawService {
         WorldCountry country = electionService.lockCountry(world, countryId, now);
 
         requireLegislator(world, country, player);
+        checkGovernment(worldId, country, proposal.kind(), params, now);
         List<Bill> open = bills.findByWorldIdAndCountryIdAndStatusOrderByEndsAt(worldId, countryId,
                 Bill.Status.ABERTO);
         if (open.stream().anyMatch(b -> b.getProposerAccountId().equals(player.id()))) {
@@ -166,7 +170,7 @@ public class LawService {
                     "Você já votou neste projeto; o voto não muda");
         }
         billVotes.saveAndFlush(new BillVote(billId, player.id(), approve, now));
-        if (resolvesAlone(worldId, countryId, bill, player)) {
+        if (resolvesAlone(worldId, countryId, bill, player, now)) {
             billResolver.resolveNow(worldId, country, bill, approve, now, player.id());
         }
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.VOTE_BILL, worldId, argument, now));
@@ -205,6 +209,46 @@ public class LawService {
                 view(world, country, player.id()));
     }
 
+    /**
+     * Devolução ao parlamento (Docs/01, seção 8.5): no parlamentarismo e na
+     * monarquia, o chefe de Estado devolve um projeto em votação uma vez. Os
+     * votos são apagados e a votação recomeça com o prazo inteiro.
+     */
+    @Transactional
+    public BillCommandResult returnBill(Player player, UUID commandId, String worldId, String countryId,
+            String billId) {
+        Optional<BillCommandResult> duplicate = duplicate(player, commandId, WorldCommand.RETURN_BILL, worldId,
+                countryId, billId, billId);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldCountry country = electionService.lockCountry(world, countryId, now);
+        Bill bill = openBill(worldId, countryId, billId);
+        if (!country.getGovernmentForm().parliamentary()) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_PARLIAMENTARY,
+                    "Só no parlamentarismo e na monarquia o projeto é devolvido; na república há veto");
+        }
+        if (!player.id().equals(country.getHeadAccountId())) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_HEAD_OF_STATE,
+                    "Só o chefe de Estado devolve projetos ao parlamento");
+        }
+        if (!bill.getKind().returnable() || bill.getReturnedAt() != null) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_RETURNABLE,
+                    bill.getReturnedAt() != null ? "Este projeto já foi devolvido uma vez"
+                            : bill.getKind() + " não pode ser devolvido");
+        }
+        billVotes.deleteAll(billVotes.findByBillId(billId));
+        billVotes.flush();
+        bill.returnToParliament(now, now.plus(rules.gameMinutes(rules.politics().billVotingHours() * 60L)));
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.RETURN_BILL, worldId, billId, now));
+        eventLog.record(worldId, WorldEvent.BILL_RETURNED, player.id(), commandId, now, Map.of(
+                "countryId", countryId, "billId", billId, "endsAt", bill.getEndsAt().toString()));
+        return new BillCommandResult(commandId, WorldCommandResult.Status.APPLIED, billId,
+                view(world, country, player.id()));
+    }
+
     /** Quem propôs retira o próprio projeto. */
     @Transactional
     public BillCommandResult withdraw(Player player, UUID commandId, String worldId, String countryId,
@@ -232,10 +276,63 @@ public class LawService {
 
     // ------------------------------------------------------------- auxiliares
 
-    /** Imposto: o voto do Ministro da Economia decide na hora (Docs/01, seção 8.5). */
-    private boolean resolvesAlone(String worldId, String countryId, Bill bill, Player player) {
-        return bill.getKind() == BillKind.IMPOSTO && offices.ministry(worldId, countryId, player.id())
-                .filter(role -> role == com.warzation.domain.politics.CabinetRole.ECONOMIA).isPresent();
+    /**
+     * Imposto: o voto do Ministro da Economia decide na hora (Docs/01, seção
+     * 8.5), menos no projeto devolvido e, por 24 horas depois de uma
+     * devolução, nos do mesmo tipo.
+     */
+    private boolean resolvesAlone(String worldId, String countryId, Bill bill, Player player, OffsetDateTime now) {
+        return bill.getKind() == BillKind.IMPOSTO && bill.getReturnedAt() == null
+                && offices.ministry(worldId, countryId, player.id())
+                        .filter(role -> role == com.warzation.domain.politics.CabinetRole.ECONOMIA).isPresent()
+                && !bills.existsByWorldIdAndCountryIdAndKindAndReturnedAtAfter(worldId, countryId, bill.getKind(),
+                        now.minus(rules.gameMinutes(rules.politics().billVotingHours() * 60L)));
+    }
+
+    /**
+     * Regras de governo na proposta (Docs/01, seção 8.1): a troca de forma não
+     * pode com eleição em votação nem durante a trava; a moção de censura só
+     * existe no parlamentarismo e na monarquia, fora da votação da eleição, e o
+     * nome proposto precisa poder assumir.
+     */
+    private void checkGovernment(String worldId, WorldCountry country, BillKind kind, String params,
+            OffsetDateTime now) {
+        if (kind == BillKind.FORMA_DE_GOVERNO) {
+            GovernmentForm target = GovernmentForm.valueOf(params);
+            if (target == country.getGovernmentForm()) {
+                throw new InvalidCommandException("Comando inválido", Map.of("form", "já é a forma atual"));
+            }
+            if (billResolver.formLocked(country, now)) {
+                throw new WorldRuleException(WorldRuleException.Reason.FORM_LOCKED,
+                        "A forma de governo mudou há pouco; a próxima troca só depois de "
+                                + billResolver.formLockedUntil(country));
+            }
+            if (!billResolver.formChangeAllowed(country, target, now)) {
+                throw new InvalidCommandException("Comando inválido",
+                        Map.of("form", "a troca de " + country.getGovernmentForm() + " para " + target
+                                + " ainda não existe"));
+            }
+            requireNoElection(worldId, country, now);
+        } else if (kind == BillKind.MOCAO_DE_CENSURA) {
+            if (!country.getGovernmentForm().parliamentary()) {
+                throw new WorldRuleException(WorldRuleException.Reason.NOT_PARLIAMENTARY,
+                        "Moção de censura só existe no parlamentarismo e na monarquia");
+            }
+            requireNoElection(worldId, country, now);
+            if (params.equals(country.getPrimeMinisterAccountId())) {
+                throw new InvalidCommandException("Comando inválido", Map.of("accountId", "já é o primeiro-ministro"));
+            }
+            primeMinisters.officeCandidateProblem(worldId, country, params, now).ifPresent(problem -> {
+                throw new InvalidCommandException("Comando inválido", Map.of("accountId", problem));
+            });
+        }
+    }
+
+    private void requireNoElection(String worldId, WorldCountry country, OffsetDateTime now) {
+        if (electionService.inVoting(worldId, country.getId(), now)) {
+            throw new WorldRuleException(WorldRuleException.Reason.ELECTION_IN_PROGRESS,
+                    "Há eleição em votação; espere o resultado");
+        }
     }
 
     /**
@@ -244,7 +341,7 @@ public class LawService {
      * a conferir no original.
      */
     private static boolean singleTopic(BillKind kind) {
-        return kind != BillKind.LEI_GENERICA && kind != BillKind.ORCAMENTO;
+        return kind != BillKind.LEI_GENERICA && kind != BillKind.ORCAMENTO && kind != BillKind.MOCAO_DE_CENSURA;
     }
 
     private String validate(Proposal proposal, String title, String description, GameRulesFile.Politics politics) {
@@ -286,6 +383,22 @@ public class LawService {
                             + " caracteres");
                 }
                 params = name;
+            }
+            case FORMA_DE_GOVERNO -> {
+                if (proposal.form() == null) {
+                    problems.put("form", "obrigatório");
+                } else if (proposal.form() != GovernmentForm.REPUBLICA
+                        && proposal.form() != GovernmentForm.REPUBLICA_PARLAMENTARISTA) {
+                    problems.put("form", "monarquia e ditadura ainda não estão disponíveis");
+                }
+                params = proposal.form() == null ? null : proposal.form().name();
+            }
+            case MOCAO_DE_CENSURA -> {
+                String accountId = proposal.accountId() == null ? "" : proposal.accountId().trim();
+                if (accountId.isEmpty()) {
+                    problems.put("accountId", "o novo primeiro-ministro é obrigatório");
+                }
+                params = accountId;
             }
             default -> {
             }
@@ -344,7 +457,9 @@ public class LawService {
         boolean legislator = billResolver.legislators(world.getId(), country).contains(viewerId);
         boolean canVeto = viewerId.equals(country.getHeadAccountId())
                 && country.getGovernmentForm() == GovernmentForm.REPUBLICA;
-        return new BillsView(country.getId(), legislator, canVeto,
+        boolean canReturn = viewerId.equals(country.getHeadAccountId())
+                && country.getGovernmentForm().parliamentary();
+        return new BillsView(country.getId(), legislator, canVeto, canReturn,
                 open.stream().map(b -> billView(b, votesByBill.getOrDefault(b.getId(), List.of()), names, viewerId))
                         .toList(),
                 recent.stream().map(b -> billView(b, votesByBill.getOrDefault(b.getId(), List.of()), names,
@@ -363,7 +478,7 @@ public class LawService {
                 .map(BillVote::isApprove).findFirst().orElse(null);
         boolean counted = bill.getYesVotes() != null;
         return new BillsView.BillView(bill.getId(), bill.getKind(), bill.getKind().majority(),
-                bill.getKind().vetoable(), bill.getTitle(), bill.getDescription(), bill.getParams(),
+                bill.getKind().vetoable(), bill.getKind().returnable(), bill.getReturnedAt(), bill.getTitle(), bill.getDescription(), bill.getParams(),
                 new PoliticsView.Person(bill.getProposerAccountId(), names.get(bill.getProposerAccountId())),
                 bill.getProposedAt(), bill.getEndsAt(), bill.getStatus(), bill.getClosedAt(),
                 counted ? bill.getYesVotes() : yes.size(), counted ? bill.getNoVotes() : no.size(),

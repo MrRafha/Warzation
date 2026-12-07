@@ -103,7 +103,7 @@ export function ResultView({ me, rules, politics, previous, next, colors }: Prop
           </dl>
         </div>
 
-        {isHead && vacantMinistries > 0 && (
+        {isHead && politics.governmentForm === "REPUBLICA" && vacantMinistries > 0 && (
           <section className="pol-well warn" aria-labelledby="pol-el-min">
             <h3 id="pol-el-min">
               {vacantMinistries === CABINET.length

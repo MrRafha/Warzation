@@ -93,7 +93,15 @@ public class GovernmentService {
         World world = playerService.require(worldId);
         OffsetDateTime now = OffsetDateTime.now(clock);
         WorldCountry country = electionService.lockCountry(world, countryId, now);
-        requireHead(country, player);
+        // No parlamentarismo, o presidente nomeia e demite o Ministro do Interior (Docs/01, seção 8.1).
+        if (role == CabinetRole.INTERIOR && country.getGovernmentForm() == GovernmentForm.REPUBLICA_PARLAMENTARISTA) {
+            if (!player.id().equals(country.getHeadAccountId())) {
+                throw new WorldRuleException(WorldRuleException.Reason.NOT_HEAD_OF_STATE,
+                        "No parlamentarismo, quem nomeia o Ministro do Interior é o presidente");
+            }
+        } else {
+            requireHead(country, player);
+        }
 
         cabinet.findById(new CabinetMember.Key(worldId, countryId, role)).ifPresent(current -> {
             cabinet.delete(current);
@@ -101,7 +109,7 @@ public class GovernmentService {
         });
         if (accountId != null) {
             requireCitizen(worldId, countryId, accountId);
-            if (accountId.equals(country.getHeadAccountId())
+            if (accountId.equals(country.getHeadAccountId()) || accountId.equals(country.getPrimeMinisterAccountId())
                     || cabinet.findByWorldIdAndAccountId(worldId, accountId).isPresent()) {
                 throw new WorldRuleException(WorldRuleException.Reason.CABINET_TAKEN,
                         "Esse jogador já tem um cargo de gabinete; um por vez");
@@ -256,7 +264,7 @@ public class GovernmentService {
     // ------------------------------------------------------------- auxiliares
 
     private void requireHead(WorldCountry country, Player player) {
-        if (!player.id().equals(country.getHeadAccountId())) {
+        if (!player.id().equals(country.getRulerAccountId())) {
             throw new WorldRuleException(WorldRuleException.Reason.NOT_HEAD_OF_STATE,
                     "Só o chefe de Estado faz isso");
         }

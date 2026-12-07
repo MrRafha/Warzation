@@ -14,6 +14,7 @@ type Props = {
 /** Candidaturas abertas: quando a votação começa e quem concorre. Ainda sem voto. */
 export function CandidacyView({ me, rules, politics, election, colors }: Props) {
   const block = voteBlock(me, politics, rules);
+  const parliamentary = politics.governmentForm === "REPUBLICA_PARLAMENTARISTA";
   return (
     <div className="pol-layout">
       <div className="pol-column">
@@ -54,7 +55,11 @@ export function CandidacyView({ me, rules, politics, election, colors }: Props) 
         <section className="pol-section" aria-labelledby="pol-el-cand-pres">
           <div>
             <h3 id="pol-el-cand-pres">Candidatos a presidente</h3>
-            <p className="pol-help">O candidato é o líder de cada partido. A lista congela quando a votação abre.</p>
+            <p className="pol-help">
+              {parliamentary
+                ? "No parlamentarismo, o presidente é simbólico: o candidato é o vice de cada partido (sem vice, o membro de maior nível), nunca o líder nem o primeiro-ministro. A lista congela quando a votação abre."
+                : "O candidato é o líder de cada partido. A lista congela quando a votação abre."}
+            </p>
           </div>
           {election.presidential.length === 0 ? (
             <p className="pol-muted">Nenhum partido com sede no país concorre ainda.</p>
@@ -68,7 +73,11 @@ export function CandidacyView({ me, rules, politics, election, colors }: Props) 
                       <PartyTag color={colors.get(candidate.partyId)}>{candidate.partyName}</PartyTag>
                     </span>
                   </span>
-                  {!candidate.candidate && <span className="pol-help">O partido não tem líder cidadão do país</span>}
+                  {!candidate.candidate && (
+                    <span className="pol-help">
+                      {parliamentary ? "O partido não tem quem possa concorrer" : "O partido não tem líder cidadão do país"}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

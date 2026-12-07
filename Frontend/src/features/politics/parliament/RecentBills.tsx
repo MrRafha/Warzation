@@ -25,7 +25,15 @@ function howText(bill: BillView): string {
 }
 
 /** Leis decididas há pouco, da mais recente para a mais antiga. */
-export function RecentBills({ bills, partyOf }: { bills: BillView[]; partyOf: (accountId: string) => string | null }) {
+export function RecentBills({
+  bills,
+  partyOf,
+  nameOf,
+}: {
+  bills: BillView[];
+  partyOf: (accountId: string) => string | null;
+  nameOf?: (accountId: string) => string | null;
+}) {
   return (
     <section className="pol-section" aria-labelledby="parl-recentes">
       <h3 id="parl-recentes">Leis recentes</h3>
@@ -47,7 +55,7 @@ export function RecentBills({ bills, partyOf }: { bills: BillView[]; partyOf: (a
             <tbody>
               {bills.map((bill) => {
                 const party = bill.proposer ? partyOf(bill.proposer.accountId) : null;
-                const change = changeText(bill);
+                const change = changeText(bill, nameOf);
                 return (
                   <tr key={bill.id}>
                     <td>

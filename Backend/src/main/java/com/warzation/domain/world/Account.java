@@ -53,6 +53,10 @@ public class Account {
         return name;
     }
 
+    public OffsetDateTime getCreatedAt() {
+        return createdAt;
+    }
+
     public String getActiveWorldId() {
         return activeWorldId;
     }

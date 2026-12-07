@@ -16,6 +16,8 @@ public record BillsView(
         boolean legislator,
         /** O jogador é o chefe de Estado da república e pode vetar. */
         boolean canVeto,
+        /** O jogador é o chefe de Estado do parlamentarismo ou da monarquia e pode devolver projetos. */
+        boolean canReturn,
         List<BillView> open,
         List<BillView> recent) {
 
@@ -24,6 +26,10 @@ public record BillsView(
             BillKind kind,
             Majority majority,
             boolean vetoable,
+            /** O tipo pode ser devolvido ao parlamento (uma vez). */
+            boolean returnable,
+            /** Quando foi devolvido; nulo se não foi. Devolvido precisa de 60% de sim entre os votos dados. */
+            OffsetDateTime returnedAt,
             String title,
             String description,
             String params,

@@ -299,7 +299,47 @@ Levantado na wiki do Diplomacia (páginas de partidos, eleições, parlamento, g
 - Estado novo nasce república. Trocar de forma é a lei **Forma de governo** (seção 8.5).
 - Depois de entrar ou sair de uma forma: 7 dias sem trocar de novo e 72 horas sem transferir província, dinheiro ou recurso a outro país.
 - **Primeiro governo no mundo de teste (decisão do Warzation, provisória):** o original não começa do zero. Ao criar o mundo, cada país é república sem chefe de Estado, e a primeira eleição segue o fluxo da saída da ditadura: candidaturas abertas na hora e votação 24 horas depois. Até lá, ninguém governa.
-- Parlamentarismo, monarquia (prestígio dinástico, herdeiros, regente, títulos) e ditadura entram depois da república, ainda na A2.
+- Parlamentarismo, monarquia e ditadura entram depois da república, ainda na A2 (parte 6). Regras levantadas na wiki (páginas Yönetim Biçimleri, Parlamento e Kabine):
+
+#### Primeiro-ministro (parlamentarismo e monarquia)
+
+- Depois de cada eleição, o líder do partido com mais cadeiras vira primeiro-ministro. Empate: o partido mais votado; depois, o fundado antes.
+- Se o líder não puder (é monarca ou presidente, não é cidadão, ou tem cargo em outro país), o cargo vai ao vice do partido; sem vice, ao membro ativo de maior nível; sem ninguém, ao partido seguinte.
+- Ao trocar para parlamentarismo ou monarquia não há eleição nova: vale o último resultado do parlamento.
+- O primeiro-ministro exerce os poderes do chefe de Estado da república, mas não veta e não passa o cargo. Só a moção de censura o troca.
+- O gabinete não se dissolve nas eleições, mesmo se o primeiro-ministro mudar.
+
+#### República parlamentarista
+
+- O presidente é simbólico e eleito pelo povo em cada eleição. O candidato de cada partido é automático: o vice (sem vice, o membro de maior nível). O líder do partido e o primeiro-ministro não podem concorrer. Sem votos válidos, o atual continua.
+- O presidente não monta gabinete, não é deputado e não vota no parlamento. Nomeia e demite o Ministro do Interior. Devolve leis (abaixo).
+
+#### Monarquia constitucional
+
+- O monarca é vitalício e vem da lei de troca de forma, que traz o candidato. Candidato a monarca (e a herdeiro e a primeiro-ministro por moção): cidadão ativo, nível 20+, conta com 14+ dias e sem cargo de chefia em outro país.
+- Só há eleição parlamentar.
+- **Prestígio dinástico (0 a 100):** a dinastia nova começa em 0. Toda noite: +2 se o monarca votou nas últimas 24 h, −3 se não votou; +1 com felicidade do país em 60%+, −2 abaixo de 40%; −5 por guerra perdida nas últimas 24 h (cessar-fogo não conta). Cada 10 pontos dão +1 de felicidade, até +10.
+- **Herdeiros:** a lei Aprovação de herdeiro é proposta pelo monarca (maioria absoluta). Dois postos, o 2º só com o 1º. O primeiro-ministro não pode ser herdeiro e o candidato não vota na própria aprovação. O herdeiro aprovado deixa ministério e cadeira.
+- **Regente:** monarca sem votar em nada por 48 h: o 1º herdeiro vira regente (devolve leis e nomeia primeiro-ministro interino com o cargo vago).
+- **Sucessão:** 7 dias de inatividade, troca de cidadania ou conta excluída: o trono vai ao 1º herdeiro e o 2º sobe. Sem herdeiro, a monarquia acaba e o país volta a república. Não há abdicação voluntária.
+- **Títulos:** até 3 duques, 5 condes e 10 barões, só honoríficos. Caem se o titular sai do país, se o monarca retira ou se a monarquia acaba.
+- **Revolta:** com prestígio 50+, derruba só o governo; abaixo de 50, derruba a monarquia (volta a república, títulos removidos).
+- Outros poderes: nomeia primeiro-ministro interino, visita uma província por 72 h (sem efeito), devolve leis.
+
+#### Ditadura
+
+- **Declaração de ditadura:** proposta pelo chefe de Estado da república, com o Estado existindo há 14+ dias; maioria absoluta + 80%; 24 h; sem veto. Cai se o chefe de Estado mudar durante a votação. Quem propôs vira ditador.
+- Ao passar: o parlamento é dissolvido (todas as cadeiras vagas), as outras leis em votação são rejeitadas (menos aprovações de transferência) e as eleições param.
+- Durante: só o ditador propõe, menos os ministros na própria área (Defesa e Relações Exteriores: autorização de guerra; Economia: imposto e transferências). As leis do ditador passam na hora, menos transferência, independência e autorização de guerra. Só o ditador vota, menos Economia e Relações Exteriores nas suas leis. Sem decisão, a lei cai no prazo. O ditador não passa o cargo. Salários do Estado pela metade.
+- **Declaração de república:** só o ditador propõe e passa na hora. A eleição começa na hora (candidaturas já, votação 24 h depois); o gabinete fica e o ditador segue no cargo até o resultado. A ditadura também cai por revolta ou guerra de independência.
+
+#### Troca de forma e devolução de lei
+
+- Lei **Forma de governo** (24 h, sem veto nem devolução, uma por vez): república ↔ parlamentarismo com maioria absoluta; para monarquia, absoluta + 70% e o candidato a monarca na proposta; monarquia → república, absoluta. Da ditadura só se sai pela declaração de república; parlamentarismo e monarquia voltam à república antes de declarar ditadura.
+- Não troca com eleição em votação nem com o país em guerra (inclusive guerra em preparação); voltar à república pode em guerra.
+- **Devolução (parlamentarismo e monarquia, no lugar do veto):** o presidente, o monarca ou o regente devolve uma lei em votação uma vez. Os votos zeram, abre nova votação de 24 h e a lei precisa de 60% dos votos dados além da regra própria. Não se devolvem: transferência e aprovação de transferência, independência, nome e bandeira do Estado, forma de governo, moção de censura e aprovação de herdeiro. Depois de uma devolução, por 24 h as leis do mesmo tipo não passam na hora.
+- **Decisões do Warzation na parte 6a (provisórias, a conferir no original):** ao voltar do parlamentarismo para a república, o presidente eleito volta a governar e o primeiro-ministro sai; o bônus de +5 de felicidade do parlamentarismo espera o sistema de felicidade; a moção de censura não tem a trava de "formação do governo depois da eleição", que a wiki não define; sem votos válidos na última eleição, a troca para parlamentarismo fica sem primeiro-ministro até a próxima; o presidente simbólico também não pode ser primeiro-ministro.
+- **Moção de censura:** só no parlamentarismo e na monarquia, com o nome do novo primeiro-ministro (mesmas condições do candidato a monarca); maioria absoluta; sem veto nem devolução; não durante eleição em votação nem durante a formação do governo depois da eleição; várias podem estar abertas. Aprovada, troca só o primeiro-ministro.
 
 ### 8.2 Partidos
 
@@ -429,15 +469,20 @@ O chefe de Estado e 7 ministros. Um jogador tem um cargo de gabinete por vez, em
 ### 8.7 Transferência de província por lei
 
 - 24 horas de votação no país que entrega + 1 hora de aprovação no que recebe, com voto do chefe de Estado. Exige 2+ províncias e não vale para província sob ataque. Nada é destruído.
+- Detalhes (página Bölgenin El Değiştirmesi): no país que entrega, maioria absoluta, sem veto nem devolução. A aprovação no que recebe é maioria simples em 1 hora, e o chefe de Estado (ou primeiro-ministro) dele precisa votar. A capital não se transfere; um processo por província por vez; 72 h de trava depois de trocar de forma.
+- Ao concluir, passam ao novo país a província, os prédios, o tesouro, as fábricas e os partidos com sede ali. O governador é destituído.
+- **Independência por lei:** 24 h, absoluta + 70%, sem veto nem devolução; não vale para a última província nem para província sob ataque. Aprovada, a província fica independente com 5 dias de paz, os prédios ficam, o governador sai e a eleição de fundação começa 72 h depois (24 h; votam os cidadãos da província; candidatos são os líderes dos partidos com sede ali). O vencedor cria "<Nome da província> (Provisório)", com a província de capital e o tesouro dela. Sem votos válidos, adia 3 dias.
+- Guerra de independência e conquista de província independente entram com a guerra (Etapa A3).
 
 ### 8.8 Fronteiras
 
 - Abertas: estrangeiros viajam sem visto. Fechadas: precisam de visto aprovado. Fechadas custam toda noite uma taxa por província, tirada do tesouro, que **sobe conforme mais países fecham** (valor: a levantar); sem saldo, as fronteiras abrem sozinhas.
+- O chefe de Estado e o Ministro das Relações Exteriores respondem aos pedidos de visto (página Kabine). **A levantar:** a taxa por província, a fórmula com o número de países fechados e a duração do visto. A wiki remete à página do Estado, que não foi achada.
 
 ### 8.9 Salário do Estado em diamantes
 
 - Toda noite. Cada província vale uma base fixa mais o bônus dos quatro índices (valores: a levantar; **provisório:** 50 diamantes + 5 por ponto de índice, o 10+ contando 10); o país vale a soma das províncias.
-- Governador: 40% da própria província. Chefe de Estado (república): 35% do país. Gabinete: 25% do país, dividido entre os cargos ocupados. Parlamentarismo: primeiro-ministro 25% e presidente 10%. Ditadura: tudo pela metade (e por 7 dias depois de voltar à república). Cargo vago não recebe.
+- Governador: 40% da própria província. Chefe de Estado (república): 35% do país. Gabinete: 25% do país, dividido entre os cargos ocupados. Parlamentarismo: primeiro-ministro 25% e presidente 10%. Monarquia: o monarca leva de 10% a 20% conforme o prestígio, e o resto dos 35% vai ao primeiro-ministro (a escala entre 10 e 20: a levantar). Ditadura: tudo pela metade (e por 7 dias depois de voltar à república). Cargo vago não recebe.
 - **No Warzation (parte 4b da A2):** só a república paga por enquanto; as outras formas entram na parte 6. Cada parte é arredondada para baixo, e quem saiu do mundo não recebe.
 
 ### 8.10 Governador

@@ -59,6 +59,9 @@ public class WorldEvent {
     public static final String HEAD_TRANSFERRED = "HEAD_TRANSFERRED";
     public static final String GOVERNOR_APPOINTED = "GOVERNOR_APPOINTED";
     public static final String ACADEMIC_CAREER_REQUESTED = "ACADEMIC_CAREER_REQUESTED";
+    public static final String GOVERNMENT_FORM_CHANGED = "GOVERNMENT_FORM_CHANGED";
+    public static final String PRIME_MINISTER_CHANGED = "PRIME_MINISTER_CHANGED";
+    public static final String BILL_RETURNED = "BILL_RETURNED";
 
     @Id
     @Column(name = "id", nullable = false)

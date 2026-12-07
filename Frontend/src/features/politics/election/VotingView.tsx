@@ -168,7 +168,11 @@ export function VotingView({ api, worldId, me, rules, politics, election, colors
         </section>
         <dl className="pol-el-pairs">
           <dt>Candidatos</dt>
-          <dd>Um por partido, o líder</dd>
+          <dd>
+            {politics.governmentForm === "REPUBLICA_PARLAMENTARISTA"
+              ? "Um por partido, o vice ou o membro de maior nível"
+              : "Um por partido, o líder"}
+          </dd>
           <dt>Voto</dt>
           <dd>Um por cédula, sem troca</dd>
           <dt>Abriu</dt>

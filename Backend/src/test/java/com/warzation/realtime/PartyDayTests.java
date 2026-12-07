@@ -239,6 +239,31 @@ class PartyDayTests {
         assertThat(countryValue).isPositive();
     }
 
+    @Test
+    void inParliamentarismThePrimeMinisterAndThePresidentSplitTheHeadShare() throws Exception {
+        transactions.executeWithoutResult(status -> {
+            var country = countries.findById(new WorldKey(worldId, "PI")).orElseThrow();
+            country.changeForm(com.warzation.domain.politics.GovernmentForm.REPUBLICA_PARLAMENTARISTA,
+                    clock.offsetNow());
+            country.setHead(P1.id());
+            country.setPrimeMinister(P2.id());
+        });
+        var indices = indexService.all(worldId);
+        long countryValue = 0;
+        for (WorldProvince province : provinces.findByWorldId(worldId)) {
+            if (province.getCountryId().equals("PI")) {
+                countryValue += stateSalary.provinceValue(indices.get(province.getId()));
+            }
+        }
+
+        clock.advance(Duration.ofDays(1));
+        days.processWorld(worldId, clock.offsetNow());
+
+        assertThat(diamonds(P1)).isEqualTo(countryValue * 10 / 100);
+        assertThat(diamonds(P2)).isEqualTo(countryValue * 25 / 100);
+        assertThat(diamonds(P3)).isZero();
+    }
+
     // ------------------------------------------------------------- auxiliares
 
     private void setLevel(Player player, int level) {

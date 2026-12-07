@@ -187,4 +187,74 @@ describe("Parlamento", () => {
     expect(screen.getByRole("heading", { name: "Leis recentes" })).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Deputados do Movimento Caatinga" })).toBeInTheDocument();
   });
+
+  it("no parlamentarismo o presidente devolve o projeto uma vez, depois de confirmar", async () => {
+    const politics = politicsView({
+      governmentForm: "REPUBLICA_PARLAMENTARISTA",
+      primeMinister: { accountId: "jogador-2", name: "Jogador 2" },
+    });
+    const bills = billsView({
+      legislator: false,
+      canVeto: false,
+      canReturn: true,
+      open: [
+        billView(),
+        billView({ id: "b2", kind: "NOME_DO_ESTADO", title: "Novo nome", params: "Piauí Livre", returnable: false }),
+        billView({ id: "b3", kind: "LEI_GENERICA", title: "Já devolvida", params: null, returnedAt: "2026-12-07T10:00:00Z", yes: 3, no: 3 }),
+      ],
+    });
+    const { post } = renderScreen({ politics, bills, post: { commandId: "x", status: "APPLIED", billId: "b1", bills } });
+
+    expect(screen.getByText(/Você é deputado pelo Movimento Caatinga e presidente/)).toBeInTheDocument();
+    const returned = await article("Já devolvida");
+    expect(returned.getByText("Devolvida")).toBeInTheDocument();
+    expect(returned.getByText(/precisa também de 60% de sim entre os votos dados/)).toBeInTheDocument();
+    expect(returned.getByText(/faltam 2 sim/)).toBeInTheDocument();
+    expect(returned.getByText("Já foi devolvido uma vez.")).toBeInTheDocument();
+    expect((await article("Novo nome")).getByText("Nome do Estado não pode ser devolvido.")).toBeInTheDocument();
+
+    const tax = await article("Diamante a 10%");
+    expect(tax.queryByRole("button", { name: "Vetar projeto" })).not.toBeInTheDocument();
+    fireEvent.click(tax.getByRole("button", { name: "Devolver ao parlamento" }));
+    expect(post).not.toHaveBeenCalled();
+    fireEvent.click(tax.getByRole("button", { name: "Confirmar devolução" }));
+    await vi.waitFor(() => expect(post).toHaveBeenCalledWith(`${C}/bills/b1/return`, { commandId: expect.any(String) }));
+
+    fireEvent.click(screen.getByRole("tab", { name: "Propor" }));
+    expect(screen.getByText(/Como presidente, você não é deputado e não propõe nem vota leis/)).toBeInTheDocument();
+  });
+
+  it("o primeiro-ministro propõe troca de forma e moção de censura com o indicado da lista de cidadãos", async () => {
+    const politics = politicsView({
+      governmentForm: "REPUBLICA_PARLAMENTARISTA",
+      head: { accountId: "jogador-9", name: "Jogador 9" },
+      primeMinister: { accountId: "jogador-1", name: "Jogador 1" },
+    });
+    const bills = billsView({
+      open: [billView({ id: "m1", kind: "MOCAO_DE_CENSURA", title: "Fora", params: "jogador-2", proposer: { accountId: "jogador-2", name: "Jogador 2" } })],
+    });
+    const citizens = [
+      { accountId: "jogador-1", name: "Jogador 1", level: 88 },
+      { accountId: "jogador-2", name: "Jogador 2", level: 81 },
+      { accountId: "jogador-3", name: "Jogador 3", level: 12 },
+    ];
+    const fake = fakeApi({ "/bills": bills, "/politics": politics, "/citizens": citizens }, { commandId: "x", status: "APPLIED", billId: "n", bills });
+    render(<ParliamentScreen api={fake.api} worldId="w1" me={leader} rules={politicsRules()} politics={politics} onPolitics={vi.fn()} />);
+
+    expect((await article("Fora")).getByText("Novo primeiro-ministro: Jogador 2")).toBeInTheDocument();
+    expect(screen.getByText(/Você é deputado pelo Movimento Caatinga e primeiro-ministro/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Propor" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Forma de governo" }));
+    fireEvent.change(screen.getByLabelText("Título"), { target: { value: "Volta da república" } });
+    fireEvent.change(screen.getByLabelText("Texto da lei"), { target: { value: "Texto" } });
+    // Há eleição em votação na fixture: a troca de forma espera o resultado.
+    expect(screen.getByText("Há eleição em votação; espere o resultado para propor.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Propor lei" })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Moção de censura" }));
+    const nominee = screen.getByRole("combobox", { name: "Novo primeiro-ministro" });
+    expect(await within(nominee).findByRole("option", { name: "Jogador 3, nível 12 (precisa de nível 20)" })).toBeDisabled();
+    expect(within(nominee).queryByRole("option", { name: /Jogador 1/ })).not.toBeInTheDocument();
+  });
 });
