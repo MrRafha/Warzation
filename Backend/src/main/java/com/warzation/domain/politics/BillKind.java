@@ -41,7 +41,9 @@ public enum BillKind {
      */
     APROVACAO_DE_TRANSFERENCIA(Majority.SIMPLES, false, false),
     /** A província (não a capital nem a última) vira um país novo; params "provincia". */
-    INDEPENDENCIA_DE_PROVINCIA(Majority.ABSOLUTA_70, false, false);
+    INDEPENDENCIA_DE_PROVINCIA(Majority.ABSOLUTA_70, false, false),
+    /** Abre ou fecha as fronteiras; params "FECHADAS" ou "ABERTAS" (Docs/01, seção 8.8). */
+    POLITICA_DE_FRONTEIRAS(Majority.SIMPLES, true, true);
 
     private final Majority majority;
     private final boolean vetoable;

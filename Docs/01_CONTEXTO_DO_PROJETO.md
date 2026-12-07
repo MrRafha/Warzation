@@ -484,7 +484,9 @@ O chefe de Estado e 7 ministros. Um jogador tem um cargo de gabinete por vez, em
 ### 8.8 Fronteiras
 
 - Abertas: estrangeiros viajam sem visto. Fechadas: precisam de visto aprovado. Fechadas custam toda noite uma taxa por província, tirada do tesouro, que **sobe conforme mais países fecham** (valor: a levantar); sem saldo, as fronteiras abrem sozinhas.
-- O chefe de Estado e o Ministro das Relações Exteriores respondem aos pedidos de visto (página Kabine). **A levantar:** a taxa por província, a fórmula com o número de países fechados e a duração do visto. A wiki remete à página do Estado, que não foi achada.
+- O chefe de Estado e o Ministro das Relações Exteriores respondem aos pedidos de visto (página Kabine). **A levantar:** a taxa por província e a fórmula com o número de países fechados. A wiki remete à página do Estado, que não foi achada.
+- **Visto (página Travel, levantado pelo usuário):** não tem prazo. Cai por revogação (Ministro das Relações Exteriores ou presidente, quando quiser) ou quando o jogador ganha o 4º visto aprovado: são no máximo 3 ao mesmo tempo, e o mais antigo cai. Só é exigido com as fronteiras fechadas; depois de entrar no país, o jogador circula livre entre as províncias dele.
+- **Decisões do Warzation na parte 6e (provisórias, a conferir no original):** a taxa noturna é R$ 500 por província vezes o número de países fechados no mundo, paga por cada província do próprio tesouro; se alguma não tem saldo, ninguém paga e as fronteiras abrem. Decide o visto quem exerce os poderes do chefe de Estado (o primeiro-ministro no parlamentarismo e na monarquia) ou o Ministro das Relações Exteriores. A rota inteira conta: atravessar um país fechado também exige visto. Recusado, revogado ou derrubado, o jogador pode pedir de novo.
 
 ### 8.9 Salário do Estado em diamantes
 

@@ -240,6 +240,8 @@ public final class GameRulesValidator {
         atLeast("politics.foundingVotingHours", politics.foundingVotingHours(), 1, problems);
         atLeast("politics.foundingRetryDays", politics.foundingRetryDays(), 1, problems);
         atLeast("politics.independentParliamentSize", politics.independentParliamentSize(), 1, problems);
+        atLeast("politics.visaMaxApproved", politics.visaMaxApproved(), 1, problems);
+        atLeast("politics.bordersFeePerProvince", politics.bordersFeePerProvince(), 0, problems);
         if (politics.ideologies() == null || politics.ideologies().isEmpty()) {
             problems.add("politics.ideologies é obrigatório");
         } else if (politics.ideologies().stream().anyMatch(i -> i == null || i.isBlank() || i.length() > 20)) {

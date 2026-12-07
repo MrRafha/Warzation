@@ -649,7 +649,8 @@ public class ElectionService {
                                 monarchy.regent(country, now).map(person).orElse(null),
                                 country.getMonarchActiveAt(),
                                 nobles.stream().map(t -> new PoliticsView.Noble(person.apply(t.getAccountId()),
-                                        t.getRank())).toList()));
+                                        t.getRank())).toList()),
+                country.isBordersClosed());
     }
 
     static Map<com.warzation.domain.economy.FactoryType, Integer> taxes(WorldCountry country) {

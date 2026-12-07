@@ -5,6 +5,7 @@ import { ErrorLine, useCommand } from "../economy/useCommand";
 import type { PlayerView } from "../world/types";
 import { AppointRow } from "./country/AppointRow";
 import { CrownSection } from "./country/CrownSection";
+import { VisasSection } from "./country/VisasSection";
 import { CABINET, cabinetLabel, governmentLabel, isParliamentary, rulerOf } from "./labels";
 import type { PoliticsSection } from "./PoliticsTab";
 import { answerAcademic, appointGovernor, appointMinister, getCitizens } from "./politicsApi";
@@ -302,6 +303,8 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
             </ul>
           </section>
         )}
+
+        <VisasSection api={api} worldId={worldId} countryId={politics.countryId} />
 
         <section className="pol-section" aria-labelledby="pais-impostos">
           <div className="pol-section-head">

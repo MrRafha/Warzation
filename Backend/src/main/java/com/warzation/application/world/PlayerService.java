@@ -59,6 +59,7 @@ public class PlayerService {
     private final IndexService indices;
     private final PartyPerks partyPerks;
     private final Clock clock;
+    private final Borders borders;
 
     public PlayerService(
             WorldRepository worlds,
@@ -71,7 +72,9 @@ public class PlayerService {
             FactoryRepository factories,
             IndexService indices,
             PartyPerks partyPerks,
-            Clock clock) {
+            Clock clock,
+            Borders borders) {
+        this.borders = borders;
         this.worlds = worlds;
         this.countries = countries;
         this.players = players;
@@ -176,6 +179,11 @@ public class PlayerService {
             throw new WorldRuleException(WorldRuleException.Reason.ALREADY_THERE, "Você já está nesta província");
         }
         TravelQuote quote = quote(world, me, from, provinceId);
+        if (!quote.visasNeeded().isEmpty()) {
+            throw new WorldRuleException(WorldRuleException.Reason.VISA_REQUIRED,
+                    "A rota entra em país de fronteiras fechadas sem visto: " + quote.visasNeeded().stream()
+                            .map(PlayerView.Place::name).collect(java.util.stream.Collectors.joining(", ")));
+        }
         if (!quote.affordable()) {
             throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_MONEY,
                     "A viagem custa R$ " + quote.cost() + " e você tem R$ " + me.getMoney());
@@ -209,7 +217,9 @@ public class PlayerService {
                 .multipliedBy(10_000 - agencyBp).dividedBy(10_000);
         return new TravelQuote(place(scenario, from), place(scenario, to),
                 route.stream().map(id -> place(scenario, id)).toList(), hops, cost,
-                Math.max(1, duration.toSeconds()), money >= cost);
+                Math.max(1, duration.toSeconds()), money >= cost,
+                borders.visasNeeded(world.getId(), me, route).stream()
+                        .map(c -> new PlayerView.Place(c.getId(), c.getName())).toList());
     }
 
     /** Nível de Cientista no instante pedido (conta o upgrade que já terminou). */

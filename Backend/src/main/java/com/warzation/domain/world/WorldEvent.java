@@ -69,6 +69,9 @@ public class WorldEvent {
     public static final String PROVINCE_TRANSFERRED = "PROVINCE_TRANSFERRED";
     public static final String PROVINCE_INDEPENDENT = "PROVINCE_INDEPENDENT";
     public static final String COUNTRY_FOUNDED = "COUNTRY_FOUNDED";
+    public static final String VISA_DECIDED = "VISA_DECIDED";
+    public static final String BORDERS_FEE_PAID = "BORDERS_FEE_PAID";
+    public static final String BORDERS_OPENED_UNPAID = "BORDERS_OPENED_UNPAID";
     public static final String FOUNDING_POSTPONED = "FOUNDING_POSTPONED";
 
     @Id

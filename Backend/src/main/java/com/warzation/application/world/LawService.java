@@ -98,7 +98,7 @@ public class LawService {
     /** Parâmetros de um projeto, conforme o tipo; os que não se aplicam ficam nulos. */
     public record Proposal(BillKind kind, String title, String description, String resource, Integer percent,
             Integer size, String name, GovernmentForm form, String accountId, String provinceId,
-            String countryId) {
+            String countryId, Boolean closed) {
     }
 
     @Transactional
@@ -338,6 +338,11 @@ public class LawService {
             transfers.problem(worldId, country, parts[0], parts[1], now, null).ifPresent(problem -> {
                 throw new InvalidCommandException("Comando inválido", Map.of("provinceId", problem));
             });
+        } else if (kind == BillKind.POLITICA_DE_FRONTEIRAS) {
+            if ("FECHADAS".equals(params) == country.isBordersClosed()) {
+                throw new InvalidCommandException("Comando inválido", Map.of("closed",
+                        country.isBordersClosed() ? "as fronteiras já estão fechadas" : "as fronteiras já estão abertas"));
+            }
         } else if (kind == BillKind.INDEPENDENCIA_DE_PROVINCIA) {
             independence.problem(worldId, country, params, null).ifPresent(problem -> {
                 throw new InvalidCommandException("Comando inválido", Map.of("provinceId", problem));
@@ -488,6 +493,12 @@ public class LawService {
                     problems.put("size", "um de " + politics.parliamentSizes());
                 }
                 params = String.valueOf(proposal.size());
+            }
+            case POLITICA_DE_FRONTEIRAS -> {
+                if (proposal.closed() == null) {
+                    problems.put("closed", "diga se as fronteiras fecham ou abrem");
+                }
+                params = Boolean.TRUE.equals(proposal.closed()) ? "FECHADAS" : "ABERTAS";
             }
             case NOME_DO_ESTADO -> {
                 String name = proposal.name() == null ? "" : proposal.name().trim();

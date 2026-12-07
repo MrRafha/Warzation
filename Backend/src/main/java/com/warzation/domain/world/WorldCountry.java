@@ -52,6 +52,10 @@ public class WorldCountry {
     @Column(name = "announcement_at")
     private java.time.OffsetDateTime announcementAt;
 
+    /** Fronteiras fechadas: estrangeiros só entram com visto (Docs/01, seção 8.8). */
+    @Column(name = "borders_closed", nullable = false)
+    private boolean bordersClosed;
+
     @Column(name = "capital_province_id", length = 50)
     private String capitalProvinceId;
 
@@ -132,6 +136,14 @@ public class WorldCountry {
     /** Província independente esperando a eleição de fundação: sem governo, leis nem eleição. */
     public boolean isAwaitingFounding() {
         return independentSince != null && foundedAt == null;
+    }
+
+    public boolean isBordersClosed() {
+        return bordersClosed;
+    }
+
+    public void setBordersClosed(boolean closed) {
+        this.bordersClosed = closed;
     }
 
     /** Capital de um país nascido de independência; nula nos países do cenário (vale a do estado). */

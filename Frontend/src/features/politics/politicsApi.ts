@@ -14,6 +14,8 @@ import type {
   PartyView,
   PoliticsView,
   Proposal,
+  VisaResult,
+  VisasView,
   VoteResult,
 } from "./types";
 
@@ -24,11 +26,21 @@ const party = (w: string, p: string) => `${world(w)}/parties/${encodeURIComponen
 /** Todo comando leva um commandId novo; reenviar o mesmo id não repete o efeito no servidor. */
 const command = (body: Record<string, unknown> = {}) => ({ commandId: newId(), ...body });
 
+// Vistos (Docs/01, seção 8.8)
+export const getVisas = (api: ApiClient, w: string, c: string) => api.get<VisasView>(`${country(w, c)}/visas`);
+export const requestVisa = (api: ApiClient, w: string, c: string) =>
+  api.post<VisaResult>(`${country(w, c)}/visas`, command());
+export const decideVisa = (
+  api: ApiClient,
+  w: string,
+  c: string,
+  accountId: string,
+  decision: "approve" | "refuse" | "revoke",
+) => api.post<VisaResult>(`${country(w, c)}/visas/${encodeURIComponent(accountId)}/${decision}`, command());
+
 // País, eleição e gabinete
-export const getPolitics = (api: ApiClient, w: string, c: string) =>
-  api.get<PoliticsView>(`${country(w, c)}/politics`);
-export const getCitizens = (api: ApiClient, w: string, c: string) =>
-  api.get<Citizen[]>(`${country(w, c)}/citizens`);
+export const getPolitics = (api: ApiClient, w: string, c: string) => api.get<PoliticsView>(`${country(w, c)}/politics`);
+export const getCitizens = (api: ApiClient, w: string, c: string) => api.get<Citizen[]>(`${country(w, c)}/citizens`);
 export const vote = (api: ApiClient, w: string, c: string, kind: ElectionKind, partyId: string) =>
   api.post<VoteResult>(`${country(w, c)}/vote`, command({ kind, partyId }));
 export const appointMinister = (api: ApiClient, w: string, c: string, role: CabinetRole, accountId: string | null) =>

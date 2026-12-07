@@ -342,6 +342,10 @@ public class BillResolver {
             case APROVACAO_DE_TRANSFERENCIA -> {
                 return transfers.approvedByReceiver(worldId, country, bill, at);
             }
+            case POLITICA_DE_FRONTEIRAS -> {
+                country.setBordersClosed("FECHADAS".equals(params));
+                return true;
+            }
             case INDEPENDENCIA_DE_PROVINCIA -> {
                 return independence.declare(worldId, country, bill, at);
             }

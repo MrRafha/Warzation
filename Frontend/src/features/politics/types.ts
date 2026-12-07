@@ -12,13 +12,7 @@ export type Citizen = { accountId: string; name: string; level: number };
 
 export type GovernmentForm = "REPUBLICA" | "REPUBLICA_PARLAMENTARISTA" | "MONARQUIA_CONSTITUCIONAL" | "DITADURA";
 export type CabinetRole =
-  | "DEFESA"
-  | "INTERIOR"
-  | "RELACOES_EXTERIORES"
-  | "ECONOMIA"
-  | "INTELIGENCIA"
-  | "URBANISMO"
-  | "EDUCACAO";
+  "DEFESA" | "INTERIOR" | "RELACOES_EXTERIORES" | "ECONOMIA" | "INTELIGENCIA" | "URBANISMO" | "EDUCACAO";
 export type ElectionKind = "PRESIDENCIAL" | "PARLAMENTAR";
 export type ElectionPhase = "CANDIDATURA" | "VOTACAO" | "ENCERRADA";
 
@@ -76,6 +70,8 @@ export type PoliticsView = {
   academicRequests: Array<{ player: Person; provinceId: string; provinceName: string; requestedAt: string }>;
   /** Monarquia: prestígio, herdeiros, regente e títulos; nulo nas outras formas. */
   monarchy: MonarchyView | null;
+  /** Fronteiras fechadas: estrangeiros só entram com visto. */
+  bordersClosed?: boolean;
 };
 
 export type NobleRank = "DUQUE" | "CONDE" | "BARAO";
@@ -107,7 +103,8 @@ export type BillKind =
   | "DECLARACAO_DE_REPUBLICA"
   | "TRANSFERENCIA_DE_PROVINCIA"
   | "APROVACAO_DE_TRANSFERENCIA"
-  | "INDEPENDENCIA_DE_PROVINCIA";
+  | "INDEPENDENCIA_DE_PROVINCIA"
+  | "POLITICA_DE_FRONTEIRAS";
 export type BillStatus = "ABERTO" | "APROVADO" | "NAO_APLICADO" | "REJEITADO" | "VETADO" | "RETIRADO";
 
 export type BillView = {
@@ -178,6 +175,7 @@ export type Proposal = {
   accountId?: string;
   provinceId?: string;
   countryId?: string;
+  closed?: boolean;
 };
 
 export type PartyRole = "LIDER" | "VICE" | "PORTA_VOZ" | "SECRETARIO" | "MEMBRO";
@@ -319,3 +317,21 @@ export type PoliticsRules = {
   stateMessageMax: number;
   stateMessageIntervalHours: number;
 };
+
+export type VisaStatus = "PENDENTE" | "APROVADO" | "RECUSADO" | "REVOGADO" | "SUBSTITUIDO";
+
+export type VisaHolder = { accountId: string; name: string | null; citizenship: string | null; at: string };
+
+/** Vistos de um país (GET .../countries/{id}/visas); as listas só vêm para quem decide. */
+export type VisasView = {
+  countryId: string;
+  countryName: string;
+  bordersClosed: boolean;
+  myVisa: VisaStatus | null;
+  canRequest: boolean;
+  canDecide: boolean;
+  pending: VisaHolder[];
+  approved: VisaHolder[];
+};
+
+export type VisaResult = { commandId: string; status: string; visas: VisasView };

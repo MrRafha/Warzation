@@ -37,7 +37,7 @@ describe("País", () => {
     expect(screen.getByText("República")).toBeInTheDocument();
     expect(screen.getByText("1 de 7 ministérios ocupados")).toBeInTheDocument();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-    expect(get).not.toHaveBeenCalled();
+    expect(get).not.toHaveBeenCalledWith(`${W}/citizens`);
 
     const governors = within(screen.getByRole("list", { name: "Governadores" })).getAllByRole("listitem");
     expect(governors[0]).toHaveTextContent("Teresina");

@@ -26,6 +26,7 @@ const BASE_KINDS: BillKind[] = [
   "FORMA_DE_GOVERNO",
   "TRANSFERENCIA_DE_PROVINCIA",
   "INDEPENDENCIA_DE_PROVINCIA",
+  "POLITICA_DE_FRONTEIRAS",
 ];
 
 /** Tipos com um projeto por vez em votação (LawService.singleTopic). */
@@ -78,6 +79,8 @@ const kindHelp: Record<BillKind, string> = {
     "Troca o primeiro-ministro pelo cidadão escolhido; o resto do gabinete fica. Maioria absoluta, sem veto nem devolução.",
   TRANSFERENCIA_DE_PROVINCIA:
     "Entrega uma província (não a capital) a outro país, com prédios, tesouro e fábricas; o governador sai. Maioria absoluta aqui e, depois, aprovação de 1 hora no outro país, com o voto do chefe do governo de lá.",
+  POLITICA_DE_FRONTEIRAS:
+    "Abre as fronteiras fechadas ou fecha as abertas. Fechadas, estrangeiros só entram com visto, e cada província paga toda noite uma taxa do próprio tesouro; sem saldo, as fronteiras abrem sozinhas. Maioria simples.",
   INDEPENDENCIA_DE_PROVINCIA:
     "A província (não a capital) vira um país sem governo. Maioria de 70%, sem veto nem devolução. 72 h depois, quem estiver lá elege, entre os líderes dos partidos com sede na província, quem funda o país.",
   APROVACAO_DE_TRANSFERENCIA:
@@ -316,6 +319,8 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
       proposal.countryId = receiver;
     } else if (kind === "INDEPENDENCIA_DE_PROVINCIA") {
       proposal.provinceId = province;
+    } else if (kind === "POLITICA_DE_FRONTEIRAS") {
+      proposal.closed = !politics.bordersClosed;
     }
     const result = await run(() => proposeBill(api, worldId, politics.countryId, proposal));
     if (result) {
@@ -554,6 +559,14 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
             </span>
           </div>
         </>
+      ) : null}
+
+      {kind === "POLITICA_DE_FRONTEIRAS" ? (
+        <p className="pol-help">
+          {politics.bordersClosed
+            ? "As fronteiras estão fechadas; este projeto as abre."
+            : "As fronteiras estão abertas; este projeto as fecha."}
+        </p>
       ) : null}
 
       {kind === "INDEPENDENCIA_DE_PROVINCIA" && bills.transfer ? (
