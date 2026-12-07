@@ -234,6 +234,8 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `politics.prestigeVotedPoints` / `prestigeIdlePenalty` | Prestígio dinástico ganho por noite se o monarca votou nas últimas 24 h, e perdido se não votou (Diplomacia: +2 e −3). Os termos de felicidade e guerra perdida entram com esses sistemas. |
 | `politics.titleDukes` / `titleCounts` / `titleBarons` | Quantos títulos de cada o monarca pode dar (Diplomacia: 3 duques, 5 condes, 10 barões). |
 | `politics.stateSalaryMonarchMinPercent` / `stateSalaryMonarchMaxPercent` | Parte do monarca no salário do Estado, de prestígio 0 a 100; o resto dos 35% vai ao primeiro-ministro (Diplomacia: de 10% a 20%; a escala linear é provisória). |
+| `politics.dictatorshipCountryAgeDays` | Idade mínima do Estado, em dias, para declarar ditadura (Diplomacia: 14). |
+| `politics.dictatorshipSalaryPercent` / `dictatorshipSalaryAfterDays` | Quanto dos salários do Estado se paga na ditadura, e por quantos dias depois dela (Diplomacia: metade, 7 dias). |
 | `politics.stateSalaryPrimeMinisterPercent` / `stateSalaryPresidentPercent` | Parte do salário do Estado do primeiro-ministro e do presidente no parlamentarismo (Diplomacia: 25% e 10%, no lugar dos 35% do chefe de Estado). |
 | `politics.stateSalary*Percent` | Parte do valor que cada cargo recebe por noite: governador 40% da província, chefe de Estado 35% e gabinete 25% do país (Diplomacia). |
 

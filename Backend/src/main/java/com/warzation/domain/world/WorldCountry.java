@@ -43,6 +43,10 @@ public class WorldCountry {
     @Column(name = "form_changed_at")
     private java.time.OffsetDateTime formChangedAt;
 
+    /** Fim da última ditadura: os salários do Estado seguem pela metade por 7 dias. */
+    @Column(name = "dictatorship_ended_at")
+    private java.time.OffsetDateTime dictatorshipEndedAt;
+
     /** Prestígio dinástico da monarquia, de 0 a 100 (Docs/01, seção 8.1). */
     @Column(name = "dynasty_prestige", nullable = false)
     private int dynastyPrestige;
@@ -137,6 +141,10 @@ public class WorldCountry {
 
     /** Troca a forma de governo; fora do parlamentarismo e da monarquia não há primeiro-ministro. */
     public void changeForm(com.warzation.domain.politics.GovernmentForm form, java.time.OffsetDateTime at) {
+        if (this.governmentForm == com.warzation.domain.politics.GovernmentForm.DITADURA
+                && form != com.warzation.domain.politics.GovernmentForm.DITADURA) {
+            this.dictatorshipEndedAt = at;
+        }
         this.governmentForm = form;
         this.formChangedAt = at;
         if (!form.parliamentary()) {
@@ -170,6 +178,10 @@ public class WorldCountry {
 
     public void addPrestige(int delta) {
         this.dynastyPrestige = Math.max(0, Math.min(100, dynastyPrestige + delta));
+    }
+
+    public java.time.OffsetDateTime getDictatorshipEndedAt() {
+        return dictatorshipEndedAt;
     }
 
     public int getDynastyPrestige() {

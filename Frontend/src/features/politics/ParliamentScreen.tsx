@@ -9,7 +9,16 @@ import { Hemicycle } from "./parliament/Hemicycle";
 import { ProposeForm } from "./parliament/ProposeForm";
 import { RecentBills } from "./parliament/RecentBills";
 import { getBills, getPolitics } from "./politicsApi";
-import type { BillCommandResult, BillKind, BillsView, BillView, CabinetRole, ElectionView, PoliticsRules, PoliticsView } from "./types";
+import type {
+  BillCommandResult,
+  BillKind,
+  BillsView,
+  BillView,
+  CabinetRole,
+  ElectionView,
+  PoliticsRules,
+  PoliticsView,
+} from "./types";
 import { Deadline, shortTime, useIsDesktop } from "./ui";
 import "../../styles/politics-parliament.css";
 
@@ -82,7 +91,9 @@ export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics
       setLoadError(null);
       // Lei de efeito que fechou aprovada desde a última leitura muda a política.
       const closedWithEffect = billsRef.current?.open.some((bill) =>
-        next.recent.some((done) => done.id === bill.id && done.status === "APROVADO" && EFFECT_KINDS.includes(done.kind)),
+        next.recent.some(
+          (done) => done.id === bill.id && done.status === "APROVADO" && EFFECT_KINDS.includes(done.kind),
+        ),
       );
       setBills(next);
       if (closedWithEffect) {
@@ -107,7 +118,10 @@ export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics
     (result: BillCommandResult, bill?: BillView) => {
       setBills(result.bills);
       // O voto do Ministro da Economia decide a lei de imposto na hora.
-      if (bill?.kind === "IMPOSTO" && result.bills.recent.some((done) => done.id === bill.id && done.status === "APROVADO")) {
+      if (
+        bill?.kind === "IMPOSTO" &&
+        result.bills.recent.some((done) => done.id === bill.id && done.status === "APROVADO")
+      ) {
         void reloadPolitics();
       }
     },
@@ -116,7 +130,14 @@ export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics
 
   const parliament = politics.parliament && politics.parliament.seats > 0 ? politics.parliament : null;
   const benches = parliament?.parties ?? [];
-  const colors = useMemo(() => partyColors(benches.map((bench) => bench.partyId), me.party?.id), [benches, me.party?.id]);
+  const colors = useMemo(
+    () =>
+      partyColors(
+        benches.map((bench) => bench.partyId),
+        me.party?.id,
+      ),
+    [benches, me.party?.id],
+  );
   const myBench = benches.find((bench) => bench.deputies.some((person) => person.accountId === me.accountId)) ?? null;
   const partyOfAccount = useMemo(() => {
     const map = new Map<string, string>();
@@ -162,11 +183,14 @@ export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics
   );
   benches.forEach((bench) => bench.deputies.forEach((person) => knownNames.set(person.accountId, person.name)));
   [...(bills?.open ?? []), ...(bills?.recent ?? [])].forEach((bill) =>
-    [bill.proposer, ...bill.yesVoters, ...bill.noVoters].forEach((person) => person && knownNames.set(person.accountId, person.name)),
+    [bill.proposer, ...bill.yesVoters, ...bill.noVoters].forEach(
+      (person) => person && knownNames.set(person.accountId, person.name),
+    ),
   );
   const nameOf = (accountId: string) => knownNames.get(accountId) ?? null;
   const vacantTotal = benches.reduce((sum, bench) => sum + bench.vacant, 0);
-  const previousVotes = politics.previous?.parliamentary.filter((c) => c.valid).reduce((sum, c) => sum + c.votes, 0) ?? 0;
+  const previousVotes =
+    politics.previous?.parliamentary.filter((c) => c.valid).reduce((sum, c) => sum + c.votes, 0) ?? 0;
 
   const header = (
     <div className="pol-parl-header">
@@ -257,6 +281,14 @@ export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics
         ) : null}
       </section>
     </>
+  ) : politics.governmentForm === "DITADURA" ? (
+    <div className="pol-well">
+      <p>O parlamento está dissolvido: na ditadura não há deputados nem eleições.</p>
+      <p className="pol-ink-2">
+        As leis do ditador passam na hora; o Ministro da Economia propõe imposto. A declaração de república reabre a
+        eleição.
+      </p>
+    </div>
   ) : (
     <div className="pol-well">
       <p>O parlamento ainda não foi eleito: as cadeiras são distribuídas na primeira eleição parlamentar.</p>
@@ -267,7 +299,13 @@ export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics
   );
 
   const deputies = parliament ? (
-    <Deputies benches={benches} colors={colors} myAccountId={me.accountId} myPartyId={me.party?.id ?? null} politics={politics} />
+    <Deputies
+      benches={benches}
+      colors={colors}
+      myAccountId={me.accountId}
+      myPartyId={me.party?.id ?? null}
+      politics={politics}
+    />
   ) : null;
 
   const voting = (
@@ -275,7 +313,8 @@ export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics
       <div className="pol-section-head pol-parl-voting-head">
         <h3 id="parl-votacao">Em votação</h3>
         <span className="pol-help">
-          {rules ? `Cada projeto fica ${rules.billVotingHours} h aberto. ` : ""}Aprova com mais sim que não.
+          {rules ? `Cada projeto fica ${rules.billVotingHours} h aberto. ` : ""}
+          Aprova com mais sim que não.
         </span>
       </div>
       {bills && !bills.legislator ? (

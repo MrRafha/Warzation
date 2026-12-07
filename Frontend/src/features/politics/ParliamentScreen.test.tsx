@@ -301,5 +301,45 @@ describe("Parlamento", () => {
       }),
     );
   });
+
+  it("na ditadura o ditador propõe sem parlamento e pode declarar a república", async () => {
+    const politics = politicsView({
+      governmentForm: "DITADURA",
+      head: { accountId: "jogador-1", name: "Jogador 1" },
+      election: null,
+    });
+    const bills = billsView({ open: [] });
+    const fake = fakeApi({ "/bills": bills, "/politics": politics }, { commandId: "x", status: "APPLIED", billId: "n", bills });
+    render(<ParliamentScreen api={fake.api} worldId="w1" me={leader} rules={politicsRules()} politics={politics} onPolitics={vi.fn()} />);
+
+    fireEvent.click(await screen.findByRole("tab", { name: "Propor" }));
+    expect(screen.queryByRole("radio", { name: "Forma de governo" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Declaração de república" }));
+    expect(screen.getByText(/Passa na hora: o país volta a ser república/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Título"), { target: { value: "Fim da ditadura" } });
+    fireEvent.change(screen.getByLabelText("Texto da lei"), { target: { value: "Texto" } });
+    fireEvent.click(screen.getByRole("button", { name: "Propor lei" }));
+    await vi.waitFor(() =>
+      expect(fake.post).toHaveBeenCalledWith(`${C}/bills`, {
+        commandId: expect.any(String),
+        kind: "DECLARACAO_DE_REPUBLICA",
+        title: "Fim da ditadura",
+        description: "Texto",
+      }),
+    );
+  });
+
+  it("na ditadura quem não é do governo vê o parlamento dissolvido", async () => {
+    const politics = politicsView({
+      governmentForm: "DITADURA",
+      head: { accountId: "jogador-9", name: "Jogador 9" },
+      election: null,
+    });
+    const bills = billsView({ open: [], legislator: false });
+    const fake = fakeApi({ "/bills": bills, "/politics": politics });
+    render(<ParliamentScreen api={fake.api} worldId="w1" me={leader} rules={politicsRules()} politics={politics} onPolitics={vi.fn()} />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Propor" }));
+    expect(screen.getByText(/só o ditador propõe e vota leis/)).toBeInTheDocument();
+  });
 });
 

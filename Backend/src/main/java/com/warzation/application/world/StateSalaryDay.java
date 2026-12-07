@@ -93,19 +93,20 @@ public class StateSalaryDay implements DayStep {
 
         for (String countryId : countryIds) {
             WorldCountry country = electionService.lockCountry(world, countryId, at);
-            // A ditadura entra na parte 6c.
             boolean parliamentary = country.getGovernmentForm().parliamentary();
             boolean kingdom = country.getGovernmentForm() == GovernmentForm.MONARQUIA_CONSTITUCIONAL;
-            if (country.getGovernmentForm() == GovernmentForm.DITADURA) {
-                continue;
-            }
+            // Na ditadura, e por alguns dias depois dela, todos os salários do Estado caem pela metade.
+            boolean reduced = country.getGovernmentForm() == GovernmentForm.DITADURA
+                    || (country.getDictatorshipEndedAt() != null && at.isBefore(country.getDictatorshipEndedAt()
+                            .plus(rules.gameMinutes(politics.dictatorshipSalaryAfterDays() * 24L * 60))));
+            int scale = reduced ? politics.dictatorshipSalaryPercent() : 100;
             long countryValue = 0;
             int governorsPaid = 0;
             for (WorldProvince province : all) {
                 if (!countryId.equals(province.getCountryId())) {
                     continue;
                 }
-                long value = provinceValue(indices.get(province.getId()));
+                long value = provinceValue(indices.get(province.getId())) * scale / 100;
                 countryValue += value;
                 if (pay(everyone, governorOf.get(province.getId()),
                         percent(value, politics.stateSalaryGovernorPercent()))) {

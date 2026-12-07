@@ -89,6 +89,8 @@ export const billKindLabel: Record<BillKind, string> = {
   FORMA_DE_GOVERNO: "Forma de governo",
   MOCAO_DE_CENSURA: "Moção de censura",
   APROVACAO_DE_HERDEIRO: "Aprovação de herdeiro",
+  DECLARACAO_DE_DITADURA: "Declaração de ditadura",
+  DECLARACAO_DE_REPUBLICA: "Declaração de república",
 };
 
 export const RANKS: NobleRank[] = ["DUQUE", "CONDE", "BARAO"];

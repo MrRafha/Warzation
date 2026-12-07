@@ -102,7 +102,9 @@ export type BillKind =
   | "NOME_DO_ESTADO"
   | "FORMA_DE_GOVERNO"
   | "MOCAO_DE_CENSURA"
-  | "APROVACAO_DE_HERDEIRO";
+  | "APROVACAO_DE_HERDEIRO"
+  | "DECLARACAO_DE_DITADURA"
+  | "DECLARACAO_DE_REPUBLICA";
 export type BillStatus = "ABERTO" | "APROVADO" | "NAO_APLICADO" | "REJEITADO" | "VETADO" | "RETIRADO";
 
 export type BillView = {
@@ -289,4 +291,7 @@ export type PoliticsRules = {
   titleBarons: number;
   stateSalaryMonarchMinPercent: number;
   stateSalaryMonarchMaxPercent: number;
+  dictatorshipCountryAgeDays: number;
+  dictatorshipSalaryPercent: number;
+  dictatorshipSalaryAfterDays: number;
 };

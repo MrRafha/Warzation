@@ -335,6 +335,8 @@ Levantado na wiki do Diplomacia (páginas de partidos, eleições, parlamento, g
 - Durante: só o ditador propõe, menos os ministros na própria área (Defesa e Relações Exteriores: autorização de guerra; Economia: imposto e transferências). As leis do ditador passam na hora, menos transferência, independência e autorização de guerra. Só o ditador vota, menos Economia e Relações Exteriores nas suas leis. Sem decisão, a lei cai no prazo. O ditador não passa o cargo. Salários do Estado pela metade.
 - **Declaração de república:** só o ditador propõe e passa na hora. A eleição começa na hora (candidaturas já, votação 24 h depois); o gabinete fica e o ditador segue no cargo até o resultado. A ditadura também cai por revolta ou guerra de independência.
 
+- **Decisões do Warzation na parte 6c (provisórias, a conferir no original):** o Estado conta a idade desde a abertura do mundo; a eleição cancelada some com candidaturas e votos; na volta à república, o tamanho do parlamento é o que a última lei definiu e as cadeiras são distribuídas na primeira eleição; o ditador não propõe Forma de governo (da ditadura só se sai pela declaração).
+
 #### Troca de forma e devolução de lei
 
 - Lei **Forma de governo** (24 h, sem veto nem devolução, uma por vez): república ↔ parlamentarismo com maioria absoluta; para monarquia, absoluta + 70% e o candidato a monarca na proposta; monarquia → república, absoluta. Da ditadura só se sai pela declaração de república; parlamentarismo e monarquia voltam à república antes de declarar ditadura.

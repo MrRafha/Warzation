@@ -223,6 +223,9 @@ public final class GameRulesValidator {
                         && politics.stateSalaryMonarchMaxPercent() > politics.stateSalaryHeadPercent())) {
             problems.add("politics.stateSalaryMonarchMaxPercent vai do mínimo do monarca até stateSalaryHeadPercent");
         }
+        atLeast("politics.dictatorshipCountryAgeDays", politics.dictatorshipCountryAgeDays(), 0, problems);
+        atLeast("politics.dictatorshipSalaryPercent", politics.dictatorshipSalaryPercent(), 0, problems);
+        atLeast("politics.dictatorshipSalaryAfterDays", politics.dictatorshipSalaryAfterDays(), 0, problems);
         if (politics.ideologies() == null || politics.ideologies().isEmpty()) {
             problems.add("politics.ideologies é obrigatório");
         } else if (politics.ideologies().stream().anyMatch(i -> i == null || i.isBlank() || i.length() > 20)) {

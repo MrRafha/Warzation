@@ -65,6 +65,12 @@ export function ElectionScreen({ api, worldId, me, rules, politics, onPolitics }
   const next = election && !candidacyOpen ? election : null;
   return (
     <div className="pol-el-screen">
+      {politics.governmentForm === "DITADURA" && (
+        <section className="pol-well warn" aria-labelledby="pol-el-ditadura">
+          <h2 id="pol-el-ditadura">Eleições suspensas</h2>
+          <p>Na ditadura não há eleição. Ela volta quando o ditador declarar a república: as candidaturas abrem na hora.</p>
+        </section>
+      )}
       {election && candidacyOpen && (
         <CandidacyView me={me} rules={rules} politics={politics} election={election} colors={colors} />
       )}

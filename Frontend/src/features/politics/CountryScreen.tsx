@@ -71,7 +71,9 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
     if (politics.primeMinister) {
       taken.set(politics.primeMinister.accountId, "primeiro-ministro");
     }
-    [politics.monarchy?.heir1, politics.monarchy?.heir2].forEach((heir) => heir && taken.set(heir.accountId, "herdeiro"));
+    [politics.monarchy?.heir1, politics.monarchy?.heir2].forEach(
+      (heir) => heir && taken.set(heir.accountId, "herdeiro"),
+    );
     CABINET.forEach((role) => {
       const minister = politics.cabinet[role];
       if (minister) {
@@ -99,7 +101,15 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
               <dd>{governmentLabel[politics.governmentForm]}</dd>
             </div>
             <div>
-              <dt>{kingdom ? "Monarca" : parliamentary ? "Presidente" : "Chefe de Estado"}</dt>
+              <dt>
+                {kingdom
+                  ? "Monarca"
+                  : politics.governmentForm === "DITADURA"
+                    ? "Ditador"
+                    : parliamentary
+                      ? "Presidente"
+                      : "Chefe de Estado"}
+              </dt>
               <dd>{politics.head ? (isHead ? `${politics.head.name} (você)` : politics.head.name) : "Vago"}</dd>
             </div>
             {parliamentary && (
@@ -148,9 +158,7 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
 
         {election && (
           <section className="pol-well" aria-labelledby="pais-eleicao">
-            <h3 id="pais-eleicao">
-              {election.phase === "VOTACAO" ? "Eleição em votação" : "Próxima eleição"}
-            </h3>
+            <h3 id="pais-eleicao">{election.phase === "VOTACAO" ? "Eleição em votação" : "Próxima eleição"}</h3>
             <p>
               {election.phase === "VOTACAO" ? (
                 <Deadline at={election.votingEndsAt} prefix="fecha em" />
@@ -196,7 +204,11 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
                 <li key={role}>
                   <span className="pol-grow">{cabinetLabel[role]}</span>
                   <span className={minister ? undefined : "pol-muted"}>
-                    {minister ? (minister.accountId === me.accountId ? `${minister.name} (você)` : minister.name) : "Vago"}
+                    {minister
+                      ? minister.accountId === me.accountId
+                        ? `${minister.name} (você)`
+                        : minister.name
+                      : "Vago"}
                   </span>
                 </li>
               );
@@ -265,7 +277,9 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
                       className="pol-button accent"
                       disabled={busy}
                       onClick={() =>
-                        void apply(() => answerAcademic(api, worldId, politics.countryId, request.player.accountId, true))
+                        void apply(() =>
+                          answerAcademic(api, worldId, politics.countryId, request.player.accountId, true),
+                        )
                       }
                     >
                       Aprovar
@@ -275,7 +289,9 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
                       className="pol-button danger"
                       disabled={busy}
                       onClick={() =>
-                        void apply(() => answerAcademic(api, worldId, politics.countryId, request.player.accountId, false))
+                        void apply(() =>
+                          answerAcademic(api, worldId, politics.countryId, request.player.accountId, false),
+                        )
                       }
                     >
                       Recusar
