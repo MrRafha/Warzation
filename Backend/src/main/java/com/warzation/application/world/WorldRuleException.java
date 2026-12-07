@@ -13,7 +13,18 @@ public class WorldRuleException extends RuntimeException {
         /** Quem volta a um mundo mantém a cidadania que tinha. */
         CITIZENSHIP_LOCKED,
         /** Ação ou leitura reservada a jogadores ativos do mundo (403). */
-        NOT_IN_WORLD;
+        NOT_IN_WORLD,
+        /** Pílulas insuficientes para a quantidade pedida. */
+        NOT_ENOUGH_PILLS,
+        /** Ainda na espera entre usos de pílulas. */
+        PILL_COOLDOWN,
+        /** O HP já está cheio. */
+        HP_FULL,
+        NOT_ENOUGH_MONEY,
+        /** Uma viagem já está em curso. */
+        ALREADY_TRAVELING,
+        /** O destino é a província onde o jogador já está. */
+        ALREADY_THERE;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD;

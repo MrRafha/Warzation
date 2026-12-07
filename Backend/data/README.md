@@ -185,6 +185,10 @@ na Etapa 1, política na 2, guerra na 3).
 | `world.startingMoney` | Dinheiro de quem entra num mundo (v0: R$ 5.000). |
 | `world.maxHp` | HP máximo do jogador (v0: 100). |
 | `clock.maxCatchUpDays` | Quantas viradas do dia perdidas o servidor recupera depois de ficar desligado (v0: 3). |
+| `player.xpPerLevel` | XP para subir do nível n = este valor × n (v0: 50). |
+| `player.hpRegenPerTick` / `player.hpTickMinutes` | Regeneração do HP: 5 HP a cada 6 minutos de jogo (v0). |
+| `player.pillCooldownMinutes` | Espera entre usos de pílulas, em minutos de jogo (v0: 10). |
+| `travel.costPerHop` / `travel.minutesPerHop` | Custo e tempo por fronteira cruzada numa viagem (v0: R$ 200 e 10 min). |
 
 `GET /api/v1/rules` devolve esses valores e a duração do dia em segundos.
 

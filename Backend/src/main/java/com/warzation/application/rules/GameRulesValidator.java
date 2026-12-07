@@ -21,6 +21,8 @@ public final class GameRulesValidator {
         }
         validateWorld(file.world(), problems);
         validateClock(file.clock(), problems);
+        validatePlayer(file.player(), file.world(), problems);
+        validateTravel(file.travel(), problems);
         return problems;
     }
 
@@ -46,6 +48,31 @@ public final class GameRulesValidator {
             return;
         }
         atLeast("clock.maxCatchUpDays", clock.maxCatchUpDays(), 1, problems);
+    }
+
+    private static void validatePlayer(GameRulesFile.Player player, GameRulesFile.World world,
+            List<String> problems) {
+        if (player == null) {
+            problems.add("player é obrigatório");
+            return;
+        }
+        atLeast("player.xpPerLevel", player.xpPerLevel(), 1, problems);
+        atLeast("player.hpRegenPerTick", player.hpRegenPerTick(), 1, problems);
+        atLeast("player.hpTickMinutes", player.hpTickMinutes(), 1, problems);
+        atLeast("player.pillCooldownMinutes", player.pillCooldownMinutes(), 0, problems);
+        if (world != null && world.maxHp() != null && player.hpRegenPerTick() != null
+                && player.hpRegenPerTick() > world.maxHp()) {
+            problems.add("player.hpRegenPerTick não pode passar de world.maxHp");
+        }
+    }
+
+    private static void validateTravel(GameRulesFile.Travel travel, List<String> problems) {
+        if (travel == null) {
+            problems.add("travel é obrigatório");
+            return;
+        }
+        atLeast("travel.costPerHop", travel.costPerHop(), 0, problems);
+        atLeast("travel.minutesPerHop", travel.minutesPerHop(), 1, problems);
     }
 
     private static void atLeast(String field, Integer value, int min, List<String> problems) {

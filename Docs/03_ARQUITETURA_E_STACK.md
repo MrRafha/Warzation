@@ -187,7 +187,7 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 ## 9. Implementação atual
 
-> O código implementa a Etapa 0: contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia. Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
+> O código implementa a Etapa 0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e o começo da Etapa 1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
 
 ### 9.1 Migração para o modelo novo
 
@@ -207,8 +207,18 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 | `MatchUnit` (pilhas no mapa) | Removido | `unit_stack` no quartel do jogador (Etapa 3) |
 | Nações de teste, eras e construções do `game-rules.json` | Removidos | — |
 
-Migrations novas não editam as antigas: `V10` cria as tabelas de mundo e `V11`
-remove as de partida, sala e nação.
+Migrations novas não editam as antigas: `V10` cria as tabelas de mundo, `V11`
+remove as de partida, sala e nação, e `V12` acrescenta pílulas, viagem e o
+argumento das ações em `world_commands`.
+
+### Jogador (Etapa 1, parte 1)
+
+- **HP:** guardado como `hp` + `hp_updated_at` e calculado na leitura. A regeneração anda por intervalos inteiros (5 HP a cada 6 min de jogo), então o tempo parcial não se perde quando uma ação grava o HP. Cheio, para de contar.
+- **Ações:** antes de cada ação, o jogador é bloqueado (`FOR UPDATE`) e "acertado": aplica a regeneração e a chegada da viagem. Dois cliques com `commandId` diferentes não gastam duas vezes.
+- **Idempotência:** o `argument` do comando (quantidade de pílulas, destino) entra na comparação; o mesmo `commandId` com outro argumento é `409 COMMAND_CONFLICT`.
+- **Viagem:** menor rota terrestre do grafo do cenário; custo e tempo por fronteira cruzada (`travel` no `game-rules.json`). O jogador continua na origem até `travel_arrives_at`; não existe tarefa agendada para a chegada, ela é aplicada na próxima leitura ou ação.
+- **Pílulas:** ainda não há como ganhar (missões e prêmios vêm depois); o estoque começa em 0.
+- O índice de Saúde ainda não existe, então a regeneração é fixa em 5.
 
 ### Contrato da API HTTP
 
@@ -226,11 +236,14 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/worlds` | Abre mundo: `{ commandId, scenarioId, name? }` (exige identificação; provisório até o admin). | `201` aberto, `200` reenvio |
 | `POST /api/v1/worlds/{id}/join` | Entra com cidadania: `{ commandId, countryId }` (exige identificação). | `201` entrou, `200` reenvio |
 | `POST /api/v1/worlds/{id}/leave` | Sai do mundo: `{ commandId }` (exige identificação). | `201` saiu, `200` reenvio |
-| `GET /api/v1/worlds/{id}/me` | Estado do próprio jogador (só jogadores ativos). | `200` |
+| `GET /api/v1/worlds/{id}/me` | Estado do próprio jogador (só jogadores ativos): HP já regenerado, `regen` (`nextAt`, `fullAt`), `xpToNextLevel`, `pillReadyAt`, localização e viagem em curso (`travel`). | `200` |
+| `POST /api/v1/worlds/{id}/me/pills` | Usa pílulas: `{ commandId, amount }`. 1 pílula = 1 HP, no máximo o que falta para o HP cheio, com espera entre usos. | `201`, `200` reenvio |
+| `GET /api/v1/worlds/{id}/me/travel?to=` | Cotação da viagem: rota, saltos, custo, segundos e se o jogador pode pagar. | `200` |
+| `POST /api/v1/worlds/{id}/me/travel` | Viaja pela menor rota: `{ commandId, provinceId }`. Paga na partida; a localização muda na chegada. | `201`, `200` reenvio |
 | `GET /api/v1/worlds/{id}/map` | País dono de cada província; a geometria vem de `/scenarios/{id}`. | `200` |
 | `GET /api/v1/worlds/{id}/provinces/{provinceId}` | Painel da província: país, terreno, litoral, depósitos, jogadores nela. | `200` |
 | `GET /api/v1/worlds/{id}/events` | Log de eventos do mundo, público. | `200` |
-| `GET /api/v1/rules` | Regras v0 em vigor (`world`, `clock`) e a duração do dia em segundos, já com `GAME_SPEED`. | `200` |
+| `GET /api/v1/rules` | Regras v0 em vigor (`world`, `clock`, `player`, `travel`) e a duração do dia em segundos, já com `GAME_SPEED`. | `200` |
 | `GET /api/v1/scenarios` | Lista os cenários carregados. | `200` |
 | `GET /api/v1/scenarios/{id}` | Cenário completo: `scenario` (conteúdo de `scenario.json`) e `geometry` (GeoJSON). Envia `ETag`; com `If-None-Match` igual responde `304`. | `200` |
 | `GET /api/v1/scenarios/{id}/provinces/{provinceId}/neighbours` | Vizinhos de uma província. | `200` |
@@ -258,6 +271,7 @@ Erros seguem sempre o mesmo formato e nunca expõem stack traces:
 | 404 | `NOT_FOUND` | Rota, mundo, província ou chave inexistente (inclusive as rotas antigas de partida e sala). |
 | 405 | `METHOD_NOT_ALLOWED` | Método HTTP não suportado na rota. |
 | 409 | `WORLD_NOT_OPEN`, `REGISTRATION_CLOSED`, `WORLD_FULL`, `ALREADY_JOINED`, `ACTIVE_IN_OTHER_WORLD`, `CITIZENSHIP_LOCKED` | Regra do mundo impede a entrada. |
+| 409 | `HP_FULL`, `NOT_ENOUGH_PILLS`, `PILL_COOLDOWN`, `NOT_ENOUGH_MONEY`, `ALREADY_TRAVELING`, `ALREADY_THERE` | Regra do jogador impede a ação. |
 | 409 | `COMMAND_CONFLICT`, `CONFLICT` | `commandId` reutilizado com outra intenção ou conflito de gravação. |
 | 422 | `NO_ROUTE` | Não existe rota terrestre entre as províncias pedidas. |
 | 500 | `INTERNAL_ERROR` | Erro inesperado; o detalhe fica só no log do servidor. |

@@ -1,6 +1,9 @@
 package com.warzation.domain.world;
 
+import jakarta.persistence.LockModeType;
 import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,6 +13,11 @@ public interface WorldPlayerRepository extends JpaRepository<WorldPlayer, WorldP
     /** Jogadores ativos (que não saíram), por ordem de entrada. */
     @Query("select p from WorldPlayer p where p.worldId = :worldId and p.leftAt is null order by p.joinedAt")
     List<WorldPlayer> findActive(@Param("worldId") String worldId);
+
+    /** Bloqueia o jogador: duas ações simultâneas da mesma conta não gastam o mesmo recurso duas vezes. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from WorldPlayer p where p.worldId = :worldId and p.accountId = :accountId")
+    Optional<WorldPlayer> findByIdForUpdate(@Param("worldId") String worldId, @Param("accountId") String accountId);
 
     @Query("select count(p) from WorldPlayer p where p.worldId = :worldId and p.leftAt is null")
     long countActive(@Param("worldId") String worldId);

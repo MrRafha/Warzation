@@ -16,6 +16,8 @@ public class WorldCommand {
     public static final String CREATE_WORLD = "CREATE_WORLD";
     public static final String JOIN_WORLD = "JOIN_WORLD";
     public static final String LEAVE_WORLD = "LEAVE_WORLD";
+    public static final String USE_PILLS = "USE_PILLS";
+    public static final String TRAVEL = "TRAVEL";
 
     @Id
     @Column(name = "command_id", nullable = false)
@@ -33,6 +35,10 @@ public class WorldCommand {
     @Column(name = "country_id", length = 10)
     private String countryId;
 
+    /** Argumento da ação (província de destino, quantidade...), para comparar a intenção. */
+    @Column(name = "argument", length = 60)
+    private String argument;
+
     @Column(name = "processed_at", nullable = false, updatable = false)
     private OffsetDateTime processedAt;
 
@@ -47,6 +53,18 @@ public class WorldCommand {
         this.worldId = worldId;
         this.countryId = countryId;
         this.processedAt = processedAt;
+    }
+
+    /** Ação de jogador dentro de um mundo, com o argumento que define a intenção. */
+    public static WorldCommand action(UUID commandId, String accountId, String commandType, String worldId,
+            String argument, OffsetDateTime processedAt) {
+        WorldCommand command = new WorldCommand(commandId, accountId, commandType, worldId, null, processedAt);
+        command.argument = argument;
+        return command;
+    }
+
+    public boolean sameAction(String accountId, String commandType, String worldId, String argument) {
+        return sameIntent(accountId, commandType, worldId, null) && Objects.equals(this.argument, argument);
     }
 
     /** {@code worldId} nulo significa "qualquer mundo" (criação, em que o id nasce no servidor). */
