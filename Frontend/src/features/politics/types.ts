@@ -313,4 +313,8 @@ export type PoliticsRules = {
   chatCooldownSeconds: number;
   chatHistory: number;
   announcementMax: number;
+  privateMessageMax: number;
+  inboxHistory: number;
+  stateMessageMax: number;
+  stateMessageIntervalHours: number;
 };

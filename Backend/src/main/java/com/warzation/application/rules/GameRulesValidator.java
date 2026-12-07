@@ -232,6 +232,10 @@ public final class GameRulesValidator {
         atLeast("politics.chatCooldownSeconds", politics.chatCooldownSeconds(), 0, problems);
         atLeast("politics.chatHistory", politics.chatHistory(), 1, problems);
         atLeast("politics.announcementMax", politics.announcementMax(), 1, problems);
+        atLeast("politics.privateMessageMax", politics.privateMessageMax(), 1, problems);
+        atLeast("politics.inboxHistory", politics.inboxHistory(), 1, problems);
+        atLeast("politics.stateMessageMax", politics.stateMessageMax(), 1, problems);
+        atLeast("politics.stateMessageIntervalHours", politics.stateMessageIntervalHours(), 1, problems);
         if (politics.ideologies() == null || politics.ideologies().isEmpty()) {
             problems.add("politics.ideologies é obrigatório");
         } else if (politics.ideologies().stream().anyMatch(i -> i == null || i.isBlank() || i.length() > 20)) {

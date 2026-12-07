@@ -21,6 +21,8 @@ public record ServerMessage(String type, String id, String replyTo, String roomI
         public static final String WORLD_STATE = "WORLD_STATE";
         /** O chat ou o anúncio do país mudou: payload {@code { countryId }}. */
         public static final String COUNTRY_CHAT = "COUNTRY_CHAT";
+        /** Chegou mensagem privada ou de Estado: payload {@code { unread }}. */
+        public static final String INBOX = "INBOX";
         public static final String PONG = "PONG";
         public static final String ERROR = "ERROR";
 

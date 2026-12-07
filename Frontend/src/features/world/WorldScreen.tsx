@@ -1,4 +1,6 @@
 import { CountryChat } from "../chat/CountryChat";
+import { getInbox } from "../chat/chatApi";
+import { MessagesTab } from "../chat/MessagesTab";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiError, type ApiClient } from "../../lib/apiClient";
 import type { ConnectionState, RealtimeClient } from "../../lib/realtimeClient";
@@ -45,6 +47,7 @@ const TABS = [
   { id: "habilidades", label: "Habilidades" },
   { id: "mapa", label: "Mapa" },
   { id: "politica", label: "Política" },
+  { id: "mensagens", label: "Mensagens" },
   { id: "perfil", label: "Perfil" },
 ] as const;
 
@@ -71,6 +74,9 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   const [rules, setRules] = useState<RulesView | null>(null);
   // Cada aviso COUNTRY_CHAT do tempo real faz o chat do país buscar as mensagens de novo.
   const [chatSignal, setChatSignal] = useState(0);
+  // Aviso INBOX: quantas mensagens não lidas, e a caixa busca de novo.
+  const [inboxSignal, setInboxSignal] = useState(0);
+  const [unread, setUnread] = useState(0);
   const [tab, setTab] = useState<Tab>("inicio");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -108,6 +114,14 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
     getRules(api).then(setRules, () => setRules(null));
   }, [api]);
 
+  // Quantas mensagens não lidas, para o selo da aba; depois o tempo real atualiza.
+  useEffect(() => {
+    getInbox(api, worldId).then(
+      (inbox) => setUnread(typeof inbox?.unread === "number" ? inbox.unread : 0),
+      () => setUnread(0),
+    );
+  }, [api, worldId]);
+
   // Contador zerou: pede o estado de novo ao servidor (Docs/05, seção 6).
   useDeadline(nextDeadline(me), reloadMe);
 
@@ -125,6 +139,9 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
         const snapshot = message.payload as WorldSnapshot;
         setWorld(snapshot.world);
         setMap(snapshot.map);
+      } else if (message.type === "INBOX") {
+        setUnread((message.payload as { unread?: number }).unread ?? 0);
+        setInboxSignal((value) => value + 1);
       } else if (message.type === "COUNTRY_CHAT") {
         setChatSignal((value) => value + 1);
       } else if (message.type === "ERROR") {
@@ -183,7 +200,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
           aria-current={tab === item.id ? "page" : undefined}
           onClick={() => setTab(item.id)}
         >
-          {item.label}
+          {item.id === "mensagens" && unread > 0 ? `${item.label} (${unread})` : item.label}
         </button>
       ))}
     </nav>
@@ -212,6 +229,17 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       content = <SkillsTab {...props} />;
     } else if (tab === "politica") {
       content = <PoliticsTab {...props} />;
+    } else if (tab === "mensagens") {
+      content = (
+        <MessagesTab
+          api={api}
+          worldId={worldId}
+          me={me}
+          rules={rules?.politics ?? null}
+          signal={inboxSignal}
+          onUnread={setUnread}
+        />
+      );
     } else if (tab === "perfil") {
       content = <ProfileTab me={me} />;
     } else {

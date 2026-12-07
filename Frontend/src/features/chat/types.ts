@@ -22,3 +22,25 @@ export type ChatView = {
 };
 
 export type ChatResult = { commandId: string; status: CommandStatus; chat: ChatView };
+
+export type InboxMessage = {
+  id: string;
+  from: Person;
+  to: Person;
+  /** Nome do país da mensagem de Estado; nulo na mensagem privada. */
+  stateCountry: string | null;
+  body: string;
+  sentAt: string;
+  unread: boolean;
+};
+
+export type InboxView = {
+  unread: number;
+  nextSendAt: string | null;
+  /** Só para o Ministro do Interior. */
+  stateMessage: { countryId: string; countryName: string; nextAt: string | null } | null;
+  contacts: Array<{ accountId: string; name: string; countryName: string | null }>;
+  messages: InboxMessage[];
+};
+
+export type InboxResult = { commandId: string; status: CommandStatus; inbox: InboxView };

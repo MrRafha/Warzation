@@ -89,7 +89,11 @@ public record GameRulesFile(
             Integer chatMessageMax,
             Integer chatCooldownSeconds,
             Integer chatHistory,
-            Integer announcementMax) {
+            Integer announcementMax,
+            Integer privateMessageMax,
+            Integer inboxHistory,
+            Integer stateMessageMax,
+            Integer stateMessageIntervalHours) {
 
         /** Nível máximo dos prédios de partido: um custo por nível. */
         public int partyBuildingMaxLevel() {
