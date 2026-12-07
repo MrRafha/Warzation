@@ -159,6 +159,10 @@
     "privateMessageMax": 1000,
     "inboxHistory": 100,
     "stateMessageMax": 200,
-    "stateMessageIntervalHours": 24
+    "stateMessageIntervalHours": 24,
+    "foundingDelayHours": 72,
+    "foundingVotingHours": 24,
+    "foundingRetryDays": 3,
+    "independentParliamentSize": 20
   }
 }

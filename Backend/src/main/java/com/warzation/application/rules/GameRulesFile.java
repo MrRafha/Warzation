@@ -93,7 +93,11 @@ public record GameRulesFile(
             Integer privateMessageMax,
             Integer inboxHistory,
             Integer stateMessageMax,
-            Integer stateMessageIntervalHours) {
+            Integer stateMessageIntervalHours,
+            Integer foundingDelayHours,
+            Integer foundingVotingHours,
+            Integer foundingRetryDays,
+            Integer independentParliamentSize) {
 
         /** Nível máximo dos prédios de partido: um custo por nível. */
         public int partyBuildingMaxLevel() {

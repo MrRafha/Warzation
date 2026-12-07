@@ -47,6 +47,9 @@ export function changeText(
   if (bill.kind === "TRANSFERENCIA_DE_PROVINCIA") {
     return `Entrega ${bill.subject ?? "uma província"}; depois, o outro país aprova em 1 hora`;
   }
+  if (bill.kind === "INDEPENDENCIA_DE_PROVINCIA") {
+    return `${bill.subject ?? "Uma província"} vira um país; a eleição de fundação abre 72 h depois`;
+  }
   if (bill.kind === "APROVACAO_DE_TRANSFERENCIA") {
     return `Recebe ${bill.subject ?? "uma província"}; o chefe do governo precisa votar`;
   }

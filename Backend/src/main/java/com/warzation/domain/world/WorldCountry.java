@@ -52,6 +52,15 @@ public class WorldCountry {
     @Column(name = "announcement_at")
     private java.time.OffsetDateTime announcementAt;
 
+    @Column(name = "capital_province_id", length = 50)
+    private String capitalProvinceId;
+
+    @Column(name = "independent_since")
+    private java.time.OffsetDateTime independentSince;
+
+    @Column(name = "founded_at")
+    private java.time.OffsetDateTime foundedAt;
+
     /** Fim da última ditadura: os salários do Estado seguem pela metade por 7 dias. */
     @Column(name = "dictatorship_ended_at")
     private java.time.OffsetDateTime dictatorshipEndedAt;
@@ -98,6 +107,44 @@ public class WorldCountry {
         this.worldId = worldId;
         this.id = id;
         this.name = name;
+    }
+
+    /**
+     * Província independente por lei (Docs/01, seção 8.7): vira um país sem
+     * governo até a eleição de fundação, com ela de capital.
+     */
+    public static WorldCountry independent(String worldId, String id, String name, String capitalProvinceId,
+            java.time.OffsetDateTime at) {
+        WorldCountry country = new WorldCountry(worldId, id, name);
+        country.capitalProvinceId = capitalProvinceId;
+        country.independentSince = at;
+        return country;
+    }
+
+    /** A eleição de fundação escolheu o chefe de Estado: o país passa a ter governo. */
+    public void found(String name, String head, int parliamentSeats, java.time.OffsetDateTime at) {
+        this.name = name;
+        this.headAccountId = head;
+        this.parliamentSize = parliamentSeats;
+        this.foundedAt = at;
+    }
+
+    /** Província independente esperando a eleição de fundação: sem governo, leis nem eleição. */
+    public boolean isAwaitingFounding() {
+        return independentSince != null && foundedAt == null;
+    }
+
+    /** Capital de um país nascido de independência; nula nos países do cenário (vale a do estado). */
+    public String getCapitalProvinceId() {
+        return capitalProvinceId;
+    }
+
+    public java.time.OffsetDateTime getIndependentSince() {
+        return independentSince;
+    }
+
+    public java.time.OffsetDateTime getFoundedAt() {
+        return foundedAt;
     }
 
     public String getWorldId() {

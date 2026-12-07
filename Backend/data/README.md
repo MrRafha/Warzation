@@ -241,6 +241,8 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `politics.chatMessageMax` / `chatCooldownSeconds` / `chatHistory` | Chat do país: tamanho da mensagem, espera entre mensagens e quantas a tela mostra (provisórios: 300, 10 s, 50). |
 | `politics.privateMessageMax` / `inboxHistory` | Mensagem privada: tamanho e quantas a caixa mostra (provisórios: 1000, 100). |
 | `politics.stateMessageMax` / `stateMessageIntervalHours` | Mensagem de Estado do Ministro do Interior a todos os cidadãos (Diplomacia: 200 caracteres, 1 por dia). |
+| `politics.foundingDelayHours` / `foundingVotingHours` / `foundingRetryDays` | Eleição de fundação da província independente: começa 72 h depois, dura 24 h e, sem votos válidos, adia 3 dias (Diplomacia). |
+| `politics.independentParliamentSize` | Cadeiras do parlamento da república nascida de independência (Diplomacia: 20). |
 | `politics.announcementMax` | Tamanho do anúncio do país (Diplomacia: 500 caracteres). |
 | `politics.stateSalaryPrimeMinisterPercent` / `stateSalaryPresidentPercent` | Parte do salário do Estado do primeiro-ministro e do presidente no parlamentarismo (Diplomacia: 25% e 10%, no lugar dos 35% do chefe de Estado). |
 | `politics.stateSalary*Percent` | Parte do valor que cada cargo recebe por noite: governador 40% da província, chefe de Estado 35% e gabinete 25% do país (Diplomacia). |

@@ -47,6 +47,7 @@ public class BillResolver {
     private final com.warzation.domain.politics.ElectionCandidateRepository electionCandidates;
     private final com.warzation.domain.politics.ElectionVoteRepository electionVotes;
     private final ProvinceTransfers transfers;
+    private final Independence independence;
 
     public BillResolver(BillRepository bills, BillVoteRepository billVotes, ParliamentSeatRepository seats,
             WorldCountryRepository countries, WorldEventLog eventLog, CabinetMemberRepository cabinet,
@@ -54,7 +55,8 @@ public class BillResolver {
             com.warzation.domain.politics.ElectionRepository elections,
             com.warzation.domain.politics.ElectionCandidateRepository electionCandidates,
             com.warzation.domain.politics.ElectionVoteRepository electionVotes,
-            ProvinceTransfers transfers) {
+            ProvinceTransfers transfers, @org.springframework.context.annotation.Lazy Independence independence) {
+        this.independence = independence;
         this.transfers = transfers;
         this.elections = elections;
         this.electionCandidates = electionCandidates;
@@ -339,6 +341,9 @@ public class BillResolver {
             }
             case APROVACAO_DE_TRANSFERENCIA -> {
                 return transfers.approvedByReceiver(worldId, country, bill, at);
+            }
+            case INDEPENDENCIA_DE_PROVINCIA -> {
+                return independence.declare(worldId, country, bill, at);
             }
             case APROVACAO_DE_HERDEIRO -> {
                 if (country.getGovernmentForm() != GovernmentForm.MONARQUIA_CONSTITUCIONAL

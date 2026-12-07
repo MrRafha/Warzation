@@ -39,7 +39,9 @@ public enum BillKind {
      * entrega; params "provincia:paisQueEntrega". Maioria simples com o voto do
      * chefe do governo, em 1 hora.
      */
-    APROVACAO_DE_TRANSFERENCIA(Majority.SIMPLES, false, false);
+    APROVACAO_DE_TRANSFERENCIA(Majority.SIMPLES, false, false),
+    /** A província (não a capital nem a última) vira um país novo; params "provincia". */
+    INDEPENDENCIA_DE_PROVINCIA(Majority.ABSOLUTA_70, false, false);
 
     private final Majority majority;
     private final boolean vetoable;

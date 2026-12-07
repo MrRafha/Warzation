@@ -61,6 +61,7 @@ public class LawService {
     private final PrimeMinisters primeMinisters;
     private final Monarchy monarchy;
     private final ProvinceTransfers transfers;
+    private final Independence independence;
 
     public LawService(
             BillRepository bills,
@@ -75,7 +76,9 @@ public class LawService {
             Clock clock,
             Offices offices,
             PrimeMinisters primeMinisters,
-            Monarchy monarchy, ProvinceTransfers transfers) {
+            Monarchy monarchy, ProvinceTransfers transfers,
+            @org.springframework.context.annotation.Lazy Independence independence) {
+        this.independence = independence;
         this.transfers = transfers;
         this.offices = offices;
         this.primeMinisters = primeMinisters;
@@ -335,6 +338,10 @@ public class LawService {
             transfers.problem(worldId, country, parts[0], parts[1], now, null).ifPresent(problem -> {
                 throw new InvalidCommandException("Comando inválido", Map.of("provinceId", problem));
             });
+        } else if (kind == BillKind.INDEPENDENCIA_DE_PROVINCIA) {
+            independence.problem(worldId, country, params, null).ifPresent(problem -> {
+                throw new InvalidCommandException("Comando inválido", Map.of("provinceId", problem));
+            });
         } else if (kind == BillKind.DECLARACAO_DE_DITADURA) {
             if (country.getGovernmentForm() != GovernmentForm.REPUBLICA
                     || !proposer.equals(country.getHeadAccountId())) {
@@ -521,6 +528,13 @@ public class LawService {
                 }
                 params = province + ":" + receiver;
             }
+            case INDEPENDENCIA_DE_PROVINCIA -> {
+                String province = proposal.provinceId() == null ? "" : proposal.provinceId().trim();
+                if (province.isEmpty()) {
+                    problems.put("provinceId", "a província é obrigatória");
+                }
+                params = province;
+            }
             case APROVACAO_DE_TRANSFERENCIA ->
                 problems.put("kind", "a aprovação abre sozinha quando o outro país aprova a transferência");
             case MOCAO_DE_CENSURA -> {
@@ -615,6 +629,7 @@ public class LawService {
                 bill.getEligibleVoters(), mine, yes, no,
                 bill.getKind() == BillKind.TRANSFERENCIA_DE_PROVINCIA
                         || bill.getKind() == BillKind.APROVACAO_DE_TRANSFERENCIA
+                        || bill.getKind() == BillKind.INDEPENDENCIA_DE_PROVINCIA
                         ? transfers.subject(worldId, bill) : null);
     }
 

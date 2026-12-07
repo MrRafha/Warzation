@@ -424,6 +424,11 @@ public class WorldPlayer {
         this.partyRequestedAt = null;
     }
 
+    /** Nova cidadania: entrar num país fundado por independência (Docs/01, seção 8.7). */
+    public void changeCitizenship(String countryId) {
+        this.citizenshipCountryId = countryId;
+    }
+
     public void leaveParty() {
         this.partyId = null;
         this.partyRole = null;

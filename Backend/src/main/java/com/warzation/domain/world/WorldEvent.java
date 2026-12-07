@@ -67,6 +67,9 @@ public class WorldEvent {
     public static final String DYNASTY_PRESTIGE = "DYNASTY_PRESTIGE";
     public static final String TITLE_GRANTED = "TITLE_GRANTED";
     public static final String PROVINCE_TRANSFERRED = "PROVINCE_TRANSFERRED";
+    public static final String PROVINCE_INDEPENDENT = "PROVINCE_INDEPENDENT";
+    public static final String COUNTRY_FOUNDED = "COUNTRY_FOUNDED";
+    public static final String FOUNDING_POSTPONED = "FOUNDING_POSTPONED";
 
     @Id
     @Column(name = "id", nullable = false)

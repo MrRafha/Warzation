@@ -1,4 +1,5 @@
 import { CountryChat } from "../chat/CountryChat";
+import { FoundingCard } from "../founding/FoundingCard";
 import { getInbox } from "../chat/chatApi";
 import { MessagesTab } from "../chat/MessagesTab";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -214,7 +215,14 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
         overlay={overlay}
         renderSelected={(provinceId) =>
           me && (
-            <ProvinceActions api={api} worldId={worldId} provinceId={provinceId} me={me} rules={rules} onPlayer={setMe} />
+            <ProvinceActions
+              api={api}
+              worldId={worldId}
+              provinceId={provinceId}
+              me={me}
+              rules={rules}
+              onPlayer={setMe}
+            />
           )
         }
       />
@@ -272,6 +280,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
               ))}
             </ul>
           )}
+          <FoundingCard api={api} worldId={worldId} me={me} />
           <CountryChat api={api} worldId={worldId} me={me} rules={rules?.politics ?? null} signal={chatSignal} />
           <button type="button" className="link-button" onClick={() => void leave()} disabled={busy}>
             Sair do mundo
