@@ -29,6 +29,17 @@ public class WorldEvent {
     public static final String PROVINCE_DONATION = "PROVINCE_DONATION";
     public static final String BUILT = "BUILT";
     public static final String ACADEMIC_CAREER_SET = "ACADEMIC_CAREER_SET";
+    public static final String PARTY_FOUNDED = "PARTY_FOUNDED";
+    public static final String PARTY_JOINED = "PARTY_JOINED";
+    public static final String PARTY_REQUESTED = "PARTY_REQUESTED";
+    public static final String PARTY_REQUEST_ANSWERED = "PARTY_REQUEST_ANSWERED";
+    public static final String PARTY_LEFT = "PARTY_LEFT";
+    public static final String PARTY_KICKED = "PARTY_KICKED";
+    public static final String PARTY_ROLE_SET = "PARTY_ROLE_SET";
+    public static final String PARTY_TRANSFERRED = "PARTY_TRANSFERRED";
+    public static final String PARTY_CONFIGURED = "PARTY_CONFIGURED";
+    public static final String PARTY_TREASURY = "PARTY_TREASURY";
+    public static final String PARTY_DISSOLVED = "PARTY_DISSOLVED";
 
     @Id
     @Column(name = "id", nullable = false)

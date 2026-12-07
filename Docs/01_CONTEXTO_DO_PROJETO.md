@@ -15,6 +15,7 @@
 | 06/12/2026 | Pivô (v3.0): mundo persistente por temporadas, no estilo do Diplomacia (Targan Labs). Saem eras, interface rica e movimento de tropas. |
 | 06/12/2026 | **Plano em três fases (v4.0):** a **Fase A** é um clone fiel das regras e números do Diplomacia, num mundo único e sem fim; a **Fase B** testa melhorias uma de cada vez, com métricas contra o clone; a **Fase C** apresenta os resultados à Targan Labs. As temporadas viram uma melhoria da Fase B. |
 | 06/12/2026 | Sem cidades: a província é a menor unidade do mapa, cada uma com seu governador. Recursos iguais aos do Diplomacia (diamante, couro, TRM, petróleo e ouro); o dono da fábrica escolhe salário fixo ou porcentagem da produção. |
+| 06/12/2026 | Política levantada na wiki do Diplomacia (seção 8). Governador é nomeado, não eleito. No mundo de teste, a primeira eleição abre na criação do mundo. |
 | 06/12/2026 | Prédios levantados na wiki do Diplomacia: custo, preço por faixa, índice por ranking e efeitos. Quem paga é o **tesouro da província**, não o do país. |
 
 **Regra da Fase A:** regras e números são os do Diplomacia. Número desconhecido fica **a levantar** e é medido no jogo antes de implementar; não se inventa valor. Toda diferença em relação ao original é uma melhoria da Fase B, registrada na análise.
@@ -169,7 +170,7 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 
 ### 5.3 Impostos
 
-- Impostos de renda e de província vão para o tesouro do país e afetam a felicidade (ver 8.3).
+- O imposto incide sobre a produção de recursos, por recurso, de 0% a 100%, e vai para o tesouro do país (lei de Imposto, seção 8.5; o Ministro da Economia também ajusta direto). A província tem a sua taxa, ajustada pela Economia. Ambos afetam a felicidade (ver 8.3). Taxa padrão: a levantar.
 - A habilidade passiva Especialista em Impostos reduz o imposto pago.
 
 ### 5.4 Mercado
@@ -278,49 +279,140 @@ Quatro habilidades, de 1 a 999:
 
 ### 7.2 Governador
 
-- Cada província tem um governador, que constrói com o tesouro da província e define o imposto dela dentro do limite da lei. Como ele é escolhido: a levantar.
+- Cada província tem um governador, que constrói com o tesouro da província. É nomeado pelo chefe de Estado ou pelo Ministro do Interior (seção 8.10) e recebe 40% do salário em diamantes da província (seção 8.9).
 
 ---
 
 ## 8. Política
 
+Levantado na wiki do Diplomacia (páginas de partidos, eleições, parlamento, gabinete e formas de governo). Os números são os do original.
+
 ### 8.1 Países e formas de governo
 
-- Formas: república, república parlamentarista, monarquia constitucional e ditadura (sem eleições).
-- Trocar a forma de governo é uma lei; virar ditadura exige 80% do parlamento.
-- Como um país novo é governado até a primeira eleição no mundo de teste: a definir na Etapa A2 (o original não começa do zero).
+| Forma | Quem governa | Chefe de Estado | Eleições |
+|---|---|---|---|
+| República | chefe de Estado eleito | o mesmo | presidencial + parlamentar |
+| República parlamentarista | primeiro-ministro (líder do maior partido) | presidente simbólico eleito | presidencial + parlamentar |
+| Monarquia constitucional | primeiro-ministro | monarca vitalício | só parlamentar |
+| Ditadura | ditador | o mesmo | nenhuma |
+
+- Estado novo nasce república. Trocar de forma é a lei **Forma de governo** (seção 8.5).
+- Depois de entrar ou sair de uma forma: 7 dias sem trocar de novo e 72 horas sem transferir província, dinheiro ou recurso a outro país.
+- **Primeiro governo no mundo de teste (decisão do Warzation, provisória):** o original não começa do zero. Ao criar o mundo, cada país é república sem chefe de Estado, e a primeira eleição segue o fluxo da saída da ditadura: candidaturas abertas na hora e votação 24 horas depois. Até lá, ninguém governa.
+- Parlamentarismo, monarquia (prestígio dinástico, herdeiros, regente, títulos) e ditadura entram depois da república, ainda na A2.
 
 ### 8.2 Partidos
 
-- Fundação a partir do **nível 20**. Cinco cargos, tesouro próprio e salários pagos pelo tesouro do partido.
-- Quatro prédios de partido: XP, dano (QG), viagem e jornal.
+- **Fundar:** nível 20, cidadão de um país, fora de outro partido. **Grátis.** Nome de 3 a 50 caracteres, único. O partido nasce na província onde o fundador está (a **sede**) e pertence ao país dono da sede, não ao da cidadania do fundador.
+- Opcionais: manifesto (até 500 caracteres), sigla (até 5, A–Z e 0–9), ideologia (11, sem efeito mecânico) e acesso aberto ou fechado.
+- **Membros:** um partido por vez; não exige cidadania, mas só cidadão do país do partido ganha cadeira. Partido aberto: entra direto. Fechado: um pedido pendente por vez, aprovado pelo líder, vice ou secretário de organização.
+- **Cargos (5 pessoas):** líder (tudo; candidato padrão a chefe de Estado), vice-líder (pedidos; expulsa membro sem cargo; pode ser o candidato se o líder escolher), porta-voz (manifesto; jornal do partido), 2 secretários de organização (pedidos). Só o líder nomeia e destitui; quem tem cargo pode renunciar.
+- O líder não sai: passa a liderança (irreversível) ou dissolve o partido. Quem sai ou é expulso perde a cadeira no parlamento.
+- **Inatividade de 14 dias:** o membro sai sozinho; o líder perde a liderança para o vice ativo, senão para o membro mais ativo; sem ninguém, o partido fecha.
+- **Dissolução:** só o líder, irreversível. O caixa se divide igualmente entre quem tem pelo menos 3 dias de partido (regra exata dos expulsos recentes: a levantar).
+- **Caixa:** doação de qualquer membro, mínimo R$ 1.000, irreversível. O líder saca, e todo movimento aparece no livro-caixa para os membros.
+- **Salários:** o líder define o salário diário por cargo (vice, porta-voz, secretário, membro), até R$ 2.500.000 por pessoa, nunca para si mesmo; vale da meia-noite seguinte. Pago na virada do dia só a **membros de elite** (3+ dias de partido, nível 70+ e que entraram no jogo naquele dia). Caixa insuficiente: todos recebem a mesma proporção.
+- **Diamantes do partido:** cada membro de elite gera 10 diamantes por noite: metade para o líder, metade dividida entre os cargos que são de elite (sem eles, tudo ao líder). Não saem do caixa.
+- **Prédios** (nível máximo 5; só o líder; uma obra por vez; bônus só para membros com 3+ dias):
+
+| Prédio | Efeito por nível |
+|---|---|
+| Sede de formação | +2% de XP |
+| Quartel-general | +1,5% de dano em todas as guerras |
+| Agência de viagens | −3% no tempo de viagem |
+| Assessoria de imprensa | jornal do partido; o porta-voz publica 1 texto por dia por nível |
+
+- Custo por nível (do caixa): R$ 5 mi / 15 mi / 35 mi / 75 mi / 150 mi. Tempo: 1 / 3 / 8 / 16 / 24 horas. Manutenção: toda noite, antes dos salários, 0,5% do total investido; em falta, bônus param, salários não saem, não se constrói e o jornal não publica, até uma doação cobrir a dívida.
+- **Mudar a sede:** só o líder, fora de viagem, a cada 7 dias no mínimo. R$ 5 mi no mesmo país, R$ 25 mi para outro país. Prédios, caixa e membros vão junto; mudar de país perde as cadeiras e a candidatura no antigo. Não muda durante votação nem com dívida de manutenção. Se a sede trocar de dono, o partido vai junto.
 
 ### 8.3 Felicidade
 
 - **País:** 100 − (impostos × 0,2) − 20 por guerra em que ataca − 10 por guerra em que defende. Abaixo de 50%, abre rebelião.
 - **Província:** 100 − (impostos da província × 0,5). Abaixo de 70, ou com os índices somando menos de 15, abre independência.
+- Parlamentarismo com o partido do primeiro-ministro acima da metade das cadeiras: +5 de felicidade do país.
 
 ### 8.4 Eleições
 
-- Votação de 24 horas a cada ~8 dias. Candidatura só por partido. Voto a partir do **nível 15**.
-- Parlamento de **50 a 200 cadeiras**, distribuídas pelo **método Hamilton** entre membros **nível 20+** das listas.
+- **Calendário por país:** a votação dura **24 horas**; a próxima começa 7 dias depois do fim (ciclo de ~8 dias). As candidaturas aparecem 24 horas antes. Presidencial e parlamentar no mesmo dia. Ditadura não tem eleição.
+- **Votar:** nível 15, no país da cidadania; 24 horas de espera após mudar de cidadania. Um voto por eleição, sem troca. **O voto não é secreto:** a lista de quem votou em quem é pública. Mudar de cidadania apaga o voto no país antigo.
+- **Presidencial:** um candidato por partido, automático (o líder, ou o vice se o líder escolher; o vice precisa ser cidadão e sem cargo em outro país). A lista congela no início da votação. Vence o mais votado; empate por sorteio; sem votos válidos, o atual continua. Partido que perde o candidato ou sai do país durante a votação perde os votos.
+- Novo chefe de Estado na república: **todos os ministérios ficam vagos**, mesmo se for a mesma pessoa.
+- **Parlamentar:** voto no partido. Cadeiras pelo **método Hamilton** (maior resto); partido sem votos não ganha cadeira; não há cláusula de barreira. Empate de restos: a levantar (Warzation: o partido mais votado, depois o mais antigo).
+- As cadeiras vão para membros **cidadãos de nível 20+**, por ordem de XP. Sem candidato qualificado, a cadeira fica vaga até alguém se qualificar.
+- O parlamento antigo segue votando leis até o resultado sair.
+- **Tamanho:** 50 cadeiras (20 numa república nascida de independência). A lei **Tamanho do parlamento** escolhe 50, 100, 150 ou 200, a partir da eleição seguinte.
 
 ### 8.5 Parlamento e leis
 
-- Mais de 20 tipos de lei: impostos, orçamento, fronteiras, censura, transferência de território, forma de governo, guerra, paz, cessar-fogo, aliança, entre outras. Lista completa a levantar.
-- Maioria simples na maioria das leis; 70% para independência; 80% para ditadura.
+- **Quem propõe e vota:** deputados e membros do gabinete (ministro só no próprio país; ministro deputado vota uma vez). Voto sim ou não, sem troca.
+- Deputado propõe no máximo 1 projeto por 24 horas; ministro sem limite diário. Cada um tem 1 projeto em votação por vez (exceto autorização de guerra); 1 projeto por tema ao mesmo tempo. Título até 100 caracteres, descrição até 1.000.
+- Votação de **24 horas** (aprovação de transferência: 1 hora). Lei aprovada que não dá para aplicar fica "aprovada, não aplicada".
+- **Regras de aprovação:**
+  - **Maioria simples** (padrão): sim > não no fim do prazo; sem votos, rejeitada.
+  - **Maioria absoluta:** sim > não **e** sim > metade de quem pode votar.
+  - **Absoluta + 70%:** e sim ≥ 70% dos votos dados. **Absoluta + 80%:** e sim ≥ 80%.
+  - **Maioria + voto do chefe de Estado:** aprovação de transferência no país que recebe.
+- **Resolução imediata:** o voto de uma pessoa decide na hora. Autorização de guerra: chefe de Estado ou Relações Exteriores. Mudança de capital: chefe de Estado. Imposto, transferência de orçamento e de recurso: Economia. No parlamentarismo e na monarquia, o primeiro-ministro faz o papel do chefe de Estado.
+- **Veto:** o chefe de Estado da república veta um projeto em votação (não a lei já aprovada). No parlamentarismo e na monarquia, em vez de veto, devolve uma vez: a votação reabre por 24 horas e exige 60% dos votos dados além da regra própria. Quem propôs pode retirar o projeto.
+
+| Lei | Efeito | Aprovação | Imediata | Veto |
+|---|---|---|---|---|
+| Lei genérica | sem efeito automático | simples | — | sim |
+| Autorização de guerra | guerra de uma província a uma vizinha (Etapa A3) | simples | chefe / Rel. Exteriores | sim |
+| Imposto | taxa de imposto de um recurso ou de todos, **0% a 100%** | simples | Economia | sim |
+| Orçamento | gasto simbólico, não tira dinheiro | simples | — | sim |
+| Transferência de orçamento | dinheiro do tesouro a uma província ou país, até R$ 1 bi | simples | Economia | sim |
+| Transferência de recurso | recurso do tesouro | simples | Economia | sim |
+| Mudança de capital | capital para outra província do país | simples | chefe | sim |
+| Ideologia do Estado | troca a ideologia | simples | — | sim |
+| Tamanho do parlamento | 50, 100, 150 ou 200 | simples | — | sim |
+| Nome do Estado | 3 a 50 caracteres, único | simples, 24h | — | não |
+| Bandeira do Estado | troca a bandeira | simples, 24h | — | não |
+| Política de fronteiras | abre ou fecha (seção 8.8) | simples | — | sim |
+| Censura / liberdade de imprensa | sela ou libera os jornais do país (Etapa A4) | simples | — | sim |
+| Transferência de província | entrega uma província (não a capital) | absoluta, 24h | — | não |
+| Independência de província | província vira Estado (não a capital nem a última) | absoluta + 70%, 24h | — | não |
+| Declaração de ditadura | dissolve o parlamento; Estado com 14+ dias | absoluta + 80%, 24h | — | — |
+| Declaração de república | sai da ditadura; só o ditador propõe | passa na hora | — | — |
+| Forma de governo | república ou parlamentarismo (absoluta); monarquia (absoluta + 70%) | 24h | — | não |
+| Moção de censura | troca o primeiro-ministro (parlamentarismo e monarquia) | absoluta | — | não |
+| Aprovação de herdeiro | herdeiro do monarca, proposto pelo sistema | absoluta | — | — |
+
+- **Taxa padrão do imposto:** a levantar. O imposto é sobre a produção de recursos; não há imposto de renda separado (seção 5.3).
 
 ### 8.6 Gabinete
 
-Oito cargos com poderes próprios. Levantados: Defesa (declara guerra), Economia (define impostos), Interior (aprova cidadania). Os demais: a levantar.
+O chefe de Estado e 7 ministros. Um jogador tem um cargo de gabinete por vez, em qualquer país. Ministros precisam ser cidadãos; o chefe nomeia, demite e troca a qualquer hora; o ministro pode renunciar. Ministro destituído perde os votos nos projetos abertos.
+
+| Cargo | Poderes |
+|---|---|
+| Chefe de Estado | nomeia ministros e governadores; veta; declara guerra; diplomacia; cidadania; anúncio; taxas; constrói em todas as províncias; aprova carreira acadêmica |
+| Defesa | +20% de dano nas guerras do próprio país; declara guerra |
+| Interior | anúncio do país (500 caracteres); 1 mensagem de Estado por dia (200); cidadania; nomeia e demite governadores |
+| Relações Exteriores | declara guerra; alianças, embargos, cessar-fogo, mensagens diplomáticas; vistos |
+| Economia | define as taxas de imposto direto e as das províncias; resolve imposto e transferências |
+| Inteligência | dossiê de jogadores (vistos de 7 dias e cidadania); avisos de guerra |
+| Urbanismo | constrói em todas as províncias |
+| Educação | aprova a carreira acadêmica |
+
+- Na república, o chefe pode passar o cargo a outro cidadão, mas não deixá-lo vago.
 
 ### 8.7 Transferência de província por lei
 
-- 24 horas de votação no país que entrega + 1 hora de aprovação no que recebe. Nada é destruído.
+- 24 horas de votação no país que entrega + 1 hora de aprovação no que recebe, com voto do chefe de Estado. Exige 2+ províncias e não vale para província sob ataque. Nada é destruído.
 
 ### 8.8 Fronteiras
 
-- Fronteiras fechadas custam ao país uma taxa por província que **sobe conforme mais países fecham**.
+- Abertas: estrangeiros viajam sem visto. Fechadas: precisam de visto aprovado. Fechadas custam toda noite uma taxa por província, tirada do tesouro, que **sobe conforme mais países fecham** (valor: a levantar); sem saldo, as fronteiras abrem sozinhas.
+
+### 8.9 Salário do Estado em diamantes
+
+- Toda noite. Cada província vale uma base fixa mais o bônus dos quatro índices (valores: a levantar); o país vale a soma das províncias.
+- Governador: 40% da própria província. Chefe de Estado (república): 35% do país. Gabinete: 25% do país, dividido entre os cargos ocupados. Parlamentarismo: primeiro-ministro 25% e presidente 10%. Ditadura: tudo pela metade (e por 7 dias depois de voltar à república). Cargo vago não recebe.
+
+### 8.10 Governador
+
+- Nomeado e demitido pelo chefe de Estado ou pelo Ministro do Interior. Não há eleição de governador.
 
 ---
 

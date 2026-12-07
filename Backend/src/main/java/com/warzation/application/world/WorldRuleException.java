@@ -57,10 +57,31 @@ public class WorldRuleException extends RuntimeException {
         /** O tesouro da província não cobre os prédios. */
         NOT_ENOUGH_TREASURY,
         /** Só cidadãos do país dono da província constroem nela (provisório até a A2). */
-        NOT_CITIZEN;
+        NOT_CITIZEN,
+        /** Falta o nível do jogador exigido (ex.: 20 para fundar partido). */
+        LEVEL_REQUIRED,
+        /** O jogador já é membro de um partido. */
+        ALREADY_IN_PARTY,
+        /** O jogador não é membro deste partido. */
+        NOT_IN_PARTY,
+        /** O cargo no partido não permite a ação (403). */
+        PARTY_ROLE_REQUIRED,
+        /** Já existe um pedido de entrada pendente (um por vez). */
+        PARTY_REQUEST_PENDING,
+        NO_PARTY_REQUEST,
+        /** O cargo já está ocupado por todas as pessoas que ele comporta. */
+        PARTY_ROLE_FULL,
+        /** Quem recebe o cargo já tem outro; precisa ser retirado antes. */
+        PARTY_ROLE_TAKEN,
+        /** O líder não sai: passa a liderança ou dissolve o partido. */
+        LEADER_CANNOT_LEAVE,
+        PARTY_NAME_TAKEN,
+        PARTY_DISSOLVED,
+        /** O caixa do partido não cobre o saque. */
+        NOT_ENOUGH_PARTY_TREASURY;
 
         public boolean isForbidden() {
-            return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER;
+            return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED;
         }
     }
 

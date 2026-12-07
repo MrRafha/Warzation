@@ -90,5 +90,16 @@
       "PETROLEO": { "buildCost": 30000, "scientistRequired": 100 },
       "OURO": { "buildCost": 45000, "scientistRequired": 100 }
     }
+  },
+  "politics": {
+    "partyFoundLevel": 20,
+    "partyNameMin": 3,
+    "partyNameMax": 50,
+    "partyAcronymMax": 5,
+    "partyManifestoMax": 500,
+    "partyMinDonation": 1000,
+    "partyDissolveShareDays": 3,
+    "ideologies": ["NACIONALISMO", "LIBERALISMO", "CONSERVADORISMO", "SOCIALISMO", "COMUNISMO", "ANARQUISMO",
+      "VERDE", "POPULISMO", "TECNOCRACIA", "TEOCRACIA", "MONARQUISMO"]
   }
 }

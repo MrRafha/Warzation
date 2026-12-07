@@ -22,7 +22,20 @@ public record GameRulesFile(
         Travel travel,
         Skills skills,
         Buildings buildings,
-        Economy economy) {
+        Economy economy,
+        Politics politics) {
+
+    /** Política (Docs/01, seção 8). */
+    public record Politics(
+            Integer partyFoundLevel,
+            Integer partyNameMin,
+            Integer partyNameMax,
+            Integer partyAcronymMax,
+            Integer partyManifestoMax,
+            Long partyMinDonation,
+            Integer partyDissolveShareDays,
+            List<String> ideologies) {
+    }
 
     /**
      * Com {@code seasonEnabled} falso (Fase A, como no Diplomacia), o mundo não

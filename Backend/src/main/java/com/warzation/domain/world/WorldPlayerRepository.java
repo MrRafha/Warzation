@@ -30,6 +30,16 @@ public interface WorldPlayerRepository extends JpaRepository<WorldPlayer, WorldP
     @Query("select p.jobFactoryId from WorldPlayer p where p.worldId = :worldId and p.accountId = :accountId")
     Optional<String> findJobFactoryId(@Param("worldId") String worldId, @Param("accountId") String accountId);
 
+    /** Membros de um partido, por ordem de entrada. */
+    List<WorldPlayer> findByPartyIdOrderByPartyJoinedAt(String partyId);
+
+    /** Membros e quem pediu entrada, sem carregar as entidades antes do bloqueio. */
+    @Query("select p.accountId from WorldPlayer p where p.partyId = :partyId or p.partyRequestId = :partyId")
+    List<String> findPartyAccountIds(@Param("partyId") String partyId);
+
+    /** Pedidos pendentes de entrada num partido. */
+    List<WorldPlayer> findByPartyRequestIdOrderByPartyRequestedAt(String partyRequestId);
+
     boolean existsByWorldIdAndAccountIdAndLeftAtIsNull(String worldId, String accountId);
 
     /** Empregados de uma fábrica (ativos ou não: a vaga só se libera ao pedir demissão). */
