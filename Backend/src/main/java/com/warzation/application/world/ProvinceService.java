@@ -278,7 +278,16 @@ public class ProvinceService {
                 definition.terrain(), Boolean.TRUE.equals(definition.coastal()), deposits, (int) here, buildings,
                 new ProvinceView.Treasury(province.treasuryMoney(), province.treasury(Resource.COURO),
                         province.treasury(Resource.TRM), province.treasury(Resource.PETROLEO),
-                        province.treasury(Resource.OURO)));
+                        province.treasury(Resource.OURO)),
+                factoryBonus(definition));
+    }
+
+    private static Map<String, Integer> factoryBonus(ScenarioFile.Province definition) {
+        Map<String, Integer> bonus = new LinkedHashMap<>();
+        for (com.warzation.domain.economy.FactoryType type : com.warzation.domain.economy.FactoryType.values()) {
+            bonus.put(type.name(), definition.factoryBonusBp(type) / 100);
+        }
+        return bonus;
     }
 
     private Optional<ProvinceCommandResult> duplicate(Player player, UUID commandId, String type, String worldId,

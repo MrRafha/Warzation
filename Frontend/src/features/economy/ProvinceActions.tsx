@@ -80,6 +80,14 @@ export function ProvinceActions({ api, worldId, provinceId, me, rules, onPlayer 
   const t = province.treasury;
   return (
     <section className="card province-actions" aria-label={`Ações em ${province.name}`}>
+      <h3>Bônus da região</h3>
+      <ul className="player-card" aria-label="Bônus da região">
+        {Object.entries(province.factoryBonus).map(([type, percent]) => (
+          <li key={type}>
+            <span>{factoryLabel[type] ?? type}</span> +{percent}%
+          </li>
+        ))}
+      </ul>
       <h3>Índices e prédios</h3>
       <table className="table">
         <thead>

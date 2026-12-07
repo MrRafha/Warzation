@@ -21,6 +21,9 @@ public final class ScenarioValidator {
     public static final int SUPPORTED_FORMAT = 2;
     public static final int MIN_PROVINCES = 8;
     public static final int MAX_PROVINCES = 30;
+    /** Bônus da região por tipo de fábrica, em %: de 3 a 20, como no Diplomacia. */
+    static final int MIN_FACTORY_BONUS = 3;
+    static final int MAX_FACTORY_BONUS = 20;
     public static final int MIN_PROVINCES_PER_STATE = 2;
     public static final int MAX_PROVINCES_PER_STATE = 3;
 
@@ -74,6 +77,17 @@ public final class ScenarioValidator {
             ScenarioFile.MainCity city = p.mainCity();
             if (city == null || isBlank(city.name()) || city.lon() == null || city.lat() == null) {
                 problems.add(where + ": cidade principal incompleta");
+            }
+            if (p.factoryBonus() != null) {
+                for (com.warzation.domain.economy.FactoryType type : com.warzation.domain.economy.FactoryType.values()) {
+                    Integer bonus = p.factoryBonus().get(type);
+                    if (bonus == null) {
+                        problems.add(where + ": factoryBonus sem " + type);
+                    } else if (bonus < MIN_FACTORY_BONUS || bonus > MAX_FACTORY_BONUS) {
+                        problems.add(where + ": factoryBonus de " + type + " precisa ficar entre "
+                                + MIN_FACTORY_BONUS + " e " + MAX_FACTORY_BONUS);
+                    }
+                }
             }
             Set<ScenarioFile.Resource> seen = new HashSet<>();
             for (ScenarioFile.Deposit deposit : nonNull(p.deposits())) {

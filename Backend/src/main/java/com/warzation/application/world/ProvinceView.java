@@ -14,7 +14,9 @@ public record ProvinceView(
         List<Deposit> deposits,
         int playersHere,
         List<Building> buildings,
-        Treasury treasury) {
+        Treasury treasury,
+        /** Bônus da região por tipo de fábrica, em %. */
+        Map<String, Integer> factoryBonus) {
 
     /**
      * Prédios de um tipo: quantidade, índice ("0" a "10" ou "10+") e preço do

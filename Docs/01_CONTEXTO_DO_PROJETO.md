@@ -135,8 +135,8 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 | Diamantes | **20 fixos por turno**, sempre para quem trabalha; não mudam com nível, habilidade, bônus, imposto ou salário | 20 |
 
 - **Cota de diamantes:** cada província tem uma cota diária de diamantes (ex.: 1.460/1.700 numa região lotada). **Provisório:** 1.700 por dia; com a cota esgotada, o turno paga o dinheiro sem diamantes (o que o original faz: a levantar).
-- O código (`Production.diamondTurn`) reproduz o caso real no real. Região, imposto, Édito e classe ainda não existem e entram como zero.
-- **Bônus da região no mapa próprio:** o Nordeste do Warzation não tem os valores do Diplomacia. Definir os bônus por província e tipo de fábrica (entre 3% e 20%) é decisão de design pendente.
+- O código (`Production.diamondTurn`) reproduz o caso real no real. Imposto, Édito e classe ainda não existem e entram como zero; o bônus da região vem do cenário.
+- **Bônus da região no mapa próprio:** o Nordeste do Warzation não tem os valores do Diplomacia; cada província recebe o seu (3% a 20% por tipo de fábrica) pela vocação econômica real da região: PIB e rebanho do IBGE, campos de petróleo e minas reais. Método, valores e fontes em `Backend/data/scenarios/nordeste-teste/BONUS_DA_REGIAO.md`. Nas fábricas de recurso, o bônus multiplica a produção antes da cota (ordem exata a levantar).
 
 **Fórmulas provisórias do turno** (no código até os valores reais serem levantados; ficam em `economy` no `game-rules.json`):
 

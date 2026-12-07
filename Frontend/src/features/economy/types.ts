@@ -70,6 +70,8 @@ export type ProvinceView = {
     nextResources: Record<string, number>;
   }>;
   treasury: { money: number; couro: number; trm: number; petroleo: number; ouro: number };
+  /** Bônus da região por tipo de fábrica, em % (3 a 20). */
+  factoryBonus: Record<string, number>;
 };
 
 export type ProvinceCommandResult = {

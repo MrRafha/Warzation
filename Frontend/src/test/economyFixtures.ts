@@ -35,6 +35,7 @@ export function provinceView(overrides: Partial<ProvinceView> = {}): ProvinceVie
       { type: "HOSPITAL", index: "10+", count: 1, nextMoney: 110000, nextResources: next },
     ],
     treasury: { money: 250000, couro: 0, trm: 0, petroleo: 0, ouro: 0 },
+    factoryBonus: { DIAMANTE: 10, COURO: 6, TRM: 3, PETROLEO: 3, OURO: 3 },
     ...overrides,
   };
 }

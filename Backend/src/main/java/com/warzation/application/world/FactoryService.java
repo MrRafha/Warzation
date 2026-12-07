@@ -356,9 +356,10 @@ public class FactoryService {
             GameRulesFile.Economy economy, int xp, OffsetDateTime now) {
         long base = Production.diamondBase(economy.diamondBase(), economy.diamondBaseGrowthBp(),
                 economy.diamondBaseMaxLevel(), factory.getLevel());
-        // Região, imposto, Édito e classe entram quando os sistemas existirem.
+        // Imposto, Édito e classe entram quando os sistemas existirem.
         long income = Production.diamondTurn(base, me.getLevel(), economy.incomeBonusPerPlayerLevelBp(),
-                playerService.scientistOf(me, now), economy.scientistIncomeBp(), 0, 0,
+                playerService.scientistOf(me, now), economy.scientistIncomeBp(),
+                regionBonusBp(world, factory), 0,
                 indices.developmentDiamondBp(indices.of(world.getId(), factory.getProvinceId(), BuildingType.ESTRADA)),
                 0, 0).total();
         long workerShare;
@@ -395,9 +396,11 @@ public class FactoryService {
             throw new WorldRuleException(WorldRuleException.Reason.QUOTA_EXHAUSTED,
                     "A cota de " + resource + " desta província acabou hoje");
         }
-        long produced = Math.min(left, Production.resourceUnits(economy.resourceUnitsPerFactoryLevel(),
+        long units = Production.resourceUnits(economy.resourceUnitsPerFactoryLevel(),
                 factory.getLevel(), playerService.scientistOf(me, now), economy.scientistProductionBp(),
-                indices.developmentResourceBp(indices.of(world.getId(), factory.getProvinceId(), BuildingType.ESTRADA))));
+                indices.developmentResourceBp(indices.of(world.getId(), factory.getProvinceId(), BuildingType.ESTRADA)));
+        // Bônus da região sobre a produção; a ordem exata nas fábricas de recurso é a levantar.
+        long produced = Math.min(left, units + units * regionBonusBp(world, factory) / 10_000);
 
         long workerShare = fixed ? 0 : Production.workerShare(produced, factory.getWageValue());
         long ownerShare = produced - workerShare;
@@ -426,6 +429,13 @@ public class FactoryService {
     }
 
     // ------------------------------------------------------------- auxiliares
+
+    /** Bônus da região da província da fábrica para o tipo dela (cenário). */
+    private int regionBonusBp(World world, Factory factory) {
+        return scenarios.get(world.getScenarioId()).province(factory.getProvinceId())
+                .map(p -> p.factoryBonusBp(factory.getType()))
+                .orElse(0);
+    }
 
     private FactoryCommandResult moveCash(Player player, UUID commandId, String worldId, String factoryId,
             long amount, boolean deposit) {
