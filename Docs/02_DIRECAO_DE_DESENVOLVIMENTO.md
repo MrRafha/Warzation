@@ -112,18 +112,24 @@ A tabela de problemas, evidências, melhorias e métricas fica na análise, seç
 **Combate por coalizões, com tropas no mapa** (pedido do usuário em 07/12/2026, inspirado no combate de Supremacy; ideia ainda crua, a amadurecer antes de entrar na ordem acima). Substitui o combate da Fase A (golpes numa guerra de 24 h por província) num mundo com a melhoria ligada:
 
 - **Coalizão:** existe só enquanto está montada: desfeita, acaba tudo que era dela. Tem chat próprio e o que mais precisar.
+- **Declaração:** a guerra continua começando pela lei de Autorização de guerra. Só depois de o país estar em guerra o governador pode formar a coalizão contra o outro país.
 - **Quem forma:** o governador da província.
-- **Apoio do governo:** o presidente e os ministros apoiam com as próprias tropas e/ou com dinheiro do país, comprando bônus de HP e de ataque para as tropas da coalizão.
+- **Apoio do governo:** o presidente e os ministros apoiam com as próprias tropas e/ou com dinheiro do país, comprando bônus para as tropas da coalizão: R$ 1.000.000 por +10% de HP ou de ataque, preço fixo, sem escalar.
 - **Quem entra:** todo jogador do país que esteja na província onde a coalizão é formada.
-- **Como entra:** ao formar a coalizão, esses jogadores recebem um aviso de nova guerra a caminho, com a província alvo e uma breve descrição escrita por quem criou a coalizão. Cada um decide se entra ou não; quem entra leva as tropas para a coalizão. O aviso vale até um comandante decretar o início do ataque.
+- **Como entra:** ao formar a coalizão, esses jogadores recebem um aviso de nova guerra a caminho, com a província alvo e uma breve descrição escrita por quem criou a coalizão. Cada um decide se entra ou não, e escolhe quantas e quais tropas manda. O aviso vale até um comandante decretar o início do ataque.
 - **Comandantes:** o criador escolhe os comandantes (ele incluso). Só eles movem as tropas da coalizão no mapa, de província em província, e decretam o início do ataque.
 - **Início do ataque:** quando um comandante decreta o ataque, o governo e os jogadores da província alvo recebem um aviso de ataque a caminho.
 - **Saída:** o jogador só sai da coalizão antes de ela partir para o ataque ou depois de o ataque terminar.
 - **Tropas:** cada tropa tem HP e ataque próprios e vida própria: perde HP em combate e pode morrer.
 - **Combate:** do mesmo modo que o da Fase A: o poder das tropas com os bônus da fórmula de dano (Docs/01, seção 9.2), e vence o lado com mais dano.
-- **Movimento:** o tempo depende da distância entre as províncias, com mínimo de 1 hora, crescendo com a distância. Assim o defensor tem tempo de se preparar, mas não muito quando o alvo é perto.
-- **Estado de guerra:** a guerra é um estado entre países, não uma sessão de batalha. Dura sem prazo, até as partes fecharem um cessar-fogo ou um lado perder todas as suas províncias. Enquanto dura, os países podem aplicar sanções um ao outro, e abre-se um chat entre os presidentes e os ministros ligados ao conflito (Defesa, Relações Exteriores), como ponte de comunicação.
-- **A definir:** como a guerra começa (se ainda precisa da lei de Autorização de guerra antes, ou se o ataque da coalizão já declara); quais sanções existem; de onde sai o dinheiro do país para os bônus (no Warzation o dinheiro fica no tesouro das províncias); preço e tamanho dos bônus de HP e ataque; como o HP da tropa se encaixa na fórmula de dano; se entram todas as tropas do jogador ou só parte; como as tropas voltam ao jogador; quanto o tempo de movimento cresce por distância (e se estradas ou tipo de tropa mudam isso); quando o combate numa província começa e termina com tropas chegando aos poucos; o que acontece com a guerra se a coalizão se desfaz; métricas para comparar com o combate da Fase A.
+- **Movimento:** duração = distância (km) ÷ 5.000 km/h, com mínimo de 1 hora. Assim o defensor tem tempo de se preparar, mas não muito quando o alvo é perto. Atenção: a 5.000 km/h quase toda distância dentro do Brasil (no máximo uns 4.400 km) cai no mínimo de 1 hora; confirmar se é isso mesmo.
+- **Saque compartilhado:** o criador pode marcar a coalizão com saque compartilhado. Aí, na conquista, metade do saque da província vai aos membros na proporção do dano de cada um, e a outra metade ao tesouro (proporção provisória, para compensar as tropas perdidas).
+- **Estado de guerra:** a guerra é um estado entre países, não uma sessão de batalha. Dura sem prazo, até as partes fecharem um cessar-fogo ou um lado perder todas as suas províncias; se a coalizão se desfaz, a guerra entre os países continua. Enquanto dura:
+  - os países podem aplicar sanções um ao outro (embargo e as demais pressões do Docs/01, seção 5.4);
+  - abre-se um chat entre os presidentes e os ministros ligados ao conflito (Defesa, Relações Exteriores), como ponte de comunicação;
+  - a fronteira entre os dois fica fechada para os moradores do outro país: só entra quem tem a cidadania do país ou um visto de fugitivo de guerra.
+- **Métricas:** perguntar aos jogadores do playtest, que já jogam o sistema atual do original, qual combate preferiram.
+- **A definir:** de onde sai o dinheiro do país para os bônus (no Warzation o dinheiro fica no tesouro das províncias) e se o bônus vale para a coalizão inteira e por quanto tempo; como o HP da tropa se encaixa na fórmula de dano; como as tropas voltam ao jogador; como funciona o visto de fugitivo de guerra (quem pede, quem aprova); a velocidade do movimento (ver Movimento); como o combate numa província acontece quando as tropas chegam aos poucos.
 - Copiar a mecânica, não nome, textos, artes ou visual do outro jogo.
 
 ## 4. Fase C — Apresentação

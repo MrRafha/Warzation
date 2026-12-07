@@ -178,7 +178,8 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 - Livro de ofertas por recurso. **Uma oferta ativa por recurso**, até 40.000 unidades. Compra parcial.
 - **Sem taxa.**
 - Preço exibido = média ponderada das 10 ofertas mais baratas; gráfico com um ponto a cada 2 horas.
-- Embargo esconde as ofertas do país embargado.
+- **Embargo** (regra passada pelo usuário em 07/12/2026): só o Presidente ou o Ministro das Relações Exteriores impõem, na aba de diplomacia da página do país. Os cidadãos do país embargado não compram os anúncios do Mercado feitos por cidadãos do país que impôs: na prática, corta a exportação de recursos para eles. Só quem impôs tira. Não se embarga aliado: antes é preciso cancelar a aliança.
+- Outras pressões entre países: fronteira fechada e vistos (seção 8, parte 6e); cancelar aliança (qualquer lado, quando quiser); mensagem diplomática (ultimatos e avisos, sem efeito mecânico); guerra, o extremo, com autorização votada no parlamento.
 
 ### 5.5 Economia avançada
 
