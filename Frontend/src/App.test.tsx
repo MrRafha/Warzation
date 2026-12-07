@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { FakeSocket } from "./test/fakeSocket";
 import { scenarioResponseFixture } from "./test/scenarioFixture";
+import { playerView } from "./test/worldFixtures";
 
 const health = { status: "UP", service: "warzation-backend", version: "0.0.1-SNAPSHOT" };
 
@@ -155,11 +156,7 @@ it("abre direto o mundo ativo da conta e entra no canal dele", async () => {
       return Response.json({ worldId: "w1", scenarioId: "nordeste-teste", countries: [{ id: "PI", name: "Piauí" }], provinces: [{ id: "pi-teresina", countryId: "PI" }] });
     }
     if (url.endsWith("/api/v1/worlds/w1/me")) {
-      return Response.json({
-        worldId: "w1", accountId: "jogador-1", name: "Jogador 1", level: 1, xp: 0, hp: 100, maxHp: 100,
-        money: 5000, diamonds: 0, pills: 0, citizenship: { id: "PI", name: "Piauí" },
-        location: { id: "pi-teresina", name: "Teresina" }, joinedAt: "",
-      });
+      return Response.json(playerView());
     }
     return onlineBackend(url, init);
   });

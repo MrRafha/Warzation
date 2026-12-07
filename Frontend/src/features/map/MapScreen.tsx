@@ -12,9 +12,11 @@ type Props = {
   aside?: ReactNode;
   /** Estado da partida desenhado sobre o mapa. */
   overlay?: MapOverlay;
+  /** Conteúdo extra abaixo do painel da província selecionada (ex.: ações dentro de um mundo). */
+  renderSelected?: (provinceId: string) => ReactNode;
 };
 
-export function MapScreen({ loadScenario, aside, overlay }: Props) {
+export function MapScreen({ loadScenario, aside, overlay, renderSelected }: Props) {
   const state = useScenario(loadScenario);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -62,6 +64,7 @@ export function MapScreen({ loadScenario, aside, overlay }: Props) {
           onSelect={setSelectedId}
           details={selectedId ? overlay?.details.get(selectedId) : undefined}
         />
+        {selectedId && renderSelected?.(selectedId)}
         <ProvinceList scenario={scenario} selectedId={selectedId} onSelect={setSelectedId} />
       </div>
     </div>

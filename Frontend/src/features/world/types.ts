@@ -34,19 +34,43 @@ export type WorldMapView = {
   provinces: Array<{ id: string; countryId: string }>;
 };
 
+export type Place = { id: string; name: string };
+
+export type SkillName = "QUARTEL" | "TECNICAS_DE_GUERRA" | "CIENTISTA" | "SUPRIMENTO";
+export type PassiveName = "PROPAGANDA" | "IMPOSTOS" | "VOO_RAPIDO" | "ARMAZEM_GRANDE";
+
+/** Estado do próprio jogador (GET /worlds/{id}/me), já com HP, viagem e upgrade resolvidos no servidor. */
 export type PlayerView = {
   worldId: string;
   accountId: string;
   name: string;
   level: number;
   xp: number;
+  xpToNextLevel: number;
   hp: number;
   maxHp: number;
+  /** HP a cada intervalo (índice de Saúde de onde o jogador está); nextAt/fullAt nulos com HP cheio. */
+  regen: { perTick: number; tickSeconds: number; nextAt: string | null; fullAt: string | null };
   money: number;
   diamonds: number;
   pills: number;
-  citizenship: { id: string; name: string };
-  location: { id: string; name: string };
+  pillReadyAt: string | null;
+  citizenship: Place;
+  location: Place;
+  travel: { to: Place; arrivesAt: string } | null;
+  job: { factoryId: string; type: string; province: Place } | null;
+  warehouse: { couro: number; trm: number; petroleo: number; ouro: number; used: number; capacity: number };
+  skills: {
+    levels: Array<{ skill: SkillName; level: number; nextCost: number | null; nextSeconds: number | null }>;
+    upgrade: { skill: SkillName; toLevel: number; endsAt: string } | null;
+    passives: {
+      points: number;
+      used: number;
+      values: Record<PassiveName, number>;
+      max: Record<PassiveName, number>;
+    };
+    academic: { province: Place; educationIndex: string; reductionBp: number } | null;
+  };
   joinedAt: string;
 };
 

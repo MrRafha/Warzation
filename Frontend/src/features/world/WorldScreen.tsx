@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiError, type ApiClient } from "../../lib/apiClient";
 import type { ConnectionState, RealtimeClient } from "../../lib/realtimeClient";
+import { useDeadline } from "../../lib/time";
+import { getRules } from "../economy/economyApi";
+import { FactoriesTab } from "../economy/FactoriesTab";
+import { PlayerStatus } from "../economy/PlayerStatus";
+import { ProfileTab } from "../economy/ProfileTab";
+import { ProvinceActions } from "../economy/ProvinceActions";
+import { SkillsTab } from "../economy/SkillsTab";
+import type { RulesView } from "../economy/types";
+import { WorkTab } from "../economy/WorkTab";
 import { MapScreen } from "../map/MapScreen";
 import type { Scenario } from "../map/types";
 import { getMe, getWorld, getWorldMap, leaveWorld } from "./worldApi";
@@ -27,13 +36,37 @@ const REALTIME_LABEL: Record<ConnectionState, string> = {
   closed: "tempo real desconectado",
 };
 
-const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+const TABS = [
+  { id: "inicio", label: "Início" },
+  { id: "trabalho", label: "Trabalho" },
+  { id: "fabricas", label: "Fábricas" },
+  { id: "habilidades", label: "Habilidades" },
+  { id: "mapa", label: "Mapa" },
+  { id: "perfil", label: "Perfil" },
+] as const;
 
-/** Mundo aberto: cabeçalho com a temporada, cartão do jogador e o mapa por país (Docs/05, 4.2 e 4.6). */
+type Tab = (typeof TABS)[number]["id"];
+
+/** Prazo mais próximo que muda o estado do jogador: próximo HP, chegada da viagem ou fim do upgrade. */
+function nextDeadline(me: PlayerView | null): string | null {
+  if (!me) {
+    return null;
+  }
+  const deadlines = [
+    me.hp < me.maxHp ? me.regen.nextAt : null,
+    me.travel?.arrivesAt ?? null,
+    me.skills.upgrade?.endsAt ?? null,
+  ].filter((value): value is string => value != null);
+  return deadlines.sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null;
+}
+
+/** Mundo aberto: cabeçalho do jogador e as telas da Etapa A1 em abas (Docs/05, seções 3 e 4). */
 export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realtime }: Props) {
   const [world, setWorld] = useState<WorldView | null>(null);
   const [map, setMap] = useState<WorldMapView | null>(null);
   const [me, setMe] = useState<PlayerView | null>(null);
+  const [rules, setRules] = useState<RulesView | null>(null);
+  const [tab, setTab] = useState<Tab>("inicio");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState<ConnectionState | null>(null);
@@ -54,9 +87,24 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
     }
   }, [api, worldId]);
 
+  const reloadMe = useCallback(async () => {
+    try {
+      setMe(await getMe(api, worldId));
+    } catch {
+      // O próximo comando ou leitura mostra o erro.
+    }
+  }, [api, worldId]);
+
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  useEffect(() => {
+    getRules(api).then(setRules, () => setRules(null));
+  }, [api]);
+
+  // Contador zerou: pede o estado de novo ao servidor (Docs/05, seção 6).
+  useDeadline(nextDeadline(me), reloadMe);
 
   // O servidor envia mundo + mapa ao entrar no canal e a cada mudança confirmada.
   useEffect(() => {
@@ -110,43 +158,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
         </p>
       )}
       {live && <p className={`realtime-status ${live}`}>{REALTIME_LABEL[live]}</p>}
-      {me && (
-        <ul className="player-card" aria-label="Seu jogador">
-          <li>
-            <span>Nível</span> {me.level}
-          </li>
-          <li>
-            <span>XP</span> {me.xp}
-          </li>
-          <li>
-            <span>HP</span> {me.hp}/{me.maxHp}
-          </li>
-          <li>
-            <span>Dinheiro</span> {money.format(me.money)}
-          </li>
-          <li>
-            <span>Cidadania</span> {me.citizenship.name}
-          </li>
-          <li>
-            <span>Local</span> {me.location.name}
-          </li>
-        </ul>
-      )}
-      {world && (
-        <ul className="country-slots" aria-label="Países">
-          {world.countries.map((country) => (
-            <li key={country.id}>
-              <span>{country.name}</span>
-              <span className="muted">
-                {country.players} {country.players === 1 ? "jogador" : "jogadores"} · {country.provinces} prov.
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <button type="button" className="link-button" onClick={() => void leave()} disabled={busy}>
-        Sair do mundo
-      </button>
+      {me && <PlayerStatus me={me} />}
       {error && (
         <p className="lobby-error" role="alert">
           {error}
@@ -155,5 +167,87 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
     </section>
   );
 
-  return <MapScreen loadScenario={loadScenario} aside={header} overlay={overlay} />;
+  const nav = (
+    <nav className="tab-bar" aria-label="Telas do mundo">
+      {TABS.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          aria-current={tab === item.id ? "page" : undefined}
+          onClick={() => setTab(item.id)}
+        >
+          {item.label}
+        </button>
+      ))}
+    </nav>
+  );
+
+  let content = null;
+  if (tab === "mapa") {
+    content = (
+      <MapScreen
+        loadScenario={loadScenario}
+        overlay={overlay}
+        renderSelected={(provinceId) =>
+          me && (
+            <ProvinceActions api={api} worldId={worldId} provinceId={provinceId} me={me} rules={rules} onPlayer={setMe} />
+          )
+        }
+      />
+    );
+  } else if (me) {
+    const props = { api, worldId, me, rules, onPlayer: setMe };
+    if (tab === "trabalho") {
+      content = <WorkTab {...props} />;
+    } else if (tab === "fabricas") {
+      content = <FactoriesTab {...props} />;
+    } else if (tab === "habilidades") {
+      content = <SkillsTab {...props} />;
+    } else if (tab === "perfil") {
+      content = <ProfileTab me={me} />;
+    } else {
+      content = (
+        <section className="tab-panel" aria-label="Início">
+          {me.job ? (
+            <p className="card">
+              Você trabalha numa fábrica em {me.job.province.name}.{" "}
+              <button type="button" className="link-button" onClick={() => setTab("trabalho")}>
+                Ir trabalhar
+              </button>
+            </p>
+          ) : (
+            <p className="card">
+              Sem emprego.{" "}
+              <button type="button" className="link-button" onClick={() => setTab("trabalho")}>
+                Procurar trabalho
+              </button>
+            </p>
+          )}
+          {world && (
+            <ul className="country-slots card" aria-label="Países">
+              {world.countries.map((country) => (
+                <li key={country.id}>
+                  <span>{country.name}</span>
+                  <span className="muted">
+                    {country.players} {country.players === 1 ? "jogador" : "jogadores"} · {country.provinces} prov.
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button type="button" className="link-button" onClick={() => void leave()} disabled={busy}>
+            Sair do mundo
+          </button>
+        </section>
+      );
+    }
+  }
+
+  return (
+    <div className="world-screen">
+      {header}
+      {nav}
+      {content}
+    </div>
+  );
 }
