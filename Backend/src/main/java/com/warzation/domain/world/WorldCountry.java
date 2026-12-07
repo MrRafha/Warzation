@@ -26,6 +26,19 @@ public class WorldCountry {
     @Column(name = "treasury", nullable = false)
     private long treasury;
 
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "government_form", nullable = false, length = 20)
+    private com.warzation.domain.politics.GovernmentForm governmentForm =
+            com.warzation.domain.politics.GovernmentForm.REPUBLICA;
+
+    /** Chefe de Estado; nulo até a primeira eleição. */
+    @Column(name = "head_account_id", length = 50)
+    private String headAccountId;
+
+    /** Cadeiras do parlamento a partir da próxima eleição (lei Tamanho do parlamento). */
+    @Column(name = "parliament_size", nullable = false)
+    private int parliamentSize = 50;
+
     protected WorldCountry() {
     }
 
@@ -45,6 +58,22 @@ public class WorldCountry {
 
     public String getName() {
         return name;
+    }
+
+    public void setHead(String accountId) {
+        this.headAccountId = accountId;
+    }
+
+    public com.warzation.domain.politics.GovernmentForm getGovernmentForm() {
+        return governmentForm;
+    }
+
+    public String getHeadAccountId() {
+        return headAccountId;
+    }
+
+    public int getParliamentSize() {
+        return parliamentSize;
     }
 
     public long getTreasury() {

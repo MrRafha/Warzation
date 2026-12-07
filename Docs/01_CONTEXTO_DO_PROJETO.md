@@ -340,6 +340,11 @@ Levantado na wiki do Diplomacia (páginas de partidos, eleições, parlamento, g
 - **Parlamentar:** voto no partido. Cadeiras pelo **método Hamilton** (maior resto); partido sem votos não ganha cadeira; não há cláusula de barreira. Empate de restos: a levantar (Warzation: o partido mais votado, depois o mais antigo).
 - As cadeiras vão para membros **cidadãos de nível 20+**, por ordem de XP. Sem candidato qualificado, a cadeira fica vaga até alguém se qualificar.
 - O parlamento antigo segue votando leis até o resultado sair.
+- **No Warzation (parte 2 da A2):**
+  - O calendário se resolve na leitura: votação vencida fecha no horário marcado, mesmo com o servidor desligado.
+  - A lista congela na primeira consulta depois do início da votação, com os partidos fundados até esse início.
+  - O candidato presidencial ainda é sempre o líder; a opção do vice entra com o gabinete.
+  - O sorteio de empate é reproduzível: a mesma eleição sorteia sempre o mesmo vencedor.
 - **Tamanho:** 50 cadeiras (20 numa república nascida de independência). A lei **Tamanho do parlamento** escolhe 50, 100, 150 ou 200, a partir da eleição seguinte.
 
 ### 8.5 Parlamento e leis

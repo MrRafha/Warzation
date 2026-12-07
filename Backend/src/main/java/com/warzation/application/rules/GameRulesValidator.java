@@ -139,6 +139,11 @@ public final class GameRulesValidator {
             problems.add("politics.partyMinDonation precisa ser pelo menos 1");
         }
         atLeast("politics.partyDissolveShareDays", politics.partyDissolveShareDays(), 0, problems);
+        atLeast("politics.voteLevel", politics.voteLevel(), 1, problems);
+        atLeast("politics.seatLevel", politics.seatLevel(), 1, problems);
+        atLeast("politics.electionCandidacyHours", politics.electionCandidacyHours(), 0, problems);
+        atLeast("politics.electionVotingHours", politics.electionVotingHours(), 1, problems);
+        atLeast("politics.electionIntervalDays", politics.electionIntervalDays(), 1, problems);
         if (politics.ideologies() == null || politics.ideologies().isEmpty()) {
             problems.add("politics.ideologies é obrigatório");
         } else if (politics.ideologies().stream().anyMatch(i -> i == null || i.isBlank() || i.length() > 20)) {

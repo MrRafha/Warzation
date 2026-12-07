@@ -100,6 +100,11 @@
     "partyMinDonation": 1000,
     "partyDissolveShareDays": 3,
     "ideologies": ["NACIONALISMO", "LIBERALISMO", "CONSERVADORISMO", "SOCIALISMO", "COMUNISMO", "ANARQUISMO",
-      "VERDE", "POPULISMO", "TECNOCRACIA", "TEOCRACIA", "MONARQUISMO"]
+      "VERDE", "POPULISMO", "TECNOCRACIA", "TEOCRACIA", "MONARQUISMO"],
+    "voteLevel": 15,
+    "seatLevel": 20,
+    "electionCandidacyHours": 24,
+    "electionVotingHours": 24,
+    "electionIntervalDays": 7
   }
 }

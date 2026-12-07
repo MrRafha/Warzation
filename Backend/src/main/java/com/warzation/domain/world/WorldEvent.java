@@ -40,6 +40,9 @@ public class WorldEvent {
     public static final String PARTY_CONFIGURED = "PARTY_CONFIGURED";
     public static final String PARTY_TREASURY = "PARTY_TREASURY";
     public static final String PARTY_DISSOLVED = "PARTY_DISSOLVED";
+    public static final String ELECTION_OPENED = "ELECTION_OPENED";
+    public static final String VOTED = "VOTED";
+    public static final String ELECTION_CLOSED = "ELECTION_CLOSED";
 
     @Id
     @Column(name = "id", nullable = false)

@@ -1,0 +1,63 @@
+package com.warzation.application.world;
+
+import com.warzation.domain.politics.ElectionKind;
+import com.warzation.domain.politics.GovernmentForm;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Política de um país (Docs/01, seções 8.1 e 8.4): forma de governo, chefe
+ * de Estado, a eleição em curso, a anterior e o parlamento em vigor. Os votos
+ * são públicos, então cada candidatura traz quem votou nela.
+ */
+public record PoliticsView(
+        String countryId,
+        String countryName,
+        GovernmentForm governmentForm,
+        Person head,
+        /** Cadeiras a partir da próxima eleição. */
+        int parliamentSize,
+        ElectionView election,
+        ElectionView previous,
+        Parliament parliament,
+        /** Em que partido o jogador votou na eleição em curso, por tipo. */
+        Map<ElectionKind, String> myVotes) {
+
+    public enum Phase {
+        /** Candidaturas abertas; a votação ainda não começou. */
+        CANDIDATURA,
+        VOTACAO,
+        ENCERRADA
+    }
+
+    public record Person(String accountId, String name) {
+    }
+
+    public record ElectionView(
+            String id,
+            Phase phase,
+            OffsetDateTime candidacyAt,
+            OffsetDateTime votingStartsAt,
+            OffsetDateTime votingEndsAt,
+            int seats,
+            Person president,
+            List<Candidate> presidential,
+            List<Candidate> parliamentary) {
+    }
+
+    /**
+     * Candidatura de um partido. {@code valid} é falso se ela caiu no fim da
+     * votação (partido dissolvido, candidato que deixou a liderança); aí os
+     * votos não contam.
+     */
+    public record Candidate(String partyId, String partyName, Person candidate, long votes, Integer seats,
+            boolean valid, List<Person> voters) {
+    }
+
+    public record Parliament(int seats, List<Bench> parties) {
+    }
+
+    public record Bench(String partyId, String partyName, int seats, List<Person> deputies, int vacant) {
+    }
+}
