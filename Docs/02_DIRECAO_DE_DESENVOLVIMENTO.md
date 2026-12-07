@@ -79,7 +79,7 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
 - Quartel e unidades; conquista com 24 horas de dano; zona de guerra; guerra automática; operações militares; rebelião; independência; paz e cessar-fogo.
 - Partes (regras das páginas Birimler & Silahlar, Kışla e Savaş Mekaniği da wiki):
   1. **3a** (migration `V32`): exército do jogador, principal e reserva; treino na hora com dinheiro e recursos do armazém, liberação pelo Quartel, capacidade 400 + Quartel (reserva com metade), dispensa e movimento; 200 infantarias e 100 caças de início; desconto do Suprimento.
-  2. **3b:** guerra de conquista: lei Autorização de guerra, 30 min de preparação e 24 h de luta, zona de guerra, ataque grátis por hora ou por 100 HP, fórmula de dano, XP de guerra, baixas e reposição pela reserva, conquista (prédios, saque, capital, extinção do país).
+  2. **3b** (migration `V33`): guerra de conquista: lei Autorização de guerra, 30 min de preparação e 24 h de luta, zona de guerra, ataque grátis por hora ou por 100 HP, fórmula de dano, XP de guerra, baixas e reposição pela reserva, conquista (prédios, saque, capital, extinção do país).
   3. **3c:** guerra automática e operação militar.
   4. **3d:** felicidade do povo, revolta e guerra de independência com assinaturas.
   5. **3e:** paz e cessar-fogo (detalhes a levantar).
@@ -106,6 +106,16 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
 - **Portão:** cada melhoria tem resultado medido, positivo ou negativo, registrado.
 
 A tabela de problemas, evidências, melhorias e métricas fica na análise, seção "Pontos fracos e melhorias".
+
+### 3.1 Ideias anotadas para amadurecer
+
+**Combate por coalizões, com tropas no mapa** (pedido do usuário em 07/12/2026, inspirado no combate de Supremacy; ideia ainda crua, a amadurecer antes de entrar na ordem acima). Substitui o combate da Fase A (golpes numa guerra de 24 h por província) num mundo com a melhoria ligada:
+
+- **Coalizão:** jogadores formam uma coalizão. Ela existe só enquanto está montada: desfeita, acaba tudo que era dela. Tem chat próprio e o que mais precisar.
+- **Comandantes:** só os jogadores marcados como comandantes da coalizão movem as tropas dela no mapa, de província em província.
+- **Estado de guerra:** a declaração de guerra vira um estado sem prazo. Ela dura até as partes fecharem um cessar-fogo ou até um lado perder todas as suas províncias.
+- **A definir:** quem forma e quem entra na coalizão (países, jogadores avulsos ou os dois); como as tropas de cada jogador entram nela e voltam; como se resolve o combate entre tropas numa província; tempo de movimento; o que acontece com a guerra se a coalizão se desfaz; como fica a lei de Autorização de guerra; métricas para comparar com o combate da Fase A.
+- Copiar a mecânica, não nome, textos, artes ou visual do outro jogo.
 
 ## 4. Fase C — Apresentação
 

@@ -104,7 +104,8 @@ export type BillKind =
   | "TRANSFERENCIA_DE_PROVINCIA"
   | "APROVACAO_DE_TRANSFERENCIA"
   | "INDEPENDENCIA_DE_PROVINCIA"
-  | "POLITICA_DE_FRONTEIRAS";
+  | "POLITICA_DE_FRONTEIRAS"
+  | "AUTORIZACAO_DE_GUERRA";
 export type BillStatus = "ABERTO" | "APROVADO" | "NAO_APLICADO" | "REJEITADO" | "VETADO" | "RETIRADO";
 
 export type BillView = {
@@ -154,6 +155,8 @@ export type BillsView = {
   recent: BillView[];
   /** Para a lei de transferência: o que o país pode entregar e a quem; nulo para quem não legisla. */
   transfer: TransferOptions | null;
+  /** Frentes da autorização de guerra: províncias do país e as vizinhas que podem ser alvo. */
+  war?: WarFront[] | null;
 };
 
 export type TransferOptions = {
@@ -176,6 +179,12 @@ export type Proposal = {
   provinceId?: string;
   countryId?: string;
   closed?: boolean;
+  targetProvinceId?: string;
+};
+
+export type WarFront = {
+  province: { id: string; name: string };
+  targets: { provinceId: string; provinceName: string; countryId: string; countryName: string }[];
 };
 
 export type PartyRole = "LIDER" | "VICE" | "PORTA_VOZ" | "SECRETARIO" | "MEMBRO";

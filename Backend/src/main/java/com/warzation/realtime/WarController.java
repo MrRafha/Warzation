@@ -1,0 +1,53 @@
+package com.warzation.realtime;
+
+import com.warzation.application.player.Player;
+import com.warzation.application.world.WarService;
+import com.warzation.application.world.WorldCommandResult;
+import com.warzation.domain.military.War;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Guerras do mundo (Docs/01, seção 9.3). */
+@RestController
+@RequestMapping("/api/v1/worlds/{worldId}/wars")
+public class WarController {
+
+    private static final String UUID_PATTERN =
+            "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$";
+
+    private final WarService wars;
+
+    public WarController(WarService wars) {
+        this.wars = wars;
+    }
+
+    public record AttackRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            @NotNull War.Side side) {
+    }
+
+    @GetMapping
+    public WarService.WarsView wars(@CurrentPlayer Player player, @PathVariable String worldId) {
+        return wars.view(player, worldId);
+    }
+
+    @PostMapping("/{warId}/attack")
+    public ResponseEntity<WarService.AttackResult> attack(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String warId, @Valid @RequestBody AttackRequest request) {
+        WarService.AttackResult result = wars.attack(player, UUID.fromString(request.commandId()), worldId, warId,
+                request.side());
+        return ResponseEntity.status(result.status() == WorldCommandResult.Status.APPLIED ? HttpStatus.CREATED
+                : HttpStatus.OK).body(result);
+    }
+}

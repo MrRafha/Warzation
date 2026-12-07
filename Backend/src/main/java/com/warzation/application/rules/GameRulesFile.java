@@ -35,7 +35,21 @@ public record GameRulesFile(
     public record Military(
             Map<com.warzation.domain.military.UnitType, UnitRule> units,
             Integer baseCapacity,
-            Map<com.warzation.domain.military.UnitType, Integer> startingUnits) {
+            Map<com.warzation.domain.military.UnitType, Integer> startingUnits,
+            /** Guerra de conquista (página Savaş Mekaniği). */
+            Integer warPreparationMinutes,
+            Integer warHours,
+            Integer freeAttackMinutes,
+            Integer attackHpCost,
+            Integer minRawPower,
+            Integer levelDamageBp,
+            Integer defenseMinisterBp,
+            Integer xpDamageDivisor,
+            Integer xpMin,
+            Integer casualtyChancePercent,
+            Integer casualtyBp,
+            Integer lootPercent,
+            Integer peaceDaysAfterIndependence) {
     }
 
     public record UnitRule(Integer power, Integer money,

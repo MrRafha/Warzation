@@ -56,6 +56,10 @@ public class WorldCountry {
     @Column(name = "borders_closed", nullable = false)
     private boolean bordersClosed;
 
+    /** País sem províncias: acabou numa guerra e ficou na história. */
+    @Column(name = "extinct_at")
+    private java.time.OffsetDateTime extinctAt;
+
     @Column(name = "capital_province_id", length = 50)
     private String capitalProvinceId;
 
@@ -136,6 +140,21 @@ public class WorldCountry {
     /** Província independente esperando a eleição de fundação: sem governo, leis nem eleição. */
     public boolean isAwaitingFounding() {
         return independentSince != null && foundedAt == null;
+    }
+
+    public boolean isExtinct() {
+        return extinctAt != null;
+    }
+
+    public void extinguish(java.time.OffsetDateTime at) {
+        this.extinctAt = at;
+        this.headAccountId = null;
+        this.primeMinisterAccountId = null;
+    }
+
+    /** A capital caiu: a província restante passa a ser a capital. */
+    public void moveCapital(String provinceId) {
+        this.capitalProvinceId = provinceId;
     }
 
     public boolean isBordersClosed() {

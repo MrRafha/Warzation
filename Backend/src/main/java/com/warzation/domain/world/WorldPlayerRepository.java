@@ -52,6 +52,8 @@ public interface WorldPlayerRepository extends JpaRepository<WorldPlayer, WorldP
     /** Membros de um partido, por ordem de entrada. */
     List<WorldPlayer> findByPartyIdOrderByPartyJoinedAt(String partyId);
 
+    List<WorldPlayer> findByWorldIdAndCitizenshipCountryId(String worldId, String citizenshipCountryId);
+
     /** Membros e quem pediu entrada, sem carregar as entidades antes do bloqueio. */
     @Query("select p.accountId from WorldPlayer p where p.partyId = :partyId or p.partyRequestId = :partyId")
     List<String> findPartyAccountIds(@Param("partyId") String partyId);

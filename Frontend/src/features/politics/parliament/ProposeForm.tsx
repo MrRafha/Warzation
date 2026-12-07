@@ -27,6 +27,7 @@ const BASE_KINDS: BillKind[] = [
   "TRANSFERENCIA_DE_PROVINCIA",
   "INDEPENDENCIA_DE_PROVINCIA",
   "POLITICA_DE_FRONTEIRAS",
+  "AUTORIZACAO_DE_GUERRA",
 ];
 
 /** Tipos com um projeto por vez em votação (LawService.singleTopic). */
@@ -79,6 +80,8 @@ const kindHelp: Record<BillKind, string> = {
     "Troca o primeiro-ministro pelo cidadão escolhido; o resto do gabinete fica. Maioria absoluta, sem veto nem devolução.",
   TRANSFERENCIA_DE_PROVINCIA:
     "Entrega uma província (não a capital) a outro país, com prédios, tesouro e fábricas; o governador sai. Maioria absoluta aqui e, depois, aprovação de 1 hora no outro país, com o voto do chefe do governo de lá.",
+  AUTORIZACAO_DE_GUERRA:
+    "Declara guerra de conquista de uma província do país contra uma vizinha de outro. O sim ou não do chefe do governo ou do Ministro das Relações Exteriores decide na hora; sem eles, maioria simples em 24 h. Depois, 30 minutos de preparação e 24 horas de luta.",
   POLITICA_DE_FRONTEIRAS:
     "Abre as fronteiras fechadas ou fecha as abertas. Fechadas, estrangeiros só entram com visto, e cada província paga toda noite uma taxa do próprio tesouro; sem saldo, as fronteiras abrem sozinhas. Maioria simples.",
   INDEPENDENCIA_DE_PROVINCIA:
@@ -117,6 +120,10 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
   const [nominee, setNominee] = useState("");
   const [province, setProvince] = useState("");
   const [receiver, setReceiver] = useState("");
+  const [front, setFront] = useState("");
+  const [warTarget, setWarTarget] = useState("");
+  const fronts = bills?.war ?? [];
+  const warTargets = fronts.find((item) => item.province.id === front)?.targets ?? [];
   const [citizens, setCitizens] = useState<Citizen[]>([]);
 
   const parliamentary = isParliamentary(politics.governmentForm);
@@ -284,6 +291,12 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
     blocked = "Escolha a província.";
   } else if (kind === "TRANSFERENCIA_DE_PROVINCIA" && !receiver) {
     blocked = "Escolha o país que recebe.";
+  } else if (kind === "AUTORIZACAO_DE_GUERRA" && fronts.length === 0) {
+    blocked = "Nenhuma província do país faz fronteira com alvo possível agora.";
+  } else if (kind === "AUTORIZACAO_DE_GUERRA" && !front) {
+    blocked = "Escolha a província que ataca.";
+  } else if (kind === "AUTORIZACAO_DE_GUERRA" && !warTarget) {
+    blocked = "Escolha o alvo.";
   } else if (kind === "INDEPENDENCIA_DE_PROVINCIA" && (bills.transfer?.provinces.length ?? 0) === 0) {
     blocked = "O país não tem província que possa ficar independente: a capital fica, e ele precisa de mais uma.";
   } else if (kind === "INDEPENDENCIA_DE_PROVINCIA" && !province) {
@@ -321,6 +334,9 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
       proposal.provinceId = province;
     } else if (kind === "POLITICA_DE_FRONTEIRAS") {
       proposal.closed = !politics.bordersClosed;
+    } else if (kind === "AUTORIZACAO_DE_GUERRA") {
+      proposal.provinceId = front;
+      proposal.targetProvinceId = warTarget;
     }
     const result = await run(() => proposeBill(api, worldId, politics.countryId, proposal));
     if (result) {
@@ -556,6 +572,48 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
               {rules
                 ? ` Nas ${rules.provinceTransferLockHours} h depois de trocar a forma de governo, não há transferência.`
                 : ""}
+            </span>
+          </div>
+        </>
+      ) : null}
+
+      {kind === "AUTORIZACAO_DE_GUERRA" && fronts.length > 0 ? (
+        <>
+          <div className="pol-field">
+            <label htmlFor="parl-ataca">Província que ataca</label>
+            <select
+              id="parl-ataca"
+              value={front}
+              onChange={(event) => {
+                setFront(event.target.value);
+                setWarTarget("");
+              }}
+            >
+              <option value="">Escolha uma província</option>
+              {fronts.map((item) => (
+                <option key={item.province.id} value={item.province.id}>
+                  {item.province.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="pol-field">
+            <label htmlFor="parl-alvo">Alvo</label>
+            <select
+              id="parl-alvo"
+              value={warTarget}
+              disabled={!front}
+              onChange={(event) => setWarTarget(event.target.value)}
+            >
+              <option value="">{front ? "Escolha o alvo" : "Escolha antes a província que ataca"}</option>
+              {warTargets.map((item) => (
+                <option key={item.provinceId} value={item.provinceId}>
+                  {item.provinceName} ({item.countryName})
+                </option>
+              ))}
+            </select>
+            <span className="pol-help">
+              Só vizinhas de outros países; não contra província independente nem em paz.
             </span>
           </div>
         </>

@@ -43,7 +43,13 @@ public enum BillKind {
     /** A província (não a capital nem a última) vira um país novo; params "provincia". */
     INDEPENDENCIA_DE_PROVINCIA(Majority.ABSOLUTA_70, false, false),
     /** Abre ou fecha as fronteiras; params "FECHADAS" ou "ABERTAS" (Docs/01, seção 8.8). */
-    POLITICA_DE_FRONTEIRAS(Majority.SIMPLES, true, true);
+    POLITICA_DE_FRONTEIRAS(Majority.SIMPLES, true, true),
+    /**
+     * Declara guerra de conquista de uma província própria contra uma vizinha;
+     * params "provinciaAtacante:provinciaAlvo". O sim ou não do chefe do
+     * governo ou do Ministro das Relações Exteriores decide na hora.
+     */
+    AUTORIZACAO_DE_GUERRA(Majority.SIMPLES, false, false);
 
     private final Majority majority;
     private final boolean vetoable;

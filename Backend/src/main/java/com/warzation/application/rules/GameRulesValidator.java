@@ -41,6 +41,19 @@ public final class GameRulesValidator {
             return;
         }
         atLeast("military.baseCapacity", military.baseCapacity(), 1, problems);
+        atLeast("military.warPreparationMinutes", military.warPreparationMinutes(), 0, problems);
+        atLeast("military.warHours", military.warHours(), 1, problems);
+        atLeast("military.freeAttackMinutes", military.freeAttackMinutes(), 1, problems);
+        atLeast("military.attackHpCost", military.attackHpCost(), 0, problems);
+        atLeast("military.minRawPower", military.minRawPower(), 0, problems);
+        atLeast("military.levelDamageBp", military.levelDamageBp(), 0, problems);
+        atLeast("military.defenseMinisterBp", military.defenseMinisterBp(), 0, problems);
+        atLeast("military.xpDamageDivisor", military.xpDamageDivisor(), 1, problems);
+        atLeast("military.xpMin", military.xpMin(), 0, problems);
+        atLeast("military.casualtyChancePercent", military.casualtyChancePercent(), 0, problems);
+        atLeast("military.casualtyBp", military.casualtyBp(), 0, problems);
+        atLeast("military.lootPercent", military.lootPercent(), 0, problems);
+        atLeast("military.peaceDaysAfterIndependence", military.peaceDaysAfterIndependence(), 0, problems);
         if (military.units() == null || military.startingUnits() == null) {
             problems.add("military.units e military.startingUnits são obrigatórios");
             return;

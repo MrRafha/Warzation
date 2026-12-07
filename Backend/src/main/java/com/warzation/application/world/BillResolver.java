@@ -48,6 +48,8 @@ public class BillResolver {
     private final com.warzation.domain.politics.ElectionVoteRepository electionVotes;
     private final ProvinceTransfers transfers;
     private final Independence independence;
+    private final WarService wars;
+    private final com.warzation.domain.world.WorldRepository worlds;
 
     public BillResolver(BillRepository bills, BillVoteRepository billVotes, ParliamentSeatRepository seats,
             WorldCountryRepository countries, WorldEventLog eventLog, CabinetMemberRepository cabinet,
@@ -55,7 +57,11 @@ public class BillResolver {
             com.warzation.domain.politics.ElectionRepository elections,
             com.warzation.domain.politics.ElectionCandidateRepository electionCandidates,
             com.warzation.domain.politics.ElectionVoteRepository electionVotes,
-            ProvinceTransfers transfers, @org.springframework.context.annotation.Lazy Independence independence) {
+            ProvinceTransfers transfers, @org.springframework.context.annotation.Lazy Independence independence,
+            @org.springframework.context.annotation.Lazy WarService wars,
+            com.warzation.domain.world.WorldRepository worlds) {
+        this.wars = wars;
+        this.worlds = worlds;
         this.independence = independence;
         this.transfers = transfers;
         this.elections = elections;
@@ -80,12 +86,15 @@ public class BillResolver {
     public Set<String> legislators(String worldId, WorldCountry country) {
         Set<String> result = new LinkedHashSet<>();
         if (country.getGovernmentForm() == GovernmentForm.DITADURA) {
-            // Parlamento dissolvido: vota o ditador e, nos impostos, o Ministro da Economia.
+            // Parlamento dissolvido: o ditador e os ministros que agem na própria área (Economia, Defesa e
+            // Relações Exteriores); requireDictatorshipRole limita o que cada um propõe e vota.
             if (country.getHeadAccountId() != null) {
                 result.add(country.getHeadAccountId());
             }
             cabinet.findByWorldIdAndCountryId(worldId, country.getId()).stream()
-                    .filter(m -> m.getRole() == com.warzation.domain.politics.CabinetRole.ECONOMIA)
+                    .filter(m -> m.getRole() == com.warzation.domain.politics.CabinetRole.ECONOMIA
+                            || m.getRole() == com.warzation.domain.politics.CabinetRole.DEFESA
+                            || m.getRole() == com.warzation.domain.politics.CabinetRole.RELACOES_EXTERIORES)
                     .map(CabinetMember::getAccountId)
                     .forEach(result::add);
             return result;
@@ -341,6 +350,9 @@ public class BillResolver {
             }
             case APROVACAO_DE_TRANSFERENCIA -> {
                 return transfers.approvedByReceiver(worldId, country, bill, at);
+            }
+            case AUTORIZACAO_DE_GUERRA -> {
+                return wars.declare(worlds.findById(worldId).orElseThrow(), country, bill, at);
             }
             case POLITICA_DE_FRONTEIRAS -> {
                 country.setBordersClosed("FECHADAS".equals(params));

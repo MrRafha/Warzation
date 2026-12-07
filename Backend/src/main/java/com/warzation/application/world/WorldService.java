@@ -168,6 +168,10 @@ public class WorldService {
             throw new InvalidCommandException("Comando inválido",
                     Map.of("countryId", "país inexistente neste mundo"));
         }
+        if (joined.isExtinct()) {
+            throw new InvalidCommandException("Comando inválido",
+                    Map.of("countryId", "o país acabou numa guerra"));
+        }
         if (joined.isAwaitingFounding()) {
             throw new InvalidCommandException("Comando inválido",
                     Map.of("countryId", "a província independente ainda não fundou o país"));

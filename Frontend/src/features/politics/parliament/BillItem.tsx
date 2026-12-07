@@ -47,6 +47,9 @@ export function changeText(
   if (bill.kind === "TRANSFERENCIA_DE_PROVINCIA") {
     return `Entrega ${bill.subject ?? "uma província"}; depois, o outro país aprova em 1 hora`;
   }
+  if (bill.kind === "AUTORIZACAO_DE_GUERRA") {
+    return `Guerra: ${bill.subject ?? "conquista de uma província vizinha"}; 30 min de preparação e 24 h de luta`;
+  }
   if (bill.kind === "POLITICA_DE_FRONTEIRAS") {
     return params === "FECHADAS"
       ? "Fecha as fronteiras: estrangeiros só entram com visto"
