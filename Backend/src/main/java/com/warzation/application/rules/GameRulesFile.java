@@ -23,7 +23,24 @@ public record GameRulesFile(
         Skills skills,
         Buildings buildings,
         Economy economy,
-        Politics politics) {
+        Politics politics,
+        Military military) {
+
+    /**
+     * Exército (Docs/01, seção 9.1, páginas Birimler & Silahlar e Kışla da
+     * wiki): custo por unidade, poder, nível de Quartel que libera, capacidade
+     * do exército principal ({@code baseCapacity} + nível do Quartel; a
+     * reserva tem metade) e as unidades de quem começa.
+     */
+    public record Military(
+            Map<com.warzation.domain.military.UnitType, UnitRule> units,
+            Integer baseCapacity,
+            Map<com.warzation.domain.military.UnitType, Integer> startingUnits) {
+    }
+
+    public record UnitRule(Integer power, Integer money,
+            Map<com.warzation.domain.economy.Resource, Integer> resources, Integer quartelLevel) {
+    }
 
     /** Política (Docs/01, seção 8). */
     public record Politics(

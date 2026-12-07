@@ -504,17 +504,21 @@ O chefe de Estado e 7 ministros. Um jogador tem um cargo de gabinete por vez, em
 
 ### 9.1 Unidades
 
-| Unidade | Poder |
-|---|---|
-| Infantaria | 1 |
-| Tanque | 2 |
-| Navio (só no litoral) | 3 |
-| Caça | 4 |
-| Míssil | 5 |
+Páginas Birimler & Silahlar e Kışla da wiki (custo por unidade; NTE = TRM, Deri = couro, Altın = ouro):
 
-- Liberadas pelo nível do Quartel; custam dinheiro e recursos. Custos e níveis de liberação: a levantar no quartel.
-- Referência: míssil ~R$ 41 mil por ponto de poder, caça ~R$ 18 mil. O míssil só compensa porque a capacidade do quartel é limitada.
-- Capacidade do quartel: +1 por nível de Quartel; base a levantar.
+| Unidade | Poder | Dinheiro | Recursos | Quartel |
+|---|---|---|---|---|
+| Infantaria | 1 | 5.250 | 122 couro + 61 ouro | 1 |
+| Tanque | 2 | 10.500 | 182 TRM + 122 petróleo | 5 |
+| Navio de guerra | 3 | 21.000 | 122 TRM + 122 ouro | 15 |
+| Caça | 4 | 42.000 | 122 petróleo + 243 couro | 30 |
+| Míssil balístico | 5 | 94.500 | 540 petróleo + 380 TRM + 60 ouro | 50 |
+
+- O treino é na hora, no exército principal ou na reserva, pelo mesmo custo. Suprimento e Instrução reduz o custo em 0,05% por nível (dinheiro e recursos). Dispensar não devolve nada.
+- Quem entra no mundo começa com 200 infantarias e 100 caças.
+- **Capacidade:** o exército principal cabe 400 + nível do Quartel unidades (contadas por unidade, não por poder); a reserva, metade, arredondada para baixo. Acima da capacidade, nada some, mas não se treina mais. Mover entre o principal e a reserva é grátis, até a capacidade do destino.
+- **Poder bruto:** soma de poder × quantidade só do exército principal (mínimo considerado 10; sem soldado nenhum, não se contribui). A reserva não luta, não sofre baixas e repõe na hora as baixas do mesmo tipo.
+- **Decisões do Warzation na parte 3a (provisórias):** o custo com desconto é arredondado para cima; cada treino é de 1 a 100.000 unidades; a migration dá o exército inicial a quem já estava no mundo.
 
 ### 9.2 Dano
 

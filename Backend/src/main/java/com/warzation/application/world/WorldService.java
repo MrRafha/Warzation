@@ -66,6 +66,7 @@ public class WorldService {
     private final GameRules rules;
     private final ApplicationEventPublisher events;
     private final ObjectMapper objectMapper;
+    private final ArmyService army;
     private final Clock clock;
 
     public WorldService(
@@ -82,7 +83,9 @@ public class WorldService {
             GameRules rules,
             ApplicationEventPublisher events,
             ObjectMapper objectMapper,
-            Clock clock) {
+            Clock clock,
+            ArmyService army) {
+        this.army = army;
         this.worlds = worlds;
         this.countries = countries;
         this.provinces = provinces;
@@ -201,6 +204,7 @@ public class WorldService {
             GameRulesFile.World season = rules.world();
             players.save(new WorldPlayer(worldId, player.id(), countryId, startingProvinceOf(world, joined),
                     season.startingMoney(), season.maxHp(), now));
+            army.enlist(worldId, player.id());
         }
         account.enterWorld(worldId);
         world.touch(now);

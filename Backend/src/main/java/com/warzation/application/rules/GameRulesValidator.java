@@ -31,7 +31,30 @@ public final class GameRulesValidator {
         validateBuildings(file.buildings(), problems);
         validateEconomy(file.economy(), file.world(), problems);
         validatePolitics(file.politics(), problems);
+        validateMilitary(file.military(), problems);
         return problems;
+    }
+
+    private static void validateMilitary(GameRulesFile.Military military, List<String> problems) {
+        if (military == null) {
+            problems.add("military é obrigatório");
+            return;
+        }
+        atLeast("military.baseCapacity", military.baseCapacity(), 1, problems);
+        if (military.units() == null || military.startingUnits() == null) {
+            problems.add("military.units e military.startingUnits são obrigatórios");
+            return;
+        }
+        for (com.warzation.domain.military.UnitType type : com.warzation.domain.military.UnitType.values()) {
+            GameRulesFile.UnitRule unit = military.units().get(type);
+            if (unit == null || unit.resources() == null) {
+                problems.add("military.units." + type + " é obrigatório, com resources");
+                continue;
+            }
+            atLeast("military.units." + type + ".power", unit.power(), 1, problems);
+            atLeast("military.units." + type + ".money", unit.money(), 0, problems);
+            atLeast("military.units." + type + ".quartelLevel", unit.quartelLevel(), 0, problems);
+        }
     }
 
     private static void validateWorld(GameRulesFile.World world, List<String> problems) {
