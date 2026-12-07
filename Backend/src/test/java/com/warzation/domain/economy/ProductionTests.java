@@ -46,6 +46,14 @@ class ProductionTests {
     }
 
     @Test
+    void developmentMultipliesOnTopOfTheOtherBonuses() {
+        // Desenvolvimento 10+: +40% na renda de diamante e +30% nos recursos.
+        assertThat(Production.diamondIncome(90, 1, 1, 0, 0, 0, 4_000)).isEqualTo(126);
+        assertThat(Production.resourceUnits(10, 1, 0, 0, 3_000)).isEqualTo(13);
+        assertThat(Production.resourceUnits(10, 1, 100, 50, 3_000)).isEqualTo(19);
+    }
+
+    @Test
     void supplyAddsXpPerTurn() {
         assertThat(Production.workXp(20, 1, 25)).isEqualTo(20);
         assertThat(Production.workXp(20, 100, 25)).isEqualTo(25);

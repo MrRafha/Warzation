@@ -6,7 +6,6 @@ import com.warzation.application.world.PlayerCommandResult;
 import com.warzation.application.world.PlayerService;
 import com.warzation.application.world.PlayerView;
 import com.warzation.application.world.TravelQuote;
-import com.warzation.application.world.ProvinceView;
 import com.warzation.application.world.WorldCommandResult;
 import com.warzation.application.world.WorldEventView;
 import com.warzation.application.world.WorldMapView;
@@ -149,11 +148,6 @@ public class WorldController {
     @GetMapping("/worlds/{worldId}/map")
     public WorldMapView map(@PathVariable String worldId) {
         return worldService.map(worldId);
-    }
-
-    @GetMapping("/worlds/{worldId}/provinces/{provinceId}")
-    public ProvinceView province(@PathVariable String worldId, @PathVariable String provinceId) {
-        return worldService.province(worldId, provinceId);
     }
 
     @GetMapping("/worlds/{worldId}/events")

@@ -174,7 +174,8 @@ class FactoryWorkTests {
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code", equalTo("NOT_FACTORY_OWNER")));
         command(OWNER, "/factories/" + factoryId + "/wage", Map.of("mode", "FIXED", "value", 500))
                 .andExpect(status().isCreated());
-        clock.advance(Duration.ofHours(2));
+        // 3 HP a cada 6 minutos sem hospital: 4 horas recuperam os 100.
+        clock.advance(Duration.ofHours(4));
         command(WORKER, "/me/work", Map.of()).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_CASH")));
         command(OWNER, "/factories/" + factoryId + "/deposit", Map.of("amount", 1_000)).andExpect(status().isCreated())

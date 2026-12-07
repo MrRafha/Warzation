@@ -14,16 +14,33 @@ public final class Production {
     /** Renda de um turno numa fábrica de diamante, arredondada ao real mais próximo. */
     public static long diamondIncome(long perFactoryLevel, int factoryLevel, int playerLevel, int levelBonusBp,
             int scientist, int scientistIncomeBp) {
-        long numerator = perFactoryLevel * factoryLevel
-                * (BP + bonusBp(playerLevel - 1, levelBonusBp))
-                * (BP + bonusBp(scientist, scientistIncomeBp));
-        long denominator = BP * BP;
-        return (numerator + denominator / 2) / denominator;
+        return diamondIncome(perFactoryLevel, factoryLevel, playerLevel, levelBonusBp, scientist, scientistIncomeBp, 0);
+    }
+
+    /**
+     * Renda com o bônus do índice de Desenvolvimento da província da fábrica
+     * ({@code developmentBp}), que multiplica por cima dos outros.
+     */
+    public static long diamondIncome(long perFactoryLevel, int factoryLevel, int playerLevel, int levelBonusBp,
+            int scientist, int scientistIncomeBp, long developmentBp) {
+        java.math.BigInteger numerator = java.math.BigInteger.valueOf(perFactoryLevel * factoryLevel)
+                .multiply(java.math.BigInteger.valueOf(BP + bonusBp(playerLevel - 1, levelBonusBp)))
+                .multiply(java.math.BigInteger.valueOf(BP + bonusBp(scientist, scientistIncomeBp)))
+                .multiply(java.math.BigInteger.valueOf(BP + Math.max(0, developmentBp)));
+        java.math.BigInteger denominator = java.math.BigInteger.valueOf(BP * BP * BP);
+        return numerator.add(denominator.shiftRight(1)).divide(denominator).longValueExact();
     }
 
     /** Unidades de recurso de um turno, antes da cota da província. */
     public static long resourceUnits(long perFactoryLevel, int factoryLevel, int scientist, int scientistProductionBp) {
-        return perFactoryLevel * factoryLevel * (BP + bonusBp(scientist, scientistProductionBp)) / BP;
+        return resourceUnits(perFactoryLevel, factoryLevel, scientist, scientistProductionBp, 0);
+    }
+
+    /** Unidades com o bônus do índice de Desenvolvimento, que multiplica por cima do Cientista. */
+    public static long resourceUnits(long perFactoryLevel, int factoryLevel, int scientist, int scientistProductionBp,
+            long developmentBp) {
+        return perFactoryLevel * factoryLevel * (BP + bonusBp(scientist, scientistProductionBp))
+                * (BP + Math.max(0, developmentBp)) / (BP * BP);
     }
 
     /** Armazém: base × (1 + Cientista × bônus + pontos de Armazém Grande × bônus). */

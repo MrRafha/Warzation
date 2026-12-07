@@ -1,6 +1,7 @@
 package com.warzation.domain.world;
 
 import com.warzation.domain.economy.Resource;
+import com.warzation.domain.province.BuildingType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -46,6 +47,35 @@ public class WorldProvince {
     @Column(name = "quota_used_ouro", nullable = false)
     private long usedOuro;
 
+    // Prédios (Docs/01, seção 7.1).
+    @Column(name = "building_escola", nullable = false)
+    private int escolas;
+
+    @Column(name = "building_base_militar", nullable = false)
+    private int basesMilitares;
+
+    @Column(name = "building_estrada", nullable = false)
+    private int estradas;
+
+    @Column(name = "building_hospital", nullable = false)
+    private int hospitais;
+
+    // Tesouro da província: paga os prédios; vem de impostos e doações.
+    @Column(name = "treasury_money", nullable = false)
+    private long treasuryMoney;
+
+    @Column(name = "treasury_couro", nullable = false)
+    private long treasuryCouro;
+
+    @Column(name = "treasury_trm", nullable = false)
+    private long treasuryTrm;
+
+    @Column(name = "treasury_petroleo", nullable = false)
+    private long treasuryPetroleo;
+
+    @Column(name = "treasury_ouro", nullable = false)
+    private long treasuryOuro;
+
     protected WorldProvince() {
     }
 
@@ -84,6 +114,58 @@ public class WorldProvince {
             case PETROLEO -> usedPetroleo += units;
             case OURO -> usedOuro += units;
         }
+    }
+
+    public int buildings(BuildingType type) {
+        return switch (type) {
+            case ESCOLA -> escolas;
+            case BASE_MILITAR -> basesMilitares;
+            case ESTRADA -> estradas;
+            case HOSPITAL -> hospitais;
+        };
+    }
+
+    public void addBuildings(BuildingType type, int count) {
+        switch (type) {
+            case ESCOLA -> escolas += count;
+            case BASE_MILITAR -> basesMilitares += count;
+            case ESTRADA -> estradas += count;
+            case HOSPITAL -> hospitais += count;
+        }
+    }
+
+    public long treasuryMoney() {
+        return treasuryMoney;
+    }
+
+    public long treasury(Resource resource) {
+        return switch (resource) {
+            case COURO -> treasuryCouro;
+            case TRM -> treasuryTrm;
+            case PETROLEO -> treasuryPetroleo;
+            case OURO -> treasuryOuro;
+        };
+    }
+
+    /** Muda o tesouro; valores negativos gastam. Chamado com a linha bloqueada. */
+    public void changeTreasury(long money, java.util.Map<Resource, Long> resources) {
+        if (treasuryMoney + money < 0) {
+            throw new IllegalArgumentException("Tesouro insuficiente");
+        }
+        for (java.util.Map.Entry<Resource, Long> entry : resources.entrySet()) {
+            if (treasury(entry.getKey()) + entry.getValue() < 0) {
+                throw new IllegalArgumentException("Tesouro insuficiente");
+            }
+        }
+        treasuryMoney += money;
+        resources.forEach((resource, amount) -> {
+            switch (resource) {
+                case COURO -> treasuryCouro += amount;
+                case TRM -> treasuryTrm += amount;
+                case PETROLEO -> treasuryPetroleo += amount;
+                case OURO -> treasuryOuro += amount;
+            }
+        });
     }
 
     public String getWorldId() {

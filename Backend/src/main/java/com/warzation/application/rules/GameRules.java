@@ -114,6 +114,10 @@ public class GameRules implements InitializingBean {
         return file.skills();
     }
 
+    public GameRulesFile.Buildings buildings() {
+        return file.buildings();
+    }
+
     public GameRulesFile.Economy economy() {
         return file.economy();
     }

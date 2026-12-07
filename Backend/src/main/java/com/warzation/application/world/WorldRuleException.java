@@ -51,7 +51,13 @@ public class WorldRuleException extends RuntimeException {
         /** A habilidade já está no nível máximo. */
         MAX_LEVEL,
         /** A soma das passivas passa do nível do jogador. */
-        NOT_ENOUGH_PASSIVE_POINTS;
+        NOT_ENOUGH_PASSIVE_POINTS,
+        /** Doação maior que o estoque do armazém. */
+        NOT_ENOUGH_RESOURCES,
+        /** O tesouro da província não cobre os prédios. */
+        NOT_ENOUGH_TREASURY,
+        /** Só cidadãos do país dono da província constroem nela (provisório até a A2). */
+        NOT_CITIZEN;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER;

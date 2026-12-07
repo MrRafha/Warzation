@@ -52,7 +52,11 @@ public record PlayerView(
      * Habilidades: nível atual e custo e tempo (em segundos reais, já com
      * GAME_SPEED) do próximo nível; o upgrade em curso; e os pontos passivos.
      */
-    public record Skills(List<SkillLevel> levels, Upgrade upgrade, Passives passives) {
+    public record Skills(List<SkillLevel> levels, Upgrade upgrade, Passives passives, Academic academic) {
+    }
+
+    /** Carreira acadêmica: província, índice de Educação dela e a redução de tempo (pontos-base). */
+    public record Academic(Place province, String educationIndex, long reductionBp) {
     }
 
     /** {@code nextCost} e {@code nextSeconds} são nulos no nível máximo. */

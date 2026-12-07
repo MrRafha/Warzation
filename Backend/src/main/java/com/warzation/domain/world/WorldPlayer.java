@@ -109,6 +109,10 @@ public class WorldPlayer {
     @Column(name = "upgrade_ends_at")
     private OffsetDateTime upgradeEndsAt;
 
+    /** Província da carreira acadêmica (Docs/01, seção 6.1); nula se não há. */
+    @Column(name = "academic_province_id", length = 50)
+    private String academicProvinceId;
+
     // Passivas (Docs/01, seção 6.2).
     @Column(name = "passive_propaganda", nullable = false)
     private int passivePropaganda;
@@ -205,6 +209,22 @@ public class WorldPlayer {
 
     public OffsetDateTime getUpgradeEndsAt() {
         return upgradeEndsAt;
+    }
+
+    public String getAcademicProvinceId() {
+        return academicProvinceId;
+    }
+
+    public void setAcademicProvince(String provinceId) {
+        this.academicProvinceId = provinceId;
+    }
+
+    /** Tira recurso do armazém (doação ao tesouro da província). */
+    public void take(Resource resource, long units) {
+        if (units > stock(resource)) {
+            throw new IllegalArgumentException("Estoque insuficiente");
+        }
+        store(resource, -units);
     }
 
     public int passive(Passive passive) {

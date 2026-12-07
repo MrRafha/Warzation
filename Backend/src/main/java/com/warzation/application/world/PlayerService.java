@@ -13,6 +13,7 @@ import com.warzation.application.rules.GameRulesFile;
 import com.warzation.domain.economy.FactoryRepository;
 import com.warzation.domain.economy.Production;
 import com.warzation.domain.economy.Resource;
+import com.warzation.domain.province.BuildingType;
 import com.warzation.domain.skill.Passive;
 import com.warzation.domain.skill.Skill;
 import com.warzation.domain.skill.SkillMath;
@@ -55,6 +56,7 @@ public class PlayerService {
     private final ScenarioCatalog scenarios;
     private final GameRules rules;
     private final FactoryRepository factories;
+    private final IndexService indices;
     private final Clock clock;
 
     public PlayerService(
@@ -66,6 +68,7 @@ public class PlayerService {
             ScenarioCatalog scenarios,
             GameRules rules,
             FactoryRepository factories,
+            IndexService indices,
             Clock clock) {
         this.worlds = worlds;
         this.countries = countries;
@@ -75,6 +78,7 @@ public class PlayerService {
         this.scenarios = scenarios;
         this.rules = rules;
         this.factories = factories;
+        this.indices = indices;
         this.clock = clock;
     }
 
@@ -215,19 +219,34 @@ public class PlayerService {
     }
 
     /**
-     * Tempo real para subir ao nível {@code level}. A carreira acadêmica
-     * (índice de Educação da província escolhida) reduz o tempo; os índices
-     * entram com os prédios, então por enquanto a redução é zero.
+     * Tempo real para subir ao nível {@code level}. A carreira acadêmica reduz
+     * o tempo pelo índice de Educação da província da carreira, esteja o
+     * jogador onde estiver.
      */
     Duration upgradeDuration(WorldPlayer me, int level) {
         GameRulesFile.Skills skills = rules.skills();
         long seconds = SkillMath.seconds(skills.timeBaseSeconds(), skills.timeExponentPermille(), level);
-        long academicBp = 0L * skills.academicReductionPerIndexBp();
+        long academicBp = academicReductionBp(me);
         Duration real = rules.gameSeconds(SkillMath.reduced(seconds, academicBp));
         return real.isZero() ? Duration.ofSeconds(1) : real;
     }
 
-    private PlayerView.Skills skillsView(WorldPlayer me, OffsetDateTime now) {
+    long academicReductionBp(WorldPlayer me) {
+        return me.getAcademicProvinceId() == null ? 0
+                : indices.educationReductionBp(indices.of(me.getWorldId(), me.getAcademicProvinceId(),
+                        BuildingType.ESCOLA));
+    }
+
+    /**
+     * HP por intervalo, pelo índice de Saúde da província onde o jogador está.
+     * O valor vale para todo o tempo desde a última gravação; cada ação grava,
+     * então a diferença só aparece se o índice mudar sem o jogador agir.
+     */
+    int regenPerTick(WorldPlayer me, OffsetDateTime now) {
+        return indices.healthRegen(indices.of(me.getWorldId(), me.locationAt(now), BuildingType.HOSPITAL));
+    }
+
+    private PlayerView.Skills skillsView(LoadedScenario scenario, WorldPlayer me, OffsetDateTime now) {
         GameRulesFile.Skills skills = rules.skills();
         java.util.List<PlayerView.SkillLevel> levels = new java.util.ArrayList<>();
         for (Skill skill : Skill.values()) {
@@ -249,8 +268,12 @@ public class PlayerService {
             maxima.put(passive.name(), skills.passiveMax().get(passive));
             used += me.passive(passive);
         }
+        PlayerView.Academic academic = me.getAcademicProvinceId() == null ? null
+                : new PlayerView.Academic(place(scenario, me.getAcademicProvinceId()),
+                        indices.of(me.getWorldId(), me.getAcademicProvinceId(), BuildingType.ESCOLA).label(),
+                        academicReductionBp(me));
         return new PlayerView.Skills(levels, upgrade,
-                new PlayerView.Passives(me.getLevel(), used, values, maxima));
+                new PlayerView.Passives(me.getLevel(), used, values, maxima), academic);
     }
 
     /** XP de um turno de trabalho, com o bônus do Suprimento e Instrução. */
@@ -260,8 +283,7 @@ public class PlayerService {
     }
 
     void settle(WorldPlayer me, OffsetDateTime now) {
-        GameRulesFile.Player p = rules.player();
-        me.settle(now, rules.world().maxHp(), p.hpRegenPerTick(), tick());
+        me.settle(now, rules.world().maxHp(), regenPerTick(me, now), tick());
     }
 
     private Duration tick() {
@@ -278,7 +300,8 @@ public class PlayerService {
         GameRulesFile.Player p = rules.player();
         int maxHp = rules.world().maxHp();
         Duration tick = tick();
-        Energy.State energy = me.energyAt(now, maxHp, p.hpRegenPerTick(), tick);
+        int perTick = regenPerTick(me, now);
+        Energy.State energy = me.energyAt(now, maxHp, perTick, tick);
         boolean full = energy.hp() >= maxHp;
         Map<String, String> countryNames = countries.findByWorldId(world.getId()).stream()
                 .collect(Collectors.toMap(WorldCountry::getId, WorldCountry::getName));
@@ -295,9 +318,9 @@ public class PlayerService {
                 Progression.xpToNext(me.getLevel(), p.xpPerLevel()),
                 energy.hp(),
                 maxHp,
-                new PlayerView.Regen(p.hpRegenPerTick(), Math.max(1, tick.toSeconds()),
+                new PlayerView.Regen(perTick, Math.max(1, tick.toSeconds()),
                         full ? null : energy.since().plus(tick),
-                        Energy.fullAt(energy, maxHp, p.hpRegenPerTick(), tick)),
+                        Energy.fullAt(energy, maxHp, perTick, tick)),
                 me.getMoney(),
                 me.getDiamonds(),
                 me.getPills(),
@@ -310,7 +333,7 @@ public class PlayerService {
                         .orElse(null),
                 new PlayerView.Warehouse(me.stock(Resource.COURO), me.stock(Resource.TRM),
                         me.stock(Resource.PETROLEO), me.stock(Resource.OURO), me.stockTotal(), warehouseCapacity(me, now)),
-                skillsView(me, now),
+                skillsView(scenario, me, now),
                 me.getJoinedAt());
     }
 

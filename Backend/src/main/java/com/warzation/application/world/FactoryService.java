@@ -13,6 +13,7 @@ import com.warzation.domain.economy.FactoryRepository;
 import com.warzation.domain.economy.FactoryType;
 import com.warzation.domain.economy.Production;
 import com.warzation.domain.economy.Resource;
+import com.warzation.domain.province.BuildingType;
 import com.warzation.domain.economy.WageMode;
 import com.warzation.domain.world.Account;
 import com.warzation.domain.world.AccountRepository;
@@ -57,6 +58,7 @@ public class FactoryService {
     private final ScenarioCatalog scenarios;
     private final PlayerService playerService;
     private final GameRules rules;
+    private final IndexService indices;
     private final Clock clock;
 
     public FactoryService(
@@ -69,6 +71,7 @@ public class FactoryService {
             ScenarioCatalog scenarios,
             PlayerService playerService,
             GameRules rules,
+            IndexService indices,
             Clock clock) {
         this.factories = factories;
         this.players = players;
@@ -79,6 +82,7 @@ public class FactoryService {
         this.scenarios = scenarios;
         this.playerService = playerService;
         this.rules = rules;
+        this.indices = indices;
         this.clock = clock;
     }
 
@@ -349,7 +353,8 @@ public class FactoryService {
             GameRulesFile.Economy economy, int xp, OffsetDateTime now) {
         long income = Production.diamondIncome(economy.diamondIncomePerFactoryLevel(), factory.getLevel(),
                 me.getLevel(), economy.incomeBonusPerPlayerLevelBp(), playerService.scientistOf(me, now),
-                economy.scientistIncomeBp());
+                economy.scientistIncomeBp(), indices.developmentDiamondBp(
+                        indices.of(factory.getWorldId(), factory.getProvinceId(), BuildingType.ESTRADA)));
         long workerShare;
         long wagePaid = 0;
         if (fixed) {
@@ -377,7 +382,8 @@ public class FactoryService {
                     "A cota de " + resource + " desta província acabou hoje");
         }
         long produced = Math.min(left, Production.resourceUnits(economy.resourceUnitsPerFactoryLevel(),
-                factory.getLevel(), playerService.scientistOf(me, now), economy.scientistProductionBp()));
+                factory.getLevel(), playerService.scientistOf(me, now), economy.scientistProductionBp(),
+                indices.developmentResourceBp(indices.of(world.getId(), factory.getProvinceId(), BuildingType.ESTRADA))));
 
         long workerShare = fixed ? 0 : Production.workerShare(produced, factory.getWageValue());
         long ownerShare = produced - workerShare;

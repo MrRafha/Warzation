@@ -249,26 +249,6 @@ public class WorldService {
         return mapOf(require(worldId));
     }
 
-    @Transactional(readOnly = true)
-    public ProvinceView province(String worldId, String provinceId) {
-        World world = require(worldId);
-        WorldProvince province = provinces.findById(new WorldKey(worldId, provinceId))
-                .orElseThrow(() -> new ResourceNotFoundException("Província não encontrada: " + provinceId));
-        ScenarioFile.Province definition = scenarios.get(world.getScenarioId()).province(provinceId).orElseThrow();
-        WorldCountry country = countries.findById(
-                new WorldKey(worldId, province.getCountryId())).orElseThrow();
-        OffsetDateTime now = OffsetDateTime.now(clock);
-        long here = players.findActive(worldId).stream()
-                .filter(p -> p.locationAt(now).equals(provinceId))
-                .count();
-        List<ProvinceView.Deposit> deposits = definition.deposits() == null ? List.of()
-                : definition.deposits().stream()
-                        .map(d -> new ProvinceView.Deposit(d.resource().name(), d.abundance().name()))
-                        .toList();
-        return new ProvinceView(provinceId, definition.name(), country.getId(), country.getName(),
-                definition.terrain(), Boolean.TRUE.equals(definition.coastal()), deposits, (int) here);
-    }
-
     /** Log de eventos do mundo, em ordem. É público e nunca contém tokens. */
     @Transactional(readOnly = true)
     public List<WorldEventView> events(String worldId) {

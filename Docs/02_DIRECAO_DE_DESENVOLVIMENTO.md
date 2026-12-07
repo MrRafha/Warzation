@@ -44,10 +44,10 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
 ### Etapa A1 — Economia
 
 - HP calculado na leitura, pílulas, diamante → pílulas (**parte 1 entregue no #46**: HP, pílulas, nível e viagem).
-- Fábricas de diamante, couro, TRM, petróleo e ouro: abrir, nível pago em diamantes, vagas de trabalhador.
-- Trabalho com salário fixo ou porcentagem da produção; cota diária por província; armazém.
-- Quatro habilidades com timer e as passivas; carreira acadêmica.
-- Prédios e índices; viagem.
+- Fábricas de diamante, couro, TRM, petróleo e ouro: abrir, nível pago em diamantes, vagas de trabalhador (**parte 2, #48**).
+- Trabalho com salário fixo ou porcentagem da produção; cota diária por província; armazém (**parte 2, #48**).
+- Quatro habilidades com timer e as passivas (**parte 3, #49**); carreira acadêmica (**parte 4**).
+- Prédios, tesouro da província e índices (**parte 4**); viagem (**parte 1**).
 - Virada do dia: zera cotas, recalcula índices.
 - Telas: Início, Trabalho, Habilidades, Província, Fábrica, Perfil.
 - **Portão:** os ganhos de um turno batem com os do Diplomacia para o mesmo nível, fábrica e habilidades.
@@ -190,6 +190,6 @@ A tabela de problemas, evidências, melhorias e métricas fica na análise, seç
 
 ## 9. Decisões pendentes
 
-- Números marcados "a levantar" em `01` (curva de XP, fórmula do turno, cotas, curvas de fábrica, custos de unidades e prédios, viagem).
+- Números marcados "a levantar" em `01` (curva de XP, fórmula do turno, cotas, curvas de fábrica, custos de unidades, tempo de construção dos prédios, viagem).
 - Como um país é governado até a primeira eleição no mundo de teste (Etapa A2).
 - Como o governador é escolhido.
