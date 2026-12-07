@@ -58,7 +58,7 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
 - Chat do país, anúncio do chefe de Estado, mensagens.
 - Partes:
   1. Partidos: fundar, entrar e pedidos, cargos, caixa com livro-caixa e dissolução (**parte 1**, migration `V18`).
-  2. Eleições e parlamento (Hamilton).
+  2. Eleições e parlamento (Hamilton) (**parte 2**, migration `V19`).
   3. Leis, com a de imposto.
   4. Gabinete, governador e salário do Estado; na virada do dia, também salários e diamantes do partido, prédios de partido, mudança de sede e inatividade de 14 dias.
   5. Telas.

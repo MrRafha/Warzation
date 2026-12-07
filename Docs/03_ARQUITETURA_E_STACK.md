@@ -187,7 +187,7 @@ Tipos de comando por etapa: `WORK`, `OPEN_FACTORY`, `SET_SALARY`, `START_SKILL_U
 
 ## 9. Implementação atual
 
-> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`), prédios, tesouro da província e carreira acadêmica (migration `V16`) e cota diária de diamantes (migration `V17`). Da Etapa A2: partidos (migration `V18`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
+> O código implementa a Etapa A0 (contas, mundos, países a partir dos estados, jogadores, mapa por país e virada do dia) e parte da Etapa A1: HP calculado na leitura, pílulas, nível e viagem (migration `V12`), fábricas e trabalho (migration `V14`), habilidades e passivas (migration `V15`), prédios, tesouro da província e carreira acadêmica (migration `V16`) e cota diária de diamantes (migration `V17`). Da Etapa A2: partidos (migration `V18`) e eleições com parlamento (migration `V19`). Na Fase A o mundo não tem temporada (migration `V13`). Partidas, salas de teste, nações e as regras antigas de economia foram removidos (migration `V11`). Cada etapa nova atualiza esta seção.
 
 ### 9.1 Migração para o modelo novo
 
@@ -213,7 +213,10 @@ argumento das ações em `world_commands`, `V13` deixa a temporada opcional e
 `V14` cria as fábricas, o emprego, o armazém e a cota diária, `V15` as
 habilidades e passivas, `V16` os prédios, o tesouro da província e a
 carreira acadêmica, `V17` a cota diária de diamantes e `V18` os partidos
-(`parties`, `party_ledger` e o partido, o cargo e o pedido em `world_players`).
+(`parties`, `party_ledger` e o partido, o cargo e o pedido em `world_players`)
+e `V19` as eleições (`elections`, `election_candidates`, `election_votes`,
+`parliament_seats` e forma de governo, chefe e tamanho do parlamento em
+`world_countries`).
 
 ### Habilidades (Etapa A1, parte 3)
 
@@ -259,6 +262,9 @@ carreira acadêmica, `V17` a cota diária de diamantes e `V18` os partidos
   (em ordem de conta). Nenhum comando bloqueia um jogador e depois um partido,
   então as duas ordens não se cruzam. Assim, ninguém entra num partido no
   meio da dissolução.
+- **Eleições:** consultar ou votar bloqueia o país e aplica o calendário
+  vencido antes (congelar candidaturas, fechar votações, preencher cadeiras
+  vagas). O voto tem chave única por eleição, tipo e eleitor.
 - **Cientista:** começa no 1; as fábricas de recurso exigem 100.
 - Valores provisórios da produção: `Docs/01`, seção 5.1.
 
@@ -321,6 +327,8 @@ Todas as rotas da aplicação ficam sob `/api/v1`. O corpo é sempre JSON.
 | `POST /api/v1/worlds/{id}/parties/{partyId}/donate` | Doa ao caixa: `{ commandId, amount }` (mínimo R$ 1.000). | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/withdraw` | Saca do caixa (líder): `{ commandId, amount }`. | `201`, `200` reenvio |
 | `POST /api/v1/worlds/{id}/parties/{partyId}/dissolve` | Dissolve (líder): o caixa se divide entre quem tem 3+ dias de partido. | `201`, `200` reenvio |
+| `GET /api/v1/worlds/{id}/countries/{countryId}/politics` | Forma de governo, chefe de Estado, eleição em curso (fase, horários, candidaturas, votos e eleitores), a anterior com resultado, parlamento por partido (deputados e vagas) e os votos do jogador. Aplica antes o calendário vencido. | `200` |
+| `POST /api/v1/worlds/{id}/countries/{countryId}/vote` | Vota: `{ commandId, kind, partyId }` (`PRESIDENCIAL` ou `PARLAMENTAR`). Cidadão, nível 15, um voto por tipo. | `201`, `200` reenvio |
 | `GET /api/v1/worlds/{id}/events` | Log de eventos do mundo, público. | `200` |
 | `GET /api/v1/rules` | Regras v0 em vigor (`world`, `clock`, `player`, `travel`) e a duração do dia em segundos, já com `GAME_SPEED`. | `200` |
 | `GET /api/v1/scenarios` | Lista os cenários carregados. | `200` |

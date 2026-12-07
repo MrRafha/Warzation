@@ -34,7 +34,12 @@ public record GameRulesFile(
             Integer partyManifestoMax,
             Long partyMinDonation,
             Integer partyDissolveShareDays,
-            List<String> ideologies) {
+            List<String> ideologies,
+            Integer voteLevel,
+            Integer seatLevel,
+            Integer electionCandidacyHours,
+            Integer electionVotingHours,
+            Integer electionIntervalDays) {
     }
 
     /**

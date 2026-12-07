@@ -78,7 +78,13 @@ public class WorldRuleException extends RuntimeException {
         PARTY_NAME_TAKEN,
         PARTY_DISSOLVED,
         /** O caixa do partido não cobre o saque. */
-        NOT_ENOUGH_PARTY_TREASURY;
+        NOT_ENOUGH_PARTY_TREASURY,
+        /** Fora do período de votação. */
+        ELECTION_NOT_OPEN,
+        /** Um voto por eleição, sem troca. */
+        ALREADY_VOTED,
+        /** O partido não tem candidatura nesta eleição. */
+        NOT_A_CANDIDATE;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED;
