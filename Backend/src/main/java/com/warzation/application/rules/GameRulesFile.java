@@ -39,7 +39,13 @@ public record GameRulesFile(
             Integer seatLevel,
             Integer electionCandidacyHours,
             Integer electionVotingHours,
-            Integer electionIntervalDays) {
+            Integer electionIntervalDays,
+            Integer billVotingHours,
+            Integer billTitleMax,
+            Integer billDescriptionMax,
+            List<Integer> parliamentSizes,
+            Integer stateNameMin,
+            Integer stateNameMax) {
     }
 
     /**

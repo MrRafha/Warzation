@@ -22,7 +22,9 @@ public record PoliticsView(
         ElectionView previous,
         Parliament parliament,
         /** Em que partido o jogador votou na eleição em curso, por tipo. */
-        Map<ElectionKind, String> myVotes) {
+        Map<ElectionKind, String> myVotes,
+        /** Imposto do país por tipo de fábrica, em %. */
+        Map<com.warzation.domain.economy.FactoryType, Integer> taxes) {
 
     public enum Phase {
         /** Candidaturas abertas; a votação ainda não começou. */

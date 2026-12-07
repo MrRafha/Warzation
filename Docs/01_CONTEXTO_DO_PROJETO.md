@@ -383,7 +383,14 @@ Levantado na wiki do Diplomacia (páginas de partidos, eleições, parlamento, g
 | Moção de censura | troca o primeiro-ministro (parlamentarismo e monarquia) | absoluta | — | não |
 | Aprovação de herdeiro | herdeiro do monarca, proposto pelo sistema | absoluta | — | — |
 
-- **Taxa padrão do imposto:** a levantar. O imposto é sobre a produção de recursos; não há imposto de renda separado (seção 5.3).
+- **Taxa padrão do imposto:** a levantar (**provisório:** 0%). O imposto é sobre a produção de recursos; não há imposto de renda separado (seção 5.3).
+- **No Warzation (parte 3 da A2):**
+  - **Tipos implementados:** lei genérica, imposto, orçamento, tamanho do parlamento e nome do Estado. Os demais entram com os seus sistemas.
+  - **Imposto cobrado:** no turno das fábricas de diamante, sobre o bruto, e vai para o tesouro do país dono da província. O Especialista em Impostos de quem trabalha desconta 0,5 ponto percentual por ponto.
+  - **Fábricas de recurso:** o imposto ainda não é cobrado, porque o país não tem tesouro de recursos.
+  - **Resolução imediata:** depende dos ministros e entra com o gabinete (parte 4).
+  - **Quem vota:** deputados com cadeira e o chefe de Estado. Os votos de quem perdeu o direito antes do fim da votação são anulados.
+  - **Um projeto por tema:** vale para todos os tipos, exceto lei genérica e orçamento (decisão do Warzation, a conferir).
 
 ### 8.6 Gabinete
 

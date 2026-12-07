@@ -84,10 +84,25 @@ public class WorldRuleException extends RuntimeException {
         /** Um voto por eleição, sem troca. */
         ALREADY_VOTED,
         /** O partido não tem candidatura nesta eleição. */
-        NOT_A_CANDIDATE;
+        NOT_A_CANDIDATE,
+        /** Só deputados e membros do gabinete propõem e votam projetos (403). */
+        NOT_A_LEGISLATOR,
+        /** Limite de projetos: 1 em votação por pessoa; deputado, 1 a cada 24 horas. */
+        BILL_LIMIT,
+        /** Já há um projeto desse tipo em votação no país. */
+        BILL_TOPIC_OPEN,
+        /** A votação do projeto já terminou. */
+        BILL_CLOSED,
+        /** O tipo de projeto não aceita veto. */
+        NOT_VETOABLE,
+        /** Ação reservada ao chefe de Estado (403). */
+        NOT_HEAD_OF_STATE,
+        /** Só quem propôs retira o projeto (403). */
+        NOT_PROPOSER;
 
         public boolean isForbidden() {
-            return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED;
+            return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED
+                    || this == NOT_A_LEGISLATOR || this == NOT_HEAD_OF_STATE || this == NOT_PROPOSER;
         }
     }
 

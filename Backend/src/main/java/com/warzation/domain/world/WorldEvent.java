@@ -43,6 +43,9 @@ public class WorldEvent {
     public static final String ELECTION_OPENED = "ELECTION_OPENED";
     public static final String VOTED = "VOTED";
     public static final String ELECTION_CLOSED = "ELECTION_CLOSED";
+    public static final String BILL_PROPOSED = "BILL_PROPOSED";
+    public static final String BILL_VOTED = "BILL_VOTED";
+    public static final String BILL_CLOSED = "BILL_CLOSED";
 
     @Id
     @Column(name = "id", nullable = false)

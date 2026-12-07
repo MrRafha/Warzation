@@ -43,6 +43,10 @@ public class WorldCommand {
     public static final String PARTY_WITHDRAW = "PARTY_WITHDRAW";
     public static final String DISSOLVE_PARTY = "DISSOLVE_PARTY";
     public static final String VOTE = "VOTE";
+    public static final String PROPOSE_BILL = "PROPOSE_BILL";
+    public static final String VOTE_BILL = "VOTE_BILL";
+    public static final String VETO_BILL = "VETO_BILL";
+    public static final String WITHDRAW_BILL = "WITHDRAW_BILL";
 
     @Id
     @Column(name = "command_id", nullable = false)

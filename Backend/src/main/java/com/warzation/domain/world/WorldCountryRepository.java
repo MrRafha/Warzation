@@ -7,6 +7,14 @@ public interface WorldCountryRepository extends JpaRepository<WorldCountry, Worl
 
     List<WorldCountry> findByWorldId(String worldId);
 
+    /** Soma ao tesouro do país sem carregar a entidade (imposto do turno). */
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query(
+            "update WorldCountry c set c.treasury = c.treasury + :amount where c.worldId = :worldId and c.id = :id")
+    int addTreasury(@org.springframework.data.repository.query.Param("worldId") String worldId,
+            @org.springframework.data.repository.query.Param("id") String id,
+            @org.springframework.data.repository.query.Param("amount") long amount);
+
     /** Bloqueia o país: a resolução das eleições dele acontece uma vez só. */
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     @org.springframework.data.jpa.repository.Query(

@@ -1,0 +1,43 @@
+package com.warzation.application.world;
+
+import com.warzation.domain.politics.Bill;
+import com.warzation.domain.politics.BillKind;
+import com.warzation.domain.politics.Majority;
+import java.time.OffsetDateTime;
+import java.util.List;
+
+/**
+ * Projetos de lei de um país (Docs/01, seção 8.5): os em votação e os
+ * últimos decididos. Os votos do parlamento são públicos.
+ */
+public record BillsView(
+        String countryId,
+        /** O jogador pode propor e votar (deputado ou gabinete). */
+        boolean legislator,
+        /** O jogador é o chefe de Estado da república e pode vetar. */
+        boolean canVeto,
+        List<BillView> open,
+        List<BillView> recent) {
+
+    public record BillView(
+            String id,
+            BillKind kind,
+            Majority majority,
+            boolean vetoable,
+            String title,
+            String description,
+            String params,
+            PoliticsView.Person proposer,
+            OffsetDateTime proposedAt,
+            OffsetDateTime endsAt,
+            Bill.Status status,
+            OffsetDateTime closedAt,
+            int yes,
+            int no,
+            Integer eligible,
+            /** Voto do jogador: verdadeiro = sim; nulo se não votou. */
+            Boolean myVote,
+            List<PoliticsView.Person> yesVoters,
+            List<PoliticsView.Person> noVoters) {
+    }
+}
