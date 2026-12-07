@@ -51,6 +51,8 @@ export type TravelQuote = {
   cost: number;
   seconds: number;
   affordable: boolean;
+  /** Países de fronteiras fechadas na rota em que falta visto. */
+  visasNeeded?: Place[];
 };
 
 export type ProvinceView = {

@@ -47,7 +47,8 @@ public class LawController {
             GovernmentForm form,
             String accountId,
             String provinceId,
-            String countryId) {
+            String countryId,
+            Boolean closed) {
     }
 
     public record VoteRequest(
@@ -71,7 +72,7 @@ public class LawController {
         return respond(lawService.propose(player, UUID.fromString(request.commandId()), worldId, countryId,
                 new LawService.Proposal(request.kind(), request.title(), request.description(), request.resource(),
                         request.percent(), request.size(), request.name(), request.form(), request.accountId(),
-                        request.provinceId(), request.countryId())));
+                        request.provinceId(), request.countryId(), request.closed())));
     }
 
     @PostMapping("/{billId}/vote")

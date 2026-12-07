@@ -97,7 +97,9 @@ public record GameRulesFile(
             Integer foundingDelayHours,
             Integer foundingVotingHours,
             Integer foundingRetryDays,
-            Integer independentParliamentSize) {
+            Integer independentParliamentSize,
+            Integer visaMaxApproved,
+            Integer bordersFeePerProvince) {
 
         /** Nível máximo dos prédios de partido: um custo por nível. */
         public int partyBuildingMaxLevel() {

@@ -163,6 +163,8 @@
     "foundingDelayHours": 72,
     "foundingVotingHours": 24,
     "foundingRetryDays": 3,
-    "independentParliamentSize": 20
+    "independentParliamentSize": 20,
+    "visaMaxApproved": 3,
+    "bordersFeePerProvince": 500
   }
 }

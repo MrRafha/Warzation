@@ -140,13 +140,20 @@ public class WorldRuleException extends RuntimeException {
         /** Não há eleição de fundação em votação nesta província. */
         FOUNDING_NOT_OPEN,
         /** Vota na eleição de fundação quem está na província (403). */
-        NOT_IN_PROVINCE;
+        NOT_IN_PROVINCE,
+        /** Entrar num país de fronteiras fechadas exige visto aprovado. */
+        VISA_REQUIRED,
+        /** Já há pedido em análise ou visto aprovado; ou o pedido não está mais em análise. */
+        VISA_STATE,
+        /** Só o chefe de Estado e o Ministro das Relações Exteriores decidem vistos (403). */
+        NOT_FOREIGN_MINISTER;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED
                     || this == NOT_A_LEGISLATOR || this == NOT_HEAD_OF_STATE || this == NOT_PROPOSER
                     || this == NOT_IN_CABINET || this == NOT_A_BUILDER || this == NOT_COUNTRY_MEMBER
-                    || this == NOT_MODERATOR || this == NOT_IN_PROVINCE;
+                    || this == NOT_MODERATOR || this == NOT_IN_PROVINCE
+                    || this == NOT_FOREIGN_MINISTER;
         }
     }
 

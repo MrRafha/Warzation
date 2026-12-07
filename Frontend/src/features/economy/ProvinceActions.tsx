@@ -6,6 +6,7 @@ import { build, donate, factoriesIn, getProvince, quoteTravel, setAcademic, take
 import { buildingLabel, factoryLabel, money, number, resourceName, wageLabel } from "./format";
 import type { FactoryView, ProvinceView, RulesView, TravelQuote } from "./types";
 import { ErrorLine, useCommand } from "./useCommand";
+import { requestVisa } from "../politics/politicsApi";
 
 type Props = {
   api: ApiClient;
@@ -24,6 +25,7 @@ export function ProvinceActions({ api, worldId, provinceId, me, rules, onPlayer 
   const [province, setProvince] = useState<ProvinceView | null>(null);
   const [factories, setFactories] = useState<FactoryView[]>([]);
   const [quote, setQuote] = useState<TravelQuote | null>(null);
+  const [visaAsked, setVisaAsked] = useState<string[]>([]);
   const [buildType, setBuildType] = useState("ESCOLA");
   const [count, setCount] = useState("1");
   const [gift, setGift] = useState<Record<GiftField, string>>({ money: "", couro: "", trm: "", petroleo: "", ouro: "" });
@@ -196,7 +198,22 @@ export function ProvinceActions({ api, worldId, provinceId, me, rules, onPlayer 
                 {quote.hops} fronteira(s) · {money.format(quote.cost)} · {formatDuration(quote.seconds)}
               </p>
               <p className="muted small">{quote.route.map((place) => place.name).join(" → ")}</p>
-              <button type="button" className="primary-button" disabled={busy || !quote.affordable || !!me.travel}
+              {(quote.visasNeeded ?? []).map((country) => (
+                <p key={country.id} className="muted small">
+                  {country.name} está de fronteiras fechadas: precisa de visto.{" "}
+                  {visaAsked.includes(country.id) ? (
+                    "Pedido enviado; o governo de lá decide."
+                  ) : (
+                    <button type="button" className="link-button" disabled={busy}
+                      onClick={() => void run(() => requestVisa(api, worldId, country.id)).then(
+                        (done) => done && setVisaAsked((asked) => [...asked, country.id]))}>
+                      Pedir visto
+                    </button>
+                  )}
+                </p>
+              ))}
+              <button type="button" className="primary-button"
+                disabled={busy || !quote.affordable || !!me.travel || (quote.visasNeeded ?? []).length > 0}
                 onClick={() => void afterPlayer(() => travel(api, worldId, province.id)).then((done) => done && setQuote(null))}>
                 Viajar para {province.name}
               </button>

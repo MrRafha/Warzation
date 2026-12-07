@@ -61,6 +61,7 @@ public class WorldCommand {
     public static final String READ_MESSAGES = "READ_MESSAGES";
     public static final String STATE_MESSAGE = "STATE_MESSAGE";
     public static final String FOUNDING_VOTE = "FOUNDING_VOTE";
+    public static final String VISA = "VISA";
     public static final String APPOINT_MINISTER = "APPOINT_MINISTER";
     public static final String RESIGN_MINISTER = "RESIGN_MINISTER";
     public static final String TRANSFER_HEAD = "TRANSFER_HEAD";

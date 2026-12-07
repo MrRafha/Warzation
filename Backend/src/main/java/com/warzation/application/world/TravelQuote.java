@@ -13,5 +13,7 @@ public record TravelQuote(
         int hops,
         long cost,
         long seconds,
-        boolean affordable) {
+        boolean affordable,
+        /** Países de fronteiras fechadas na rota em que falta visto; vazio se a viagem pode seguir. */
+        List<PlayerView.Place> visasNeeded) {
 }

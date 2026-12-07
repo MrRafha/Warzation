@@ -37,7 +37,9 @@ public record PoliticsView(
         /** Pedidos de carreira acadêmica em províncias do país; só para quem pode aprovar. */
         List<AcademicPending> academicRequests,
         /** Monarquia: prestígio, herdeiros, regente e títulos; nulo nas outras formas. */
-        MonarchyView monarchy) {
+        MonarchyView monarchy,
+        /** Fronteiras fechadas: estrangeiros só entram com visto. */
+        boolean bordersClosed) {
 
     /**
      * {@code monarchActiveAt}: último voto do monarca (ou a coroação); sem
