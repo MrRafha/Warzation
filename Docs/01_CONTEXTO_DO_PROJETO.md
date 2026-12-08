@@ -207,7 +207,7 @@ Regras da página Pazar, lida em 07/12/2026.
   - **Anunciar é irreversível:** depois de entrar na fila, o dono não tira a fábrica nem cancela o leilão. A tela avisa isso antes de confirmar.
   - **Superar:** cada lance precisa ser pelo menos 10% maior que o lance atual.
   - **Sem lance:** a fábrica volta ao dono.
-  - **Lance mínimo:** a levantar (provisório na 4e: 1 diamante).
+  - **Lance mínimo:** nível da fábrica × 10 diamantes (provisório; ex.: nível 100 começa em 1.000).
 - **Transferência de dinheiro** (página Bağış & Para Transferi): de jogador a jogador, pelo perfil; nível 20+; de R$ 100 a R$ 1.000.000.000 por vez; na hora e sem volta; só dinheiro. Doações ao tesouro do país ou da província (dinheiro e recursos) já existem (seção 7).
 - Leilão de premium, bancos de jogadores e bolsa de diamantes (1.000 diamantes ≈ R$ 10,45 milhões; nível 30, conta com 30 dias): a wiki não tem página. A levantar.
 
