@@ -31,7 +31,6 @@ export const INNER = {
   eleicoes: "Eleições",
   partido: "Partido",
   mensagens: "Mensagens",
-  busca: "Buscar jogador",
 } as const;
 
 export type InnerId = keyof typeof INNER;

@@ -338,10 +338,12 @@ Token do jogador de teste
 
 - **M4 (chat flutuante):** botão redondo no canto de baixo, à direita, acima das abas, em todas as telas, com o total de não lidas (mensagens privadas não lidas + mensagens novas no chat do país desde a última vez que a sala foi aberta). Abre um painel por cima da tela com as salas **País** e **Mensagens**; fecha com ✕, Esc ou o próprio botão. O chat do país continua também no Início, como no original. Salas por idioma e grupos não existem no Warzation.
 
+- **M5 (busca global):** o 🔍 do Início abre a busca por cima da tela, com resultados agrupados em Países, Províncias, Jogadores e Partidos; a busca ignora acento e maiúscula. País e província abrem o mapa com a província selecionada (o país abre na capital); jogador abre o perfil; partido mostra líder e membros, e o seu abre a tela do partido (página de outros partidos fica para o L4). **Fábricas ficam fora:** no Warzation fábrica não tem nome. Países, províncias e partidos são filtrados na tela; jogadores usam a busca por nome do servidor.
+
 ## 6. Ordem sugerida
 
 1. ~~**Entrada** (E1–E3)~~: feita (seção 5).
-2. **Moldura** (M1–M5): ~~6 abas, menu lateral, barra de cima por tela~~ (feitos, seção 5); ~~chat flutuante (M4)~~ feito; falta a busca global (M5).
+2. ~~**Moldura** (M1–M5)~~: feita (seção 5).
 3. **Lugares** (L1–L8): mover as telas para onde o original põe.
 4. **Telas** (T1–T6), começando pelo Início.
 

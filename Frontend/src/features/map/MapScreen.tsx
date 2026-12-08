@@ -14,11 +14,13 @@ type Props = {
   overlay?: MapOverlay;
   /** Conteúdo extra abaixo do painel da província selecionada (ex.: ações dentro de um mundo). */
   renderSelected?: (provinceId: string) => ReactNode;
+  /** Província já selecionada ao abrir (ex.: vinda da busca global). */
+  initialSelectedId?: string | null;
 };
 
-export function MapScreen({ loadScenario, aside, overlay, renderSelected }: Props) {
+export function MapScreen({ loadScenario, aside, overlay, renderSelected, initialSelectedId = null }: Props) {
   const state = useScenario(loadScenario);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
 
   if (state.status === "loading") {
     return <p className="muted" role="status">Carregando mapa...</p>;
