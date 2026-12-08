@@ -19,6 +19,7 @@ import com.warzation.domain.economy.FactoryRepository;
 import com.warzation.domain.economy.FactoryType;
 import com.warzation.domain.economy.Resource;
 import com.warzation.domain.economy.WageMode;
+import com.warzation.domain.skill.PlayerClass;
 import com.warzation.domain.world.WorldKey;
 import com.warzation.domain.world.WorldPlayer;
 import com.warzation.domain.world.WorldPlayerKey;
@@ -265,6 +266,43 @@ class FactoryWorkTests {
         rest(WORKER);
         command(WORKER, "/me/work", Map.of()).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("WAREHOUSE_FULL")));
+    }
+
+    @Test
+    void bureaucracyAddsItsBonusLastOnTheWorkersShare() throws Exception {
+        update(WORKER, me -> ReflectionTestUtils.setField(me, "playerClass", PlayerClass.BUROCRACIA));
+        String factoryId = diamondFactory();
+        command(OWNER, "/factories/" + factoryId + "/wage", Map.of("mode", "PERCENT", "value", 50))
+                .andExpect(status().isCreated());
+        command(WORKER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isCreated());
+
+        // Líquido R$ 1.425, metade de cada; +20% só sobre a parte de quem trabalha: 712 + 142.
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.work.produced", equalTo(1_567)))
+                .andExpect(jsonPath("$.work.workerShare", equalTo(854)))
+                .andExpect(jsonPath("$.work.ownerShare", equalTo(713)))
+                .andExpect(jsonPath("$.work.diamonds", equalTo(20)));
+
+        // Salário fixo: o bônus fica com a fábrica (1.425 + 285 para o dono).
+        command(OWNER, "/factories/" + factoryId + "/wage", Map.of("mode", "FIXED", "value", 500))
+                .andExpect(status().isCreated());
+        command(OWNER, "/factories/" + factoryId + "/deposit", Map.of("amount", 500)).andExpect(status().isCreated());
+        rest(WORKER);
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.work.wagePaid", equalTo(500)))
+                .andExpect(jsonPath("$.work.ownerShare", equalTo(1_710)));
+
+        // Recurso: +10% sobre a parte de quem trabalha (10 + 1), sem gastar a cota.
+        String couro = transactions.execute(status -> factories.save(new Factory(UUID.randomUUID().toString(),
+                worldId, OWNER.id(), "pi-teresina", FactoryType.COURO, WageMode.PERCENT, 100,
+                clock.offsetNow())).getId());
+        command(WORKER, "/me/job/leave", Map.of()).andExpect(status().isCreated());
+        command(WORKER, "/factories/" + couro + "/job", Map.of()).andExpect(status().isCreated());
+        rest(WORKER);
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.work.produced", equalTo(11)))
+                .andExpect(jsonPath("$.work.workerShare", equalTo(11)))
+                .andExpect(jsonPath("$.work.quotaLeft", equalTo(1_690)));
     }
 
     @Test

@@ -1,6 +1,6 @@
 import type { ApiClient } from "../../lib/apiClient";
 import { newId } from "../../lib/realtimeClient";
-import type { PassiveName, SkillName } from "../world/types";
+import type { PassiveName, PlayerClassName, SkillName } from "../world/types";
 import { passiveField } from "./format";
 import type {
   FactoryCommandResult,
@@ -60,6 +60,8 @@ export function setPassives(api: ApiClient, w: string, values: Record<PassiveNam
   });
   return api.post<PlayerCommandResult>(`${world(w)}/me/passives`, command(body));
 }
+export const chooseClass = (api: ApiClient, w: string, playerClass: PlayerClassName) =>
+  api.post<PlayerCommandResult>(`${world(w)}/me/class`, command({ playerClass }));
 export const setAcademic = (api: ApiClient, w: string, provinceId: string | null) =>
   api.post<PlayerCommandResult>(`${world(w)}/me/academic`, command({ provinceId }));
 

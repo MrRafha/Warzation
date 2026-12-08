@@ -78,6 +78,7 @@ export function playerView(overrides: Partial<PlayerView> = {}): PlayerView {
         max: { PROPAGANDA: 30, IMPOSTOS: 30, VOO_RAPIDO: 25, ARMAZEM_GRANDE: 25 },
       },
       academic: null,
+      playerClass: { current: null, chosenAt: null, lockedUntil: null, available: ["MILITAR", "BUROCRACIA", "ACADEMICO"] },
     },
     party: null,
     partyRequestId: null,

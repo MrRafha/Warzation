@@ -31,13 +31,14 @@ public class RulesController {
             GameRulesFile.Skills skills,
             GameRulesFile.Buildings buildings,
             GameRulesFile.Economy economy,
-            GameRulesFile.Politics politics) {
+            GameRulesFile.Politics politics,
+            GameRulesFile.Classes classes) {
     }
 
     @GetMapping
     public RulesView rules() {
         return new RulesView(rules.provisional(), rules.speed(), rules.dayDuration().toSeconds(), rules.world(),
                 rules.clock(), rules.player(), rules.travel(), rules.skills(), rules.buildings(), rules.economy(),
-                rules.politics());
+                rules.politics(), rules.classes());
     }
 }

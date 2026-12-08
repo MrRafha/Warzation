@@ -138,7 +138,12 @@ class IndependenceWarTests {
                 .andExpect(jsonPath("$.independence.myProblem", equalTo("você já assinou")));
         assertThat(jdbc.queryForObject("select diamonds from world_players where world_id = ? and account_id = ?",
                 Integer.class, worldId, P2.id())).isEqualTo(750);
+        // A classe Rebelde assina pela metade: 125 diamantes.
+        jdbc.update("update world_players set player_class = 'REBELDE' where world_id = ? and account_id = ?",
+                worldId, P3.id());
         sign(P3).andExpect(status().isCreated());
+        assertThat(jdbc.queryForObject("select diamonds from world_players where world_id = ? and account_id = ?",
+                Integer.class, worldId, P3.id())).isEqualTo(875);
         // Quem assina não precisa ser cidadão: o chefe do Piauí também pode.
         sign(P1).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.independence.declaration.status", equalTo("GUERRA")));

@@ -18,6 +18,7 @@ import com.warzation.application.player.Player;
 import com.warzation.application.world.WorldService;
 import com.warzation.domain.politics.ProvinceGovernor;
 import com.warzation.domain.politics.ProvinceGovernorRepository;
+import com.warzation.domain.skill.PlayerClass;
 import com.warzation.domain.world.WorldCountryRepository;
 import com.warzation.domain.world.WorldKey;
 import com.warzation.domain.world.WorldPlayerKey;
@@ -37,6 +38,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -133,10 +135,13 @@ class RevoltTests {
                 .header("Authorization", TOKENS.get(P2.id())))
                 .andExpect(jsonPath("$.happiness.value", equalTo(40)));
 
-        // A força de quem abre é o primeiro golpe, sem gastar o grátis.
+        // A força de quem abre é o primeiro golpe, sem gastar o grátis. Classe Rebelde: +30% do lado rebelde.
+        transactions.executeWithoutResult(status -> ReflectionTestUtils.setField(
+                players.findById(new WorldPlayerKey(worldId, P2.id())).orElseThrow(), "playerClass",
+                PlayerClass.REBELDE));
         command(P2, "/wars/revolt", Map.of()).andExpect(status().isOk())
                 .andExpect(jsonPath("$.active[0].kind", equalTo("REVOLTA")))
-                .andExpect(jsonPath("$.active[0].attackDamage", equalTo(600)))
+                .andExpect(jsonPath("$.active[0].attackDamage", equalTo(780)))
                 .andExpect(jsonPath("$.freeAttackReadyAt", nullValue()))
                 .andExpect(jsonPath("$.country.happiness.value", equalTo(10)));
         command(P2, "/wars/revolt", Map.of()).andExpect(status().isConflict())

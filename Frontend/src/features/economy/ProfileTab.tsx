@@ -1,5 +1,5 @@
 import type { PassiveName, PlayerView } from "../world/types";
-import { money, number, passiveLabel, percentOf, skillLabel } from "./format";
+import { classLabel, money, number, passiveLabel, percentOf, skillLabel } from "./format";
 
 /** Perfil (Docs/05, 4.17): dados do jogador no mundo. */
 export function ProfileTab({ me }: { me: PlayerView }) {
@@ -12,6 +12,8 @@ export function ProfileTab({ me }: { me: PlayerView }) {
         <dd>
           {me.level} ({number.format(me.xp)}/{number.format(me.xpToNextLevel)} XP)
         </dd>
+        <dt>Classe</dt>
+        <dd>{me.skills.playerClass.current ? classLabel[me.skills.playerClass.current] : "Nenhuma"}</dd>
         <dt>Cidadania</dt>
         <dd>{me.citizenship.name}</dd>
         <dt>No mundo desde</dt>

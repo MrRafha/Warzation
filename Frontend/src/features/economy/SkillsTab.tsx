@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { formatDuration, secondsUntil, useNow } from "../../lib/time";
 import type { PassiveName, PlayerView, SkillName } from "../world/types";
-import { setAcademic, setPassives, upgradeSkill } from "./economyApi";
+import { ClassCard } from "./ClassCard";
+import { chooseClass, setAcademic, setPassives, upgradeSkill } from "./economyApi";
 import { money, passiveLabel, percentOf, skillLabel } from "./format";
 import type { RulesView } from "./types";
 import { ErrorLine, useCommand } from "./useCommand";
@@ -45,7 +46,7 @@ function passiveEffect(passive: PassiveName, points: number, rules: RulesView): 
   }
 }
 
-/** Habilidades (Docs/05, 4.5): nível, efeito, upgrade com contador, passivas e carreira acadêmica. */
+/** Habilidades (Docs/05, 4.5): nível, efeito, upgrade com contador, classe, passivas e carreira acadêmica. */
 export function SkillsTab({ api, worldId, me, rules, onPlayer }: Props) {
   const now = useNow();
   const { busy, error, run } = useCommand();
@@ -99,6 +100,8 @@ export function SkillsTab({ api, worldId, me, rules, onPlayer }: Props) {
           );
         })}
       </ul>
+      <ClassCard me={me} rules={rules} busy={busy}
+        onChoose={(value) => void apply(() => chooseClass(api, worldId, value))} />
       <PassivesForm me={me} rules={rules} busy={busy}
         onSave={(values) => void apply(() => setPassives(api, worldId, values))} />
       <div className="card" aria-label="Carreira acadêmica">

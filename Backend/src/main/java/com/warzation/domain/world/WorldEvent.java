@@ -26,6 +26,7 @@ public class WorldEvent {
     public static final String WORKED = "WORKED";
     public static final String SKILL_UPGRADE_STARTED = "SKILL_UPGRADE_STARTED";
     public static final String PASSIVES_SET = "PASSIVES_SET";
+    public static final String CLASS_CHOSEN = "CLASS_CHOSEN";
     public static final String PROVINCE_DONATION = "PROVINCE_DONATION";
     public static final String BUILT = "BUILT";
     public static final String ACADEMIC_CAREER_SET = "ACADEMIC_CAREER_SET";

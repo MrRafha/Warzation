@@ -136,7 +136,7 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 | Diamantes | **20 fixos por turno**, sempre para quem trabalha; não mudam com nível, habilidade, bônus, imposto ou salário | 20 |
 
 - **Cota de diamantes:** cada província tem uma cota diária de diamantes (ex.: 1.460/1.700 numa região lotada). **Provisório:** 1.700 por dia; com a cota esgotada, o turno paga o dinheiro sem diamantes (o que o original faz: a levantar).
-- O código (`Production.diamondTurn`) reproduz o caso real no real. Imposto, Édito e classe ainda não existem e entram como zero; o bônus da região vem do cenário.
+- O código (`Production.diamondTurn`) reproduz o caso real no real. O Édito ainda não existe e entra como zero; o bônus da região vem do cenário; a classe entra por último, sobre a parte de quem trabalha (seção 5.6).
 - **Bônus da região no mapa próprio:** o Nordeste do Warzation não tem os valores do Diplomacia; cada província recebe o seu (3% a 20% por tipo de fábrica) pela vocação econômica real da região: PIB e rebanho do IBGE, campos de petróleo e minas reais. Método, valores e fontes em `Backend/data/scenarios/nordeste-teste/BONUS_DA_REGIAO.md`. Nas fábricas de recurso, o bônus multiplica a produção antes da cota (ordem exata a levantar).
 
 **Fórmulas provisórias do turno** (no código até os valores reais serem levantados; ficam em `economy` no `game-rules.json`):
@@ -231,16 +231,19 @@ Regras da página Pazar, lida em 07/12/2026.
 
 ### 5.6 Classes e éditos
 
-- **Classe** do jogador (o perfil chama de classe; o detalhamento do turno usa o nome do personagem, ex.: Escriba para Burocracia):
+- **Classe** do jogador (página Sınıf Sistemi da wiki, lida em 08/12/2026; o perfil chama de classe; o detalhamento do turno usa o nome do personagem, ex.: Escriba para Burocracia):
 
-  | Classe | Efeito |
-  |---|---|
-  | Burocracia | +20% no dinheiro da fábrica de diamante e +10% na de recurso, aplicado por último |
-  | Militar | +20% de dano |
-  | Acadêmicos | −10% no tempo das habilidades |
-  | Rebelde | +30% de dano em revolta |
+  | Classe (wiki) | Bônus da primeira escolha | Efeito permanente |
+  |---|---|---|
+  | Militar (Askeriye) | +50 em Técnicas de Guerra | +20% de dano, multiplicador no fim da conta, em toda guerra e dos dois lados |
+  | Burocracia (Kalemiye) | +50 em Quartel | +20% no dinheiro da fábrica de diamante (os diamantes não mudam) e +10% na de recurso, por último; vale no trabalho manual e no automático |
+  | Acadêmico (İlmiye) | +50 em Cientista e nível 5 para quem está abaixo | −10% no tempo das habilidades, depois dos outros redutores |
+  | Rebelde (İsyancı) | nenhum | +30% de dano só do lado rebelde em revolta e independência; assina a declaração de independência por 125 diamantes em vez de 250 |
 
-  Como se escolhe e se troca de classe: a levantar.
+  - **Escolha:** no começo só Militar, Burocracia e Acadêmico; a Rebelde se libera depois da primeira classe. A wiki não fala de nível mínimo nem de custo.
+  - **Troca:** em Configurações, cartão de classe. Depois de cada escolha, a primeira inclusive, a troca trava por 7 dias. A wiki não fala de custo. Os bônus iniciais não se repetem na troca e os +50 da primeira escolha ficam; o efeito permanente da classe nova vale na hora.
+  - **Salário fixo com Burocracia:** o excedente da classe fica com a fábrica, não com quem trabalha.
+  - **Decisões do Warzation na parte 5c1 (provisórias):** a escolha e a troca são grátis e ficam na aba Habilidades; o +10% da Burocracia na fábrica de recurso não gasta a cota da província; com porcentagem, a classe vale sobre a parte de quem trabalha (o dono que trabalha na própria fábrica recebe sobre o líquido inteiro).
 - **Édito:** item equipável com bônus temporário (ex.: "Édito do Estandarte, Produção +6%"). Enquanto equipado e não expirado, soma com o Desenvolvimento no turno. Como se obtém: a levantar (itens entram na Etapa A5).
 
 ---
@@ -580,7 +583,7 @@ dano = poder bruto × (1 + aditivos) × (1 + índice do exército da região) ×
 - **Golpe:** escolhe-se o lado e envia-se o poder; cada hora dá um ataque grátis, e fora dele cada golpe custa 100 HP, sem espera. XP de guerra = dano ÷ 10, no mínimo 5. Depois de cada golpe, 9% de chance de perder 1% do exército principal (mínimo 1), sorteado pelo peso de cada tipo; a reserva repõe na hora o mesmo tipo.
 - Se as províncias mudam de dono durante a guerra, ela segue com os novos donos; se o atacante passa a ser dono do alvo, fecha sem efeito.
 - Caída a capital, a região restante com maior tesouro vira capital. Caída a última região, o país acaba: cidadãos passam ao vencedor, 50% do tesouro vai a ele e as outras guerras do país terminam.
-- **Decisões do Warzation na parte 3b (provisórias):** o saque vai ao tesouro da província atacante, porque o tesouro do país não recebe dinheiro no Warzation; o valor dos prédios é a soma do preço de compra de cada um; a guerra que acaba é fechada quando alguém abre a lista de guerras, golpeia ou na virada do dia; classe, nação, arma do inventário, Academia de Artilharia e Premium entram com esses sistemas.
+- **Decisões do Warzation na parte 3b (provisórias):** o saque vai ao tesouro da província atacante, porque o tesouro do país não recebe dinheiro no Warzation; o valor dos prédios é a soma do preço de compra de cada um; a guerra que acaba é fechada quando alguém abre a lista de guerras, golpeia ou na virada do dia; nação, arma do inventário, Academia de Artilharia e Premium entram com esses sistemas (a classe entrou na parte 5c1).
 - Quem conquista leva a província e o tesouro dela. Metade dos prédios (arredondada para baixo) é destruída ao acaso e o resto passa ao conquistador, que também saqueia 30% do valor dos prédios: o dinheiro vai ao tesouro do país dele e os recursos ao depósito do país. Prédios sobrevivem a uma guerra de independência.
 - **Zona de guerra:** para lutar, o jogador precisa estar na província do lado escolhido, com atalho para viajar até lá.
 
@@ -603,7 +606,7 @@ Regras das páginas Savaş Mekaniği e Yönetim Biçimleri, lidas em 07/12/2026.
 - **Tempo:** 5 minutos de preparação e 24 horas de luta.
 - **Rebeldes vencem:** gabinete e parlamento esvaziados; todas as leis em votação caem; ditadura volta a república. O rebelde com mais dano, se não for chefe de Estado de outro país, vira chefe de Estado. No parlamentarismo e na monarquia a forma fica: ele vira primeiro-ministro, a eleição começa na hora e por 48 horas o país não declara guerra de conquista (defender pode). Na monarquia com prestígio abaixo de 50, a monarquia cai e vira república; com 50 ou mais, só o governo cai.
 - **Governo vence ou empate:** nada muda.
-- **Bônus:** classe Rebelde +30% (só do lado rebelde) e nação +30% para os dois lados, pela capital; entram com esses sistemas.
+- **Bônus:** classe Rebelde +30% (só do lado rebelde; parte 5c1) e nação +30% para os dois lados, pela capital (entra com esse sistema).
 - **Decisões do Warzation na parte 3d1 (provisórias):** a eleição imediata e os 48 h sem guerra valem em todas as formas, não só no parlamentarismo e na monarquia, porque o parlamento fica vazio; a revolta usa a capital como zona para o índice do exército; o golpe de quem abre não gasta o ataque grátis nem HP; os impostos da felicidade são os cinco impostos por recurso do país.
 
 ### 9.6 Independência
@@ -616,7 +619,7 @@ Regras da página Savaş Mekaniği, lida em 07/12/2026.
 - **Guerra:** 5 minutos de preparação e 24 horas de luta. Qualquer jogador do mundo luta, de qualquer lado e de qualquer lugar. O dano cai com a distância até a região, por último: mesma região 0; até 1.000 km −10%; 1.000–3.000 km −25%; 3.000–6.000 km −40%; 6.000–10.000 km −55%; mais longe ou posição desconhecida −70%.
 - **Rebeldes vencem:** a região vira Estado independente com 5 dias de paz, sem perder prédios; a eleição de fundação começa 72 horas depois. Quem lutou pelos rebeldes vira cidadão da região (3 dias sem trocar de cidadania) e, se era de outro país, perde cargo no gabinete, cadeira no parlamento e candidaturas. Se o Estado que perdeu é ditadura, volta a república; se era a última região dele, acaba. Os 3 primeiros assinantes ganham 1.000 diamantes e o distintivo "İsyancı" quando a região funda o Estado, se ela ainda for dele.
 - **Estado vence ou empate:** a região fica; 3 dias sem nova declaração nela. Sem trégua.
-- **Decisões do Warzation na parte 3d2 (provisórias):** só vale a porta dos índices, porque o Warzation ainda não tem imposto regional (a felicidade regional seria sempre 100); a distância é em linha reta entre as cidades principais; a primeira assinatura abre a declaração; a assinatura vale no momento em que é feita; os diamantes voltam só quando os índices passam de 15; o distintivo, a classe Rebelde e a trava de 3 dias na cidadania entram com esses sistemas (hoje não há troca de cidadania voluntária).
+- **Decisões do Warzation na parte 3d2 (provisórias):** só vale a porta dos índices, porque o Warzation ainda não tem imposto regional (a felicidade regional seria sempre 100); a distância é em linha reta entre as cidades principais; a primeira assinatura abre a declaração; a assinatura vale no momento em que é feita; os diamantes voltam só quando os índices passam de 15; o distintivo e a trava de 3 dias na cidadania entram com esses sistemas (a classe Rebelde entrou na parte 5c1) (hoje não há troca de cidadania voluntária).
 
 ### 9.7 Paz e cessar-fogo
 

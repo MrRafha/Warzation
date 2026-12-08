@@ -2,6 +2,7 @@ package com.warzation.domain.world;
 
 import com.warzation.domain.economy.Resource;
 import com.warzation.domain.skill.Passive;
+import com.warzation.domain.skill.PlayerClass;
 import com.warzation.domain.skill.Skill;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -134,7 +135,7 @@ public class WorldPlayer {
     @Column(name = "party_id", length = 36)
     private String partyId;
 
-    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Enumerated(EnumType.STRING)
     @Column(name = "party_role", length = 20)
     private com.warzation.domain.politics.PartyRole partyRole;
 
@@ -475,6 +476,56 @@ public class WorldPlayer {
         this.starterStep++;
         this.starterStepAt = at;
         this.starterExplored = null;
+    }
+
+    /** Classe do jogador; nula até a primeira escolha (Docs/01, seção 5.6). */
+    @Column(name = "player_class", length = 20)
+    @Enumerated(EnumType.STRING)
+    private PlayerClass playerClass;
+
+    /** Quando a classe atual foi escolhida; a troca fica travada por 7 dias. */
+    @Column(name = "class_chosen_at")
+    private OffsetDateTime classChosenAt;
+
+    public PlayerClass getPlayerClass() {
+        return playerClass;
+    }
+
+    public OffsetDateTime getClassChosenAt() {
+        return classChosenAt;
+    }
+
+    public boolean hasClass(PlayerClass value) {
+        return playerClass == value;
+    }
+
+    /**
+     * Grava a classe. Na primeira escolha, soma {@code startSkill} pontos à
+     * habilidade inicial da classe (até {@code maxSkill}) e, se for
+     * Acadêmico, sobe ao nível {@code academicLevel} quem está abaixo dele.
+     * Nas trocas, os bônus iniciais não se repetem.
+     */
+    public void chooseClass(PlayerClass value, OffsetDateTime at, int startSkill,
+            int maxSkill, int academicLevel) {
+        boolean first = playerClass == null;
+        this.playerClass = value;
+        this.classChosenAt = at;
+        if (!first) {
+            return;
+        }
+        Skill start = switch (value) {
+            case MILITAR -> Skill.TECNICAS_DE_GUERRA;
+            case BUROCRACIA -> Skill.QUARTEL;
+            case ACADEMICO -> Skill.CIENTISTA;
+            case REBELDE -> null;
+        };
+        if (start != null) {
+            setSkill(start, Math.min(maxSkill, skill(start) + startSkill));
+        }
+        if (value == PlayerClass.ACADEMICO && level < academicLevel) {
+            this.level = academicLevel;
+            this.xp = 0;
+        }
     }
 
     /** Guerra automática ou operação militar em curso (só uma por vez). */

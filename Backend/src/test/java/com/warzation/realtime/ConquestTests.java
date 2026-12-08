@@ -16,6 +16,7 @@ import com.warzation.application.player.Player;
 import com.warzation.application.world.WorldService;
 import com.warzation.domain.politics.ProvinceGovernor;
 import com.warzation.domain.politics.ProvinceGovernorRepository;
+import com.warzation.domain.skill.PlayerClass;
 import com.warzation.domain.world.WorldCountryRepository;
 import com.warzation.domain.world.WorldKey;
 import com.warzation.domain.world.WorldPlayerKey;
@@ -35,6 +36,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -158,10 +160,14 @@ class ConquestTests {
                 .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_HP")));
         attack(P1, warId, "DEFESA").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("WAR_SIDE_LOCKED")));
+        // Classe Militar: +20% de dano em toda guerra, depois do índice militar.
+        transactions.executeWithoutResult(status -> ReflectionTestUtils.setField(
+                players.findById(new WorldPlayerKey(worldId, P3.id())).orElseThrow(), "playerClass",
+                PlayerClass.MILITAR));
         attack(P3, warId, "DEFESA").andExpect(status().isCreated())
-                .andExpect(jsonPath("$.wars.active[0].defenseDamage", equalTo(600)));
+                .andExpect(jsonPath("$.wars.active[0].defenseDamage", equalTo(720)));
 
-        // Fim: 1200 contra 600. Sobral passa ao Piauí com metade dos prédios e 30% de saque em Parnaíba.
+        // Fim: 1200 contra 720. Sobral passa ao Piauí com metade dos prédios e 30% de saque em Parnaíba.
         long before = treasury("pi-parnaiba");
         clock.advance(Duration.ofHours(24));
         wars(P2).andExpect(jsonPath("$.active", hasSize(0)))

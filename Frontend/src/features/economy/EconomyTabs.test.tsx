@@ -90,6 +90,34 @@ describe("Habilidades", () => {
     }
   });
 
+  it("escolhe a classe mostrando o bônus inicial e depois mostra a trava", async () => {
+    const { api, post } = fakeApi({}, { player: playerView() });
+    const { rerender } = render(
+      <SkillsTab api={api} worldId="w1" me={playerView()} rules={rulesView()} onPlayer={vi.fn()} />,
+    );
+    const card = within(screen.getByLabelText("Classe"));
+    expect(card.queryByRole("radio", { name: /Rebelde/ })).not.toBeInTheDocument();
+    expect(card.getByRole("button", { name: "Escolher classe" })).toBeDisabled();
+    fireEvent.click(card.getByRole("radio", { name: /Acadêmico.*−10% no tempo.*\+50 em Cientista e nível 5/ }));
+    fireEvent.click(card.getByRole("button", { name: "Escolher classe" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`${W}/me/class`, { commandId: expect.any(String), playerClass: "ACADEMICO" }),
+    );
+
+    const me = playerView();
+    me.skills.playerClass = {
+      current: "ACADEMICO",
+      chosenAt: "2026-12-08T12:00:00Z",
+      lockedUntil: "2026-12-15T12:00:00Z",
+      available: [],
+    };
+    rerender(<SkillsTab api={api} worldId="w1" me={me} rules={rulesView()} onPlayer={vi.fn()} />);
+    const locked = within(screen.getByLabelText("Classe"));
+    expect(locked.getByRole("heading", { name: "Classe · Acadêmico" })).toBeInTheDocument();
+    expect(locked.getByText(/Troca travada até/)).toBeInTheDocument();
+    expect(locked.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("valida os pontos passivos antes de enviar", async () => {
     const { api, post } = fakeApi({}, { player: playerView() });
     const me = playerView({ level: 3 });

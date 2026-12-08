@@ -157,6 +157,39 @@ class SkillTests {
                 .andExpect(jsonPath("$.player.money", equalTo(5_000)));
     }
 
+    @Test
+    void theClassGivesItsStartBonusOnceAndLocksForSevenDays() throws Exception {
+        me().andExpect(jsonPath("$.skills.playerClass.current", nullValue()))
+                .andExpect(jsonPath("$.skills.playerClass.available",
+                        equalTo(java.util.List.of("MILITAR", "BUROCRACIA", "ACADEMICO"))));
+        command(UUID.randomUUID(), "/me/class", Map.of("playerClass", "REBELDE")).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("CLASS_NOT_AVAILABLE")));
+
+        // Acadêmico: +50 em Cientista, nível 5 e −10% no tempo (68 s viram 61 s).
+        UUID first = UUID.randomUUID();
+        command(first, "/me/class", Map.of("playerClass", "ACADEMICO")).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.player.level", equalTo(5)))
+                .andExpect(jsonPath("$.player.skills.levels[2].level", equalTo(51)))
+                .andExpect(jsonPath("$.player.skills.levels[0].nextSeconds", equalTo(61)))
+                .andExpect(jsonPath("$.player.skills.playerClass.current", equalTo("ACADEMICO")))
+                .andExpect(jsonPath("$.player.skills.playerClass.lockedUntil", equalTo("2026-11-23T12:00:00Z")))
+                .andExpect(jsonPath("$.player.skills.playerClass.available", equalTo(java.util.List.of())));
+        command(first, "/me/class", Map.of("playerClass", "ACADEMICO")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", equalTo("DUPLICATE")));
+        command(UUID.randomUUID(), "/me/class", Map.of("playerClass", "MILITAR")).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("CLASS_LOCKED")));
+
+        // Depois de 7 dias troca, sem novo bônus inicial; os +50 da primeira ficam.
+        clock.advance(Duration.ofDays(7));
+        me().andExpect(jsonPath("$.skills.playerClass.available",
+                equalTo(java.util.List.of("MILITAR", "BUROCRACIA", "REBELDE"))));
+        command(UUID.randomUUID(), "/me/class", Map.of("playerClass", "MILITAR")).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.player.skills.levels[1].level", equalTo(1)))
+                .andExpect(jsonPath("$.player.skills.levels[2].level", equalTo(51)))
+                .andExpect(jsonPath("$.player.skills.levels[0].nextSeconds", equalTo(68)))
+                .andExpect(jsonPath("$.player.skills.playerClass.current", equalTo("MILITAR")));
+    }
+
     private static Map<String, Object> passives(int propaganda, int impostos, int vooRapido, int armazemGrande) {
         return Map.of("propaganda", propaganda, "impostos", impostos, "vooRapido", vooRapido,
                 "armazemGrande", armazemGrande);

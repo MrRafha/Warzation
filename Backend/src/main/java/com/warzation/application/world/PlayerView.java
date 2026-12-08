@@ -61,7 +61,16 @@ public record PlayerView(
      * Habilidades: nível atual e custo e tempo (em segundos reais, já com
      * GAME_SPEED) do próximo nível; o upgrade em curso; e os pontos passivos.
      */
-    public record Skills(List<SkillLevel> levels, Upgrade upgrade, Passives passives, Academic academic) {
+    public record Skills(List<SkillLevel> levels, Upgrade upgrade, Passives passives, Academic academic,
+            PlayerClassView playerClass) {
+    }
+
+    /**
+     * Classe: a atual (nula antes da primeira escolha), quando foi escolhida,
+     * até quando a troca fica travada e as classes que se pode escolher agora.
+     */
+    public record PlayerClassView(String current, OffsetDateTime chosenAt, OffsetDateTime lockedUntil,
+            List<String> available) {
     }
 
     /** Carreira acadêmica: província, índice de Educação dela e a redução de tempo (pontos-base). */

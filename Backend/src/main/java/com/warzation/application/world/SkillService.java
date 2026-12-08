@@ -6,6 +6,7 @@ import com.warzation.application.player.Player;
 import com.warzation.application.rules.GameRules;
 import com.warzation.application.rules.GameRulesFile;
 import com.warzation.domain.skill.Passive;
+import com.warzation.domain.skill.PlayerClass;
 import com.warzation.domain.skill.Skill;
 import com.warzation.domain.world.World;
 import com.warzation.domain.world.WorldCommand;
@@ -135,6 +136,54 @@ public class SkillService {
         Map<String, Object> data = new LinkedHashMap<>();
         values.forEach((passive, value) -> data.put(passive.name(), value));
         eventLog.record(worldId, WorldEvent.PASSIVES_SET, player.id(), commandId, now, data);
+        return new PlayerCommandResult(commandId, WorldCommandResult.Status.APPLIED,
+                playerService.view(world, player, me, now));
+    }
+
+    /**
+     * Escolhe ou troca a classe (Docs/01, seção 5.6). A Rebelde só depois da
+     * primeira; cada escolha trava a troca por 7 dias; os bônus iniciais
+     * vêm só na primeira escolha.
+     */
+    @Transactional
+    public PlayerCommandResult chooseClass(Player player, UUID commandId, String worldId, PlayerClass value) {
+        Optional<PlayerCommandResult> duplicate = duplicate(player, commandId, WorldCommand.CHOOSE_CLASS, worldId,
+                value.name());
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        WorldPlayer me = lockActive(player, worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        playerService.settle(me, now);
+
+        GameRulesFile.Classes classes = rules.classes();
+        PlayerClass before = me.getPlayerClass();
+        if (before == value) {
+            throw new WorldRuleException(WorldRuleException.Reason.CLASS_NOT_AVAILABLE,
+                    "Você já é da classe " + value);
+        }
+        if (before == null && value.isUnlockedAfterFirst()) {
+            throw new WorldRuleException(WorldRuleException.Reason.CLASS_NOT_AVAILABLE,
+                    "A classe " + value + " só se escolhe depois da primeira classe");
+        }
+        OffsetDateTime unlocksAt = playerService.classUnlocksAt(me);
+        if (unlocksAt != null && now.isBefore(unlocksAt)) {
+            throw new WorldRuleException(WorldRuleException.Reason.CLASS_LOCKED,
+                    "A troca de classe fica travada até " + unlocksAt);
+        }
+        me.chooseClass(value, now, classes.startSkillPoints(), rules.skills().maxLevel(),
+                classes.academicStartLevel());
+
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.CHOOSE_CLASS, worldId, value.name(),
+                now));
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("playerClass", value.name());
+        data.put("first", before == null);
+        if (before != null) {
+            data.put("previous", before.name());
+        }
+        eventLog.record(worldId, WorldEvent.CLASS_CHOSEN, player.id(), commandId, now, data);
         return new PlayerCommandResult(commandId, WorldCommandResult.Status.APPLIED,
                 playerService.view(world, player, me, now));
     }

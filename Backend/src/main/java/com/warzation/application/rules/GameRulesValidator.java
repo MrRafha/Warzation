@@ -33,7 +33,27 @@ public final class GameRulesValidator {
         validatePolitics(file.politics(), problems);
         validateMilitary(file.military(), problems);
         validatePress(file.press(), problems);
+        validateClasses(file.classes(), problems);
         return problems;
+    }
+
+    private static void validateClasses(GameRulesFile.Classes classes, List<String> problems) {
+        if (classes == null) {
+            problems.add("classes é obrigatório");
+            return;
+        }
+        atLeast("classes.changeLockDays", classes.changeLockDays(), 0, problems);
+        atLeast("classes.startSkillPoints", classes.startSkillPoints(), 0, problems);
+        atLeast("classes.academicStartLevel", classes.academicStartLevel(), 1, problems);
+        atLeast("classes.militaryDamageBp", classes.militaryDamageBp(), 0, problems);
+        atLeast("classes.bureaucracyDiamondBp", classes.bureaucracyDiamondBp(), 0, problems);
+        atLeast("classes.bureaucracyResourceBp", classes.bureaucracyResourceBp(), 0, problems);
+        atLeast("classes.academicTimeBp", classes.academicTimeBp(), 0, problems);
+        if (classes.academicTimeBp() != null && classes.academicTimeBp() >= 10_000) {
+            problems.add("classes.academicTimeBp precisa ser menor que 10000");
+        }
+        atLeast("classes.rebelDamageBp", classes.rebelDamageBp(), 0, problems);
+        atLeast("classes.rebelIndependenceDiamonds", classes.rebelIndependenceDiamonds(), 0, problems);
     }
 
     private static void validatePress(GameRulesFile.Press press, List<String> problems) {

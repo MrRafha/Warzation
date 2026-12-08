@@ -25,7 +25,32 @@ public record GameRulesFile(
         Economy economy,
         Politics politics,
         Military military,
-        Press press) {
+        Press press,
+        Classes classes) {
+
+    /**
+     * Classes do jogador (Docs/01, seção 5.6, página Sınıf Sistemi). Bônus em
+     * pontos-base (100 = 1%).
+     */
+    public record Classes(
+            /** Dias de trava depois de cada escolha, a primeira inclusive. */
+            Integer changeLockDays,
+            /** Pontos somados à habilidade inicial da classe, só na primeira escolha. */
+            Integer startSkillPoints,
+            /** Nível a que o Acadêmico sobe na primeira escolha, se estiver abaixo. */
+            Integer academicStartLevel,
+            /** Militar: multiplicador de dano em toda guerra. */
+            Integer militaryDamageBp,
+            /** Burocracia: sobre o dinheiro da fábrica de diamante e a produção da de recurso. */
+            Integer bureaucracyDiamondBp,
+            Integer bureaucracyResourceBp,
+            /** Acadêmico: redução no tempo das habilidades, depois dos outros redutores. */
+            Integer academicTimeBp,
+            /** Rebelde: multiplicador de dano do lado rebelde em revolta e independência. */
+            Integer rebelDamageBp,
+            /** Rebelde: diamantes para assinar a declaração de independência. */
+            Integer rebelIndependenceDiamonds) {
+    }
 
     /**
      * Imprensa (Docs/01, seção 10, página Basın ve Gazeteler): artigos,

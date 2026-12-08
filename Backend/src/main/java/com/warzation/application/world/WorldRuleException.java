@@ -52,6 +52,10 @@ public class WorldRuleException extends RuntimeException {
         MAX_LEVEL,
         /** A soma das passivas passa do nível do jogador. */
         NOT_ENOUGH_PASSIVE_POINTS,
+        /** A classe foi escolhida há menos de 7 dias. */
+        CLASS_LOCKED,
+        /** A classe Rebelde só se escolhe depois da primeira classe. */
+        CLASS_NOT_AVAILABLE,
         /** Doação maior que o estoque do armazém. */
         NOT_ENOUGH_RESOURCES,
         /** O tesouro da província não cobre os prédios. */

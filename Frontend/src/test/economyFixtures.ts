@@ -72,6 +72,17 @@ export function rulesView(): RulesView {
       },
     },
     politics: politicsRules(),
+    classes: {
+      changeLockDays: 7,
+      startSkillPoints: 50,
+      academicStartLevel: 5,
+      militaryDamageBp: 2000,
+      bureaucracyDiamondBp: 2000,
+      bureaucracyResourceBp: 1000,
+      academicTimeBp: 1000,
+      rebelDamageBp: 3000,
+      rebelIndependenceDiamonds: 125,
+    },
   };
 }
 

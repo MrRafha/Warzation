@@ -15,6 +15,7 @@ import com.warzation.domain.military.WarParticipantRepository;
 import com.warzation.domain.military.WarRepository;
 import com.warzation.domain.politics.GovernmentForm;
 import com.warzation.domain.province.BuildingType;
+import com.warzation.domain.skill.PlayerClass;
 import com.warzation.domain.world.Account;
 import com.warzation.domain.world.AccountRepository;
 import com.warzation.domain.world.World;
@@ -179,9 +180,9 @@ public class IndependenceWar {
             eventLog.record(worldId, WorldEvent.INDEPENDENCE_DECLARED, player.id(), commandId, now,
                     Map.of("provinceId", provinceId, "countryId", province.getCountryId()));
         }
-        me.spendDiamonds(military.independenceDiamonds());
-        signatures.save(new IndependenceSignature(declaration.getId(), player.id(), text,
-                military.independenceDiamonds(), now));
+        int cost = signCost(me);
+        me.spendDiamonds(cost);
+        signatures.save(new IndependenceSignature(declaration.getId(), player.id(), text, cost, now));
         signatures.flush();
         if (signatures.findByDeclarationIdOrderBySignedAt(declaration.getId()).size()
                 >= military.independenceSignatures()) {
@@ -345,10 +346,16 @@ public class IndependenceWar {
         if (now.isBefore(created.plus(rules.gameMinutes(military.independenceAccountDays() * 24L * 60)))) {
             return Optional.of("assinar pede conta com " + military.independenceAccountDays() + " dias");
         }
-        if (me.getDiamonds() < military.independenceDiamonds()) {
-            return Optional.of("assinar custa " + military.independenceDiamonds() + " diamantes");
+        if (me.getDiamonds() < signCost(me)) {
+            return Optional.of("assinar custa " + signCost(me) + " diamantes");
         }
         return Optional.empty();
+    }
+
+    /** Diamantes da assinatura: a classe Rebelde paga a metade (Sınıf Sistemi). */
+    int signCost(WorldPlayer me) {
+        return me != null && me.hasClass(PlayerClass.REBELDE) ? rules.classes().rebelIndependenceDiamonds()
+                : rules.military().independenceDiamonds();
     }
 
     private View view(World world, WorldProvince province, IndependenceDeclaration declaration, WorldPlayer me,
@@ -374,7 +381,7 @@ public class IndependenceWar {
                         : signerProblem(me, declaration, province.getId(), now).orElse(null);
         return new View(province.getId(), transfers.provinceNameOf(worldId, province.getId()), owner.getId(),
                 owner.getName(), indexSum(worldId, province.getId()), military.independenceIndexBelow(),
-                provinceProblem, declarationView, myProblem, military.independenceDiamonds(),
+                provinceProblem, declarationView, myProblem, signCost(me),
                 military.independenceMottoMax());
     }
 

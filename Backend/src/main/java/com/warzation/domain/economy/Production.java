@@ -59,6 +59,11 @@ public final class Production {
                 developmentBonus, edictBonus, net, classBonus, net + classBonus);
     }
 
+    /** Bônus da classe sobre uma parte já dividida, arredondado para baixo. */
+    public static long classBonus(long share, long classBp) {
+        return floorShare(share, Math.max(0, classBp));
+    }
+
     /** {@code value × bp / 10.000}, arredondado para baixo. */
     private static long floorShare(long value, long bp) {
         return value * bp / BP;
