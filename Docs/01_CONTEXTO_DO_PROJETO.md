@@ -204,7 +204,10 @@ Regras da página Pazar, lida em 07/12/2026.
   - **Prorrogação:** um lance nos últimos 5 minutos estende o leilão em 5 minutos.
   - **Venda:** o vendedor recebe o lance vencedor menos 5% de taxa. O cofre da fábrica e os trabalhadores vão junto com ela.
   - **Revenda:** a fábrica vendida só volta a leilão depois de 30 dias.
-  - **A levantar:** lance mínimo, quanto um lance tem de superar o anterior, se o dono pode tirar a fábrica da fila e o que acontece com o leilão sem lance.
+  - **Anunciar é irreversível:** depois de entrar na fila, o dono não tira a fábrica nem cancela o leilão. A tela avisa isso antes de confirmar.
+  - **Superar:** cada lance precisa ser pelo menos 10% maior que o lance atual.
+  - **Sem lance:** a fábrica volta ao dono.
+  - **Lance mínimo:** a levantar (provisório na 4e: 1 diamante).
 - **Transferência de dinheiro** (página Bağış & Para Transferi): de jogador a jogador, pelo perfil; nível 20+; de R$ 100 a R$ 1.000.000.000 por vez; na hora e sem volta; só dinheiro. Doações ao tesouro do país ou da província (dinheiro e recursos) já existem (seção 7).
 - Leilão de premium, bancos de jogadores e bolsa de diamantes (1.000 diamantes ≈ R$ 10,45 milhões; nível 30, conta com 30 dias): a wiki não tem página. A levantar.
 
