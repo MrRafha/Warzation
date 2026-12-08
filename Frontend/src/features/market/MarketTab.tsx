@@ -67,7 +67,7 @@ export function MarketTab({ api, worldId, onPlayer }: Props) {
   if (!market) {
     return (
       <section className="tab-panel" aria-label="Mercado">
-        <h2>Mercado</h2>
+        <h2 className="screen-title">Mercado</h2>
         <ErrorLine message={error} />
       </section>
     );
@@ -87,7 +87,7 @@ export function MarketTab({ api, worldId, onPlayer }: Props) {
 
   return (
     <section className="tab-panel" aria-label="Mercado">
-      <h2>Mercado</h2>
+      <h2 className="screen-title">Mercado</h2>
       <nav className="tab-bar" aria-label="Recursos do mercado">
         {RESOURCES.map((item) => (
           <button

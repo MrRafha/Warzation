@@ -21,7 +21,18 @@ import { ProfileOpener } from "../profile/PlayerLink";
 import { PlayerSearch } from "../profile/PlayerSearch";
 import { ProfileSettings } from "../profile/ProfileSettings";
 import { TasksCard } from "../tasks/TasksCard";
-import { markExplored } from "../tasks/tasksApi";
+import { getTasks, markExplored } from "../tasks/tasksApi";
+import {
+  BottomTabs,
+  INNER,
+  SideMenu,
+  TOP_ICONS,
+  TopBar,
+  TopButton,
+  type InnerId,
+  type TabId,
+} from "./frame/Frame";
+import { money, number } from "../economy/format";
 import { ProfileTab } from "../economy/ProfileTab";
 import { ProvinceActions } from "../economy/ProvinceActions";
 import { SkillsTab } from "../economy/SkillsTab";
@@ -54,21 +65,8 @@ const REALTIME_LABEL: Record<ConnectionState, string> = {
   closed: "tempo real desconectado",
 };
 
-const TABS = [
-  { id: "inicio", label: "Início" },
-  { id: "trabalho", label: "Trabalho" },
-  { id: "fabricas", label: "Fábricas" },
-  { id: "habilidades", label: "Habilidades" },
-  { id: "mercado", label: "Mercado" },
-  { id: "imprensa", label: "Imprensa" },
-  { id: "guerra", label: "Guerra" },
-  { id: "mapa", label: "Mapa" },
-  { id: "politica", label: "Política" },
-  { id: "mensagens", label: "Mensagens" },
-  { id: "perfil", label: "Perfil" },
-] as const;
-
-type Tab = (typeof TABS)[number]["id"];
+/** Telas de Negócios: trabalho e fábricas lado a lado em abas internas. */
+type BusinessView = "trabalho" | "fabricas";
 
 /** Prazo mais próximo que muda o estado do jogador: próximo HP, chegada da viagem ou fim do upgrade. */
 function nextDeadline(me: PlayerView | null): string | null {
@@ -94,7 +92,12 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   // Aviso INBOX: quantas mensagens não lidas, e a caixa busca de novo.
   const [inboxSignal, setInboxSignal] = useState(0);
   const [unread, setUnread] = useState(0);
-  const [tab, setTab] = useState<Tab>("inicio");
+  const [tab, setTab] = useState<TabId>("inicio");
+  /** Tela interna aberta pelo menu ou pela barra de cima; nula mostra a aba. */
+  const [inner, setInner] = useState<InnerId | null>(null);
+  const [business, setBusiness] = useState<BusinessView>("trabalho");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [missionsLeft, setMissionsLeft] = useState(0);
   /** Perfil de jogador aberto por cima da aba; nulo mostra a aba. */
   const [profileId, setProfileId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -118,10 +121,26 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   }, [api, worldId]);
 
   useEffect(() => {
-    if (tab === "mapa") {
+    if (tab === "mapa" && !inner) {
       markExplored(api, worldId, "MAPA");
     }
-  }, [api, worldId, tab]);
+  }, [api, worldId, tab, inner]);
+
+  /** Missões do dia ainda não resgatadas: o contador do menu (Docs/06, seção 1.3). */
+  const reloadMissions = useCallback(() => {
+    try {
+      getTasks(api, worldId).then(
+        (tasks) => setMissionsLeft(tasks?.daily?.filter((task) => !task.claimed).length ?? 0),
+        () => setMissionsLeft(0),
+      );
+    } catch {
+      setMissionsLeft(0);
+    }
+  }, [api, worldId]);
+
+  useEffect(() => {
+    reloadMissions();
+  }, [reloadMissions]);
 
   const reloadMe = useCallback(async () => {
     try {
@@ -195,54 +214,78 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
     }
   }
 
-  const header = (
-    <section className="world-header" aria-labelledby="world-title">
-      <button type="button" className="link-button" onClick={onBack}>
-        ← Mundos
-      </button>
-      <h2 id="world-title">{world?.name ?? "Mundo"}</h2>
-      {world && (
-        <p className="muted">
-          {dayLabel(world)} · {world.players}/{world.maxPlayers} jogadores
-        </p>
-      )}
+  function openTab(next: TabId) {
+    setTab(next);
+    setInner(null);
+    setProfileId(null);
+  }
+
+  function open(id: InnerId | TabId) {
+    setMenuOpen(false);
+    setProfileId(null);
+    if (id in INNER) {
+      setInner(id as InnerId);
+    } else {
+      openTab(id as TabId);
+    }
+  }
+
+  // Avisos que valem para todas as telas: aviso do admin, tempo real, insígnia nova e erros.
+  const notices = (
+    <div className="frame-notices">
       {world?.notice && (
         <p className="admin-notice" role="status">
           <strong>Aviso do admin:</strong> {world.notice.text}
         </p>
       )}
-      {live && <p className={`realtime-status ${live}`}>{REALTIME_LABEL[live]}</p>}
-      {me && <PlayerStatus me={me} />}
+      {live && live !== "open" && <p className={`realtime-status ${live}`}>{REALTIME_LABEL[live]}</p>}
       {me && <NewBadgeNotice me={me} />}
       {error && (
         <p className="lobby-error" role="alert">
           {error}
         </p>
       )}
-    </section>
+    </div>
   );
 
-  const nav = (
-    <nav className="tab-bar" aria-label="Telas do mundo">
-      {TABS.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          aria-current={tab === item.id ? "page" : undefined}
-          onClick={() => {
-            setTab(item.id);
-            setProfileId(null);
-          }}
-        >
-          {item.id === "mensagens" && unread > 0 ? `${item.label} (${unread})` : item.label}
-        </button>
-      ))}
-    </nav>
-  );
-
+  const firstClass = me != null && me.skills.playerClass.current == null;
+  let top = null;
   let content = null;
-  if (me && me.skills.playerClass.current == null) {
+  if (firstClass && me) {
     content = <FirstClassStep api={api} worldId={worldId} me={me} rules={rules} onPlayer={setMe} />;
+  } else if (me && profileId) {
+    top = <TopBar title="Perfil do jogador" onBack={() => setProfileId(null)} />;
+    content = (
+      <PlayerProfile api={api} worldId={worldId} accountId={profileId} onClose={() => setProfileId(null)}
+        onPlayer={setMe} />
+    );
+  } else if (me && inner) {
+    top = <TopBar title={INNER[inner]} onBack={() => setInner(null)} />;
+    const props = { api, worldId, me, rules, onPlayer: setMe };
+    if (inner === "missoes") {
+      content = <TasksCard api={api} worldId={worldId} onChanged={() => { void reloadMe(); reloadMissions(); }} />;
+    } else if (inner === "habilidades") {
+      content = <SkillsTab {...props} />;
+    } else if (inner === "mercado") {
+      content = <MarketTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
+    } else if (inner === "mensagens") {
+      content = (
+        <MessagesTab
+          api={api}
+          worldId={worldId}
+          me={me}
+          rules={rules?.politics ?? null}
+          signal={inboxSignal}
+          onUnread={setUnread}
+        />
+      );
+    } else if (inner === "busca") {
+      content = <PlayerSearch api={api} worldId={worldId} />;
+    } else {
+      const section = inner === "parlamento" ? "parlamento" : inner === "eleicoes" ? "eleicao"
+        : inner === "partido" ? "partido" : "pais";
+      content = <PoliticsTab key={section} {...props} initialSection={section} />;
+    }
   } else if (tab === "mapa") {
     content = (
       <MapScreen
@@ -265,62 +308,91 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
         }
       />
     );
-  } else if (me && profileId) {
-    content = (
-      <PlayerProfile api={api} worldId={worldId} accountId={profileId} onClose={() => setProfileId(null)}
-        onPlayer={setMe} />
-    );
   } else if (me) {
     const props = { api, worldId, me, rules, onPlayer: setMe };
-    if (tab === "trabalho") {
-      content = <WorkTab {...props} />;
-    } else if (tab === "fabricas") {
-      content = <FactoriesTab {...props} />;
-    } else if (tab === "habilidades") {
-      content = <SkillsTab {...props} />;
-    } else if (tab === "imprensa") {
-      content = <PressTab api={api} worldId={worldId} myId={me.accountId} />;
-    } else if (tab === "mercado") {
-      content = <MarketTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
-    } else if (tab === "guerra") {
-      content = <ArmyTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
-    } else if (tab === "politica") {
-      content = <PoliticsTab {...props} />;
-    } else if (tab === "mensagens") {
-      content = (
-        <MessagesTab
-          api={api}
-          worldId={worldId}
-          me={me}
-          rules={rules?.politics ?? null}
-          signal={inboxSignal}
-          onUnread={setUnread}
-        />
+    if (tab === "negocios") {
+      top = (
+        <TopBar title="Negócios">
+          <span className="frame-wallet">
+            {money.format(me.money)} · {number.format(me.diamonds)} diamantes
+          </span>
+        </TopBar>
       );
+      content = (
+        <>
+          <nav className="frame-subtabs" aria-label="Seções de Negócios">
+            <button type="button" aria-current={business === "trabalho" ? "page" : undefined}
+              onClick={() => setBusiness("trabalho")}>
+              Trabalho
+            </button>
+            <button type="button" aria-current={business === "fabricas" ? "page" : undefined}
+              onClick={() => setBusiness("fabricas")}>
+              Minhas fábricas
+            </button>
+          </nav>
+          {business === "trabalho" ? <WorkTab {...props} /> : <FactoriesTab {...props} />}
+        </>
+      );
+    } else if (tab === "imprensa") {
+      top = <TopBar title="Imprensa" />;
+      content = <PressTab api={api} worldId={worldId} myId={me.accountId} />;
+    } else if (tab === "guerras") {
+      top = (
+        <TopBar title="Guerras">
+          <button type="button" className="frame-action" onClick={() => open("parlamento")}>
+            Declarar guerra
+          </button>
+        </TopBar>
+      );
+      content = <ArmyTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
     } else if (tab === "perfil") {
+      top = <TopBar title="Perfil" />;
       content = (
         <>
           <ProfileTab me={me} />
           <ProfileSettings api={api} worldId={worldId} accountId={me.accountId} />
-          <PlayerSearch api={api} worldId={worldId} />
           <TransferCard api={api} worldId={worldId} onPlayer={setMe} />
         </>
       );
     } else {
+      top = (
+        <TopBar
+          title={
+            <>
+              <span id="world-title">{world?.name ?? "Mundo"}</span>
+              {world && (
+                <small className="frame-muted">
+                  {dayLabel(world)} · {world.players} {world.players === 1 ? "jogador" : "jogadores"}
+                </small>
+              )}
+            </>
+          }
+        >
+          <TopButton label="Buscar jogador" onClick={() => open("busca")}>
+            {TOP_ICONS.busca}
+          </TopButton>
+          <TopButton label="Mensagens" count={unread} onClick={() => open("mensagens")}>
+            {TOP_ICONS.mensagens}
+          </TopButton>
+          <TopButton label="Menu" count={missionsLeft} onClick={() => setMenuOpen(true)}>
+            {TOP_ICONS.menu}
+          </TopButton>
+        </TopBar>
+      );
       content = (
         <section className="tab-panel" aria-label="Início">
-          <TasksCard api={api} worldId={worldId} onChanged={() => void reloadMe()} />
+          <PlayerStatus me={me} />
           {me.job ? (
             <p className="card">
               Você trabalha numa fábrica em {me.job.province.name}.{" "}
-              <button type="button" className="link-button" onClick={() => setTab("trabalho")}>
+              <button type="button" className="link-button" onClick={() => openTab("negocios")}>
                 Ir trabalhar
               </button>
             </p>
           ) : (
             <p className="card">
               Sem emprego.{" "}
-              <button type="button" className="link-button" onClick={() => setTab("trabalho")}>
+              <button type="button" className="link-button" onClick={() => openTab("negocios")}>
                 Procurar trabalho
               </button>
             </p>
@@ -339,8 +411,8 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
           )}
           <FoundingCard api={api} worldId={worldId} me={me} />
           <CountryChat api={api} worldId={worldId} me={me} rules={rules?.politics ?? null} signal={chatSignal} />
-          <button type="button" className="link-button" onClick={() => void leave()} disabled={busy}>
-            Sair do mundo
+          <button type="button" className="link-button" onClick={onBack}>
+            Voltar à tela de entrada
           </button>
         </section>
       );
@@ -349,10 +421,23 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
 
   return (
     <ProfileOpener.Provider value={setProfileId}>
-      <div className="world-screen">
-        {header}
-        {nav}
-        {content}
+      <div className={tab === "mapa" && !inner && !profileId ? "world-screen frame frame-map" : "world-screen frame"}>
+        {top}
+        {notices}
+        <main className="frame-body">{content}</main>
+        {!firstClass && (
+          <BottomTabs active={inner || profileId ? null : tab} onSelect={openTab} />
+        )}
+        {menuOpen && me && (
+          <SideMenu
+            me={me}
+            missionsLeft={missionsLeft}
+            onClose={() => setMenuOpen(false)}
+            onOpen={open}
+            onLeave={() => void leave()}
+            leaving={busy}
+          />
+        )}
       </div>
     </ProfileOpener.Provider>
   );

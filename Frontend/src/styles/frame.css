@@ -1,0 +1,341 @@
+/*
+ * Moldura da tela do mundo (Docs/06, M1 a M3): abas fixas embaixo, barra de
+ * cima por tela e menu lateral. Mesma paleta das telas da política.
+ */
+.frame {
+  --frame-bg: #101820;
+  --frame-raised: #17222a;
+  --frame-rule: #2a3944;
+  --frame-ink: #eef4f1;
+  --frame-muted: #8fa39e;
+  --frame-accent: #7ed6b2;
+  --frame-accent-ink: #0c1a16;
+  --frame-warn: #e2b765;
+  --frame-danger: #e58a83;
+  --frame-tabs-height: 64px;
+  gap: 12px;
+  padding-bottom: calc(var(--frame-tabs-height) + 16px + env(safe-area-inset-bottom, 0px));
+}
+
+.frame-body {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.frame-muted {
+  color: var(--frame-muted);
+}
+
+.frame-notices:empty {
+  display: none;
+}
+
+.frame-notices {
+  display: grid;
+  gap: 8px;
+}
+
+/* Barra de cima */
+.frame-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--frame-rule);
+}
+
+.frame-title {
+  display: grid;
+  margin: 0;
+  font-family: "IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.frame-title small {
+  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.frame-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.frame-back {
+  min-height: 44px;
+  padding: 0 8px 0 0;
+  border: 0;
+  background: none;
+  color: var(--frame-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.frame-icon-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--frame-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.frame-icon-button:hover {
+  background: var(--frame-raised);
+}
+
+.frame-count {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--frame-warn);
+  color: var(--frame-accent-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.frame-count.static {
+  position: static;
+}
+
+.frame-action {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--frame-danger);
+  border-radius: 8px;
+  background: none;
+  color: var(--frame-danger);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.frame-wallet {
+  color: var(--frame-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Abas internas de Negócios */
+.frame-subtabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--frame-rule);
+}
+
+.frame-subtabs button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--frame-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.frame-subtabs button[aria-current="page"] {
+  border-bottom-color: var(--frame-accent);
+  color: var(--frame-ink);
+  font-weight: 600;
+}
+
+/* Abas fixas embaixo */
+.frame-tabs {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  height: calc(var(--frame-tabs-height) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--frame-rule);
+  background: var(--frame-bg);
+}
+
+.frame-tabs button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  border: 0;
+  background: none;
+  color: var(--frame-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.frame-tabs button:hover {
+  color: var(--frame-ink);
+}
+
+.frame-tabs button[aria-current="page"] {
+  color: var(--frame-accent);
+  font-weight: 600;
+}
+
+@media (min-width: 900px) {
+  .frame-tabs {
+    right: 50%;
+    left: auto;
+    width: min(720px, 100%);
+    transform: translateX(50%);
+    border-right: 1px solid var(--frame-rule);
+    border-left: 1px solid var(--frame-rule);
+    border-radius: 12px 12px 0 0;
+  }
+
+  .frame-tabs button {
+    font-size: 13px;
+  }
+}
+
+/* Menu lateral */
+.frame-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgb(5 10 14 / 60%);
+}
+
+.frame-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(360px, 92vw);
+  padding: 16px;
+  overflow-y: auto;
+  background: var(--frame-raised);
+  color: var(--frame-ink);
+}
+
+.frame-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.frame-drawer-head p {
+  margin: 0;
+}
+
+.frame-drawer-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.frame-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frame-chips li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--frame-bg);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.frame-drawer-nav {
+  display: grid;
+  gap: 16px;
+}
+
+.frame-drawer-nav h3 {
+  margin: 0 0 4px;
+  color: var(--frame-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.frame-drawer-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frame-drawer-nav button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 0;
+  border-top: 1px solid var(--frame-rule);
+  background: none;
+  color: var(--frame-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.frame-drawer-nav button:hover {
+  color: var(--frame-accent);
+}
+
+.frame-drawer-nav small {
+  display: block;
+  color: var(--frame-muted);
+  font-size: 12px;
+}
+
+.frame-drawer-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--frame-rule);
+}
+
+.frame-leave {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--frame-danger);
+  border-radius: 8px;
+  background: none;
+  color: var(--frame-danger);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Título próprio de telas antigas: a barra de cima já mostra o nome da tela. */
+.frame .screen-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -328,10 +328,18 @@ Token do jogador de teste
 
 - **Painel do admin, parte 1:** rota `/admin` do site, com o token digitado na tela e guardado só na aba (sessionStorage). Abre mundo, abre guerra de evento, lista os mundos (inclusive encerrados) e os jogadores de cada um, e encerra mundo. Encerrar para a virada do dia, tira os jogadores ativos (o personagem fica guardado) e grava `WORLD_FINISHED`. Rotas novas: `GET /api/v1/admin/worlds`, `GET /api/v1/admin/worlds/{id}/players` e `POST /api/v1/admin/worlds/{id}/finish`.
 
+- **M1 a M3 (moldura, parte 1):**
+  - **6 abas fixas embaixo:** Início · Guerras · Mapa · Negócios · Imprensa · Perfil, com ícone e rótulo; a ativa fica destacada. Ícones de traço desenhados para o Warzation.
+  - **Negócios** junta Trabalho e Minhas fábricas em abas internas (adianta parte do L1).
+  - **Barra de cima por tela:** Início (nome do mundo, dia e jogadores, 🔍 busca de jogador, ✉ mensagens com não lidas, ☰ menu com o número de missões do dia não resgatadas); Guerras (**Declarar guerra**, que por enquanto abre o Parlamento; a proposta direta é o L5); Negócios (dinheiro e diamantes); Imprensa e Perfil (só o título); Mapa sem barra; telas internas com **‹ Voltar** e o título.
+  - **Menu lateral (☰):** gaveta pela direita com nome, nível, país, XP, dinheiro, diamantes e os 4 recursos; seções Missões, Explorar (mapa, meu país), Gestão (Parlamento, Eleições, Partido), Jogo (Quartel, Mercado, Habilidades, Mensagens); **Sair do mundo** no rodapé. Fecha com ✕, Esc ou tocando fora.
+  - **Saíram das abas:** Habilidades, Mercado, Política (agora País, Parlamento, Eleições e Partido pelo menu) e Mensagens (pelo ✉). As missões foram do Início para o menu (L8). O cartão do jogador ficou no Início, porque o original não tem HUD fixo.
+  - **Ficam fora do menu:** Loja, Premium, Rankings, Roda do destino, Inventário, Baús, Banco e Impérios caídos (fora do servidor de teste ou Fase B). Diplomacia e Passaporte ficam para o L4, quando a página do país ganhar os atalhos.
+
 ## 6. Ordem sugerida
 
 1. ~~**Entrada** (E1–E3)~~: feita (seção 5).
-2. **Moldura** (M1–M5): 6 abas, menu lateral, barra de cima por tela, chat flutuante e busca.
+2. **Moldura** (M1–M5): ~~6 abas, menu lateral, barra de cima por tela~~ (feitos, seção 5); faltam o chat flutuante (M4) e a busca global (M5).
 3. **Lugares** (L1–L8): mover as telas para onde o original põe.
 4. **Telas** (T1–T6), começando pelo Início.
 

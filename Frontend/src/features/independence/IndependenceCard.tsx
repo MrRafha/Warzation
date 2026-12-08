@@ -89,7 +89,7 @@ export function IndependenceCard({ api, worldId, provinceId, onPlayer }: Props) 
         <>
           <p className="small">
             {declaration.status === "GUERRA"
-              ? "A declaração virou guerra: lute na aba Guerra."
+              ? "A declaração virou guerra: lute na tela Guerras."
               : `Assinaturas: ${declaration.signers.length} de ${declaration.needed}` +
                 (expiresIn != null && expiresIn > 0 ? `; fecha em ${formatDuration(expiresIn)}.` : ".")}
           </p>
