@@ -23,6 +23,7 @@ import com.warzation.domain.politics.ProvinceGovernor;
 import com.warzation.domain.politics.ProvinceGovernorRepository;
 import com.warzation.domain.province.BuildingMath;
 import com.warzation.domain.province.BuildingType;
+import com.warzation.domain.skill.PlayerClass;
 import com.warzation.domain.skill.Skill;
 import com.warzation.domain.world.Account;
 import com.warzation.domain.world.AccountRepository;
@@ -463,7 +464,7 @@ public class WarService {
             me.spendHp(military.attackHpCost());
         }
         String worldId = war.getWorldId();
-        long damage = damage(worldId, war, me, Math.max(raw, military.minRawPower()), zoneOf(war, side), at);
+        long damage = damage(worldId, war, me, side, Math.max(raw, military.minRawPower()), zoneOf(war, side), at);
         war.hit(side, damage);
         WarParticipant participant = participants.findById(new WarParticipant.Key(war.getId(), me.getAccountId()))
                 .orElseGet(() -> participants.save(new WarParticipant(war.getId(), me.getAccountId(), side)));
@@ -655,9 +656,12 @@ public class WarService {
      * Dano = poder bruto × (1 + aditivos) × (1 + índice militar da zona) ×
      * (1 + QG do partido). Aditivos: +3% por nível acima do 1, Quartel,
      * Técnicas de Guerra e o Ministro da Defesa nas guerras do próprio país.
-     * Classe e nação entram com esses sistemas.
+     * A classe multiplica depois do índice militar (Militar em toda guerra;
+     * Rebelde só do lado rebelde de revolta e independência). Nação entra com
+     * esse sistema.
      */
-    long damage(String worldId, War war, WorldPlayer me, long raw, String zone, OffsetDateTime now) {
+    long damage(String worldId, War war, WorldPlayer me, War.Side side, long raw, String zone,
+            OffsetDateTime now) {
         GameRulesFile.Military military = rules.military();
         GameRulesFile.Skills skills = rules.skills();
         long additive = (long) Math.max(0, me.getLevel() - 1) * military.levelDamageBp()
@@ -673,11 +677,25 @@ public class WarService {
         long partyBp = partyPerks.damageBp(me, now);
         long damage = raw * (10_000 + additive) / 10_000;
         damage = damage * (10_000 + armyBp) / 10_000;
+        damage = damage * (10_000 + classDamageBp(war, me, side)) / 10_000;
         damage = damage * (10_000 + partyBp) / 10_000;
         if (war.getKind() == War.Kind.INDEPENDENCIA) {
             damage = damage * (10_000 - distanceBp(war, me, now)) / 10_000;
         }
         return damage;
+    }
+
+    /** Bônus de dano da classe (Docs/01, seção 9; página Sınıf Sistemi). */
+    long classDamageBp(War war, WorldPlayer me, War.Side side) {
+        GameRulesFile.Classes classes = rules.classes();
+        if (me.hasClass(PlayerClass.MILITAR)) {
+            return classes.militaryDamageBp();
+        }
+        boolean rebelWar = war.getKind() == War.Kind.REVOLTA || war.getKind() == War.Kind.INDEPENDENCIA;
+        if (me.hasClass(PlayerClass.REBELDE) && rebelWar && side == War.Side.ATAQUE) {
+            return classes.rebelDamageBp();
+        }
+        return 0;
     }
 
     /**

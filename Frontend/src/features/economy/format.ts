@@ -1,4 +1,4 @@
-import type { PassiveName, SkillName } from "../world/types";
+import type { PassiveName, PlayerClassName, SkillName } from "../world/types";
 
 export const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 export const number = new Intl.NumberFormat("pt-BR");
@@ -13,6 +13,13 @@ export const skillLabel: Record<SkillName, string> = {
   TECNICAS_DE_GUERRA: "Técnicas de Guerra",
   CIENTISTA: "Cientista",
   SUPRIMENTO: "Suprimento e Instrução",
+};
+
+export const classLabel: Record<PlayerClassName, string> = {
+  MILITAR: "Militar",
+  BUROCRACIA: "Burocracia",
+  ACADEMICO: "Acadêmico",
+  REBELDE: "Rebelde",
 };
 
 export const passiveLabel: Record<PassiveName, string> = {

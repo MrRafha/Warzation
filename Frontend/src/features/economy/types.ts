@@ -109,6 +109,17 @@ export type RulesView = {
     factories: Record<string, { buildCost: number; scientistRequired: number }>;
   };
   politics: PoliticsRules;
+  classes: {
+    changeLockDays: number;
+    startSkillPoints: number;
+    academicStartLevel: number;
+    militaryDamageBp: number;
+    bureaucracyDiamondBp: number;
+    bureaucracyResourceBp: number;
+    academicTimeBp: number;
+    rebelDamageBp: number;
+    rebelIndependenceDiamonds: number;
+  };
 };
 
 export type { SkillName };

@@ -37,6 +37,8 @@ export type WorldMapView = {
 export type Place = { id: string; name: string };
 
 export type SkillName = "QUARTEL" | "TECNICAS_DE_GUERRA" | "CIENTISTA" | "SUPRIMENTO";
+export type PlayerClassName = "MILITAR" | "BUROCRACIA" | "ACADEMICO" | "REBELDE";
+
 export type PassiveName = "PROPAGANDA" | "IMPOSTOS" | "VOO_RAPIDO" | "ARMAZEM_GRANDE";
 
 /** Estado do próprio jogador (GET /worlds/{id}/me), já com HP, viagem e upgrade resolvidos no servidor. */
@@ -70,6 +72,13 @@ export type PlayerView = {
       max: Record<PassiveName, number>;
     };
     academic: { province: Place; educationIndex: string; reductionBp: number } | null;
+    /** Classe: nula antes da primeira escolha; lockedUntil só enquanto a troca está travada. */
+    playerClass: {
+      current: PlayerClassName | null;
+      chosenAt: string | null;
+      lockedUntil: string | null;
+      available: PlayerClassName[];
+    };
   };
   /** Partido e cargo do jogador; nulo se não for membro. */
   party: { id: string; role: "LIDER" | "VICE" | "PORTA_VOZ" | "SECRETARIO" | "MEMBRO" } | null;

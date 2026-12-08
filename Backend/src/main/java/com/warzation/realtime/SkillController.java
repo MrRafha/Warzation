@@ -5,6 +5,7 @@ import com.warzation.application.world.PlayerCommandResult;
 import com.warzation.application.world.SkillService;
 import com.warzation.application.world.WorldCommandResult;
 import com.warzation.domain.skill.Passive;
+import com.warzation.domain.skill.PlayerClass;
 import com.warzation.domain.skill.Skill;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -21,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Habilidades e passivas (Docs/01, seção 6). O estado aparece em {@code GET /worlds/{id}/me}. */
+/** Habilidades, passivas e classe (Docs/01, seções 5.6 e 6). O estado aparece em {@code GET /worlds/{id}/me}. */
 @RestController
 @RequestMapping("/api/v1/worlds/{worldId}/me")
 public class SkillController {
@@ -46,6 +47,19 @@ public class SkillController {
             @NotNull Integer impostos,
             @NotNull Integer vooRapido,
             @NotNull Integer armazemGrande) {
+    }
+
+    public record ClassRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            @NotNull PlayerClass playerClass) {
+    }
+
+    /** Escolhe ou troca a classe (trava de 7 dias depois de cada escolha). */
+    @PostMapping("/class")
+    public ResponseEntity<PlayerCommandResult> chooseClass(
+            @CurrentPlayer Player player, @PathVariable String worldId, @Valid @RequestBody ClassRequest request) {
+        return respond(skillService.chooseClass(player, UUID.fromString(request.commandId()), worldId,
+                request.playerClass()));
     }
 
     /** Começa a subir uma habilidade um nível (uma por vez). */

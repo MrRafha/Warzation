@@ -13,8 +13,9 @@ import com.warzation.domain.economy.FactoryRepository;
 import com.warzation.domain.economy.FactoryType;
 import com.warzation.domain.economy.Production;
 import com.warzation.domain.economy.Resource;
-import com.warzation.domain.province.BuildingType;
 import com.warzation.domain.economy.WageMode;
+import com.warzation.domain.province.BuildingType;
+import com.warzation.domain.skill.PlayerClass;
 import com.warzation.domain.world.Account;
 import com.warzation.domain.world.AccountRepository;
 import com.warzation.domain.world.World;
@@ -368,26 +369,33 @@ public class FactoryService {
                 province.getCountryId())).map(c -> c.tax(factory.getType())).orElse(0);
         long taxBp = Math.max(0, taxPercent * 100L
                 - (long) me.passive(com.warzation.domain.skill.Passive.IMPOSTOS) * rules.skills().impostosBpPerPoint());
-        // Édito e classe entram quando os sistemas existirem.
+        // Édito entra quando o sistema existir. A classe vem por último, abaixo.
         Production.DiamondTurn turn = Production.diamondTurn(base, me.getLevel(),
                 economy.incomeBonusPerPlayerLevelBp(), playerService.scientistOf(me, now), economy.scientistIncomeBp(),
                 regionBonusBp(world, factory), taxBp,
                 indices.developmentDiamondBp(indices.of(world.getId(), factory.getProvinceId(), BuildingType.ESTRADA)),
                 0, 0);
-        long income = turn.total();
+        long net = turn.net();
         if (turn.tax() > 0) {
             countries.addTreasury(world.getId(), province.getCountryId(), turn.tax());
         }
+        long classBp = me.hasClass(PlayerClass.BUROCRACIA) ? rules.classes().bureaucracyDiamondBp() : 0;
         long workerShare;
+        long ownerShare;
         long wagePaid = 0;
         if (fixed) {
+            // Salário fixo: o trabalhador recebe o salário e o bônus da classe fica com a fábrica (Sınıf Sistemi).
             wagePaid = factory.getWageValue();
             factory.withdraw(wagePaid);
             workerShare = wagePaid;
+            ownerShare = net + Production.classBonus(net, classBp);
         } else {
-            workerShare = Production.workerShare(income, factory.getWageValue());
+            // Porcentagem: a classe vem por último, sobre a parte de quem trabalha (Docs/01, seção 5.1).
+            long mine = me == owner ? net : Production.workerShare(net, factory.getWageValue());
+            ownerShare = net - mine;
+            workerShare = mine + Production.classBonus(mine, classBp);
         }
-        long ownerShare = fixed ? income : income - workerShare;
+        long income = fixed ? ownerShare : workerShare + ownerShare;
         me.earn(workerShare);
         owner.earn(ownerShare);
 
@@ -423,6 +431,17 @@ public class FactoryService {
             workerShare += ownerShare;
             ownerShare = 0;
         }
+        // Burocracia: +10% sobre a parte de quem trabalha; com salário fixo, fica com a fábrica (Sınıf Sistemi).
+        // Provisório: o bônus da classe não gasta a cota da província.
+        long classBp = me.hasClass(PlayerClass.BUROCRACIA) ? rules.classes().bureaucracyResourceBp() : 0;
+        long classExtra;
+        if (fixed && me != owner) {
+            classExtra = Production.classBonus(produced, classBp);
+            ownerShare += classExtra;
+        } else {
+            classExtra = Production.classBonus(workerShare, classBp);
+            workerShare += classExtra;
+        }
         long workerRoom = playerService.warehouseRoom(me, resource, now);
         if (workerShare > workerRoom) {
             throw new WorldRuleException(WorldRuleException.Reason.WAREHOUSE_FULL,
@@ -439,7 +458,8 @@ public class FactoryService {
         me.store(resource, workerShare);
         owner.store(resource, ownerKept);
         province.consumeQuota(resource, day, produced);
-        return new WorkView(resource.name(), produced, workerShare, ownerKept, ownerShare - ownerKept, wagePaid,
+        return new WorkView(resource.name(), produced + classExtra, workerShare, ownerKept, ownerShare - ownerKept,
+                wagePaid,
                 left - produced, economy.workHpCost(), xp, 0);
     }
 

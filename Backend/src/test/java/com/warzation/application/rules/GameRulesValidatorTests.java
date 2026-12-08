@@ -34,6 +34,13 @@ class GameRulesValidatorTests {
     }
 
     @Test
+    void classesNeedTheirSectionAndATimeCutBelowAll() throws Exception {
+        assertThat(problemsAfter(rules -> rules.remove("classes"))).contains("classes é obrigatório");
+        assertThat(problemsAfter(rules -> section(rules, "classes").put("academicTimeBp", 10_000)))
+                .contains("classes.academicTimeBp precisa ser menor que 10000");
+    }
+
+    @Test
     void rejectsTheOldFormat() throws Exception {
         assertThat(problemsAfter(rules -> rules.put("formatVersion", 1))).contains("formatVersion precisa ser 2");
     }

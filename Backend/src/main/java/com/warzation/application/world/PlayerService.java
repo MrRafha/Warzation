@@ -15,6 +15,7 @@ import com.warzation.domain.economy.Production;
 import com.warzation.domain.economy.Resource;
 import com.warzation.domain.province.BuildingType;
 import com.warzation.domain.skill.Passive;
+import com.warzation.domain.skill.PlayerClass;
 import com.warzation.domain.skill.Skill;
 import com.warzation.domain.skill.SkillMath;
 import com.warzation.domain.world.Energy;
@@ -258,7 +259,12 @@ public class PlayerService {
         GameRulesFile.Skills skills = rules.skills();
         long seconds = SkillMath.seconds(skills.timeBaseSeconds(), skills.timeExponentPermille(), level);
         long academicBp = academicReductionBp(me);
-        Duration real = rules.gameSeconds(SkillMath.reduced(seconds, academicBp));
+        // Acadêmico (classe): −10% depois dos outros redutores (Sınıf Sistemi).
+        long reduced = SkillMath.reduced(seconds, academicBp);
+        if (me.hasClass(PlayerClass.ACADEMICO)) {
+            reduced = SkillMath.reduced(reduced, rules.classes().academicTimeBp());
+        }
+        Duration real = rules.gameSeconds(reduced);
         return real.isZero() ? Duration.ofSeconds(1) : real;
     }
 
@@ -304,7 +310,25 @@ public class PlayerService {
                         indices.of(me.getWorldId(), me.getAcademicProvinceId(), BuildingType.ESCOLA).label(),
                         academicReductionBp(me));
         return new PlayerView.Skills(levels, upgrade,
-                new PlayerView.Passives(me.getLevel(), used, values, maxima), academic);
+                new PlayerView.Passives(me.getLevel(), used, values, maxima), academic, classView(me, now));
+    }
+
+    private PlayerView.PlayerClassView classView(WorldPlayer me, OffsetDateTime now) {
+        OffsetDateTime unlocksAt = classUnlocksAt(me);
+        boolean locked = unlocksAt != null && now.isBefore(unlocksAt);
+        java.util.List<String> available = locked ? java.util.List.of()
+                : java.util.Arrays.stream(PlayerClass.values())
+                        .filter(c -> c != me.getPlayerClass())
+                        .filter(c -> me.getPlayerClass() != null || !c.isUnlockedAfterFirst())
+                        .map(Enum::name).toList();
+        return new PlayerView.PlayerClassView(me.getPlayerClass() == null ? null : me.getPlayerClass().name(),
+                me.getClassChosenAt(), locked ? unlocksAt : null, available);
+    }
+
+    /** Quando a troca de classe destrava; nulo para quem ainda não escolheu. */
+    OffsetDateTime classUnlocksAt(WorldPlayer me) {
+        return me.getClassChosenAt() == null ? null
+                : me.getClassChosenAt().plusDays(rules.classes().changeLockDays());
     }
 
     /** XP de um turno de trabalho, com o bônus do Suprimento e Instrução e o da Sede de formação. */
