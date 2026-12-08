@@ -352,6 +352,8 @@ Token do jogador de teste
 
 - **T2 (sala da guerra):** cada guerra, aberta ou recente, tem **Abrir a guerra**. A sala mostra: placar com barra de % (laranja ataque, azul defesa), **pódio** dos 3 maiores danos, danos **por jogador** (com a sigla do partido) e **por partido** (cada lado; quem não tem partido entra em "Sem partido"; conta o partido atual do lutador), **gráfico de dano por hora** (últimas 24 horas, com dica ao passar o mouse e "Ver em tabela") e o **chat da guerra** (qualquer jogador do mundo escreve, com o mesmo intervalo e tamanho do chat do país; fecha quando a guerra acaba). O dano por hora começa a ser guardado agora (`war_damage_hours`, V53); guerras antigas não têm gráfico. A sala se atualiza a cada 15 s enquanto está aberta. Cada mensagem de outro jogador tem **⚑** (pede confirmação; cada jogador denuncia uma vez; a própria mensagem não tem). As denunciadas vão para a moderação do painel do admin, junto com o chat dos países, marcadas "chat da guerra"; apagar some da sala para todos (V55).
 
+- **T3 (modo automático de fábrica):** entra no servidor de teste. No cartão do emprego (Negócios › Fábricas da região), **Ligar o automático**: por 24 horas do jogo, um turno a cada 10 minutos do jogo, rodado pelo tique do relógio do servidor (a cada minuto). Precisa de emprego e estar na província da fábrica para ligar; falta de HP não impede. Sem HP o turno é pulado e tenta no próximo. O automático para sozinho, e mostra o motivo, se o jogador fica sem emprego, sai da província, viaja, sai do mundo ou se o caixa não cobre o salário fixo. Turnos perdidos com o servidor parado não são repostos. Rotas: `GET/POST /me/work/auto` e `POST /me/work/auto/stop` (V54).
+
 ## 6. Ordem sugerida
 
 1. ~~**Entrada** (E1–E3)~~: feita (seção 5).

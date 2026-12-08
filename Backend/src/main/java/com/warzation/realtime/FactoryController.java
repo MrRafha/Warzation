@@ -137,6 +137,24 @@ public class FactoryController {
         return respond(factoryService.work(player, UUID.fromString(request.commandId()), worldId));
     }
 
+    /** Estado do trabalho automático (Docs/06, T3). */
+    @GetMapping("/me/work/auto")
+    public FactoryService.AutoWorkView autoWork(@CurrentPlayer Player player, @PathVariable String worldId) {
+        return factoryService.autoWork(player, worldId);
+    }
+
+    /** Liga o trabalho automático: 24 horas, um turno a cada 10 minutos. */
+    @PostMapping("/me/work/auto")
+    public FactoryService.AutoWorkView startAutoWork(@CurrentPlayer Player player, @PathVariable String worldId,
+            @Valid @RequestBody CommandOnlyRequest request) {
+        return factoryService.startAutoWork(player, UUID.fromString(request.commandId()), worldId);
+    }
+
+    @PostMapping("/me/work/auto/stop")
+    public FactoryService.AutoWorkView stopAutoWork(@CurrentPlayer Player player, @PathVariable String worldId) {
+        return factoryService.stopAutoWork(player, worldId);
+    }
+
     private static ResponseEntity<FactoryCommandResult> respond(FactoryCommandResult result) {
         HttpStatus status = result.status() == WorldCommandResult.Status.APPLIED ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(status).body(result);

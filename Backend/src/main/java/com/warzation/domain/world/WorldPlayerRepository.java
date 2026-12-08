@@ -72,6 +72,10 @@ public interface WorldPlayerRepository extends JpaRepository<WorldPlayer, WorldP
 
     boolean existsByWorldIdAndAccountIdAndLeftAtIsNull(String worldId, String accountId);
 
+    /** Trabalho automático com turno vencido (Docs/06, T3). */
+    @Query("select p from WorldPlayer p where p.autoWorkNextAt <= :now")
+    List<WorldPlayer> findDueAutoWork(@Param("now") java.time.OffsetDateTime now);
+
     /** Empregados de uma fábrica (ativos ou não: a vaga só se libera ao pedir demissão). */
     long countByJobFactoryId(String jobFactoryId);
 }

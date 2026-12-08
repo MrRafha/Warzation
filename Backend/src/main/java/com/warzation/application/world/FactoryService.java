@@ -297,16 +297,30 @@ public class FactoryService {
             return duplicate.get();
         }
         World world = playerService.require(worldId);
+        Turn turn = turn(world, player.id(), commandId);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.WORK, worldId, null, turn.at()));
+        return applied(commandId, world, player, turn.me(), turn.factory(), turn.work(), turn.at());
+    }
+
+    private record Turn(WorldPlayer me, Factory factory, WorkView work, OffsetDateTime at) {
+    }
+
+    /**
+     * Um turno de trabalho de quem tem emprego. Lança {@link WorldRuleException}
+     * antes de mexer em dinheiro ou produção quando o turno não pode sair.
+     */
+    private Turn turn(World world, String accountId, UUID commandId) {
+        String worldId = world.getId();
         // Só ids aqui: as entidades são carregadas já bloqueadas, na ordem certa.
-        if (!players.existsByWorldIdAndAccountIdAndLeftAtIsNull(worldId, player.id())) {
+        if (!players.existsByWorldIdAndAccountIdAndLeftAtIsNull(worldId, accountId)) {
             throw PlayerService.notInWorld();
         }
-        String jobFactoryId = players.findJobFactoryId(worldId, player.id())
+        String jobFactoryId = players.findJobFactoryId(worldId, accountId)
                 .orElseThrow(() -> new WorldRuleException(WorldRuleException.Reason.NO_JOB, "Você não tem emprego"));
         String ownerId = factories.findOwnerId(jobFactoryId).orElseThrow();
 
-        Map<String, WorldPlayer> locked = lockPlayers(worldId, player.id(), ownerId);
-        WorldPlayer me = locked.get(player.id());
+        Map<String, WorldPlayer> locked = lockPlayers(worldId, accountId, ownerId);
+        WorldPlayer me = locked.get(accountId);
         WorldPlayer owner = locked.get(ownerId);
         if (me == null || !me.isActive()) {
             throw PlayerService.notInWorld();
@@ -344,7 +358,6 @@ public class FactoryService {
 
         me.spendHp(economy.workHpCost());
         xpLog.gain(me, "TRABALHO", xp, now);
-        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.WORK, worldId, null, now));
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("factoryId", factory.getId());
         data.put("unit", work.unit());
@@ -358,9 +371,122 @@ public class FactoryService {
         if (work.ownerLost() > 0) {
             data.put("ownerLost", work.ownerLost());
         }
-        eventLog.record(worldId, WorldEvent.WORKED, player.id(), commandId, now, data);
-        badges.check(worldId, player.id(), now);
-        return applied(commandId, world, player, me, factory, work, now);
+        eventLog.record(worldId, WorldEvent.WORKED, accountId, commandId, now, data);
+        badges.check(worldId, accountId, now);
+        return new Turn(me, factory, work, now);
+    }
+
+    // ------------------------------------------------------ trabalho automático
+
+    /** Modo automático (Docs/06, T3): por tantas horas do jogo, um turno a cada tantos minutos do jogo. */
+    static final int AUTO_WORK_HOURS = 24;
+    static final int AUTO_WORK_MINUTES = 10;
+
+    /**
+     * Estado do automático. {@code stoppedBy}: por que o último parou antes
+     * do fim (NO_JOB, NOT_AT_FACTORY, NOT_ENOUGH_CASH, TRAVELING); nulo se
+     * terminou ou foi desligado.
+     */
+    public record AutoWorkView(boolean active, OffsetDateTime until, OffsetDateTime nextAt, int turns,
+            String stoppedBy, int everyMinutes) {
+    }
+
+    @Transactional(readOnly = true)
+    public AutoWorkView autoWork(Player player, String worldId) {
+        return autoView(requireActive(player, worldId));
+    }
+
+    /** Liga o automático: precisa de emprego e estar na província da fábrica. */
+    @Transactional
+    public AutoWorkView startAutoWork(Player player, UUID commandId, String worldId) {
+        Optional<WorldCommand> previous = commands.findById(commandId);
+        if (previous.isPresent()) {
+            if (!previous.get().sameAction(player.id(), WorldCommand.AUTO_WORK, worldId, null)) {
+                throw new CommandConflictException("O commandId " + commandId + " já foi usado por outro comando");
+            }
+            return autoWork(player, worldId);
+        }
+        playerService.require(worldId);
+        WorldPlayer me = lockActive(player, worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        playerService.settle(me, now);
+        if (me.getJobFactoryId() == null) {
+            throw new WorldRuleException(WorldRuleException.Reason.NO_JOB, "Você não tem emprego");
+        }
+        Factory factory = factories.findById(me.getJobFactoryId()).orElseThrow();
+        requireStanding(me, now);
+        requireAt(me, factory);
+        me.startAutoWork(now, now.plus(rules.gameMinutes(AUTO_WORK_HOURS * 60L)));
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.AUTO_WORK, worldId, null, now));
+        return autoView(me);
+    }
+
+    @Transactional
+    public AutoWorkView stopAutoWork(Player player, String worldId) {
+        WorldPlayer me = lockActive(player, worldId);
+        if (me.getAutoWorkNextAt() != null) {
+            me.stopAutoWork(null);
+        }
+        return autoView(me);
+    }
+
+    /** Jogadores com turno automático vencido (o tique do relógio chama um por um). */
+    @Transactional(readOnly = true)
+    public List<Due> dueAutoWork() {
+        return players.findDueAutoWork(OffsetDateTime.now(clock)).stream()
+                .map(p -> new Due(p.getWorldId(), p.getAccountId()))
+                .toList();
+    }
+
+    public record Due(String worldId, String accountId) {
+    }
+
+    /**
+     * Um turno automático. Sem HP o turno é pulado e tenta de novo no próximo;
+     * sem emprego, fora da província, viajando ou sem caixa para o salário, o
+     * automático para e guarda o motivo.
+     */
+    @Transactional
+    public void autoTurn(String worldId, String accountId) {
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldPlayer peek = players.findById(new WorldPlayerKey(worldId, accountId)).orElse(null);
+        if (peek == null || peek.getAutoWorkNextAt() == null || peek.getAutoWorkNextAt().isAfter(now)) {
+            return;
+        }
+        World world = playerService.require(worldId);
+        boolean worked = false;
+        String stop = null;
+        if (!now.isBefore(peek.getAutoWorkUntil())) {
+            players.findByIdForUpdate(worldId, accountId).ifPresent(me -> me.stopAutoWork(null));
+            return;
+        }
+        try {
+            turn(world, accountId, null);
+            worked = true;
+        } catch (WorldRuleException exception) {
+            if (exception.getReason() != WorldRuleException.Reason.NOT_ENOUGH_HP) {
+                stop = exception.getReason().name();
+            }
+        }
+        WorldPlayer me = players.findByIdForUpdate(worldId, accountId).orElseThrow();
+        if (!me.isActive()) {
+            me.stopAutoWork("LEFT_WORLD");
+        } else if (stop != null) {
+            me.stopAutoWork(stop);
+        } else {
+            OffsetDateTime next = now.plus(rules.gameMinutes(AUTO_WORK_MINUTES));
+            if (next.isBefore(me.getAutoWorkUntil())) {
+                me.autoWorked(next, worked);
+            } else {
+                me.autoWorked(null, worked);
+                me.stopAutoWork(null);
+            }
+        }
+    }
+
+    private AutoWorkView autoView(WorldPlayer me) {
+        return new AutoWorkView(me.getAutoWorkNextAt() != null, me.getAutoWorkUntil(), me.getAutoWorkNextAt(),
+                me.getAutoWorkTurns(), me.getAutoWorkStop(), AUTO_WORK_MINUTES);
     }
 
     // -------------------------------------------------------------- produção
