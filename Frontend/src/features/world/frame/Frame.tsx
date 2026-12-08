@@ -1,0 +1,259 @@
+import { useEffect, useRef, type ReactNode } from "react";
+import { money, number } from "../../economy/format";
+import { ProgressBar } from "../../economy/ProgressBar";
+import type { PlayerView } from "../types";
+import "../../../styles/frame.css";
+
+/**
+ * Moldura da tela do mundo (Docs/06, M1 a M3): 6 abas fixas embaixo, barra
+ * de cima que muda por tela e menu lateral. A mecânica segue o original; os
+ * nomes, ícones e o visual são do Warzation.
+ */
+
+export const TABS = [
+  { id: "inicio", label: "Início" },
+  { id: "guerras", label: "Guerras" },
+  { id: "mapa", label: "Mapa" },
+  { id: "negocios", label: "Negócios" },
+  { id: "imprensa", label: "Imprensa" },
+  { id: "perfil", label: "Perfil" },
+] as const;
+
+export type TabId = (typeof TABS)[number]["id"];
+
+/** Telas abertas pelo menu ou pela barra de cima, com "Voltar". */
+export const INNER = {
+  missoes: "Missões",
+  habilidades: "Habilidades",
+  mercado: "Mercado",
+  pais: "Meu país",
+  parlamento: "Parlamento",
+  eleicoes: "Eleições",
+  partido: "Partido",
+  mensagens: "Mensagens",
+  busca: "Buscar jogador",
+} as const;
+
+export type InnerId = keyof typeof INNER;
+
+/** Ícones de traço simples, desenhados para o Warzation. */
+const ICONS: Record<TabId, ReactNode> = {
+  inicio: <path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" />,
+  guerras: (
+    <>
+      <path d="M5 19 18 6M15 5h4v4" />
+      <path d="M19 19 6 6M9 5H5v4" />
+    </>
+  ),
+  mapa: <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" />,
+  negocios: <path d="M4 20V10l5 3V10l5 3V6h6v14z" />,
+  imprensa: <path d="M5 4h11v16H6a2 2 0 0 1-2-2V6M16 8h4v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3" />,
+  perfil: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0" />,
+};
+
+function Icon({ children }: { children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        {children}
+      </g>
+    </svg>
+  );
+}
+
+export function BottomTabs({ active, onSelect }: { active: TabId | null; onSelect: (tab: TabId) => void }) {
+  return (
+    <nav className="frame-tabs" aria-label="Telas do mundo">
+      {TABS.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          aria-current={active === tab.id ? "page" : undefined}
+          onClick={() => onSelect(tab.id)}
+        >
+          <Icon>{ICONS[tab.id]}</Icon>
+          <span>{tab.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+/** Barra de cima: o conteúdo muda por tela; telas internas têm Voltar. */
+export function TopBar({ title, onBack, children }: { title: ReactNode; onBack?: () => void; children?: ReactNode }) {
+  return (
+    <header className="frame-top">
+      {onBack && (
+        <button type="button" className="frame-back" onClick={onBack}>
+          ‹ Voltar
+        </button>
+      )}
+      <h2 className="frame-title">{title}</h2>
+      {children && <div className="frame-top-actions">{children}</div>}
+    </header>
+  );
+}
+
+/** Botão da barra de cima com contador opcional. */
+export function TopButton({
+  label,
+  count,
+  onClick,
+  children,
+}: {
+  label: string;
+  count?: number;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  const full = count ? `${label} (${count})` : label;
+  return (
+    <button type="button" className="frame-icon-button" aria-label={full} title={full} onClick={onClick}>
+      {children}
+      {count ? <span className="frame-count">{count}</span> : null}
+    </button>
+  );
+}
+
+export const TOP_ICONS = {
+  busca: (
+    <Icon>
+      <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" />
+    </Icon>
+  ),
+  mensagens: (
+    <Icon>
+      <path d="M4 6h16v12H4zM4 7l8 6 8-6" />
+    </Icon>
+  ),
+  menu: (
+    <Icon>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </Icon>
+  ),
+};
+
+type MenuItem = { id: InnerId | TabId; label: string; hint?: string; count?: number };
+type MenuSection = { title: string; items: MenuItem[] };
+
+/**
+ * Menu lateral (Docs/06, M2): gaveta pela direita com o resumo do jogador
+ * em cima, seções no meio e Sair embaixo. Esc ou o fundo fecham.
+ */
+export function SideMenu({
+  me,
+  missionsLeft,
+  onClose,
+  onOpen,
+  onLeave,
+  leaving,
+}: {
+  me: PlayerView;
+  missionsLeft: number;
+  onClose: () => void;
+  onOpen: (id: InnerId | TabId) => void;
+  onLeave: () => void;
+  leaving: boolean;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const sections: MenuSection[] = [
+    {
+      title: "Missões",
+      items: [{ id: "missoes", label: "Missões", hint: "Diárias e de início", count: missionsLeft }],
+    },
+    {
+      title: "Explorar",
+      items: [
+        { id: "mapa", label: "Mapa mundial" },
+        { id: "pais", label: "Meu país", hint: me.citizenship.name },
+      ],
+    },
+    {
+      title: "Gestão",
+      items: [
+        { id: "parlamento", label: "Parlamento", hint: "Leis e votações" },
+        { id: "eleicoes", label: "Eleições" },
+        { id: "partido", label: "Partido" },
+      ],
+    },
+    {
+      title: "Jogo",
+      items: [
+        { id: "guerras", label: "Quartel", hint: "Exército e guerras" },
+        { id: "mercado", label: "Mercado", hint: "Comprar e vender recursos" },
+        { id: "habilidades", label: "Habilidades", hint: "Subir e passivas" },
+        { id: "mensagens", label: "Mensagens" },
+      ],
+    },
+  ];
+  const { warehouse } = me;
+
+  return (
+    <div className="frame-drawer-backdrop" onClick={onClose}>
+      <aside
+        className="frame-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="frame-drawer-head">
+          <div>
+            <p className="frame-drawer-name">{me.name}</p>
+            <p className="frame-muted">
+              Nível {me.level} · {me.citizenship.name}
+            </p>
+          </div>
+          <button ref={closeRef} type="button" className="frame-icon-button" aria-label="Fechar menu" onClick={onClose}>
+            ✕
+          </button>
+        </div>
+        <ProgressBar label="XP" value={me.xp} max={me.xpToNextLevel} />
+        <ul className="frame-chips" aria-label="Seus recursos">
+          <li>{money.format(me.money)}</li>
+          <li>{number.format(me.diamonds)} diamantes</li>
+          <li>{number.format(warehouse.ouro)} ouro</li>
+          <li>{number.format(warehouse.petroleo)} petróleo</li>
+          <li>{number.format(warehouse.couro)} couro</li>
+          <li>{number.format(warehouse.trm)} TRM</li>
+        </ul>
+        <nav aria-label="Seções do menu" className="frame-drawer-nav">
+          {sections.map((section) => (
+            <section key={section.title} aria-label={section.title}>
+              <h3>{section.title}</h3>
+              <ul>
+                {section.items.map((item) => (
+                  <li key={item.id}>
+                    <button type="button" onClick={() => onOpen(item.id)}>
+                      <span>
+                        {item.label}
+                        {item.hint && <small>{item.hint}</small>}
+                      </span>
+                      {item.count ? <span className="frame-count static">{item.count}</span> : null}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </nav>
+        <div className="frame-drawer-foot">
+          <button type="button" className="frame-leave" disabled={leaving} onClick={onLeave}>
+            Sair do mundo
+          </button>
+        </div>
+      </aside>
+    </div>
+  );
+}

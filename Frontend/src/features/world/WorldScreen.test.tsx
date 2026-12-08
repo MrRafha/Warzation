@@ -74,8 +74,8 @@ describe("WorldScreen", () => {
   it("mostra a temporada e o cartão do jogador", async () => {
     await renderScreen();
 
-    expect(screen.getByRole("heading", { name: "Mundo de teste" })).toBeInTheDocument();
-    expect(screen.getByText(/dia 3 · 2\/300 jogadores/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Mundo de teste/ })).toBeInTheDocument();
+    expect(screen.getByText(/dia 3 · 2 jogadores/)).toBeInTheDocument();
     const card = within(screen.getByRole("list", { name: "Seu jogador" }));
     expect(card.getByText(/100\/100/)).toBeInTheDocument();
     expect(card.getByText(/R\$\s?5\.000/)).toBeInTheDocument();
@@ -111,7 +111,8 @@ describe("WorldScreen", () => {
   it("sai do mundo e avisa quem abriu a tela", async () => {
     const { post, onLeft } = await renderScreen();
 
-    fireEvent.click(screen.getByRole("button", { name: "Sair do mundo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Menu" })).getByRole("button", { name: "Sair do mundo" }));
 
     await vi.waitFor(() =>
       expect(post).toHaveBeenCalledWith("/api/v1/worlds/w1/leave", { commandId: expect.any(String) }),
@@ -139,9 +140,45 @@ describe("WorldScreen", () => {
         },
       }),
     );
-    expect(screen.getByText(/3\/300 jogadores/)).toBeInTheDocument();
+    expect(screen.getByText(/dia 3 · 3 jogadores/)).toBeInTheDocument();
     await openMap();
     fireEvent.click(document.querySelector('[data-province-id="pi-teresina"]')!);
     expect(panel().getByText("Bahia", { selector: "dd" })).toBeInTheDocument();
+  });
+
+  it("moldura: 6 abas embaixo, barra de cima por tela e menu lateral", async () => {
+    await renderScreen();
+    const tabs = within(screen.getByRole("navigation", { name: "Telas do mundo" }));
+    expect(tabs.getAllByRole("button").map((b) => b.textContent)).toEqual([
+      "Início",
+      "Guerras",
+      "Mapa",
+      "Negócios",
+      "Imprensa",
+      "Perfil",
+    ]);
+    expect(tabs.getByRole("button", { name: "Início" })).toHaveAttribute("aria-current", "page");
+
+    // Negócios mostra dinheiro e diamantes na barra de cima.
+    fireEvent.click(tabs.getByRole("button", { name: "Negócios" }));
+    expect(screen.getByText("Negócios", { selector: ".frame-title" })).toBeInTheDocument();
+    expect(screen.getByText(/diamantes/, { selector: ".frame-wallet" })).toBeInTheDocument();
+
+    // O menu abre as telas que saíram das abas, com Voltar.
+    fireEvent.click(tabs.getByRole("button", { name: "Início" }));
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    const menu = within(screen.getByRole("dialog", { name: "Menu" }));
+    expect(menu.getByText("Gestão")).toBeInTheDocument();
+    fireEvent.click(menu.getByRole("button", { name: /Habilidades/ }));
+    expect(screen.queryByRole("dialog", { name: "Menu" })).not.toBeInTheDocument();
+    expect(screen.getByText("Habilidades", { selector: ".frame-title" })).toBeInTheDocument();
+    expect(tabs.getByRole("button", { name: "Início" })).not.toHaveAttribute("aria-current");
+    fireEvent.click(screen.getByRole("button", { name: "‹ Voltar" }));
+    expect(screen.getByRole("heading", { name: /Mundo de teste/ })).toBeInTheDocument();
+
+    // Esc fecha o menu.
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Menu" })).not.toBeInTheDocument();
   });
 });

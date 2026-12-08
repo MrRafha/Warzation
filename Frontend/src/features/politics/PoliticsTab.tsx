@@ -17,6 +17,8 @@ type Props = {
   me: PlayerView;
   rules: RulesView | null;
   onPlayer: (player: PlayerView) => void;
+  /** Seção aberta primeiro (o menu lateral abre direto no parlamento, na eleição ou no partido). */
+  initialSection?: PoliticsSection;
 };
 
 const SECTIONS = [
@@ -33,8 +35,8 @@ export type PoliticsSection = (typeof SECTIONS)[number]["id"];
  * cidadania do jogador. A política do país é lida uma vez aqui e repassada;
  * cada voto devolve a versão nova.
  */
-export function PoliticsTab({ api, worldId, me, rules, onPlayer }: Props) {
-  const [section, setSection] = useState<PoliticsSection>("pais");
+export function PoliticsTab({ api, worldId, me, rules, onPlayer, initialSection = "pais" }: Props) {
+  const [section, setSection] = useState<PoliticsSection>(initialSection);
   const [politics, setPolitics] = useState<PoliticsView | null>(null);
   const [error, setError] = useState<string | null>(null);
 

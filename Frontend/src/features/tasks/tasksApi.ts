@@ -44,12 +44,12 @@ export const DAILY_NAMES: Record<string, string> = {
 };
 
 export const STARTER_TEXT: Record<StarterTask["key"], string> = {
-  TRABALHAR: "Trabalhe numa fábrica da sua província (aba Trabalho).",
-  OPERACAO: "Entre na operação militar da sua província (aba Guerra).",
-  PARTIDO: "Entre num partido ou funde o seu (aba Política).",
-  EXPLORAR: "Abra o mapa, o parlamento e a eleição (aba Política).",
-  ARTIGO: "Publique o seu primeiro artigo (aba Imprensa).",
-  HABILIDADE: "Comece a subir uma habilidade (aba Habilidades).",
+  TRABALHAR: "Trabalhe numa fábrica da sua província (Negócios).",
+  OPERACAO: "Entre na operação militar da sua província (Guerras).",
+  PARTIDO: "Entre num partido ou funde o seu (menu ☰ › Partido).",
+  EXPLORAR: "Abra o mapa, o parlamento e as eleições (menu ☰).",
+  ARTIGO: "Publique o seu primeiro artigo (Imprensa).",
+  HABILIDADE: "Comece a subir uma habilidade (menu ☰ › Habilidades).",
 };
 
 export const XP_SOURCES: Record<string, string> = { TRABALHO: "trabalho", GUERRA: "guerra", MISSAO: "missão" };

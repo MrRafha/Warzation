@@ -62,7 +62,7 @@ export function SkillsTab({ api, worldId, me, rules, onPlayer }: Props) {
 
   return (
     <section className="tab-panel" aria-labelledby="skills-title">
-      <h2 id="skills-title">Habilidades</h2>
+      <h2 id="skills-title" className="screen-title">Habilidades</h2>
       {upgrade && (
         <p className="card" role="status">
           {skillLabel[upgrade.skill]} subindo para o nível {upgrade.toLevel}

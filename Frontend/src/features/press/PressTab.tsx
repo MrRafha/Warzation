@@ -75,7 +75,7 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
   if (mode === "jornais") {
     return (
       <section className="tab-panel" aria-label="Imprensa">
-        <h2>Imprensa</h2>
+        <h2 className="screen-title">Imprensa</h2>
         {modes}
         {paper ? (
           <NewspaperScreen
@@ -105,7 +105,7 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
 
   return (
     <section className="tab-panel" aria-label="Imprensa">
-      <h2>Imprensa</h2>
+      <h2 className="screen-title">Imprensa</h2>
       {modes}
       <PartyPressCard api={api} worldId={worldId} onPublished={setOpen} />
       {feed && (
