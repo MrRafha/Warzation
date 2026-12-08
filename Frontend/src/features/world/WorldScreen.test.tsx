@@ -200,4 +200,18 @@ describe("WorldScreen", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: "Chat" })).not.toBeInTheDocument();
   });
+
+  it("busca global: acha província sem acento e abre o mapa nela", async () => {
+    await renderScreen();
+    fireEvent.click(screen.getByRole("button", { name: "Buscar" }));
+    const search = within(screen.getByRole("dialog", { name: "Busca" }));
+    fireEvent.change(search.getByRole("searchbox"), { target: { value: "piaui" } });
+    fireEvent.click(search.getByRole("button", { name: "Buscar" }));
+    const countries = within(await search.findByRole("region", { name: "Países" }));
+    fireEvent.click(countries.getByRole("button", { name: /Piauí/ }));
+
+    expect(screen.queryByRole("dialog", { name: "Busca" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("complementary", { name: "Província selecionada" })).toBeInTheDocument();
+    expect(panel().getByText("Piauí", { selector: "dd" })).toBeInTheDocument();
+  });
 });

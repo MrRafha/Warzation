@@ -18,7 +18,6 @@ import { NewBadgeNotice } from "../economy/Badges";
 import { PlayerStatus } from "../economy/PlayerStatus";
 import { PlayerProfile } from "../profile/PlayerProfile";
 import { ProfileOpener } from "../profile/PlayerLink";
-import { PlayerSearch } from "../profile/PlayerSearch";
 import { ProfileSettings } from "../profile/ProfileSettings";
 import { TasksCard } from "../tasks/TasksCard";
 import { getTasks, markExplored } from "../tasks/tasksApi";
@@ -35,6 +34,7 @@ import {
   type InnerId,
   type TabId,
 } from "./frame/Frame";
+import { GlobalSearch } from "./frame/GlobalSearch";
 import { money, number } from "../economy/format";
 import { ProfileTab } from "../economy/ProfileTab";
 import { ProvinceActions } from "../economy/ProvinceActions";
@@ -106,6 +106,9 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   /** Avisos do chat do país chegados com a sala do país fechada. */
   const [countryNew, setCountryNew] = useState(0);
   const countryOpen = chatRoom === "pais";
+  const [searchOpen, setSearchOpen] = useState(false);
+  /** Província que o mapa abre selecionada (vinda da busca). */
+  const [mapFocus, setMapFocus] = useState<string | null>(null);
   /** Perfil de jogador aberto por cima da aba; nulo mostra a aba. */
   const [profileId, setProfileId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -231,6 +234,9 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   }
 
   function openTab(next: TabId) {
+    if (next !== "mapa") {
+      setMapFocus(null);
+    }
     setTab(next);
     setInner(null);
     setProfileId(null);
@@ -295,8 +301,6 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
           onUnread={setUnread}
         />
       );
-    } else if (inner === "busca") {
-      content = <PlayerSearch api={api} worldId={worldId} />;
     } else {
       const section = inner === "parlamento" ? "parlamento" : inner === "eleicoes" ? "eleicao"
         : inner === "partido" ? "partido" : "pais";
@@ -305,6 +309,8 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   } else if (tab === "mapa") {
     content = (
       <MapScreen
+        key={mapFocus ?? "mapa"}
+        initialSelectedId={mapFocus}
         loadScenario={loadScenario}
         overlay={overlay}
         renderSelected={(provinceId) =>
@@ -384,7 +390,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
             </>
           }
         >
-          <TopButton label="Buscar jogador" onClick={() => open("busca")}>
+          <TopButton label="Buscar" onClick={() => setSearchOpen(true)}>
             {TOP_ICONS.busca}
           </TopButton>
           <TopButton label="Mensagens" count={unread} onClick={() => open("mensagens")}>
@@ -468,6 +474,30 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
               />
             )}
           </ChatPanel>
+        )}
+        {searchOpen && me && (
+          <GlobalSearch
+            api={api}
+            worldId={worldId}
+            loadScenario={loadScenario}
+            map={map}
+            myPartyId={me.party?.id ?? null}
+            onClose={() => setSearchOpen(false)}
+            onPlayer={(accountId) => {
+              setSearchOpen(false);
+              setInner(null);
+              setProfileId(accountId);
+            }}
+            onProvince={(provinceId) => {
+              setSearchOpen(false);
+              openTab("mapa");
+              setMapFocus(provinceId);
+            }}
+            onMyParty={() => {
+              setSearchOpen(false);
+              open("partido");
+            }}
+          />
         )}
         {menuOpen && me && (
           <SideMenu
