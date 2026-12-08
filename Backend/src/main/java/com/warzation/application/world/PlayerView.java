@@ -34,7 +34,12 @@ public record PlayerView(
         String partyRequestId,
         OffsetDateTime joinedAt,
         /** Reputação: soma da pontuação dos artigos pessoais. */
-        long reputation) {
+        long reputation,
+        /** Insígnias ganhas, da mais antiga à mais nova, e as guerras vencidas (Docs/01, seção 13.2). */
+        Honors honors) {
+
+    public record Honors(List<Badges.Earned> badges, long warWins) {
+    }
 
     public record Party(String id, com.warzation.domain.politics.PartyRole role) {
     }

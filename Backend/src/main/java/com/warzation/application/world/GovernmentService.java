@@ -54,6 +54,7 @@ public class GovernmentService {
     private final Offices offices;
     private final PlayerService playerService;
     private final Clock clock;
+    private final Badges badges;
     private final BillResolver billResolver;
     private final PrimeMinisters primeMinisters;
     private final Monarchy monarchy;
@@ -72,6 +73,7 @@ public class GovernmentService {
             Offices offices,
             PlayerService playerService,
             Clock clock,
+            Badges badges,
             BillResolver billResolver,
             PrimeMinisters primeMinisters,
             Monarchy monarchy,
@@ -93,6 +95,7 @@ public class GovernmentService {
         this.offices = offices;
         this.playerService = playerService;
         this.clock = clock;
+        this.badges = badges;
     }
 
     /** Nomeia (ou, com {@code accountId} nulo, demite) o ministro de um cargo. Só o chefe de Estado. */
@@ -139,6 +142,9 @@ public class GovernmentService {
         data.put("role", role.name());
         data.put("accountId", accountId);
         eventLog.record(worldId, WorldEvent.MINISTER_APPOINTED, player.id(), commandId, now, data);
+        if (accountId != null) {
+            badges.check(worldId, accountId, now);
+        }
         return result(commandId, worldId, countryId, player);
     }
 

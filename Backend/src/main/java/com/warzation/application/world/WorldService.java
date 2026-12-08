@@ -68,6 +68,7 @@ public class WorldService {
     private final ObjectMapper objectMapper;
     private final ArmyService army;
     private final Clock clock;
+    private final Badges badges;
 
     public WorldService(
             WorldRepository worlds,
@@ -84,6 +85,7 @@ public class WorldService {
             ApplicationEventPublisher events,
             ObjectMapper objectMapper,
             Clock clock,
+            Badges badges,
             ArmyService army) {
         this.army = army;
         this.worlds = worlds;
@@ -100,6 +102,7 @@ public class WorldService {
         this.events = events;
         this.objectMapper = objectMapper;
         this.clock = clock;
+        this.badges = badges;
     }
 
     /**
@@ -215,6 +218,7 @@ public class WorldService {
         commands.save(new WorldCommand(commandId, player.id(), WorldCommand.JOIN_WORLD, worldId, countryId, now));
         eventLog.record(worldId, WorldEvent.PLAYER_JOINED, player.id(), commandId, now,
                 Map.of("countryId", countryId, "returning", returning.isPresent()));
+        badges.check(worldId, player.id(), now);
         events.publishEvent(new WorldChanged(worldId));
         return new WorldCommandResult(commandId, WorldCommandResult.Status.APPLIED, view(world, now));
     }

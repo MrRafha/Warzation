@@ -776,6 +776,30 @@ Regras da página Basın ve Gazeteler, lida em 07/12/2026.
 - **A levantar:** a caixa de suprimentos grátis, os editais e as guerras de evento não estão na wiki.
 - **Da wiki, aplicado na parte 5b:** curva de nível (250 XP do 1 para o 2; ×1,085 por nível até o 80, ×1,30 do 81 ao 90 e ×1,40 do 91 em diante), XP do trabalho (50 + nível da fábrica × 5) × 0,3, XP de guerra dano/10 (mínimo 5), bônus por nível (+3% de dano, +0,75% de renda na fábrica, armazém 8.000 + 2.000 × nível).
 
+### 13.2 Insígnias (wiki, parte 5c2)
+
+- Página Rozetler & Başarımlar, lida em 08/12/2026. As insígnias saem sozinhas quando a condição é cumprida, sem pedido do jogador. Não dão dinheiro, diamantes nem bônus: são só prestígio, e uma vez ganha não se perde. Aparece a janela "Nova insígnia!".
+- **Quando se confere:** no cadastro, na escolha de país, ao abrir e ao subir fábrica, no trabalho manual, na nomeação para o gabinete e na vitória em eleição. As de nível, saldo e guerra também são conferidas nessas ações (a de fábrica, por exemplo, no primeiro trabalho depois do limite).
+
+  | Categoria | Insígnia | Condição |
+  |---|---|---|
+  | Social | Primeiro Passo | entrar no mundo |
+  | Social | Cidadão | escolher um país |
+  | Social | Tenente, Major, Coronel, Imperador | nível 5, 10, 20, 50 |
+  | Economia | Empreendedor | abrir a primeira fábrica |
+  | Economia | Gigante Industrial | ter 5 fábricas |
+  | Economia | Operário, Trabalhador, Máquina de Produção | trabalhar 1, 10, 100 vezes (o automático conta) |
+  | Economia | Rico, Bilionário | saldo de R$ 1.000.000 e R$ 1.000.000.000 |
+  | Economia | Mestre de Fábrica, Lenda Industrial | uma fábrica no nível 10 e 50 |
+  | Política | Membro do Gabinete | ser nomeado ministro |
+  | Política | Chefe de Estado | chefiar um país |
+  | Guerra | Primeira Vitória, Guerreiro, Comandante | vencer 1, 10, 50 guerras |
+  | Guerra | Rebelde (İsyancı) | assinante que abriu a independência vencida; sai com o prêmio de fundador |
+
+- **Vitória:** conta se o jogador lutou e o lado dele causou mais dano. Cessar-fogo, guerra de treino e guerra de evento não contam. O total de vitórias do perfil segue a mesma regra.
+- **Perfil:** cartão de insígnias com o total e a divisão por categoria; também aparece no perfil de outros jogadores. Os jornais têm conquistas próprias (página Basın ve Gazeteler).
+- **Decisões do Warzation na parte 5c2 (provisórias):** a operação militar conta como a guerra de treino (não dá vitória); no Warzation o país se escolhe ao entrar, então Primeiro Passo e Cidadão saem juntas; Chefe de Estado é o chefe de Estado do país (não o primeiro-ministro); o perfil de outros jogadores ainda não existe, então só o próprio mostra as insígnias; a insígnia não vira evento do mundo (a data fica na tabela `player_badges`); as conquistas dos jornais ficam a levantar.
+
 ---
 
 ## 14. Regras de integridade

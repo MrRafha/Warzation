@@ -724,3 +724,11 @@ h1 {
   display: grid;
   gap: 0.5rem;
 }
+
+/* Aviso de insígnia nova, acima das abas. */
+.badge-notice {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}

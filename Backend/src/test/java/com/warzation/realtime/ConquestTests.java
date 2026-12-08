@@ -173,6 +173,11 @@ class ConquestTests {
         wars(P2).andExpect(jsonPath("$.active", hasSize(0)))
                 .andExpect(jsonPath("$.recent[0].result", equalTo("ATAQUE")));
         assertThat(owner("ce-sobral")).isEqualTo("PI");
+        // Vitória: quem lutou do lado que causou mais dano; quem perdeu não conta.
+        mockMvc.perform(get("/api/v1/worlds/" + worldId + "/me").header("Authorization", TOKENS.get(P1.id())))
+                .andExpect(jsonPath("$.honors.warWins", equalTo(1)));
+        mockMvc.perform(get("/api/v1/worlds/" + worldId + "/me").header("Authorization", TOKENS.get(P3.id())))
+                .andExpect(jsonPath("$.honors.warWins", equalTo(0)));
         assertThat(governors.findById(new ProvinceGovernor.Key(worldId, "ce-sobral"))).isEmpty();
         assertThat(jdbc.queryForObject("select building_escola + building_hospital from world_provinces"
                 + " where world_id = ? and id = 'ce-sobral'", Integer.class, worldId)).isEqualTo(2);

@@ -67,6 +67,9 @@ class ElectionTests {
     @Autowired
     private MutableClock clock;
 
+    @Autowired
+    private com.warzation.domain.world.PlayerBadgeRepository badges;
+
     private String worldId;
     private String partyA;
     private String partyB;
@@ -154,6 +157,9 @@ class ElectionTests {
                 .andExpect(jsonPath("$.parliament.parties[0].vacant", equalTo(32)))
                 .andExpect(jsonPath("$.parliament.parties[1].seats", equalTo(17)))
                 .andExpect(jsonPath("$.parliament.parties[1].vacant", equalTo(16)));
+        // Vencer a eleição dá a insígnia Chefe de Estado.
+        org.assertj.core.api.Assertions.assertThat(badges.findById(new com.warzation.domain.world.PlayerBadge.Key(
+                worldId, P1.id(), com.warzation.domain.world.Badge.CHEFE_DE_ESTADO))).isPresent();
 
         // Cadeira vaga vai para quem chega ao partido com nível 20; quem sai perde a cadeira.
         partyCommand(P3, "/" + partyA + "/join").andExpect(status().isCreated());

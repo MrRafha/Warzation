@@ -15,6 +15,9 @@ import com.warzation.application.clock.ClockTestSupport;
 import com.warzation.application.clock.ClockTestSupport.MutableClock;
 import com.warzation.application.player.Player;
 import com.warzation.application.world.WorldService;
+import com.warzation.domain.world.Badge;
+import com.warzation.domain.world.PlayerBadge;
+import com.warzation.domain.world.PlayerBadgeRepository;
 import com.warzation.domain.world.WorldCountryRepository;
 import com.warzation.domain.world.WorldKey;
 import com.warzation.domain.world.WorldPlayerKey;
@@ -76,6 +79,9 @@ class LawTests {
 
     @Autowired
     private MutableClock clock;
+
+    @Autowired
+    private PlayerBadgeRepository badges;
 
     private String worldId;
     private String partyA;
@@ -227,6 +233,8 @@ class LawTests {
         command(P1, appoint, "/countries/PI/cabinet/ECONOMIA", Map.of("accountId", P3.id()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.politics.cabinet.ECONOMIA.accountId", equalTo(P3.id())));
+        // A nomeação dá a insígnia Membro do Gabinete a quem foi nomeado.
+        assertThat(badges.findById(new PlayerBadge.Key(worldId, P3.id(), Badge.MEMBRO_DO_GABINETE))).isPresent();
         command(P1, appoint, "/countries/PI/cabinet/ECONOMIA", Map.of("accountId", P3.id()))
                 .andExpect(status().isOk());
         command(P1, UUID.randomUUID(), "/countries/PI/cabinet/URBANISMO", Map.of("accountId", P3.id()))
