@@ -4,7 +4,24 @@ import { isAdminPath } from "../../App";
 import { ApiError, type ApiClient } from "../../lib/apiClient";
 import { worldView } from "../../test/worldFixtures";
 import { AdminPanel } from "./AdminPanel";
-import type { AdminPlayer } from "./adminApi";
+import { toCsv } from "./AdminMetrics";
+import type { AdminPlayer, Metrics } from "./adminApi";
+
+const rate = (total: number, count: number, percent: number | null) => ({ total, count, percent });
+const metrics: Metrics = {
+  worldId: "w1",
+  worldName: "Mundo de teste",
+  takenAt: "2026-12-08T12:00:00Z",
+  players: { joined: 3, inWorld: 3, activeToday: 2, activeLast7Days: 2 },
+  retention: { d1: rate(3, 1, 33.3), d7: rate(3, 2, 66.7), d30: rate(0, 0, null) },
+  newcomersWithOffice: rate(3, 1, 33.3),
+  damage: { fighters: 3, top10Average: 1000, median: 100, ratio: 10 },
+  warXpTotal: 30,
+  warXpPerPlayer: 10,
+  wars: { closed: 2, conquestsClosed: 1, conquestsWithoutAttackers: 1, revoltsWon: 1 },
+  happiness: { allCountries: 75, countriesAtWar: 2, atWar: 60 },
+  power: { countriesWithHead: 1, distinctParties: 0 },
+};
 
 const TOKEN = { headers: { "X-Admin-Token": "segredo" } };
 
@@ -45,6 +62,12 @@ function fakeApi({ get, post }: { get?: ReturnType<typeof vi.fn>; post?: ReturnT
       if (path.endsWith("/players")) {
         return Promise.resolve(players);
       }
+      if (path.endsWith("/metrics")) {
+        return Promise.resolve(metrics);
+      }
+      if (path.endsWith("/metrics/history")) {
+        return Promise.resolve([{ takenOn: "2026-12-08", takenAt: metrics.takenAt, data: metrics }]);
+      }
       return Promise.resolve([worldView()]);
     });
   const postMock = post ?? vi.fn().mockResolvedValue({ status: "APPLIED", world: worldView() });
@@ -59,7 +82,7 @@ async function signIn() {
 
 afterEach(() => sessionStorage.clear());
 
-describe("AdminPanel (Docs/06, seção 8, parte 1)", () => {
+describe("AdminPanel (Docs/06, seção 8, partes 1 e 2)", () => {
   it("só responde na rota /admin", () => {
     expect(isAdminPath("/admin")).toBe(true);
     expect(isAdminPath("/admin/")).toBe(true);
@@ -152,5 +175,29 @@ describe("AdminPanel (Docs/06, seção 8, parte 1)", () => {
       },
       TOKEN,
     );
+  });
+
+  it("mostra as métricas do mundo e guarda a foto de hoje", async () => {
+    const post = vi.fn().mockResolvedValue({ takenOn: "2026-12-08", takenAt: metrics.takenAt, data: metrics });
+    const { api, get } = fakeApi({ post });
+    render(<AdminPanel api={api} />);
+    await signIn();
+    fireEvent.click(screen.getByRole("tab", { name: "Métricas" }));
+    expect(await screen.findByText("66,7% (2 de 3)", { selector: "dd" })).toBeInTheDocument();
+    expect(screen.getByText("sem grupo ainda")).toBeInTheDocument();
+    expect(screen.getByText("10×", { selector: "dd" })).toBeInTheDocument();
+    expect(get).toHaveBeenCalledWith(`/api/v1/admin/worlds/${worldView().id}/metrics`, TOKEN);
+    expect(screen.getByRole("table", { name: "Fotos diárias" })).toHaveTextContent("2026-12-08");
+
+    fireEvent.click(screen.getByRole("button", { name: "Guardar foto agora" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`/api/v1/admin/worlds/${worldView().id}/metrics/snapshot`, {}, TOKEN),
+    );
+  });
+
+  it("o CSV tem uma linha por dia e deixa vazio o que não dá para medir", () => {
+    const csv = toCsv([{ takenOn: "2026-12-08", takenAt: metrics.takenAt, data: metrics }]).split("\n");
+    expect(csv[0]).toMatch(/^dia,entraram,no_mundo,/);
+    expect(csv[1]).toMatch(/^2026-12-08,3,3,2,2,33\.3,66\.7,,33\.3,1000,100,10,/);
   });
 });

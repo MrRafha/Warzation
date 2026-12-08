@@ -353,8 +353,27 @@ Token do jogador de teste
 Pedido do dono do projeto em 08/12/2026, para rodar o teste de 2 semanas sem chamar rotas à mão. Fica na rota `/admin` do próprio site; o token é o `ADMIN_TOKEN` do servidor, digitado na tela e guardado só na aba. Em partes:
 
 1. ~~**Mundos e eventos:** abrir mundo, guerra de evento, listar mundos e jogadores, encerrar mundo.~~ Feita (seção 5).
-2. **Métricas do portão:** os números da linha de base da Etapa A5 (Docs/02).
+2. ~~**Métricas do portão:** os números da linha de base da Etapa A5 (Docs/02).~~ Feita (seção 8.1).
 3. **Moderação:** expulsar ou banir jogador, apagar artigo e mensagem.
 4. **Ajustes e avisos:** dar ou tirar dinheiro, aviso para todos.
 
 O site ainda não tem hospedagem configurada. Quando tiver, a hospedagem precisa devolver o `index.html` em `/admin` (o Vite em modo dev já faz isso).
+
+### 8.1 Métricas do portão (parte 2)
+
+Aba **Métricas** do painel. São os números da tabela "Pontos fracos e melhorias" da análise que o clone já consegue medir, calculados na hora para um mundo. Dias são datas UTC do relógio real, não dias do mundo.
+
+| Métrica | Como é calculada | Ponto fraco da análise |
+| --- | --- | --- |
+| Ativos no dia e nos últimos 7 dias | Jogadores que abriram o jogo (tabela `player_active_days`, marcada ao entrar no mundo e ao abrir o jogo) | Base para todas |
+| Retenção dia 1, 7 e 30 | Entre quem entrou há pelo menos N dias, quantos abriram o jogo exatamente no dia N | Mundo único e permanente |
+| Novatos com cargo | Entre quem está no mundo e entrou há até 30 dias, quantos são chefe de Estado, primeiro-ministro, ministro, governador ou deputado | Mundo único e permanente |
+| Top 10% ÷ mediana do dano | Dano somado por jogador em todas as guerras; média do top 10% dividida pela mediana | Habilidades sem teto prático |
+| XP de guerra por jogador e conquistas sem dano de ataque | XP com fonte `GUERRA` ÷ jogadores no mundo; conquistas fechadas com dano de ataque zero | Guerras combinadas entre aliados |
+| Felicidade dos países em guerra | Média da felicidade dos países com guerra aberta (sem as de evento), ao lado da média de todos | O povo paga pela guerra de fachada |
+| Partidos diferentes no poder | Partidos distintos dos chefes de Estado dos países vivos | Um partido governa vários países |
+| Revoltas vencidas | Revoltas com vitória do ataque | Revoltas encenadas |
+
+- **Fotos diárias** (tabela `metric_snapshots`, migration `V50`): o tique do relógio guarda a primeira foto de cada mundo aberto em cada dia UTC; o botão **Guardar foto agora** substitui a de hoje. A aba lista as fotos e baixa um CSV com uma linha por dia.
+- **Ainda não medido:** "revoltas por quem não era do governo" conta só as revoltas vencidas, sem olhar o cargo do rebelde nos 7 dias antes; diamantes gastos e satisfação com compras ficam fora (premium e baús fora do servidor de teste); contas sinalizadas dependem de um sistema de multiconta que não existe; o tempo entre evento e reação é métrica das notificações (Fase B).
+- Rotas: `GET /api/v1/admin/worlds/{id}/metrics`, `GET .../metrics/history` e `POST .../metrics/snapshot`.

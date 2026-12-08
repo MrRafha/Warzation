@@ -26,8 +26,11 @@ public class DayScheduler implements SchedulingConfigurer {
     private final DayClock days;
     private final GameRules rules;
     private final com.warzation.application.world.AuctionService auctions;
+    private final com.warzation.application.world.MetricsService metrics;
 
-    public DayScheduler(DayClock days, GameRules rules, com.warzation.application.world.AuctionService auctions) {
+    public DayScheduler(DayClock days, GameRules rules, com.warzation.application.world.AuctionService auctions,
+            com.warzation.application.world.MetricsService metrics) {
+        this.metrics = metrics;
         this.days = days;
         this.rules = rules;
         this.auctions = auctions;
@@ -51,5 +54,7 @@ public class DayScheduler implements SchedulingConfigurer {
         }
         // Os leilões fecham em horários de relógio; o mesmo tique os resolve.
         auctions.processDue();
+        // Primeira foto das métricas de cada mundo no dia UTC (painel do admin, Docs/06, seção 8).
+        metrics.saveDue();
     }
 }

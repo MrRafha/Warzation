@@ -69,6 +69,7 @@ public class WorldService {
     private final ArmyService army;
     private final Clock clock;
     private final Badges badges;
+    private final MetricsService metrics;
 
     public WorldService(
             WorldRepository worlds,
@@ -86,7 +87,9 @@ public class WorldService {
             ObjectMapper objectMapper,
             Clock clock,
             Badges badges,
-            ArmyService army) {
+            ArmyService army,
+            MetricsService metrics) {
+        this.metrics = metrics;
         this.army = army;
         this.worlds = worlds;
         this.countries = countries;
@@ -262,6 +265,7 @@ public class WorldService {
             army.enlist(worldId, player.id());
         }
         account.enterWorld(worldId);
+        metrics.markActive(worldId, player.id(), now);
         world.touch(now);
         commands.save(new WorldCommand(commandId, player.id(), WorldCommand.JOIN_WORLD, worldId, countryId, now));
         eventLog.record(worldId, WorldEvent.PLAYER_JOINED, player.id(), commandId, now,

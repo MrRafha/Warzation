@@ -11,15 +11,18 @@ import {
   openWorld,
   readAdminToken,
   storeAdminToken,
+  type AdminCall,
   type AdminPlayer,
   type EventWarOpened,
   type ScenarioSummary,
 } from "./adminApi";
+import { isLive, messageOf, when } from "./adminFormat";
+import { MetricsView } from "./AdminMetrics";
 import "../../styles/politics.css";
 import "../../styles/admin.css";
 
 type Props = { api: ApiClient };
-type View = "mundos" | "evento";
+type View = "mundos" | "metricas" | "evento";
 
 const STATUS_LABEL: Record<WorldView["status"], string> = {
   SCHEDULED: "Agendado",
@@ -28,10 +31,6 @@ const STATUS_LABEL: Record<WorldView["status"], string> = {
   FINISHED: "Encerrado",
   ARCHIVED: "Arquivado",
 };
-
-const isLive = (world: WorldView) => world.status === "OPEN" || world.status === "RUNNING";
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("pt-BR") : "—");
-const messageOf = (caught: unknown) => (caught instanceof ApiError ? caught.message : "Erro inesperado");
 
 /**
  * Painel do admin em `/admin` (Docs/06, seção 8, parte 1). O token é
@@ -101,6 +100,9 @@ export function AdminPanel({ api }: Props) {
           <button type="button" role="tab" aria-selected={view === "mundos"} onClick={() => setView("mundos")}>
             Mundos e jogadores
           </button>
+          <button type="button" role="tab" aria-selected={view === "metricas"} onClick={() => setView("metricas")}>
+            Métricas
+          </button>
           <button type="button" role="tab" aria-selected={view === "evento"} onClick={() => setView("evento")}>
             Guerra de evento
           </button>
@@ -113,6 +115,8 @@ export function AdminPanel({ api }: Props) {
         <p className="pol-muted">Carregando mundos…</p>
       ) : view === "mundos" ? (
         <WorldsView api={api} call={call} worlds={worlds} onChanged={reloadWorlds} />
+      ) : view === "metricas" ? (
+        <MetricsView api={api} call={call} worlds={worlds} />
       ) : (
         <EventWarView api={api} call={call} worlds={worlds.filter(isLive)} />
       )}
@@ -120,7 +124,7 @@ export function AdminPanel({ api }: Props) {
   );
 }
 
-type Call = <T>(run: (token: string) => Promise<T>) => Promise<T>;
+type Call = AdminCall;
 
 function AdminLogin({ error, onSubmit }: { error: string | null; onSubmit: (token: string) => void }) {
   const id = useId();
