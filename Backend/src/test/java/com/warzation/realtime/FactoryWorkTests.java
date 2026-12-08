@@ -306,6 +306,59 @@ class FactoryWorkTests {
     }
 
     @Test
+    void autoWorkRunsATurnEveryTenMinutesSkipsWithoutHpAndStopsWithAReason() throws Exception {
+        String factoryId = diamondFactory();
+        command(WORKER, "/me/work/auto", Map.of()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NO_JOB")));
+        command(WORKER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isCreated());
+        command(WORKER, "/me/work/auto", Map.of()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.active", equalTo(true)))
+                .andExpect(jsonPath("$.turns", equalTo(0)))
+                .andExpect(jsonPath("$.everyMinutes", equalTo(10)));
+
+        // O tique do relógio: o primeiro turno sai na hora; sem HP, o seguinte é pulado.
+        tick();
+        me(WORKER).andExpect(jsonPath("$.money", equalTo(6_425))).andExpect(jsonPath("$.hp", equalTo(0)));
+        clock.advance(Duration.ofMinutes(10));
+        tick();
+        autoWork(WORKER).andExpect(jsonPath("$.active", equalTo(true))).andExpect(jsonPath("$.turns", equalTo(1)));
+        // 4 horas depois o HP voltou: mais um turno.
+        clock.advance(Duration.ofHours(4));
+        tick();
+        autoWork(WORKER).andExpect(jsonPath("$.turns", equalTo(2)));
+        me(WORKER).andExpect(jsonPath("$.money", equalTo(7_850)));
+
+        // Salário fixo sem caixa: o automático para e diz por quê.
+        command(OWNER, "/factories/" + factoryId + "/wage", Map.of("mode", "FIXED", "value", 500))
+                .andExpect(status().isCreated());
+        clock.advance(Duration.ofHours(4));
+        tick();
+        autoWork(WORKER).andExpect(jsonPath("$.active", equalTo(false)))
+                .andExpect(jsonPath("$.stoppedBy", equalTo("NOT_ENOUGH_CASH")));
+
+        // Ligado de novo e desligado à mão; depois de 24 horas ele para sozinho, sem motivo.
+        command(WORKER, "/me/work/auto", Map.of()).andExpect(jsonPath("$.stoppedBy", nullValue()));
+        command(WORKER, "/me/work/auto/stop", Map.of()).andExpect(jsonPath("$.active", equalTo(false)));
+        command(WORKER, "/me/work/auto", Map.of()).andExpect(jsonPath("$.active", equalTo(true)));
+        clock.advance(Duration.ofHours(25));
+        tick();
+        autoWork(WORKER).andExpect(jsonPath("$.active", equalTo(false)))
+                .andExpect(jsonPath("$.stoppedBy", nullValue()));
+    }
+
+    private void tick() {
+        for (var due : factoryService.dueAutoWork()) {
+            factoryService.autoTurn(due.worldId(), due.accountId());
+        }
+    }
+
+    private ResultActions autoWork(Player player) throws Exception {
+        return mockMvc.perform(get("/api/v1/worlds/" + worldId + "/me/work/auto")
+                        .header("Authorization", TOKENS.get(player.id())))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void workRequiresBeingAtTheFactoryProvince() throws Exception {
         String factoryId = diamondFactory();
         command(WORKER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isCreated());

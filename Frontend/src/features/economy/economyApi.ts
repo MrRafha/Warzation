@@ -50,6 +50,21 @@ export const leaveJob = (api: ApiClient, w: string) =>
   api.post<FactoryCommandResult>(`${world(w)}/me/job/leave`, command());
 export const work = (api: ApiClient, w: string) => api.post<FactoryCommandResult>(`${world(w)}/me/work`, command());
 
+/** Trabalho automático (Docs/06, T3). */
+export type AutoWorkView = {
+  active: boolean;
+  until: string | null;
+  nextAt: string | null;
+  turns: number;
+  stoppedBy: string | null;
+  everyMinutes: number;
+};
+export const getAutoWork = (api: ApiClient, w: string) => api.get<AutoWorkView>(`${world(w)}/me/work/auto`);
+export const startAutoWork = (api: ApiClient, w: string) =>
+  api.post<AutoWorkView>(`${world(w)}/me/work/auto`, command());
+export const stopAutoWork = (api: ApiClient, w: string) =>
+  api.post<AutoWorkView>(`${world(w)}/me/work/auto/stop`, command());
+
 // Habilidades
 export const upgradeSkill = (api: ApiClient, w: string, skill: SkillName) =>
   api.post<PlayerCommandResult>(`${world(w)}/me/skills/upgrade`, command({ skill }));

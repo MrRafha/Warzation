@@ -64,6 +64,32 @@ describe("Trabalho", () => {
     expect(screen.getByText(/Diamantes restantes hoje na província: 1\.680/)).toBeInTheDocument();
     expect(worked.post).toHaveBeenCalledWith(`${W}/me/work`, { commandId: expect.any(String) });
   });
+
+  it("liga o automático mesmo sem HP e mostra por que o último parou", async () => {
+    const job = { factoryId: "f1", type: "DIAMANTE", province: { id: "pi-teresina", name: "Teresina" } };
+    const stopped = { active: false, until: null, nextAt: null, turns: 3, stoppedBy: "NOT_ENOUGH_CASH", everyMinutes: 10 };
+    const { api, post } = fakeApi(
+      { "/factories/f1": factoryView(), "/me/work/auto": stopped },
+      { active: true, until: "2099-01-01T00:00:00Z", nextAt: "2099-01-01T00:00:00Z", turns: 0, stoppedBy: null, everyMinutes: 10 },
+    );
+    render(<WorkTab api={api} worldId="w1" me={playerView({ job, hp: 0 })} rules={rulesView()} onPlayer={vi.fn()} />);
+
+    const auto = within(await screen.findByLabelText("Trabalho automático"));
+    expect(auto.getByText(/o caixa da fábrica não cobriu o salário/)).toBeInTheDocument();
+    fireEvent.click(auto.getByRole("button", { name: "Ligar o automático" }));
+    expect(await auto.findByText(/ligado: 0 turnos até agora/)).toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith(`${W}/me/work/auto`, { commandId: expect.any(String) });
+    expect(auto.getByRole("button", { name: "Desligar o automático" })).toBeInTheDocument();
+  });
+
+  it("não liga o automático fora da província da fábrica", async () => {
+    const job = { factoryId: "f1", type: "DIAMANTE", province: { id: "ce-fortaleza", name: "Fortaleza" } };
+    const off = { active: false, until: null, nextAt: null, turns: 0, stoppedBy: null, everyMinutes: 10 };
+    const { api } = fakeApi({ "/factories/f1": factoryView(), "/me/work/auto": off });
+    render(<WorkTab api={api} worldId="w1" me={playerView({ job })} rules={rulesView()} onPlayer={vi.fn()} />);
+    const auto = within(await screen.findByLabelText("Trabalho automático"));
+    expect(auto.getByRole("button", { name: "Ligar o automático" })).toBeDisabled();
+  });
 });
 
 describe("Habilidades", () => {

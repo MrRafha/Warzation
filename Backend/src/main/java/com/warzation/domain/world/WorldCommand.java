@@ -58,6 +58,7 @@ public class WorldCommand {
     public static final String GRANT_TITLE = "GRANT_TITLE";
     public static final String CHAT_POST = "CHAT_POST";
     public static final String WAR_CHAT_POST = "WAR_CHAT_POST";
+    public static final String AUTO_WORK = "AUTO_WORK";
     public static final String CHAT_REPORT = "CHAT_REPORT";
     public static final String CHAT_REMOVE = "CHAT_REMOVE";
     public static final String ANNOUNCE = "ANNOUNCE";

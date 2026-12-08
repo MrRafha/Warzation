@@ -790,3 +790,14 @@
   color: var(--frame-ink);
   font: inherit;
 }
+
+/* Trabalho automático (Docs/06, T3). */
+.auto-work {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--frame-rule);
+}
+
+.auto-work p {
+  margin: 0 0 4px;
+}
