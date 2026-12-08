@@ -36,6 +36,9 @@ application:
     initial-stock-per-province:         # estoque é local por província; vai para as 3 iniciais
       COMIDA: 60
       PEDRA: 20
+  admin:
+    # Token do admin (cabeçalho X-Admin-Token), provisório até existir o painel. Vazio desliga as rotas /api/v1/admin.
+    token: ${ADMIN_TOKEN:}
   players:
     # Jogadores de teste do protótipo (provisório, sem contas). Defina os tokens no
     # ambiente ou em application-local.yml; token vazio desativa o jogador.

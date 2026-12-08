@@ -40,6 +40,7 @@ function wars(overrides: Partial<WarsView> = {}): WarsView {
     operation: null,
     pills: 30,
     country: null,
+    events: [],
     ...overrides,
   };
 }
@@ -65,6 +66,42 @@ describe("WarsPanel", () => {
     expect(post).toHaveBeenCalledWith(`${WARS}/g1/attack`, expect.objectContaining({ side: "ATAQUE" }));
     expect(screen.getByText("Você já luta do outro lado.")).toBeTruthy();
     expect(onPlayer).toHaveBeenCalledWith(me);
+  });
+
+  it("na guerra de evento escolhe o lado com confirmação e golpeia de qualquer lugar", async () => {
+    const me = playerView();
+    const event = {
+      id: "e1",
+      name: "Guerra das Cores",
+      attackLabel: "Azul",
+      defenseLabel: "Vermelho",
+      endsAt: "2099-12-08T10:30:00Z",
+      attackDamage: 100,
+      defenseDamage: 0,
+      xpMultiplier: 3,
+      prizeMoney: 1000,
+      result: null,
+      closedAt: null,
+      mySide: null,
+      myDamage: 0,
+      top: [],
+    };
+    const get = vi.fn((path: string) => Promise.resolve(path === WARS ? wars({ active: [], events: [event] }) : me));
+    const post = vi.fn().mockResolvedValue({
+      commandId: "c",
+      status: "APPLIED",
+      hit: { damage: 600, xp: 180, free: true, casualties: {} },
+      wars: wars({ active: [], events: [{ ...event, mySide: "DEFESA", myDamage: 600, defenseDamage: 600 }] }),
+    });
+    render(<WarsPanel api={{ get, post } as unknown as ApiClient} worldId="w1" me={me} onPlayer={vi.fn()} />);
+    expect(await screen.findByText(/Azul 100 × Vermelho 0 · XP ×3/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Lutar por Vermelho" }));
+    expect(screen.getByText(/O lado não muda até o fim do evento/)).toBeTruthy();
+    expect(post).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    expect(await screen.findByText(/Golpe de 600 de dano, \+180 XP/)).toBeTruthy();
+    expect(post).toHaveBeenCalledWith(`${WARS}/e1/attack`, { commandId: expect.any(String), side: "DEFESA" });
+    expect(screen.getByRole("button", { name: "Golpear por Vermelho" })).toBeTruthy();
   });
 
   it("lista a contribuição com link para o perfil", async () => {

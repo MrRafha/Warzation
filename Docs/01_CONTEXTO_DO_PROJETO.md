@@ -595,7 +595,25 @@ dano = poder bruto × (1 + aditivos) × (1 + índice do exército da região) ×
   - Na conquista, só se liga na província do lado escolhido e desliga ao sair dela; em viagem não há golpe. Fecha no fim das 24 h ou da guerra. Cada golpe dá XP (dano ÷ 10, mínimo 5) e sorteia baixas como o golpe à mão.
 - **Operação militar:** sempre aberta em cada província, dura 7 dias e abre outra ao acabar; sem efeito no mapa, serve para ganhar XP. Entra quem é cidadão de um país e está na província, fora de viagem; por 24 horas, um golpe por hora com o ataque grátis, sem HP nem pílulas (sem golpe à mão nem foco total). Usar o grátis à mão em outra guerra adia o golpe da operação para o próximo grátis. Ligar automático em outra guerra ou sair da província tira da operação. Premium dá +50% de dano só aqui.
 - **Decisões do Warzation na parte 3c (provisórias):** o automático normal confere a cada 30 minutos (o grátis numa vez, o de HP na outra), o foco total a cada 10; os golpes vencidos são dados quando o jogador age ou abre as guerras e, antes do fim da guerra, para todos que estavam no automático; o foco total completa o HP com as pílulas que faltam para 100 HP, sem a espera entre pílulas; a wiki não diz o nível mínimo nem se o +50% do Premium vale no automático.
-- **Guerras de evento:** temáticas, com XP multiplicado e prêmio (ex.: 3x XP).
+- **Guerras de evento:** temáticas, com XP multiplicado e prêmio (ex.: 3x XP). A wiki não tem a página; regras passadas pelo dono do projeto em 08/12/2026, de um evento que ele jogou:
+  - Dois lados competem para ver quem causa mais dano.
+  - O jogador escolhe o lado e não troca até o fim.
+  - Luta-se de qualquer lugar, sem efeito no mapa.
+  - O XP dos golpes vem multiplicado.
+  - O lado vencedor ganha dinheiro, repartido pela porcentagem do dano de cada jogador.
+- **No Warzation (parte 5e):**
+  - O admin abre o evento em `POST /api/v1/admin/worlds/{id}/event-wars` (cabeçalho `X-Admin-Token`, variável `ADMIN_TOKEN`; vazio desliga a rota) com nome, nomes dos dois lados, horas, multiplicador de XP e prêmio.
+  - A guerra é uma linha de `wars` com kind `EVENTO`; os dados do evento ficam em `war_events`.
+  - O golpe é o de sempre (grátis da hora ou HP) e o primeiro golpe fixa o lado. A tela pede confirmação antes.
+  - No fim, vence o lado de mais dano e o prêmio é pago na hora.
+- **Decisões do Warzation na parte 5e (provisórias):**
+  - Padrões na seção `eventWars` das regras: 24 horas (máximo 168) e 3x XP (máximo 10x).
+  - Golpes só à mão: o automático e a operação não entram no evento.
+  - Sem índice militar de zona no dano, porque o evento não está no mapa. O resto da fórmula vale.
+  - A divisão do prêmio arredonda para baixo, e o que sobra vai a quem causou mais dano.
+  - No empate, o prêmio é repartido entre todos que lutaram, pela porcentagem do dano.
+  - O prêmio sai do nada, como pagamento do evento, e não de um tesouro.
+  - A guerra de evento não conta como vitória, derrota nem participação no perfil, mas conta para a missão diária de lutar.
 
 ### 9.5 Rebelião
 
@@ -773,7 +791,7 @@ Regras da página Basın ve Gazeteler, lida em 07/12/2026.
 - **Tarefas de início** (página Başlangıç Görevleri): 6 em ordem, pagas assim que feitas, sem XP: trabalhar (R$ 100.000 e 150 diamantes), entrar na operação militar (R$ 100.000 e 150), entrar ou fundar um partido (R$ 50.000 e 150), abrir o mapa, o parlamento e as eleições (R$ 50.000 e 150), publicar o primeiro artigo (R$ 50.000 e 150) e começar a subir uma habilidade (R$ 100.000 e 500). A da operação e a do partido contam o que o jogador já tem; as outras pedem a ação depois de a tarefa abrir.
 - **Histórico de XP** das últimas 24 horas no perfil, com a fonte de cada ganho (trabalho, guerra, missão).
 - **Fora do servidor de teste:** premium, loja de diamantes, baús e itens (decisão do dono do projeto, 08/12/2026).
-- **A levantar:** a caixa de suprimentos grátis, os editais e as guerras de evento não estão na wiki.
+- **A levantar:** a caixa de suprimentos grátis, e os editais não estão na wiki. As guerras de evento vieram do dono do projeto (seção 9.4).
 - **Da wiki, aplicado na parte 5b:** curva de nível (250 XP do 1 para o 2; ×1,085 por nível até o 80, ×1,30 do 81 ao 90 e ×1,40 do 91 em diante), XP do trabalho (50 + nível da fábrica × 5) × 0,3, XP de guerra dano/10 (mínimo 5), bônus por nível (+3% de dano, +0,75% de renda na fábrica, armazém 8.000 + 2.000 × nível).
 
 ### 13.2 Insígnias (wiki, parte 5c2)

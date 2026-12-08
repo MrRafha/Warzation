@@ -53,7 +53,7 @@ public class Happiness {
         int taxes = taxSum * m.happinessTaxPercent() / 100;
         int warPenalty = 0;
         for (War war : wars.findByWorldIdAndClosedAtIsNullOrderByEndsAt(country.getWorldId())) {
-            if (war.getKind() == War.Kind.OPERACAO) {
+            if (war.getKind() == War.Kind.OPERACAO || war.getKind() == War.Kind.EVENTO) {
                 continue;
             }
             if (country.getId().equals(war.getAttackerCountryId()) && war.getKind() != War.Kind.INDEPENDENCIA) {

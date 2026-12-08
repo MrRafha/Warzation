@@ -27,7 +27,20 @@ public record GameRulesFile(
         Military military,
         Press press,
         Classes classes,
-        Profile profile) {
+        Profile profile,
+        EventWars eventWars) {
+
+    /**
+     * Guerras de evento (Docs/01, seção 9.4): o admin abre; o jogador escolhe
+     * um lado e não troca. A wiki não tem a página: valores provisórios.
+     */
+    public record EventWars(
+            Integer defaultHours,
+            Integer maxHours,
+            /** O Docs/01 cita 3x XP. */
+            Integer defaultXpMultiplier,
+            Integer maxXpMultiplier) {
+    }
 
     /**
      * Perfil de jogador (Docs/01, seção 13.3). A wiki não dá esses números:

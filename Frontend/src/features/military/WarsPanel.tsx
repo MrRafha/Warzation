@@ -2,13 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { formatDuration, secondsUntil, useNow } from "../../lib/time";
 import { travel } from "../economy/economyApi";
-import { number } from "../economy/format";
+import { money, number } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import type { PlayerView } from "../world/types";
 import { getMe } from "../world/worldApi";
 import { PlayerLink } from "../profile/PlayerLink";
 import { attackWar, ceasefire, getWars, joinOperation, startAuto, startRevolt, stopAuto } from "./armyApi";
-import type { AutoMode, CeasefireAction, WarResult, WarSide, WarView, WarsView } from "./types";
+import type { AutoMode, CeasefireAction, EventWarView, WarResult, WarSide, WarView, WarsView } from "./types";
 
 /** Contribuição: quem mais causou dano, com link para o perfil (Oyuncu Profili). */
 function Contribution({ top }: { top: WarView["top"] }) {
@@ -26,6 +26,80 @@ function Contribution({ top }: { top: WarView["top"] }) {
         ))}
       </ol>
     </details>
+  );
+}
+
+function eventResult(event: EventWarView): string {
+  if (event.result === "EMPATE") return "Empate: o prêmio foi repartido entre todos que lutaram.";
+  const winner = event.result === "ATAQUE" ? event.attackLabel : event.defenseLabel;
+  const mine = event.mySide == null ? "" : event.result === event.mySide ? " Seu lado venceu." : " Seu lado perdeu.";
+  return `Venceu ${winner}.${mine}`;
+}
+
+type EventWarProps = {
+  event: EventWarView;
+  now: number;
+  busy: boolean;
+  freeReady: boolean;
+  hpCost: number;
+  hp: number;
+  onHit: (side: WarSide) => void;
+};
+
+/** Uma guerra de evento (Docs/01, seção 9.4). */
+function EventWar({ event, now, busy, freeReady, hpCost, hp, onHit }: EventWarProps) {
+  const [choosing, setChoosing] = useState<WarSide | null>(null);
+  const endsIn = secondsUntil(event.endsAt, now);
+  const open = event.closedAt == null && (endsIn == null || endsIn > 0);
+  const label = (side: WarSide) => (side === "ATAQUE" ? event.attackLabel : event.defenseLabel);
+  const canHit = !busy && (freeReady || hp >= hpCost);
+  return (
+    <li className="card" aria-label={event.name}>
+      <strong>{event.name}</strong>
+      <p className="small">
+        {event.attackLabel} {number.format(event.attackDamage)} × {event.defenseLabel}{" "}
+        {number.format(event.defenseDamage)} · XP ×{event.xpMultiplier}
+        {event.prizeMoney > 0 ? ` · prêmio ${money.format(event.prizeMoney)}` : ""}
+        {open && endsIn != null ? ` · termina em ${formatDuration(endsIn)}` : ""}
+      </p>
+      {event.mySide && (
+        <p className="muted small">
+          Você luta por {label(event.mySide)}: {number.format(event.myDamage)} de dano.
+        </p>
+      )}
+      {!open && <p className="small">{eventResult(event)}</p>}
+      {open && event.mySide && (
+        <button type="button" className="pol-button" disabled={!canHit} onClick={() => onHit(event.mySide!)}>
+          Golpear por {label(event.mySide)}
+        </button>
+      )}
+      {open && !event.mySide && choosing == null && (
+        <div>
+          {(["ATAQUE", "DEFESA"] as WarSide[]).map((side) => (
+            <button key={side} type="button" className="link-button" disabled={!canHit}
+              onClick={() => setChoosing(side)}>
+              Lutar por {label(side)}
+            </button>
+          ))}
+        </div>
+      )}
+      {open && !event.mySide && choosing != null && (
+        <div role="group" aria-label="Confirmar lado">
+          <p className="small">Lutar por {label(choosing)}? O lado não muda até o fim do evento.</p>
+          <button type="button" className="pol-button" disabled={!canHit}
+            onClick={() => {
+              onHit(choosing);
+              setChoosing(null);
+            }}>
+            Confirmar
+          </button>{" "}
+          <button type="button" className="link-button" onClick={() => setChoosing(null)}>
+            Cancelar
+          </button>
+        </div>
+      )}
+      <Contribution top={event.top} />
+    </li>
   );
 }
 
@@ -63,6 +137,7 @@ function sideLabel(war: WarView, side: WarSide): string {
     OPERACAO: ["Atacar", "Defender"],
     REVOLTA: ["Lutar pelos rebeldes", "Lutar pelo governo"],
     INDEPENDENCIA: ["Lutar pela independência", "Lutar pelo Estado"],
+    EVENTO: ["Atacar", "Defender"],
   };
   return labels[war.kind][side === "ATAQUE" ? 0 : 1];
 }
@@ -114,8 +189,8 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
   const freeIn = secondsUntil(wars.freeAttackReadyAt, now);
   const freeReady = freeIn == null || freeIn <= 0;
 
-  const hit = async (war: WarView, side: WarSide) => {
-    const result = await run(() => attackWar(api, worldId, war.id, side));
+  const hit = async (warId: string, side: WarSide) => {
+    const result = await run(() => attackWar(api, worldId, warId, side));
     if (result) {
       setWars(result.wars);
       const player = await run(() => getMe(api, worldId));
@@ -320,7 +395,7 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
                         type="button"
                         className="pol-button"
                         disabled={busy || reason != null}
-                        onClick={() => void hit(war, side)}
+                        onClick={() => void hit(war.id, side)}
                       >
                         {sideLabel(war, side)}
                       </button>
@@ -355,6 +430,21 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
             );
           })}
         </ul>
+      )}
+      {(wars.events ?? []).length > 0 && (
+        <div aria-label="Guerras de evento">
+          <h4>Guerras de evento</h4>
+          <p className="muted small">
+            De qualquer lugar, sem efeito no mapa. Escolha um lado: ele não muda até o fim. O prêmio vai para o lado
+            que causar mais dano, repartido pela porcentagem do dano de cada um.
+          </p>
+          <ul className="rows">
+            {wars.events.map((event) => (
+              <EventWar key={event.id} event={event} now={now} busy={busy} freeReady={freeReady}
+                hpCost={wars.attackHpCost} hp={me.hp} onHit={(side) => void hit(event.id, side)} />
+            ))}
+          </ul>
+        </div>
       )}
       <div aria-label="Operação militar">
         <h4>Operação militar em {wars.location.name}</h4>

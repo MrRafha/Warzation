@@ -34,6 +34,22 @@ public final class GameRulesValidator {
         validateMilitary(file.military(), problems);
         validatePress(file.press(), problems);
         validateClasses(file.classes(), problems);
+        if (file.eventWars() == null) {
+            problems.add("eventWars é obrigatório");
+        } else {
+            atLeast("eventWars.defaultHours", file.eventWars().defaultHours(), 1, problems);
+            atLeast("eventWars.maxHours", file.eventWars().maxHours(), 1, problems);
+            atLeast("eventWars.defaultXpMultiplier", file.eventWars().defaultXpMultiplier(), 1, problems);
+            atLeast("eventWars.maxXpMultiplier", file.eventWars().maxXpMultiplier(), 1, problems);
+            if (file.eventWars().defaultHours() != null && file.eventWars().maxHours() != null
+                    && file.eventWars().defaultHours() > file.eventWars().maxHours()) {
+                problems.add("eventWars.defaultHours não pode passar de eventWars.maxHours");
+            }
+            if (file.eventWars().defaultXpMultiplier() != null && file.eventWars().maxXpMultiplier() != null
+                    && file.eventWars().defaultXpMultiplier() > file.eventWars().maxXpMultiplier()) {
+                problems.add("eventWars.defaultXpMultiplier não pode passar de eventWars.maxXpMultiplier");
+            }
+        }
         if (file.profile() == null) {
             problems.add("profile é obrigatório");
         } else {
