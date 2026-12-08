@@ -51,19 +51,24 @@ public class AdminService {
 
     /** Linha da lista de jogadores do painel; {@code leftAt} preenchido = saiu do mundo. */
     public record PlayerRow(String accountId, String name, String countryId, String provinceId, int level,
-            long money, int diamonds, OffsetDateTime joinedAt, OffsetDateTime lastSeenAt, OffsetDateTime leftAt) {
+            long money, int diamonds, OffsetDateTime joinedAt, OffsetDateTime lastSeenAt, OffsetDateTime leftAt,
+            boolean banned) {
     }
 
     /** Todos os jogadores que já entraram no mundo: os ativos primeiro, depois os que saíram. */
     @Transactional(readOnly = true)
     public List<PlayerRow> players(String worldId) {
         require(worldId);
-        return players.findByWorldId(worldId).stream()
+        List<WorldPlayer> found = players.findByWorldId(worldId);
+        java.util.Set<String> banned = new java.util.HashSet<>();
+        accounts.findAllById(found.stream().map(WorldPlayer::getAccountId).toList()).stream()
+                .filter(Account::isBanned).forEach(account -> banned.add(account.getId()));
+        return found.stream()
                 .sorted(Comparator.comparing((WorldPlayer p) -> !p.isActive())
                         .thenComparing(WorldPlayer::getJoinedAt))
                 .map(p -> new PlayerRow(p.getAccountId(), nameOf(p.getAccountId()), p.getCitizenshipCountryId(),
                         p.getLocationProvinceId(), p.getLevel(), p.getMoney(), p.getDiamonds(), p.getJoinedAt(),
-                        p.getLastSeenAt(), p.getLeftAt()))
+                        p.getLastSeenAt(), p.getLeftAt(), banned.contains(p.getAccountId())))
                 .toList();
     }
 

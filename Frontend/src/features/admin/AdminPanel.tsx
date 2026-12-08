@@ -3,7 +3,9 @@ import { ApiError, type ApiClient } from "../../lib/apiClient";
 import { money, number } from "../economy/format";
 import type { WorldView } from "../world/types";
 import {
+  banAccount,
   finishWorld,
+  kickPlayer,
   listAdminWorlds,
   listScenarios,
   listWorldPlayers,
@@ -18,11 +20,12 @@ import {
 } from "./adminApi";
 import { isLive, messageOf, when } from "./adminFormat";
 import { MetricsView } from "./AdminMetrics";
+import { ModerationView } from "./AdminModeration";
 import "../../styles/politics.css";
 import "../../styles/admin.css";
 
 type Props = { api: ApiClient };
-type View = "mundos" | "metricas" | "evento";
+type View = "mundos" | "metricas" | "moderacao" | "evento";
 
 const STATUS_LABEL: Record<WorldView["status"], string> = {
   SCHEDULED: "Agendado",
@@ -103,6 +106,9 @@ export function AdminPanel({ api }: Props) {
           <button type="button" role="tab" aria-selected={view === "metricas"} onClick={() => setView("metricas")}>
             Métricas
           </button>
+          <button type="button" role="tab" aria-selected={view === "moderacao"} onClick={() => setView("moderacao")}>
+            Moderação
+          </button>
           <button type="button" role="tab" aria-selected={view === "evento"} onClick={() => setView("evento")}>
             Guerra de evento
           </button>
@@ -117,6 +123,8 @@ export function AdminPanel({ api }: Props) {
         <WorldsView api={api} call={call} worlds={worlds} onChanged={reloadWorlds} />
       ) : view === "metricas" ? (
         <MetricsView api={api} call={call} worlds={worlds} />
+      ) : view === "moderacao" ? (
+        <ModerationView api={api} call={call} worlds={worlds} />
       ) : (
         <EventWarView api={api} call={call} worlds={worlds.filter(isLive)} />
       )}
@@ -321,6 +329,10 @@ function WorldPlayers({
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** Ação de moderação esperando confirmação, sobre um jogador. */
+  const [pending, setPending] = useState<{ kind: "kick" | "ban"; player: AdminPlayer } | null>(null);
+  const [reason, setReason] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -341,6 +353,31 @@ function WorldPlayers({
       await call((token) => finishWorld(api, token, world.id));
       setConfirming(false);
       await Promise.all([onFinished(), load()]);
+    } catch (caught) {
+      setError(messageOf(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function moderate() {
+    if (!pending) {
+      return;
+    }
+    setBusy(true);
+    try {
+      const { kind, player } = pending;
+      if (kind === "kick") {
+        setPlayers(await call((token) => kickPlayer(api, token, world.id, player.accountId)));
+        setNotice(`${player.name} foi expulso do mundo. Pode voltar pelo Entrar no jogo.`);
+      } else {
+        await call((token) => banAccount(api, token, player.accountId, reason));
+        setNotice(`${player.name} foi banido. A conta não entra em mundo nenhum até ser liberada (aba Moderação).`);
+        await load();
+      }
+      setPending(null);
+      setReason("");
+      setError(null);
     } catch (caught) {
       setError(messageOf(caught));
     } finally {
@@ -381,6 +418,9 @@ function WorldPlayers({
                 <th scope="col">Diamantes</th>
                 <th scope="col">Visto por último</th>
                 <th scope="col">Situação</th>
+                <th scope="col">
+                  <span className="admin-sr-only">Moderação</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -393,11 +433,59 @@ function WorldPlayers({
                   <td>{money.format(player.money)}</td>
                   <td>{number.format(player.diamonds)}</td>
                   <td>{when(player.lastSeenAt)}</td>
-                  <td>{player.leftAt ? `Saiu em ${when(player.leftAt)}` : "No mundo"}</td>
+                  <td>
+                    {player.banned ? "Banido" : player.leftAt ? `Saiu em ${when(player.leftAt)}` : "No mundo"}
+                  </td>
+                  <td className="admin-row-actions">
+                    {!player.leftAt && (
+                      <button
+                        type="button"
+                        className="pol-button ghost"
+                        aria-label={`Expulsar ${player.name}`}
+                        onClick={() => setPending({ kind: "kick", player })}
+                      >
+                        Expulsar
+                      </button>
+                    )}
+                    {!player.banned && (
+                      <button
+                        type="button"
+                        className="pol-button ghost"
+                        aria-label={`Banir ${player.name}`}
+                        onClick={() => setPending({ kind: "ban", player })}
+                      >
+                        Banir
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {notice && <p role="status">{notice}</p>}
+      {pending && (
+        <div className="pol-well warn" role="group" aria-label="Confirmar moderação">
+          <p>
+            {pending.kind === "kick"
+              ? `Expulsar ${pending.player.name} do mundo? O personagem fica guardado e a pessoa pode voltar.`
+              : `Banir ${pending.player.name}? Sai do mundo agora e não entra em nenhum até você liberar.`}
+          </p>
+          {pending.kind === "ban" && (
+            <div className="pol-field">
+              <label htmlFor="admin-motivo">Motivo (a pessoa vê ao tentar entrar)</label>
+              <input id="admin-motivo" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} />
+            </div>
+          )}
+          <div className="pol-actions">
+            <button type="button" className="pol-button danger" disabled={busy} onClick={() => void moderate()}>
+              {pending.kind === "kick" ? "Confirmar expulsão" : "Confirmar banimento"}
+            </button>
+            <button type="button" className="pol-button ghost" onClick={() => setPending(null)}>
+              Cancelar
+            </button>
+          </div>
         </div>
       )}
       {isLive(world) && (

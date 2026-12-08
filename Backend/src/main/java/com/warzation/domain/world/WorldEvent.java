@@ -16,6 +16,9 @@ public class WorldEvent {
     public static final String WORLD_FINISHED = "WORLD_FINISHED";
     public static final String PLAYER_JOINED = "PLAYER_JOINED";
     public static final String PLAYER_LEFT = "PLAYER_LEFT";
+    public static final String PLAYER_KICKED = "PLAYER_KICKED";
+    public static final String PLAYER_BANNED = "PLAYER_BANNED";
+    public static final String ARTICLE_REMOVED = "ARTICLE_REMOVED";
     public static final String PLAYER_TRAVELED = "PLAYER_TRAVELED";
     public static final String PILLS_USED = "PILLS_USED";
     public static final String FACTORY_BUILT = "FACTORY_BUILT";

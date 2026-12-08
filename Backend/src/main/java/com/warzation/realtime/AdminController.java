@@ -5,6 +5,7 @@ import com.warzation.application.player.Player;
 import com.warzation.application.world.AdminService;
 import com.warzation.application.world.EventWarService;
 import com.warzation.application.world.MetricsService;
+import com.warzation.application.world.ModerationService;
 import com.warzation.application.world.WorldCommandResult;
 import com.warzation.application.world.WorldService;
 import com.warzation.application.world.WorldView;
@@ -43,10 +44,13 @@ public class AdminController {
     private final WorldService worlds;
     private final AdminService admin;
     private final MetricsService metrics;
+    private final ModerationService moderation;
     private final byte[] token;
 
     public AdminController(EventWarService eventWars, WorldService worlds, AdminService admin,
-            MetricsService metrics, @Value("${application.admin.token:}") String token) {
+            MetricsService metrics, ModerationService moderation,
+            @Value("${application.admin.token:}") String token) {
+        this.moderation = moderation;
         this.metrics = metrics;
         this.eventWars = eventWars;
         this.worlds = worlds;
@@ -106,6 +110,74 @@ public class AdminController {
             @RequestHeader(name = "X-Admin-Token", required = false) String given, @PathVariable String worldId) {
         requireAdmin(given);
         return metrics.save(worldId);
+    }
+
+    /** Expulsa o jogador do mundo; ele pode voltar. Devolve a lista de jogadores. */
+    @PostMapping("/worlds/{worldId}/players/{accountId}/kick")
+    public List<AdminService.PlayerRow> kick(@RequestHeader(name = "X-Admin-Token", required = false) String given,
+            @PathVariable String worldId, @PathVariable String accountId) {
+        requireAdmin(given);
+        moderation.kick(worldId, accountId);
+        return admin.players(worldId);
+    }
+
+    public record BanRequest(@Size(max = 200) String reason) {
+    }
+
+    /** Bane a conta: sai do mundo e não entra mais em nenhum até ser liberada. */
+    @PostMapping("/accounts/{accountId}/ban")
+    public ModerationService.Ban ban(@RequestHeader(name = "X-Admin-Token", required = false) String given,
+            @PathVariable String accountId, @Valid @RequestBody(required = false) BanRequest request) {
+        requireAdmin(given);
+        return moderation.ban(accountId, request == null ? null : request.reason());
+    }
+
+    /** Libera a conta banida. Devolve os banidos que sobram. */
+    @PostMapping("/accounts/{accountId}/unban")
+    public List<ModerationService.Ban> unban(@RequestHeader(name = "X-Admin-Token", required = false) String given,
+            @PathVariable String accountId) {
+        requireAdmin(given);
+        moderation.unban(accountId);
+        return moderation.bans();
+    }
+
+    @GetMapping("/bans")
+    public List<ModerationService.Ban> bans(@RequestHeader(name = "X-Admin-Token", required = false) String given) {
+        requireAdmin(given);
+        return moderation.bans();
+    }
+
+    /** Mensagens recentes do chat de todos os países do mundo; as denunciadas primeiro. */
+    @GetMapping("/worlds/{worldId}/chat")
+    public List<ModerationService.ChatLine> chat(@RequestHeader(name = "X-Admin-Token", required = false) String given,
+            @PathVariable String worldId) {
+        requireAdmin(given);
+        return moderation.chat(worldId);
+    }
+
+    @PostMapping("/worlds/{worldId}/chat/{messageId}/remove")
+    public List<ModerationService.ChatLine> removeChat(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given, @PathVariable String worldId,
+            @PathVariable String messageId) {
+        requireAdmin(given);
+        moderation.removeChat(worldId, messageId);
+        return moderation.chat(worldId);
+    }
+
+    @GetMapping("/worlds/{worldId}/articles")
+    public List<ModerationService.ArticleLine> articles(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given, @PathVariable String worldId) {
+        requireAdmin(given);
+        return moderation.articles(worldId);
+    }
+
+    @PostMapping("/worlds/{worldId}/articles/{articleId}/delete")
+    public List<ModerationService.ArticleLine> deleteArticle(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given, @PathVariable String worldId,
+            @PathVariable String articleId) {
+        requireAdmin(given);
+        moderation.deleteArticle(worldId, articleId);
+        return moderation.articles(worldId);
     }
 
     /** Abre um mundo (Docs/06, E1): os jogadores entram nele pela entrada automática. */

@@ -51,4 +51,7 @@ public interface ArticleRepository extends JpaRepository<Article, String> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from Article a where a.id = :id")
     Optional<Article> findByIdForUpdate(@Param("id") String id);
+
+    /** Os mais recentes do mundo, em todos os idiomas (moderação do admin). */
+    List<Article> findByWorldIdOrderByCreatedAtDesc(String worldId, Pageable page);
 }
