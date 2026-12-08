@@ -80,6 +80,8 @@ public class WorldEvent {
     public static final String INDEPENDENCE_DECLARED = "INDEPENDENCE_DECLARED";
     public static final String INDEPENDENCE_WAR = "INDEPENDENCE_WAR";
     public static final String INDEPENDENCE_WON = "INDEPENDENCE_WON";
+    public static final String CEASEFIRE_PROPOSED = "CEASEFIRE_PROPOSED";
+    public static final String CEASEFIRE_SIGNED = "CEASEFIRE_SIGNED";
     public static final String BORDERS_FEE_PAID = "BORDERS_FEE_PAID";
     public static final String BORDERS_OPENED_UNPAID = "BORDERS_OPENED_UNPAID";
     public static final String FOUNDING_POSTPONED = "FOUNDING_POSTPONED";

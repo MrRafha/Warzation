@@ -148,4 +148,16 @@ describe("WarsPanel", () => {
     expect(screen.getByRole("button", { name: "Lutar pelos rebeldes" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Viajar para/ })).toBeNull();
   });
+
+  it("o chefe de Estado aceita o cessar-fogo proposto pelo outro lado", async () => {
+    const proposed = war({ startsAt: "2000-01-01T00:00:00Z", ceasefireBy: "CE", negotiatorFor: "PI" });
+    const get = vi.fn((path: string) => Promise.resolve(path === WARS ? wars({ active: [proposed] }) : playerView()));
+    const post = vi.fn().mockResolvedValue(wars({ active: [], recent: [war({ id: "g1", result: "CESSAR_FOGO" })] }));
+    render(<WarsPanel api={{ get, post } as unknown as ApiClient} worldId="w1" me={playerView()} onPlayer={vi.fn()} />);
+    expect(await screen.findByText(/Ceará propôs/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Recusar cessar-fogo" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Aceitar cessar-fogo" }));
+    expect(await screen.findByText(/cessar-fogo assinado/)).toBeTruthy();
+    expect(post).toHaveBeenCalledWith(`${WARS}/g1/ceasefire`, expect.objectContaining({ action: "ACEITAR" }));
+  });
 });

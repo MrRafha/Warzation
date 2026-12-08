@@ -6,8 +6,8 @@ import { number } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import type { PlayerView } from "../world/types";
 import { getMe } from "../world/worldApi";
-import { attackWar, getWars, joinOperation, startAuto, startRevolt, stopAuto } from "./armyApi";
-import type { AutoMode, WarResult, WarSide, WarView, WarsView } from "./types";
+import { attackWar, ceasefire, getWars, joinOperation, startAuto, startRevolt, stopAuto } from "./armyApi";
+import type { AutoMode, CeasefireAction, WarResult, WarSide, WarView, WarsView } from "./types";
 
 type Props = { api: ApiClient; worldId: string; me: PlayerView; onPlayer: (player: PlayerView) => void };
 
@@ -15,6 +15,27 @@ const modeLabel: Record<AutoMode, string> = {
   NORMAL: "Normal: o grátis da hora e mais um com HP; não usa pílula",
   FOCO_TOTAL: "Foco total: a cada 10 min, completa o HP com pílulas",
 };
+
+const ceasefireNotice: Record<CeasefireAction, string> = {
+  PROPOR: "Cessar-fogo proposto: o outro lado aceita ou recusa.",
+  ACEITAR: "Cessar-fogo assinado: a guerra acabou sem vencedor.",
+  RECUSAR: "Cessar-fogo recusado.",
+  RETIRAR: "Proposta de cessar-fogo retirada.",
+};
+
+/** Botões do cessar-fogo para quem negocia: propor; retirar a própria; aceitar ou recusar a do outro lado. */
+function ceasefireButtons(war: WarView): [CeasefireAction, string][] {
+  if (!war.ceasefireBy) {
+    return [["PROPOR", "Propor cessar-fogo"]];
+  }
+  if (war.ceasefireBy === war.negotiatorFor) {
+    return [["RETIRAR", "Retirar proposta de cessar-fogo"]];
+  }
+  return [
+    ["ACEITAR", "Aceitar cessar-fogo"],
+    ["RECUSAR", "Recusar cessar-fogo"],
+  ];
+}
 
 function sideLabel(war: WarView, side: WarSide): string {
   const labels: Record<WarView["kind"], [string, string]> = {
@@ -40,6 +61,7 @@ const resultLabel: Record<WarResult, string> = {
   DEFESA: "a defesa resistiu",
   EMPATE: "empate: cessar-fogo",
   SEM_EFEITO: "sem efeito: a província mudou de dono",
+  CESSAR_FOGO: "cessar-fogo assinado",
 };
 
 /**
@@ -130,6 +152,11 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
       return `Para lutar deste lado, esteja em ${zone.name}.`;
     }
     return null;
+  };
+
+  const preparing = (war: WarView) => {
+    const startsIn = secondsUntil(war.startsAt, now);
+    return startsIn != null && startsIn > 0;
   };
 
   const reasonFor = (war: WarView, side: WarSide): string | null => {
@@ -231,6 +258,31 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
                       Você luta no {war.mySide === "ATAQUE" ? "ataque" : "defesa"}: {number.format(war.myDamage)} de
                       dano.
                     </p>
+                  )}
+                  {war.kind === "CONQUISTA" && war.ceasefireBy && (
+                    <p className="small" role="status">
+                      {war.ceasefireBy === war.attacker.id ? war.attacker.name : war.defender.name} propôs cessar-fogo.
+                    </p>
+                  )}
+                  {war.kind === "CONQUISTA" && war.negotiatorFor && (
+                    <div aria-label="Cessar-fogo">
+                      {ceasefireButtons(war).map(([action, label]) => (
+                        <button
+                          key={action}
+                          type="button"
+                          className="link-button"
+                          disabled={busy || (action === "PROPOR" && preparing(war))}
+                          onClick={() =>
+                            void refresh(() => ceasefire(api, worldId, war.id, action), ceasefireNotice[action])
+                          }
+                        >
+                          {label}
+                        </button>
+                      ))}
+                      {!war.ceasefireBy && preparing(war) && (
+                        <span className="muted small"> Na preparação não há cessar-fogo.</span>
+                      )}
+                    </div>
                   )}
                 </div>
                 {(["ATAQUE", "DEFESA"] as WarSide[]).map((side) => {

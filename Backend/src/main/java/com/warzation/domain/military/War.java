@@ -23,8 +23,12 @@ public class War {
 
     public enum Side { ATAQUE, DEFESA }
 
-    /** ATAQUE: a província trocou de dono; DEFESA: ficou; EMPATE: cessar-fogo; SEM_EFEITO: anulada. */
-    public enum Result { ATAQUE, DEFESA, EMPATE, SEM_EFEITO }
+    /**
+     * ATAQUE: o atacante venceu; DEFESA: o defensor resistiu; EMPATE: forças
+     * iguais no fim (vale como cessar-fogo); CESSAR_FOGO: assinado pelos dois
+     * lados antes do fim; SEM_EFEITO: anulada.
+     */
+    public enum Result { ATAQUE, DEFESA, EMPATE, SEM_EFEITO, CESSAR_FOGO }
 
     @Id
     @Column(name = "id", nullable = false, length = 36)
@@ -95,6 +99,38 @@ public class War {
         } else {
             defenseDamage += damage;
         }
+    }
+
+    /** Proposta de cessar-fogo pendente: o país que propôs e quem propôs (Docs/01, seção 9.7). */
+    @Column(name = "ceasefire_country_id", length = 10)
+    private String ceasefireCountryId;
+
+    @Column(name = "ceasefire_account_id", length = 50)
+    private String ceasefireAccountId;
+
+    @Column(name = "ceasefire_at")
+    private OffsetDateTime ceasefireAt;
+
+    public void proposeCeasefire(String countryId, String accountId, OffsetDateTime at) {
+        this.ceasefireCountryId = countryId;
+        this.ceasefireAccountId = accountId;
+        this.ceasefireAt = at;
+    }
+
+    public void clearCeasefire() {
+        proposeCeasefire(null, null, null);
+    }
+
+    public String getCeasefireCountryId() {
+        return ceasefireCountryId;
+    }
+
+    public String getCeasefireAccountId() {
+        return ceasefireAccountId;
+    }
+
+    public OffsetDateTime getCeasefireAt() {
+        return ceasefireAt;
     }
 
     public void close(Result result, OffsetDateTime at) {

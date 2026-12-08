@@ -83,8 +83,8 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
   3. **3c** (migration `V34`): guerra automática e operação militar.
   4. **3d1** (migration `V35`): felicidade do povo e revolta.
   5. **3d2** (migration `V36`): guerra de independência com assinaturas.
-  6. **3e:** paz e cessar-fogo (detalhes a levantar).
-- **Portão:** uma província troca de dono por guerra e outra por lei, sem erro de tesouro ou de prédios.
+  6. **3e** (migration `V37`): cessar-fogo nas guerras de conquista. Aliança, mensagem diplomática e chat da guerra ficam a levantar (a wiki não tem as páginas).
+- **Portão:** uma província troca de dono por guerra e outra por lei, sem erro de tesouro ou de prédios. Atendido: `ConquestTests` (guerra) e `ProvinceTransferTests` (lei).
 
 ### Etapa A4 — Imprensa e mercado
 

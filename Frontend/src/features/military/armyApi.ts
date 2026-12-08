@@ -1,6 +1,16 @@
 import type { ApiClient } from "../../lib/apiClient";
 import { newId } from "../../lib/realtimeClient";
-import type { ArmyResult, ArmyTarget, ArmyView, AttackResult, AutoMode, UnitType, WarSide, WarsView } from "./types";
+import type {
+  ArmyResult,
+  ArmyTarget,
+  ArmyView,
+  AttackResult,
+  AutoMode,
+  CeasefireAction,
+  UnitType,
+  WarSide,
+  WarsView,
+} from "./types";
 
 const army = (w: string) => `/api/v1/worlds/${encodeURIComponent(w)}/me/army`;
 const wars = (w: string) => `/api/v1/worlds/${encodeURIComponent(w)}/wars`;
@@ -12,6 +22,8 @@ export const startAuto = (api: ApiClient, w: string, warId: string, side: WarSid
   api.post<WarsView>(`${wars(w)}/${encodeURIComponent(warId)}/auto`, { commandId: newId(), side, mode });
 export const stopAuto = (api: ApiClient, w: string) =>
   api.post<WarsView>(`${wars(w)}/auto/stop`, { commandId: newId() });
+export const ceasefire = (api: ApiClient, w: string, warId: string, action: CeasefireAction) =>
+  api.post<WarsView>(`${wars(w)}/${encodeURIComponent(warId)}/ceasefire`, { commandId: newId(), action });
 export const startRevolt = (api: ApiClient, w: string) =>
   api.post<WarsView>(`${wars(w)}/revolt`, { commandId: newId() });
 export const joinOperation = (api: ApiClient, w: string) =>
