@@ -12,6 +12,7 @@ import { ApiError, type ApiClient } from "../../lib/apiClient";
 import type { ConnectionState, RealtimeClient } from "../../lib/realtimeClient";
 import { useDeadline } from "../../lib/time";
 import { getRules } from "../economy/economyApi";
+import { FirstClassStep } from "./FirstClassStep";
 import { FactoriesTab } from "../economy/FactoriesTab";
 import { NewBadgeNotice } from "../economy/Badges";
 import { PlayerStatus } from "../economy/PlayerStatus";
@@ -235,7 +236,9 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   );
 
   let content = null;
-  if (tab === "mapa") {
+  if (me && me.skills.playerClass.current == null) {
+    content = <FirstClassStep api={api} worldId={worldId} me={me} rules={rules} onPlayer={setMe} />;
+  } else if (tab === "mapa") {
     content = (
       <MapScreen
         loadScenario={loadScenario}

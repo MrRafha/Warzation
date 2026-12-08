@@ -25,16 +25,9 @@ export function getMe(api: ApiClient, worldId: string): Promise<PlayerView> {
 }
 
 /** Cada ação gera um commandId novo; reenviar o mesmo id não repete o efeito no servidor. */
-export function createWorld(api: ApiClient, scenarioId: string, name?: string): Promise<WorldCommandResult> {
-  return api.post<WorldCommandResult>("/api/v1/worlds", {
-    commandId: newId(),
-    scenarioId,
-    ...(name?.trim() ? { name: name.trim() } : {}),
-  });
-}
-
-export function joinWorld(api: ApiClient, worldId: string, countryId: string): Promise<WorldCommandResult> {
-  return api.post<WorldCommandResult>(`${world(worldId)}/join`, { commandId: newId(), countryId });
+/** Entrar no jogo: o servidor escolhe o mundo aberto e a região de menos jogadores (Docs/06, E1 e E2). */
+export function enterGame(api: ApiClient): Promise<WorldCommandResult> {
+  return api.post<WorldCommandResult>("/api/v1/enter", { commandId: newId() });
 }
 
 export function leaveWorld(api: ApiClient, worldId: string): Promise<WorldCommandResult> {

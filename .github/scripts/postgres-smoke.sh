@@ -46,6 +46,10 @@ post_as() { # token, caminho, corpo -> grava resposta em /tmp/resp.json e imprim
   curl -sS -o /tmp/resp.json -w '%{http_code}' -H 'Content-Type: application/json' \
     -H "Authorization: Bearer $1" -d "$3" "$API$2"
 }
+admin_post() { # caminho, corpo -> como post_as, com o token do admin
+  curl -sS -o /tmp/resp.json -w '%{http_code}' -H 'Content-Type: application/json' \
+    -H "X-Admin-Token: $ADMIN_TOKEN" -d "$2" "$API$1"
+}
 uuid() { cat /proc/sys/kernel/random/uuid; }
 days_processed() { curl -fsS "$API/api/v1/worlds/$WORLD_ID" | jq .clock.daysProcessed; }
 
@@ -58,9 +62,10 @@ expect_eq "$(curl -fsS "$API/api/v1/rules" | jq '.world.seasonDays')" "45" "regr
 expect_eq "$(curl -sS -o /dev/null -w '%{http_code}' "$API/api/v1/rooms/dev")" "404" "sala de teste removida"
 
 # Portão da Etapa 0: um mundo com duas contas em países diferentes.
-expect_eq "$(post_as "" /api/v1/worlds "{\"commandId\":\"$(uuid)\",\"scenarioId\":\"nordeste-teste\"}")" "401" \
-  "abrir mundo sem jogador identificado é recusado"
-expect_eq "$(post_as "$PLAYER_1_TOKEN" /api/v1/worlds \
+# Só o admin abre mundo (Docs/06, E1).
+expect_eq "$(post_as "$PLAYER_1_TOKEN" /api/v1/admin/worlds "{\"commandId\":\"$(uuid)\",\"scenarioId\":\"nordeste-teste\"}")" \
+  "401" "abrir mundo sem token de admin é recusado"
+expect_eq "$(admin_post /api/v1/admin/worlds \
   "{\"commandId\":\"$(uuid)\",\"scenarioId\":\"nordeste-teste\",\"name\":\"Mundo smoke\"}")" "201" "mundo aberto"
 WORLD_ID=$(jq -r .world.id /tmp/resp.json)
 WORLD_JOIN_BODY="{\"commandId\":\"$(uuid)\",\"countryId\":\"PI\"}"

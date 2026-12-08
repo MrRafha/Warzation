@@ -310,16 +310,32 @@ Token do jogador de teste
 
 ---
 
-## 4. Ordem sugerida
+## 4. Decisões do dono do projeto (08/12/2026)
 
-1. **Entrada** (E1–E3): mundo único, colocação automática e classe no primeiro acesso. É o que travou o teste.
+- **T3, modo automático da fábrica:** entra, livre para todos os jogadores (no original é do jogo, sem premium).
+- **T2, gráfico de dano por hora e chat de guerra:** entram agora.
+- **Roda do destino:** fica fora do servidor de teste.
+
+## 5. Feito
+
+- **E1 a E3 (entrada):**
+  - Só o admin abre mundo, em `POST /api/v1/admin/worlds` (cabeçalho `X-Admin-Token`).
+  - O jogador clica em **Entrar no jogo** (`POST /api/v1/enter`). O servidor usa o mundo aberto em que ele já tem personagem; se não tem, o mundo aberto mais antigo com vaga.
+  - Sem país escolhido, o jogador começa na província de menos jogadores ativos, entre as de países que existem e já foram fundados; no empate, a primeira na ordem do cenário. A cidadania é a do dono da província.
+  - Na primeira entrada, a tela **Bem-vindo** pede a classe antes do resto do jogo.
+  - **Provisório:** a rota `POST /worlds/{id}/join` ainda aceita `countryId`, para os testes automatizados; a tela não oferece mais escolha de país.
+  - **Diferença que fica:** a wiki diz que comunidades de idioma começam nas próprias regiões. O Warzation tem um idioma só, então a regra não se aplica.
+
+## 6. Ordem sugerida
+
+1. ~~**Entrada** (E1–E3)~~: feita (seção 5).
 2. **Moldura** (M1–M5): 6 abas, menu lateral, barra de cima por tela, chat flutuante e busca.
 3. **Lugares** (L1–L8): mover as telas para onde o original põe.
 4. **Telas** (T1–T6), começando pelo Início.
 
 ---
 
-## 5. Ainda não visto
+## 7. Ainda não visto
 
 - Versão de celular estreita e o visual "Novo".
 - Primeiro acesso, faixas do Início (voo, guerra, tarefa), anúncio do presidente, janela de tarefa concluída.

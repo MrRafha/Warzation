@@ -6,7 +6,7 @@ import { RealtimeClient } from "../../lib/realtimeClient";
 import { FakeSocket, fakeSocketFactory } from "../../test/fakeSocket";
 import { loadFixtureScenario } from "../../test/scenarioFixture";
 import { provinceView, rulesView } from "../../test/economyFixtures";
-import { playerView, worldMap, worldView } from "../../test/worldFixtures";
+import { playerView, playerWithClass, worldMap, worldView } from "../../test/worldFixtures";
 import { WorldScreen } from "./WorldScreen";
 
 function fakeApi() {
@@ -16,7 +16,7 @@ function fakeApi() {
       : path.endsWith("/map")
         ? worldMap()
         : path.endsWith("/me")
-          ? playerView()
+          ? playerWithClass()
           : path.includes("/provinces/")
             ? provinceView()
             : path.includes("/factories")
@@ -50,6 +50,27 @@ function panel() {
 }
 
 describe("WorldScreen", () => {
+  it("no primeiro acesso pede a classe antes do resto do jogo", async () => {
+    const fake = fakeApi();
+    const me = playerView();
+    fake.get.mockImplementation(async (path: string) =>
+      path.endsWith("/me") ? me : path.endsWith("/rules") ? rulesView() : path.endsWith("/map") ? worldMap() : worldView(),
+    );
+    fake.post.mockResolvedValue({ status: "APPLIED", player: playerWithClass() });
+    render(<WorldScreen api={fake.api} worldId="w1" loadScenario={loadFixtureScenario} onBack={vi.fn()}
+      onLeft={vi.fn()} realtime={null} />);
+    expect(await screen.findByRole("heading", { name: "Bem-vindo" })).toBeInTheDocument();
+    expect(screen.getByText(/Você começa em/)).toBeInTheDocument();
+    const card = within(screen.getByLabelText("Classe"));
+    fireEvent.click(card.getByRole("radio", { name: /Militar/ }));
+    fireEvent.click(card.getByRole("button", { name: "Escolher classe" }));
+    await vi.waitFor(() =>
+      expect(fake.post).toHaveBeenCalledWith("/api/v1/worlds/w1/me/class", { commandId: expect.any(String), playerClass: "MILITAR" }),
+    );
+    expect(await screen.findByRole("list", { name: "Seu jogador" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Bem-vindo" })).not.toBeInTheDocument();
+  });
+
   it("mostra a temporada e o cartão do jogador", async () => {
     await renderScreen();
 

@@ -64,10 +64,11 @@ Perfil, mensagens, configurações e hall da fama abrem pelo cabeçalho.
 
 Cada tela lista o conteúdo, as ações (comandos) e a etapa em que nasce.
 
-### 4.1 Lobby de mundos — Etapa A0
+### 4.1 Entrada no jogo — Etapa A0, refeita depois da A5 (Docs/06, E1 a E3)
 
-- Lista de mundos com status, dia, jogadores/limite (e data de fim, na Fase B).
-- Ação: entrar escolhendo o país (lista com população e bônus de entrada).
+- Como no Diplomacia, não há lista de mundos nem escolha de país: um botão **Entrar no jogo** (`POST /api/v1/enter`). O servidor escolhe o mundo aberto e a província de menos jogadores; quem já tem personagem volta para ele.
+- Sem mundo aberto, aparece o aviso do servidor. Só o admin abre mundo (`POST /api/v1/admin/worlds`).
+- Primeiro acesso: antes do resto do jogo, a tela **Bem-vindo** mostra onde o jogador começa e pede a classe (`FirstClassStep`).
 - (Fase B) Mundo encerrado: link para o hall da fama.
 
 ### 4.2 Início — Etapas 0 a 2

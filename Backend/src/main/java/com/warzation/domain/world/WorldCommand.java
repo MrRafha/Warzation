@@ -152,4 +152,13 @@ public class WorldCommand {
     public String getWorldId() {
         return worldId;
     }
+
+    public String getCountryId() {
+        return countryId;
+    }
+
+    /** Mesmo autor e mesmo tipo, sem olhar o alvo (entrada automática, em que o servidor escolhe o mundo). */
+    public boolean madeBy(String accountId, String commandType) {
+        return this.accountId.equals(accountId) && this.commandType.equals(commandType);
+    }
 }

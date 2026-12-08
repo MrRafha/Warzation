@@ -88,3 +88,10 @@ export function playerView(overrides: Partial<PlayerView> = {}): PlayerView {
     ...overrides,
   };
 }
+
+/** Jogador que já escolheu a classe: passa direto pelo primeiro acesso (Docs/06, E3). */
+export function playerWithClass(overrides: Partial<PlayerView> = {}): PlayerView {
+  const me = playerView(overrides);
+  me.skills.playerClass = { current: "MILITAR", chosenAt: "2026-12-06T12:05:00Z", lockedUntil: null, available: [] };
+  return me;
+}

@@ -250,12 +250,20 @@ guarda o próprio jogador, então duas abas podem ser os dois jogadores.
    ver o dia do mundo andar a cada minuto) e o Frontend.
 2. Abra `http://localhost:5173` em duas abas e entre como Jogador 1 numa e
    Jogador 2 na outra.
-3. Na aba do Jogador 1, clique em **Abrir mundo novo**. Escolha o **Piauí** e
-   clique em **Entrar**: a tela do mundo abre com o dia do mundo, o cartão
-   do jogador e o mapa colorido pelos 9 países, com Teresina (a capital)
-   destacada.
-4. Na aba do Jogador 2, clique em **Atualizar**, escolha a **Bahia** e entre. A
-   aba do Jogador 1 passa a mostrar 2 jogadores sem recarregar.
+3. Abra o mundo como admin (só o admin abre mundo, Docs/06, E1). Defina
+   `ADMIN_TOKEN` antes de subir o Backend e rode:
+
+   ```powershell
+   $id = [guid]::NewGuid().ToString()
+   Invoke-RestMethod -Method Post http://localhost:8080/api/v1/admin/worlds `
+     -Headers @{ "X-Admin-Token" = $env:ADMIN_TOKEN } -ContentType "application/json" `
+     -Body "{`"commandId`":`"$id`",`"scenarioId`":`"nordeste-teste`"}"
+   ```
+
+4. Nas duas abas, clique em **Entrar no jogo**. O servidor põe cada jogador
+   no mundo aberto, na província de menos jogadores (o primeiro em São Luís,
+   o segundo em Imperatriz), com a cidadania do dono dela. Na primeira
+   entrada, o jogo pede a classe antes do resto.
 5. Clique numa província para ver o país dono no painel.
 6. Reinicie o Backend: as abas mostram "reconectando..." e voltam sozinhas com
    o mesmo estado. Recarregar a página abre direto o mundo ativo.
