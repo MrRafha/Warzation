@@ -107,12 +107,14 @@ type Props = {
   politics: PoliticsView;
   bills: BillsView | null;
   onResult: (result: BillCommandResult) => void;
+  /** Tipo já escolhido ao abrir (Declarar guerra abre na autorização de guerra, Docs/06, L5). */
+  initialKind?: BillKind;
 };
 
 /** Formulário de projeto de lei; campos trocam conforme o tipo. */
-export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills, onResult }: Props) {
+export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills, onResult, initialKind }: Props) {
   const { busy, error, run } = useCommand();
-  const [chosenKind, setKind] = useState<BillKind>("LEI_GENERICA");
+  const [chosenKind, setKind] = useState<BillKind>(initialKind ?? "LEI_GENERICA");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [resource, setResource] = useState<string>("TODOS");

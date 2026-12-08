@@ -6,7 +6,7 @@ import { billsView, billView, politicsView } from "../../test/politicsFixtures";
 import { playerView } from "../../test/worldFixtures";
 import { changeText } from "./parliament/BillItem";
 import { ParliamentScreen } from "./ParliamentScreen";
-import type { BillsView, PoliticsView } from "./types";
+import type { BillKind, BillsView, PoliticsView } from "./types";
 
 function fakeApi(routes: Record<string, unknown>, post: unknown = {}) {
   const get = vi.fn(async (path: string) => {
@@ -20,7 +20,9 @@ function fakeApi(routes: Record<string, unknown>, post: unknown = {}) {
 const C = "/api/v1/worlds/w1/countries/PI";
 const leader = playerView({ party: { id: "mca", role: "LIDER" } });
 
-function renderScreen(options: { bills?: BillsView; politics?: PoliticsView; post?: unknown; me?: typeof leader } = {}) {
+function renderScreen(
+  options: { bills?: BillsView; politics?: PoliticsView; post?: unknown; me?: typeof leader; proposeKind?: BillKind } = {},
+) {
   const politics = options.politics ?? politicsView();
   const fake = fakeApi({ "/bills": options.bills ?? billsView(), "/politics": politicsView() }, options.post ?? {});
   const onPolitics = vi.fn();
@@ -32,6 +34,7 @@ function renderScreen(options: { bills?: BillsView; politics?: PoliticsView; pos
       rules={politicsRules()}
       politics={politics}
       onPolitics={onPolitics}
+      proposeKind={options.proposeKind}
     />,
   );
   return { ...fake, onPolitics };
@@ -104,6 +107,12 @@ describe("Parlamento", () => {
     const confirm = within(tax.getByRole("group", { name: "Confirmar veto" }));
     fireEvent.click(confirm.getByRole("button", { name: "Confirmar veto" }));
     await vi.waitFor(() => expect(post).toHaveBeenCalledWith(`${C}/bills/b1/veto`, { commandId: expect.any(String) }));
+  });
+
+  it("Declarar guerra abre direto na proposta de autorização de guerra", async () => {
+    renderScreen({ proposeKind: "AUTORIZACAO_DE_GUERRA" });
+    expect(await screen.findByRole("tab", { name: "Propor" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("radio", { name: "Autorização de guerra" })).toBeChecked();
   });
 
   it("propõe lei de imposto e troca os campos conforme o tipo", async () => {

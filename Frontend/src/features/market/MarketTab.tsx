@@ -5,7 +5,6 @@ import { money, number, resourceName } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import type { PlayerView } from "../world/types";
 import { getMe } from "../world/worldApi";
-import { AuctionsSection } from "./AuctionsSection";
 import {
   buyOffer,
   cancelOffer,
@@ -242,7 +241,6 @@ export function MarketTab({ api, worldId, onPlayer }: Props) {
           </table>
         </>
       )}
-      <AuctionsSection api={api} worldId={worldId} />
     </section>
   );
 }

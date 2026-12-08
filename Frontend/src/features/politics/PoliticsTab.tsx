@@ -6,9 +6,10 @@ import { CountryScreen } from "./CountryScreen";
 import { ElectionScreen } from "./ElectionScreen";
 import { ParliamentScreen } from "./ParliamentScreen";
 import { PartyScreen } from "./PartyScreen";
+import { EmbargoSection } from "../diplomacy/EmbargoSection";
 import { getPolitics } from "./politicsApi";
 import { markExplored } from "../tasks/tasksApi";
-import type { PoliticsView } from "./types";
+import type { BillKind, PoliticsView } from "./types";
 import "../../styles/politics.css";
 
 type Props = {
@@ -19,6 +20,8 @@ type Props = {
   onPlayer: (player: PlayerView) => void;
   /** Seção aberta primeiro (o menu lateral abre direto no parlamento, na eleição ou no partido). */
   initialSection?: PoliticsSection;
+  /** Abre o parlamento já na proposta deste tipo (Declarar guerra, Docs/06, L5). */
+  proposeKind?: BillKind;
 };
 
 const SECTIONS = [
@@ -26,6 +29,7 @@ const SECTIONS = [
   { id: "parlamento", label: "Parlamento" },
   { id: "eleicao", label: "Eleição" },
   { id: "partido", label: "Partido" },
+  { id: "diplomacia", label: "Diplomacia" },
 ] as const;
 
 export type PoliticsSection = (typeof SECTIONS)[number]["id"];
@@ -35,7 +39,7 @@ export type PoliticsSection = (typeof SECTIONS)[number]["id"];
  * cidadania do jogador. A política do país é lida uma vez aqui e repassada;
  * cada voto devolve a versão nova.
  */
-export function PoliticsTab({ api, worldId, me, rules, onPlayer, initialSection = "pais" }: Props) {
+export function PoliticsTab({ api, worldId, me, rules, onPlayer, initialSection = "pais", proposeKind }: Props) {
   const [section, setSection] = useState<PoliticsSection>(initialSection);
   const [politics, setPolitics] = useState<PoliticsView | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -66,13 +70,23 @@ export function PoliticsTab({ api, worldId, me, rules, onPlayer, initialSection 
   let content = null;
   if (section === "partido") {
     content = <PartyScreen {...shared} onPlayer={onPlayer} />;
+  } else if (section === "diplomacia") {
+    // Diplomacia (Docs/06, L4): embargos do país. Alianças e blocos não existem no Warzation.
+    content = <EmbargoSection api={api} worldId={worldId} countryId={countryId} />;
   } else if (politics) {
     if (section === "pais") {
       content = (
         <CountryScreen api={api} worldId={worldId} me={me} politics={politics} onPolitics={setPolitics} onSection={setSection} rules={shared.rules} />
       );
     } else if (section === "parlamento") {
-      content = <ParliamentScreen {...shared} politics={politics} onPolitics={setPolitics} />;
+      content = (
+        <ParliamentScreen
+          {...shared}
+          politics={politics}
+          onPolitics={setPolitics}
+          proposeKind={section === initialSection ? proposeKind : undefined}
+        />
+      );
     } else {
       content = <ElectionScreen {...shared} politics={politics} onPolitics={setPolitics} />;
     }
