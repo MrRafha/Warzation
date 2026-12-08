@@ -610,6 +610,57 @@ public class WorldPlayer {
         return autoNextAt;
     }
 
+    /** Trabalho automático na fábrica (Docs/06, T3); nulo quando desligado. */
+    @Column(name = "auto_work_until")
+    private OffsetDateTime autoWorkUntil;
+
+    @Column(name = "auto_work_next_at")
+    private OffsetDateTime autoWorkNextAt;
+
+    @Column(name = "auto_work_turns", nullable = false)
+    private int autoWorkTurns;
+
+    /** Por que o último automático parou antes do fim; nulo se não parou ou terminou as 24 horas. */
+    @Column(name = "auto_work_stop", length = 30)
+    private String autoWorkStop;
+
+    public void startAutoWork(OffsetDateTime nextAt, OffsetDateTime until) {
+        this.autoWorkNextAt = nextAt;
+        this.autoWorkUntil = until;
+        this.autoWorkTurns = 0;
+        this.autoWorkStop = null;
+    }
+
+    /** Desliga; {@code reason} nulo quando o jogador desliga ou as 24 horas acabam. */
+    public void stopAutoWork(String reason) {
+        this.autoWorkNextAt = null;
+        this.autoWorkUntil = null;
+        this.autoWorkStop = reason;
+    }
+
+    public void autoWorked(OffsetDateTime nextAt, boolean worked) {
+        this.autoWorkNextAt = nextAt;
+        if (worked) {
+            this.autoWorkTurns++;
+        }
+    }
+
+    public OffsetDateTime getAutoWorkUntil() {
+        return autoWorkUntil;
+    }
+
+    public OffsetDateTime getAutoWorkNextAt() {
+        return autoWorkNextAt;
+    }
+
+    public int getAutoWorkTurns() {
+        return autoWorkTurns;
+    }
+
+    public String getAutoWorkStop() {
+        return autoWorkStop;
+    }
+
 
     /** Nova cidadania: entrar num país fundado por independência (Docs/01, seção 8.7). */
     public void changeCitizenship(String countryId) {

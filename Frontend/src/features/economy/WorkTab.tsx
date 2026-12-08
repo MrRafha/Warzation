@@ -4,6 +4,7 @@ import { formatDuration, secondsUntil, useNow } from "../../lib/time";
 import type { PlayerView } from "../world/types";
 import { factoriesIn, getFactory, leaveJob, takeJob, usePills, work } from "./economyApi";
 import { factoryLabel, money, number, resourceName, wageLabel } from "./format";
+import { AutoWorkCard } from "./AutoWorkCard";
 import { ProgressBar } from "./ProgressBar";
 import type { FactoryView, RulesView, WorkView } from "./types";
 import { ErrorLine, useCommand } from "./useCommand";
@@ -52,12 +53,14 @@ export function WorkTab({ api, worldId, me, rules, onPlayer }: Props) {
   const pillWait = secondsUntil(me.pillReadyAt, now);
   const pillAmount = Math.min(me.pills, me.maxHp - me.hp);
 
-  let blocked: string | null = null;
+  let placeBlocked: string | null = null;
   if (me.travel) {
-    blocked = "Em viagem";
+    placeBlocked = "Em viagem";
   } else if (me.job && me.location.id !== me.job.province.id) {
-    blocked = `Viaje até ${me.job.province.name} para trabalhar`;
-  } else if (me.hp < hpCost) {
+    placeBlocked = `Viaje até ${me.job.province.name} para trabalhar`;
+  }
+  let blocked = placeBlocked;
+  if (!blocked && me.hp < hpCost) {
     blocked = `Precisa de ${hpCost} HP`;
   }
 
@@ -124,6 +127,7 @@ export function WorkTab({ api, worldId, me, rules, onPlayer }: Props) {
             </button>
           </div>
           {blocked && <p className="muted small">{blocked}</p>}
+          <AutoWorkCard api={api} worldId={worldId} blocked={placeBlocked} />
         </div>
       ) : me.job ? (
         <p className="muted">Carregando a fábrica...</p>
