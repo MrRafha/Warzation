@@ -4,7 +4,16 @@ import { money, number } from "./format";
 import { ProgressBar } from "./ProgressBar";
 
 /** Cabeçalho do jogador: nível e XP, HP com o contador da regeneração, dinheiro e localização (Docs/05, 3.1). */
-export function PlayerStatus({ me, onCountry }: { me: PlayerView; onCountry?: () => void }) {
+export function PlayerStatus({
+  me,
+  onCountry,
+  onMoney,
+}: {
+  me: PlayerView;
+  onCountry?: () => void;
+  /** Toque no saldo: histórico econômico de 48 h (Docs/06, T4). */
+  onMoney?: () => void;
+}) {
   const now = useNow();
   const nextHp = me.hp < me.maxHp ? secondsUntil(me.regen.nextAt, now) : null;
   const arrives = me.travel ? secondsUntil(me.travel.arrivesAt, now) : null;
@@ -18,7 +27,14 @@ export function PlayerStatus({ me, onCountry }: { me: PlayerView; onCountry?: ()
           <span>HP</span> {me.hp}/{me.maxHp}
         </li>
         <li>
-          <span>Dinheiro</span> {money.format(me.money)}
+          <span>Dinheiro</span>{" "}
+          {onMoney ? (
+            <button type="button" className="link-button" aria-label={`${money.format(me.money)}: abrir o histórico`} onClick={onMoney}>
+              {money.format(me.money)}
+            </button>
+          ) : (
+            money.format(me.money)
+          )}
         </li>
         <li>
           <span>Diamantes</span> {number.format(me.diamonds)}

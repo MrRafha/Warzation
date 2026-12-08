@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.domain.world.MoneyMove;
 import com.warzation.application.clock.DayStep;
 import com.warzation.domain.press.Newspaper;
 import com.warzation.domain.press.NewspaperRepository;
@@ -54,7 +55,7 @@ public class NewspaperDay implements DayStep {
                     break;
                 }
                 players.findByIdForUpdate(world.getId(), member.getAccountId())
-                        .ifPresent(player -> player.earn(salary));
+                        .ifPresent(player -> player.earn(salary, MoneyMove.JORNAL));
                 eventLog.record(world.getId(), WorldEvent.NEWSPAPER_SALARY, member.getAccountId(), null, at,
                         Map.of("newspaperId", paper.getId(), "amount", salary));
             }

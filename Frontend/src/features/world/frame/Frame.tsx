@@ -34,6 +34,7 @@ export const INNER = {
   eleicoes: "Eleições",
   partido: "Partidos",
   mensagens: "Mensagens",
+  historico: "Histórico econômico",
 } as const;
 
 export type InnerId = keyof typeof INNER;

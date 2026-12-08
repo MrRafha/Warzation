@@ -245,6 +245,11 @@ describe("WorldScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ir ao mercado" }));
     expect(screen.getByText("Mercado", { selector: ".frame-title" })).toBeInTheDocument();
 
+    // Tocar no saldo abre o histórico econômico (T4).
+    fireEvent.click(tabs.getByRole("button", { name: "Negócios" }));
+    fireEvent.click(screen.getByRole("button", { name: /abrir o histórico econômico/ }));
+    expect(screen.getByText("Histórico econômico", { selector: ".frame-title" })).toBeInTheDocument();
+
     fireEvent.click(tabs.getByRole("button", { name: "Guerras" }));
     fireEvent.click(screen.getByRole("button", { name: "Declarar guerra" }));
     expect(screen.getByText("Declarar guerra", { selector: ".frame-title" })).toBeInTheDocument();

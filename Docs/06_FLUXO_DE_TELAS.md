@@ -356,6 +356,8 @@ Token do jogador de teste
 
 - **T6 (Subiu de nível):** quando o nível do jogador sobe (trabalho, guerra, missão, qualquer XP), abre por cima a janela **Subiu de nível!** com nível antigo → novo, uma frase de parabéns e **Continuar** (Esc ou tocar fora também fecham). Se subir dois níveis antes de fechar, mostra do primeiro ao último. A primeira carga da tela não abre a janela. Só frontend: compara o nível de cada atualização do jogador.
 
+- **T4 (histórico econômico):** tocar no saldo (cartão do jogador no Início ou barra de cima de Negócios) abre **Histórico econômico**: saldo, quanto entrou e saiu nas últimas 48 horas e a lista de movimentos (motivo, hora, valor e saldo depois), com filtro **Todos · Entradas · Saídas** e por motivo. Motivos: trabalho, fábrica (construção, caixa e a parte do dono), mercado, leilão, exército, guerra (prêmio de evento), viagem, missão, transferência, partido, jornal, província (doação), habilidade e ajuste do admin. Todo `earn`/`pay` do jogador agora pede o motivo; um listener do JPA grava os movimentos na mesma transação (`money_moves`, V56). O tique do relógio apaga os de mais de 3 dias. Só conta dali em diante: o que aconteceu antes deste PR não aparece.
+
 ## 6. Ordem sugerida
 
 1. ~~**Entrada** (E1–E3)~~: feita (seção 5).

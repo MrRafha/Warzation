@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.domain.world.MoneyMove;
 import com.warzation.application.ResourceNotFoundException;
 import com.warzation.application.player.Player;
 import com.warzation.application.player.PlayerDirectory;
@@ -120,12 +121,12 @@ public class AdminService {
         WorldPlayer player = players.findByIdForUpdate(worldId, accountId)
                 .orElseThrow(() -> new ResourceNotFoundException("Jogador não encontrado neste mundo: " + accountId));
         if (amount > 0) {
-            player.earn(amount);
+            player.earn(amount, MoneyMove.ADMIN);
         } else if (-amount > player.getMoney()) {
             throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_MONEY,
                     "O jogador só tem R$ " + player.getMoney());
         } else {
-            player.pay(-amount);
+            player.pay(-amount, MoneyMove.ADMIN);
         }
         OffsetDateTime now = OffsetDateTime.now(clock);
         eventLog.record(worldId, WorldEvent.ADMIN_MONEY, accountId, null, now,

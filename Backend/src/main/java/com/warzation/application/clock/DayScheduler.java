@@ -28,10 +28,13 @@ public class DayScheduler implements SchedulingConfigurer {
     private final com.warzation.application.world.AuctionService auctions;
     private final com.warzation.application.world.MetricsService metrics;
     private final com.warzation.application.world.FactoryService factories;
+    private final com.warzation.application.world.MoneyHistoryService money;
 
     public DayScheduler(DayClock days, GameRules rules, com.warzation.application.world.AuctionService auctions,
             com.warzation.application.world.MetricsService metrics,
-            com.warzation.application.world.FactoryService factories) {
+            com.warzation.application.world.FactoryService factories,
+            com.warzation.application.world.MoneyHistoryService money) {
+        this.money = money;
         this.factories = factories;
         this.metrics = metrics;
         this.days = days;
@@ -59,6 +62,8 @@ public class DayScheduler implements SchedulingConfigurer {
         auctions.processDue();
         // Primeira foto das métricas de cada mundo no dia UTC (painel do admin, Docs/06, seção 8).
         metrics.saveDue();
+        // Histórico econômico (Docs/06, T4): guarda só os últimos 3 dias.
+        money.pruneOld();
         // Trabalho automático na fábrica (Docs/06, T3): um turno por jogador vencido, cada um na sua transação.
         for (var key : factories.dueAutoWork()) {
             try {

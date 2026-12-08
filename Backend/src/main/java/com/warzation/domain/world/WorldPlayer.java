@@ -16,6 +16,7 @@ import java.time.OffsetDateTime;
 
 /** Jogador: o personagem de uma conta dentro de um mundo. */
 @Entity
+@jakarta.persistence.EntityListeners(MoneyLedgerListener.class)
 @Table(name = "world_players")
 @IdClass(WorldPlayerKey.class)
 public class WorldPlayer {
@@ -242,7 +243,7 @@ public class WorldPlayer {
 
     /** Começa a subir a habilidade depois de {@link #settle}, já pagando o custo. */
     public void startUpgrade(Skill skill, OffsetDateTime endsAt, long cost) {
-        pay(cost);
+        pay(cost, MoneyMove.HABILIDADE);
         this.upgradeSkill = skill;
         this.upgradeEndsAt = endsAt;
     }
@@ -334,6 +335,7 @@ public class WorldPlayer {
             throw new IllegalArgumentException("Dinheiro insuficiente");
         }
         this.money -= cost;
+        moved(MoneyMove.VIAGEM, -cost);
         this.travelToProvinceId = provinceId;
         this.travelArrivesAt = arrivesAt;
     }
@@ -352,15 +354,36 @@ public class WorldPlayer {
         this.hp -= amount;
     }
 
-    public void earn(long amount) {
+    /** Recebe dinheiro; {@code reason} é um dos motivos de {@link MoneyMove} (histórico econômico). */
+    public void earn(long amount, String reason) {
         this.money += amount;
+        moved(reason, amount);
     }
 
-    public void pay(long amount) {
+    /** Paga; {@code reason} é um dos motivos de {@link MoneyMove} (histórico econômico). */
+    public void pay(long amount, String reason) {
         if (amount > money) {
             throw new IllegalArgumentException("Dinheiro insuficiente");
         }
         this.money -= amount;
+        moved(reason, -amount);
+    }
+
+    /** Movimentos de dinheiro ainda não gravados no histórico (o {@link MoneyLedgerListener} grava). */
+    @jakarta.persistence.Transient
+    private final java.util.List<MoneyMove> pendingMoney = new java.util.ArrayList<>();
+
+    private void moved(String reason, long amount) {
+        if (amount != 0) {
+            pendingMoney.add(new MoneyMove(reason, amount));
+        }
+    }
+
+    /** Entrega e esvazia os movimentos pendentes. */
+    public java.util.List<MoneyMove> drainMoneyMoves() {
+        java.util.List<MoneyMove> moves = java.util.List.copyOf(pendingMoney);
+        pendingMoney.clear();
+        return moves;
     }
 
     public void addDiamonds(int amount) {
