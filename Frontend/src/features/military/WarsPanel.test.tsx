@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ApiClient } from "../../lib/apiClient";
 import { playerView } from "../../test/worldFixtures";
-import type { WarView, WarsView } from "./types";
+import type { AutoView, WarView, WarsView } from "./types";
 import { WarsPanel } from "./WarsPanel";
 
 const WARS = "/api/v1/worlds/w1/wars";
@@ -35,6 +35,9 @@ function wars(overrides: Partial<WarsView> = {}): WarsView {
     freeAttackReadyAt: null,
     attackHpCost: 100,
     location: { id: "pi-teresina", name: "Teresina" },
+    auto: null,
+    operation: null,
+    pills: 30,
     ...overrides,
   };
 }
@@ -79,5 +82,38 @@ describe("WarsPanel", () => {
     );
     expect((await screen.findAllByText(/Em preparação: a luta começa em/)).length).toBe(2);
     expect(screen.getByText(/a defesa resistiu/)).toBeTruthy();
+  });
+
+  it("liga o automático no modo escolhido e entra na operação", async () => {
+    const me = playerView();
+    const get = vi.fn((path: string) => Promise.resolve(path === WARS ? wars() : me));
+    const auto: AutoView = {
+      warId: "g1",
+      kind: "CONQUISTA",
+      side: "ATAQUE",
+      mode: "FOCO_TOTAL",
+      province: { id: "pi-teresina", name: "Teresina" },
+      nextAt: null,
+      until: "2099-01-01T00:00:00Z",
+    };
+    const post = vi.fn((path: string) =>
+      Promise.resolve(
+        path.endsWith("/operation")
+          ? wars({ auto: { ...auto, kind: "OPERACAO", mode: "OPERACAO" }, operation: null })
+          : wars({ auto }),
+      ),
+    );
+    render(<WarsPanel api={{ get, post } as unknown as ApiClient} worldId="w1" me={me} onPlayer={vi.fn()} />);
+    fireEvent.change(await screen.findByLabelText("Modo do automático"), { target: { value: "FOCO_TOTAL" } });
+    fireEvent.click(screen.getAllByRole("button", { name: "Automático" })[0]);
+    expect(await screen.findByText(/Automático \(foco total\) no ataque em Teresina/)).toBeTruthy();
+    expect(post).toHaveBeenCalledWith(
+      `${WARS}/g1/auto`,
+      expect.objectContaining({ side: "ATAQUE", mode: "FOCO_TOTAL" }),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Entrar na operação" }));
+    expect(await screen.findByText(/Na operação militar de Teresina/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Entrar na operação" })).toBeNull();
   });
 });

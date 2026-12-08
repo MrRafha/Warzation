@@ -49,7 +49,12 @@ public record GameRulesFile(
             Integer casualtyChancePercent,
             Integer casualtyBp,
             Integer lootPercent,
-            Integer peaceDaysAfterIndependence) {
+            Integer peaceDaysAfterIndependence,
+            Integer autoHours,
+            Integer autoNormalMinutes,
+            Integer autoFocusMinutes,
+            Integer operationDays,
+            Integer operationHitMinutes) {
     }
 
     public record UnitRule(Integer power, Integer money,

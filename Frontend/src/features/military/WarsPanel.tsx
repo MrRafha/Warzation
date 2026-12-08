@@ -6,10 +6,15 @@ import { number } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import type { PlayerView } from "../world/types";
 import { getMe } from "../world/worldApi";
-import { attackWar, getWars } from "./armyApi";
-import type { WarResult, WarSide, WarView, WarsView } from "./types";
+import { attackWar, getWars, joinOperation, startAuto, stopAuto } from "./armyApi";
+import type { AutoMode, WarResult, WarSide, WarView, WarsView } from "./types";
 
 type Props = { api: ApiClient; worldId: string; me: PlayerView; onPlayer: (player: PlayerView) => void };
+
+const modeLabel: Record<AutoMode, string> = {
+  NORMAL: "Normal: o grátis da hora e mais um com HP; não usa pílula",
+  FOCO_TOTAL: "Foco total: a cada 10 min, completa o HP com pílulas",
+};
 
 const resultLabel: Record<WarResult, string> = {
   ATAQUE: "o atacante conquistou a província",
@@ -26,6 +31,7 @@ const resultLabel: Record<WarResult, string> = {
 export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
   const [wars, setWars] = useState<WarsView | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [mode, setMode] = useState<AutoMode>("NORMAL");
   const { busy, error, run } = useCommand();
   const now = useNow();
 
@@ -74,12 +80,21 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
     }
   };
 
-  const reasonFor = (war: WarView, side: WarSide): string | null => {
-    const zone = side === "ATAQUE" ? war.attackerProvince : war.targetProvince;
-    const startsIn = secondsUntil(war.startsAt, now);
-    if (startsIn != null && startsIn > 0) {
-      return `Em preparação: a luta começa em ${formatDuration(startsIn)}.`;
+  const refresh = async (command: () => Promise<WarsView>, message: string) => {
+    const result = await run(command);
+    if (result) {
+      setWars(result);
+      setNotice(message);
+      const player = await run(() => getMe(api, worldId));
+      if (player) {
+        onPlayer(player);
+      }
     }
+  };
+
+  /** Lado travado, viagem ou fora da zona: valem para o golpe e para o automático. */
+  const zoneReason = (war: WarView, side: WarSide): string | null => {
+    const zone = side === "ATAQUE" ? war.attackerProvince : war.targetProvince;
     if (war.mySide && war.mySide !== side) {
       return "Você já luta do outro lado.";
     }
@@ -88,6 +103,18 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
     }
     if (wars.location.id !== zone.id) {
       return `Para lutar deste lado, esteja em ${zone.name}.`;
+    }
+    return null;
+  };
+
+  const reasonFor = (war: WarView, side: WarSide): string | null => {
+    const startsIn = secondsUntil(war.startsAt, now);
+    if (startsIn != null && startsIn > 0) {
+      return `Em preparação: a luta começa em ${formatDuration(startsIn)}.`;
+    }
+    const zone = zoneReason(war, side);
+    if (zone) {
+      return zone;
     }
     if (!freeReady && me.hp < wars.attackHpCost) {
       return `O golpe custa ${wars.attackHpCost} HP; o grátis volta em ${formatDuration(freeIn ?? 0)}.`;
@@ -103,6 +130,37 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
           ? "Ataque grátis pronto."
           : `Próximo ataque grátis em ${formatDuration(freeIn ?? 0)}; até lá, cada golpe custa ${wars.attackHpCost} HP.`}
       </p>
+      {wars.auto ? (
+        <p className="small" role="status" aria-label="Automático">
+          {wars.auto.kind === "OPERACAO"
+            ? `Na operação militar de ${wars.auto.province.name}`
+            : `Automático (${wars.auto.mode === "FOCO_TOTAL" ? "foco total" : "normal"}) no ${
+                wars.auto.side === "ATAQUE" ? "ataque" : "defesa"
+              } em ${wars.auto.province.name}`}{" "}
+          até {new Date(wars.auto.until).toLocaleString("pt-BR")}. Sair da província encerra.{" "}
+          <button
+            type="button"
+            className="link-button"
+            disabled={busy}
+            onClick={() => void refresh(() => stopAuto(api, worldId), "Automático desligado.")}
+          >
+            Desligar
+          </button>
+        </p>
+      ) : null}
+      <div className="pol-field">
+        <label htmlFor="auto-mode">Modo do automático</label>
+        <select id="auto-mode" value={mode} onChange={(event) => setMode(event.target.value as AutoMode)}>
+          {(Object.keys(modeLabel) as AutoMode[]).map((value) => (
+            <option key={value} value={value}>
+              {modeLabel[value]}
+            </option>
+          ))}
+        </select>
+        <span className="pol-help">
+          Dura 24 h e é grátis; só um automático ou operação por vez. Pílulas: {wars.pills}.
+        </span>
+      </div>
       {wars.active.length === 0 ? (
         <p className="muted">
           Nenhuma guerra em andamento. A guerra começa por lei de Autorização de guerra no parlamento.
@@ -147,6 +205,19 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
                       >
                         {side === "ATAQUE" ? "Atacar" : "Defender"}
                       </button>
+                      <button
+                        type="button"
+                        className="link-button"
+                        disabled={busy || zoneReason(war, side) != null}
+                        onClick={() =>
+                          void refresh(
+                            () => startAuto(api, worldId, war.id, side, mode),
+                            "Automático ligado: os golpes saem sozinhos enquanto você fica na província.",
+                          )
+                        }
+                      >
+                        Automático
+                      </button>
                       {reason && <span className="muted small"> {reason}</span>}
                       {away && (
                         <button
@@ -166,6 +237,30 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
           })}
         </ul>
       )}
+      <div aria-label="Operação militar">
+        <h4>Operação militar em {wars.location.name}</h4>
+        <p className="muted small">
+          Sempre aberta em cada província, sem efeito no mapa: por 24 h, um golpe por hora com o ataque grátis, só por
+          XP. Usar o grátis à mão adia o golpe da operação.
+        </p>
+        {wars.operation && (
+          <p className="small">
+            Dano da operação: {number.format(wars.operation.damage)}; o seu: {number.format(wars.operation.myDamage)}.
+          </p>
+        )}
+        {wars.auto?.kind !== "OPERACAO" && (
+          <button
+            type="button"
+            className="pol-button"
+            disabled={busy || me.travel != null}
+            onClick={() =>
+              void refresh(() => joinOperation(api, worldId), "Você entrou na operação militar desta província.")
+            }
+          >
+            Entrar na operação
+          </button>
+        )}
+      </div>
       {wars.recent.length > 0 && (
         <>
           <h4>Últimas guerras</h4>

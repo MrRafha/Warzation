@@ -255,6 +255,11 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `military.casualtyChancePercent` / `casualtyBp` | Depois de cada golpe, 9% de chance de perder 1% do exército principal, no mínimo 1 unidade (Diplomacia). |
 | `military.lootPercent` | Saque da conquista: 30% do valor dos prédios da província (Diplomacia). |
 | `military.peaceDaysAfterIndependence` | Dias de paz da província que ficou independente (Diplomacia: 5). |
+| `military.autoHours` | Duração da guerra automática e da participação na operação militar (Diplomacia: 24 h). |
+| `military.autoNormalMinutes` | Intervalo do automático NORMAL: ataque grátis da hora e mais um com HP, no máximo 2 por hora (Diplomacia); 30 min é a forma do Warzation de caber os 2. |
+| `military.autoFocusMinutes` | Intervalo do automático FOCO TOTAL, que completa o HP com pílulas (Diplomacia: cerca de 10 min, até 7 golpes por hora com o grátis). |
+| `military.operationDays` | Duração de cada operação militar da província; ao acabar, abre outra (Diplomacia: 7 dias). |
+| `military.operationHitMinutes` | Um golpe por hora na operação, com o ataque grátis; se o grátis foi usado à mão, o golpe espera o próximo (Diplomacia). |
 | `military.startingUnits` | Exército de quem entra no mundo: 200 infantarias e 100 caças (Diplomacia). |
 | `politics.announcementMax` | Tamanho do anúncio do país (Diplomacia: 500 caracteres). |
 | `politics.stateSalaryPrimeMinisterPercent` / `stateSalaryPresidentPercent` | Parte do salário do Estado do primeiro-ministro e do presidente no parlamentarismo (Diplomacia: 25% e 10%, no lugar dos 35% do chefe de Estado). |

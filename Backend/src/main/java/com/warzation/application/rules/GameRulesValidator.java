@@ -54,6 +54,11 @@ public final class GameRulesValidator {
         atLeast("military.casualtyBp", military.casualtyBp(), 0, problems);
         atLeast("military.lootPercent", military.lootPercent(), 0, problems);
         atLeast("military.peaceDaysAfterIndependence", military.peaceDaysAfterIndependence(), 0, problems);
+        atLeast("military.autoHours", military.autoHours(), 1, problems);
+        atLeast("military.autoNormalMinutes", military.autoNormalMinutes(), 1, problems);
+        atLeast("military.autoFocusMinutes", military.autoFocusMinutes(), 1, problems);
+        atLeast("military.operationDays", military.operationDays(), 1, problems);
+        atLeast("military.operationHitMinutes", military.operationHitMinutes(), 1, problems);
         if (military.units() == null || military.startingUnits() == null) {
             problems.add("military.units e military.startingUnits são obrigatórios");
             return;

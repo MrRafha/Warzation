@@ -189,6 +189,11 @@
     "casualtyChancePercent": 9,
     "casualtyBp": 100,
     "lootPercent": 30,
-    "peaceDaysAfterIndependence": 5
+    "peaceDaysAfterIndependence": 5,
+    "autoHours": 24,
+    "autoNormalMinutes": 30,
+    "autoFocusMinutes": 10,
+    "operationDays": 7,
+    "operationHitMinutes": 60
   }
 }

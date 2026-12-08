@@ -32,7 +32,7 @@ type Place = { id: string; name: string };
 
 export type WarView = {
   id: string;
-  kind: "CONQUISTA";
+  kind: "CONQUISTA" | "OPERACAO";
   attacker: { id: string; name: string };
   defender: { id: string; name: string };
   attackerProvince: Place;
@@ -55,6 +55,32 @@ export type WarsView = {
   freeAttackReadyAt: string | null;
   attackHpCost: number;
   location: Place;
+  /** Guerra automática ou operação em curso; nula se nenhuma. */
+  auto: AutoView | null;
+  /** Operação militar aberta na província onde o jogador está; nula se ninguém abriu. */
+  operation: OperationView | null;
+  pills: number;
+};
+
+export type AutoMode = "NORMAL" | "FOCO_TOTAL";
+
+export type AutoView = {
+  warId: string;
+  kind: "CONQUISTA" | "OPERACAO";
+  side: WarSide;
+  mode: AutoMode | "OPERACAO";
+  province: Place;
+  nextAt: string | null;
+  until: string;
+};
+
+export type OperationView = {
+  id: string;
+  province: Place;
+  endsAt: string;
+  damage: number;
+  myDamage: number;
+  top: WarView["top"];
 };
 
 export type AttackResult = {

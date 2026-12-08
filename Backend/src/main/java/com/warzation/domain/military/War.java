@@ -16,7 +16,8 @@ import java.time.OffsetDateTime;
 @Table(name = "wars")
 public class War {
 
-    public enum Kind { CONQUISTA }
+    /** OPERACAO: operação militar da província, sempre aberta, sem efeito no mapa (Docs/01, seção 9.4). */
+    public enum Kind { CONQUISTA, OPERACAO }
 
     public enum Side { ATAQUE, DEFESA }
 

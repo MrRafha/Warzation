@@ -37,6 +37,38 @@ public class WarController {
             @NotNull War.Side side) {
     }
 
+    public record AutoRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            @NotNull War.Side side,
+            @NotNull WarService.AutoMode mode) {
+    }
+
+    public record CommandRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId) {
+    }
+
+    /** Liga a guerra automática nesta guerra, substituindo a que estiver em curso. */
+    @PostMapping("/{warId}/auto")
+    public WarService.WarsView auto(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String warId, @Valid @RequestBody AutoRequest request) {
+        return wars.startAuto(player, UUID.fromString(request.commandId()), worldId, warId, request.side(),
+                request.mode());
+    }
+
+    /** Desliga a guerra automática ou sai da operação militar. */
+    @PostMapping("/auto/stop")
+    public WarService.WarsView stopAuto(@CurrentPlayer Player player, @PathVariable String worldId,
+            @Valid @RequestBody CommandRequest request) {
+        return wars.stopAuto(player, UUID.fromString(request.commandId()), worldId);
+    }
+
+    /** Entra na operação militar da província onde o jogador está. */
+    @PostMapping("/operation")
+    public WarService.WarsView operation(@CurrentPlayer Player player, @PathVariable String worldId,
+            @Valid @RequestBody CommandRequest request) {
+        return wars.joinOperation(player, UUID.fromString(request.commandId()), worldId);
+    }
+
     @GetMapping
     public WarService.WarsView wars(@CurrentPlayer Player player, @PathVariable String worldId) {
         return wars.view(player, worldId);

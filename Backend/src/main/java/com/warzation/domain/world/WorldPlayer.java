@@ -436,6 +436,59 @@ public class WorldPlayer {
         this.freeAttackAt = at;
     }
 
+    /** Guerra automática ou operação militar em curso (só uma por vez). */
+    @Column(name = "auto_war_id", length = 36)
+    private String autoWarId;
+
+    @Column(name = "auto_side", length = 10)
+    private String autoSide;
+
+    @Column(name = "auto_mode", length = 10)
+    private String autoMode;
+
+    @Column(name = "auto_until")
+    private OffsetDateTime autoUntil;
+
+    @Column(name = "auto_next_at")
+    private OffsetDateTime autoNextAt;
+
+    public void startAuto(String warId, String side, String mode, OffsetDateTime nextAt, OffsetDateTime until) {
+        this.autoWarId = warId;
+        this.autoSide = side;
+        this.autoMode = mode;
+        this.autoNextAt = nextAt;
+        this.autoUntil = until;
+    }
+
+    public void stopAuto() {
+        startAuto(null, null, null, null, null);
+    }
+
+    public void scheduleAuto(OffsetDateTime nextAt) {
+        this.autoNextAt = nextAt;
+    }
+
+    public String getAutoWarId() {
+        return autoWarId;
+    }
+
+    public String getAutoSide() {
+        return autoSide;
+    }
+
+    public String getAutoMode() {
+        return autoMode;
+    }
+
+    public OffsetDateTime getAutoUntil() {
+        return autoUntil;
+    }
+
+    public OffsetDateTime getAutoNextAt() {
+        return autoNextAt;
+    }
+
+
     /** Nova cidadania: entrar num país fundado por independência (Docs/01, seção 8.7). */
     public void changeCitizenship(String countryId) {
         this.citizenshipCountryId = countryId;
