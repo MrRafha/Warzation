@@ -12,6 +12,8 @@ export const startAuto = (api: ApiClient, w: string, warId: string, side: WarSid
   api.post<WarsView>(`${wars(w)}/${encodeURIComponent(warId)}/auto`, { commandId: newId(), side, mode });
 export const stopAuto = (api: ApiClient, w: string) =>
   api.post<WarsView>(`${wars(w)}/auto/stop`, { commandId: newId() });
+export const startRevolt = (api: ApiClient, w: string) =>
+  api.post<WarsView>(`${wars(w)}/revolt`, { commandId: newId() });
 export const joinOperation = (api: ApiClient, w: string) =>
   api.post<WarsView>(`${wars(w)}/operation`, { commandId: newId() });
 

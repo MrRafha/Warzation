@@ -70,6 +70,7 @@ public class ElectionService {
     private final ElectionRepository elections;
     private final ElectionCandidateRepository candidates;
     private final ElectionVoteRepository votes;
+    private final Happiness happiness;
     private final ParliamentSeatRepository seats;
     private final PartyRepository parties;
     private final WorldCountryRepository countries;
@@ -113,7 +114,8 @@ public class ElectionService {
             com.warzation.domain.politics.AcademicRequestRepository academicRequests,
             PrimeMinisters primeMinisters,
             Monarchy monarchy, Independence independence,
-            com.warzation.domain.politics.NobleTitleRepository titles) {
+            com.warzation.domain.politics.NobleTitleRepository titles, Happiness happiness) {
+        this.happiness = happiness;
         this.bills = bills;
         this.primeMinisters = primeMinisters;
         this.monarchy = monarchy;
@@ -653,7 +655,7 @@ public class ElectionService {
                                 country.getMonarchActiveAt(),
                                 nobles.stream().map(t -> new PoliticsView.Noble(person.apply(t.getAccountId()),
                                         t.getRank())).toList()),
-                country.isBordersClosed());
+                country.isBordersClosed(), happiness.view(country));
     }
 
     static Map<com.warzation.domain.economy.FactoryType, Integer> taxes(WorldCountry country) {

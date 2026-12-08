@@ -385,7 +385,8 @@ Levantado na wiki do Diplomacia (páginas de partidos, eleições, parlamento, g
 
 ### 8.3 Felicidade
 
-- **País:** 100 − (impostos × 0,2) − 20 por guerra em que ataca − 10 por guerra em que defende. Abaixo de 50%, abre rebelião.
+- **País** (HALK HUZURU, página Savaş Mekaniği): 100 − (soma dos impostos do país × 0,2) − 20 por guerra em que ataca − 10 por guerra em que defende, de 0 a 100. Guerras em preparação contam; operações militares não; durante uma revolta o país conta como atacante e defensor (−30). Abaixo de 50%, abre revolta (seção 9.5). Aparece no cartão do país.
+- Monarquia: +1 por 10 de prestígio da dinastia, até +10. E a felicidade mexe no prestígio: à noite, 60 ou mais dá +1; abaixo de 40 tira 2 (página Yönetim Biçimleri).
 - **Província:** 100 − (impostos da província × 0,5). Abaixo de 70, ou com os índices somando menos de 15, abre independência.
 - Parlamentarismo com o partido do primeiro-ministro acima da metade das cadeiras: +5 de felicidade do país.
 
@@ -555,7 +556,15 @@ dano = poder bruto × (1 + aditivos) × (1 + índice do exército da região) ×
 
 ### 9.5 Rebelião
 
-- Abre quando a felicidade do país cai abaixo de 50%; aparece na tela de guerras. O rebelde mais forte vira chefe de Estado.
+Regras das páginas Savaş Mekaniği e Yönetim Biçimleri, lidas em 07/12/2026.
+
+- **Abrir:** qualquer cidadão, com a felicidade do país abaixo de 50%. Uma revolta por país de cada vez; 3 dias de espera depois do fim de uma; não há revolta no país de uma região só que está em paz. Sem trégua. A wiki não cita nível mínimo nem custo.
+- **Lados:** rebeldes contra o governo. Só cidadãos do país lutam, de qualquer lugar. A força de quem abre é o primeiro golpe dos rebeldes.
+- **Tempo:** 5 minutos de preparação e 24 horas de luta.
+- **Rebeldes vencem:** gabinete e parlamento esvaziados; todas as leis em votação caem; ditadura volta a república. O rebelde com mais dano, se não for chefe de Estado de outro país, vira chefe de Estado. No parlamentarismo e na monarquia a forma fica: ele vira primeiro-ministro, a eleição começa na hora e por 48 horas o país não declara guerra de conquista (defender pode). Na monarquia com prestígio abaixo de 50, a monarquia cai e vira república; com 50 ou mais, só o governo cai.
+- **Governo vence ou empate:** nada muda.
+- **Bônus:** classe Rebelde +30% (só do lado rebelde) e nação +30% para os dois lados, pela capital; entram com esses sistemas.
+- **Decisões do Warzation na parte 3d1 (provisórias):** a eleição imediata e os 48 h sem guerra valem em todas as formas, não só no parlamentarismo e na monarquia, porque o parlamento fica vazio; a revolta usa a capital como zona para o índice do exército; o golpe de quem abre não gasta o ataque grátis nem HP; os impostos da felicidade são os cinco impostos por recurso do país.
 
 ### 9.6 Independência
 

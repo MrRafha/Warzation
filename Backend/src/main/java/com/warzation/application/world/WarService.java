@@ -86,7 +86,13 @@ public class WarService {
             /** Guerra automática ou operação em curso; nulo se nenhuma. */
             AutoView auto,
             /** Operação militar aberta na província onde o jogador está; nula se ninguém abriu. */
-            OperationView operation, int pills) {
+            OperationView operation, int pills,
+            /** País do jogador: felicidade e por que não pode abrir revolta (nulo se pode); nulo sem cidadania. */
+            CountryMood country) {
+    }
+
+    public record CountryMood(String id, String name, Happiness.View happiness, int revoltBelow,
+            String revoltProblem) {
     }
 
     /** Modo da guerra automática (Docs/01, seção 9.4). */
@@ -133,13 +139,18 @@ public class WarService {
     private final WorldEventLog eventLog;
     private final GameRules rules;
     private final Clock clock;
+    private final Happiness happiness;
+    private final BillResolver billResolver;
 
     public WarService(WarRepository wars, WarParticipantRepository participants, WorldProvinceRepository provinces,
             WorldCountryRepository countries, WorldPlayerRepository players, AccountRepository accounts,
             ProvinceGovernorRepository governors, CabinetMemberRepository cabinet, BillRepository bills,
             ArmyService army, ArmyUnitRepository units, IndexService indices, PartyPerks partyPerks, Offices offices,
             ProvinceTransfers transfers, ScenarioCatalog scenarios, PlayerService playerService,
-            WorldCommandRepository commands, WorldEventLog eventLog, GameRules rules, Clock clock) {
+            WorldCommandRepository commands, WorldEventLog eventLog, GameRules rules, Clock clock,
+            Happiness happiness, BillResolver billResolver) {
+        this.happiness = happiness;
+        this.billResolver = billResolver;
         this.wars = wars;
         this.participants = participants;
         this.provinces = provinces;
@@ -186,6 +197,10 @@ public class WarService {
         }
         if (atPeace(country, now) || atPeace(defender, now)) {
             return Optional.of("a província está em paz depois da independência");
+        }
+        if (country.getRevoltWonAt() != null && now.isBefore(country.getRevoltWonAt()
+                .plus(rules.gameMinutes(rules.military().revoltWarBlockHours() * 60L)))) {
+            return Optional.of("depois de uma revolta vencida, 48 horas sem declarar guerra de conquista");
         }
         boolean warOpen = wars.findByWorldIdAndClosedAtIsNullOrderByEndsAt(worldId).stream()
                 .anyMatch(w -> w.getAttackerCountryId().equals(country.getId())
@@ -318,11 +333,19 @@ public class WarService {
                         place(worldId, zoneOf(war, side)), me.getAutoNextAt(), me.getAutoUntil());
             }
         }
-        return new WarsView(open.stream().filter(w -> w.getKind() == War.Kind.CONQUISTA).map(toView).toList(),
-                wars.findTop10ByWorldIdAndKindAndClosedAtIsNotNullOrderByClosedAtDesc(worldId, War.Kind.CONQUISTA)
-                        .stream().map(toView).toList(),
+        CountryMood mood = null;
+        if (me.getCitizenshipCountryId() != null) {
+            WorldCountry mine = countries.findById(new WorldKey(worldId, me.getCitizenshipCountryId())).orElse(null);
+            if (mine != null) {
+                mood = new CountryMood(mine.getId(), mine.getName(), happiness.view(mine),
+                        rules.military().revoltBelow(), revoltProblem(worldId, mine, now).orElse(null));
+            }
+        }
+        return new WarsView(open.stream().filter(w -> w.getKind() != War.Kind.OPERACAO).map(toView).toList(),
+                wars.findTop10ByWorldIdAndKindInAndClosedAtIsNotNullOrderByClosedAtDesc(worldId,
+                        List.of(War.Kind.CONQUISTA, War.Kind.REVOLTA)).stream().map(toView).toList(),
                 freeAttackReadyAt(me, now), rules.military().attackHpCost(), place(worldId, location), auto,
-                operation, me.getPills());
+                operation, me.getPills(), mood);
     }
 
     private static Optional<War> openOperation(List<War> open, String provinceId, OffsetDateTime now) {
@@ -358,7 +381,7 @@ public class WarService {
                 .orElseThrow(PlayerService::notInWorld);
         playerService.settle(me, now);
         settleDue(world, now);
-        War war = lockConquest(worldId, warId);
+        War war = lockFightable(worldId, warId);
         if (!war.isActiveAt(now)) {
             throw new WorldRuleException(WorldRuleException.Reason.WAR_NOT_ACTIVE,
                     war.getClosedAt() != null ? "A guerra acabou"
@@ -370,11 +393,7 @@ public class WarService {
             throw new WorldRuleException(WorldRuleException.Reason.WAR_SIDE_LOCKED,
                     "Você já luta do lado " + participant.getSide());
         }
-        String zone = side == War.Side.ATAQUE ? war.getAttackerProvinceId() : war.getTargetProvinceId();
-        if (me.isTravelingAt(now) || !zone.equals(me.getLocationProvinceId())) {
-            throw new WorldRuleException(WorldRuleException.Reason.NOT_IN_WAR_ZONE,
-                    "Para lutar deste lado, esteja em " + transfers.provinceNameOf(worldId, zone));
-        }
+        requirePlace(me, war, side, now);
         long raw = army.power(worldId, player.id());
         if (raw <= 0) {
             throw new WorldRuleException(WorldRuleException.Reason.NO_ARMY,
@@ -386,23 +405,41 @@ public class WarService {
             throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_HP,
                     "O golpe custa " + military.attackHpCost() + " HP e você tem " + me.getHp());
         }
-        Hit hit = strike(war, me, side, raw, free, now);
+        Hit hit = strike(war, me, side, raw, free ? Payment.FREE : Payment.HP, now);
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.WAR_ATTACK, worldId, argument, now));
         return new AttackResult(commandId, WorldCommandResult.Status.APPLIED, hit, view(world, me, now));
     }
 
-    private War lockConquest(String worldId, String warId) {
+    private War lockFightable(String worldId, String warId) {
         return wars.findByIdForUpdate(warId)
-                .filter(w -> w.getWorldId().equals(worldId) && w.getKind() == War.Kind.CONQUISTA)
+                .filter(w -> w.getWorldId().equals(worldId) && w.getKind() != War.Kind.OPERACAO)
                 .orElseThrow(() -> new ResourceNotFoundException("Guerra não encontrada: " + warId));
     }
 
+    /**
+     * Onde se luta: na conquista, na província do lado escolhido, sem viajar;
+     * na revolta, só o cidadão do país, de qualquer lugar (Docs/01, seção 9.5).
+     */
+    private void requirePlace(WorldPlayer me, War war, War.Side side, OffsetDateTime now) {
+        if (war.getKind() == War.Kind.REVOLTA) {
+            if (!war.getAttackerCountryId().equals(me.getCitizenshipCountryId())) {
+                throw new WorldRuleException(WorldRuleException.Reason.NOT_CITIZEN,
+                        "Na revolta só luta quem é cidadão do país");
+            }
+            return;
+        }
+        requireZone(me, zoneOf(war, side), now);
+    }
+
+    private enum Payment { FREE, HP, NONE }
+
     /** Um golpe já autorizado: paga com o ataque grátis ou com HP, soma o dano, dá XP e sorteia as baixas. */
-    private Hit strike(War war, WorldPlayer me, War.Side side, long raw, boolean free, OffsetDateTime at) {
+    private Hit strike(War war, WorldPlayer me, War.Side side, long raw, Payment payment, OffsetDateTime at) {
         GameRulesFile.Military military = rules.military();
+        boolean free = payment == Payment.FREE;
         if (free) {
             me.useFreeAttack(at);
-        } else {
+        } else if (payment == Payment.HP) {
             me.spendHp(military.attackHpCost());
         }
         String worldId = war.getWorldId();
@@ -437,7 +474,7 @@ public class WarService {
         OffsetDateTime now = OffsetDateTime.now(clock);
         WorldPlayer me = lockMe(worldId, player);
         settleDue(world, now);
-        War war = lockConquest(worldId, warId);
+        War war = lockFightable(worldId, warId);
         if (war.getClosedAt() != null || !now.isBefore(war.getEndsAt())) {
             throw new WorldRuleException(WorldRuleException.Reason.WAR_NOT_ACTIVE, "A guerra acabou");
         }
@@ -446,7 +483,7 @@ public class WarService {
                     throw new WorldRuleException(WorldRuleException.Reason.WAR_SIDE_LOCKED,
                             "Você já luta do lado " + p.getSide());
                 });
-        requireZone(me, zoneOf(war, side), now);
+        requirePlace(me, war, side, now);
         requireArmy(worldId, player);
         OffsetDateTime first = now.isBefore(war.getStartsAt()) ? war.getStartsAt() : now;
         me.startAuto(warId, side.name(), mode.name(), first,
@@ -535,20 +572,23 @@ public class WarService {
             }
             playerService.settleAt(me, at);
             long raw = army.power(war.getWorldId(), me.getAccountId());
-            if (me.isTravelingAt(at) || !zone.equals(me.getLocationProvinceId()) || raw <= 0) {
+            boolean placed = war.getKind() == War.Kind.REVOLTA
+                    ? war.getAttackerCountryId().equals(me.getCitizenshipCountryId())
+                    : !me.isTravelingAt(at) && zone.equals(me.getLocationProvinceId());
+            if (!placed || raw <= 0) {
                 me.stopAuto();
                 return;
             }
             OffsetDateTime freeReady = freeAttackReadyAt(me, at);
             if (freeReady == null) {
-                strike(war, me, side, raw, true, at);
+                strike(war, me, side, raw, Payment.FREE, at);
             } else if (!operation) {
                 int cost = military.attackHpCost();
                 if (focus && me.getHp() < cost && me.getPills() >= cost - me.getHp()) {
                     me.usePills(cost - me.getHp(), maxHp, at);
                 }
                 if (me.getHp() >= cost) {
-                    strike(war, me, side, raw, false, at);
+                    strike(war, me, side, raw, Payment.HP, at);
                 }
             }
             if (operation) {
@@ -657,6 +697,95 @@ public class WarService {
         return now.isBefore(ready) ? ready : null;
     }
 
+    // ---------------------------------------------------------------- revolta
+
+    /**
+     * Abre a revolta contra o governo do próprio país (Docs/01, seção 9.5):
+     * felicidade abaixo de 50, uma revolta por vez, 3 dias de espera depois da
+     * última e nunca no país de uma província só em paz. 5 minutos de
+     * preparação e 24 horas de luta; a força de quem abre é o primeiro golpe
+     * dos rebeldes.
+     */
+    @Transactional
+    public WarsView startRevolt(Player player, UUID commandId, String worldId) {
+        if (duplicate(player, commandId, WorldCommand.REVOLT_START, worldId, "")) {
+            return view(player, worldId);
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldPlayer me = lockMe(worldId, player);
+        settleDue(world, now);
+        if (me.getCitizenshipCountryId() == null) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_CITIZEN, "Só cidadão abre revolta");
+        }
+        WorldCountry country = countries.findById(new WorldKey(worldId, me.getCitizenshipCountryId()))
+                .orElseThrow();
+        revoltProblem(worldId, country, now).ifPresent(problem -> {
+            throw new WorldRuleException(WorldRuleException.Reason.REVOLT_NOT_ALLOWED, problem);
+        });
+        long raw = army.power(worldId, player.id());
+        if (raw <= 0) {
+            throw new WorldRuleException(WorldRuleException.Reason.NO_ARMY,
+                    "Sem soldado no exército principal não há revolta");
+        }
+        GameRulesFile.Military military = rules.military();
+        String capital = transfers.capitalOf(worldId, country);
+        OffsetDateTime starts = now.plus(rules.gameMinutes(military.revoltPreparationMinutes()));
+        War revolt = wars.save(new War(UUID.randomUUID().toString(), worldId, War.Kind.REVOLTA, country.getId(),
+                country.getId(), capital, capital, now, starts, starts.plus(rules.gameMinutes(military.warHours() * 60L))));
+        strike(revolt, me, War.Side.ATAQUE, raw, Payment.NONE, now);
+        eventLog.record(worldId, WorldEvent.REVOLT_STARTED, player.id(), null, now, Map.of(
+                "warId", revolt.getId(), "countryId", country.getId(), "happiness", happiness.of(country)));
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.REVOLT_START, worldId, "", now));
+        return view(world, me, now);
+    }
+
+    /** Por que o país não pode ter revolta agora; vazio se pode. */
+    private Optional<String> revoltProblem(String worldId, WorldCountry country, OffsetDateTime now) {
+        GameRulesFile.Military military = rules.military();
+        if (country.isExtinct() || country.isAwaitingFounding()) {
+            return Optional.of("o país não tem governo para derrubar");
+        }
+        int mood = happiness.of(country);
+        if (mood >= military.revoltBelow()) {
+            return Optional.of("a felicidade do povo (" + mood + ") não está abaixo de " + military.revoltBelow());
+        }
+        Optional<War> last = wars.findFirstByWorldIdAndKindAndAttackerCountryIdOrderByDeclaredAtDesc(worldId,
+                War.Kind.REVOLTA, country.getId());
+        if (last.isPresent() && last.get().getClosedAt() == null) {
+            return Optional.of("já há uma revolta no país");
+        }
+        if (last.isPresent() && now.isBefore(last.get().getClosedAt()
+                .plus(rules.gameMinutes(military.revoltCooldownDays() * 24L * 60)))) {
+            return Optional.of("a última revolta acabou há menos de " + military.revoltCooldownDays() + " dias");
+        }
+        long owned = provinces.findByWorldId(worldId).stream()
+                .filter(p -> country.getId().equals(p.getCountryId())).count();
+        if (owned == 1 && atPeace(country, now)) {
+            return Optional.of("o país de uma província só está em paz depois da independência");
+        }
+        return Optional.empty();
+    }
+
+    /** Os rebeldes venceram: o que mais bateu, se não chefia outro país, assume. */
+    private void revolutionWon(World world, War war, OffsetDateTime at) {
+        String worldId = world.getId();
+        WorldCountry country = countries.findById(new WorldKey(worldId, war.getAttackerCountryId())).orElseThrow();
+        java.util.Set<String> otherHeads = countries.findByWorldId(worldId).stream()
+                .filter(c -> !c.getId().equals(country.getId())).map(WorldCountry::getHeadAccountId)
+                .filter(Objects::nonNull).collect(Collectors.toSet());
+        String leader = participants.findByWarIdOrderByDamageDesc(war.getId()).stream()
+                .filter(p -> p.getSide() == War.Side.ATAQUE).map(WarParticipant::getAccountId)
+                .filter(id -> !otherHeads.contains(id)).findFirst().orElse(null);
+        billResolver.revolutionWon(worldId, country, leader, at);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("warId", war.getId());
+        data.put("countryId", country.getId());
+        data.put("leader", leader);
+        data.put("form", country.getGovernmentForm().name());
+        eventLog.record(worldId, WorldEvent.REVOLT_WON, leader, null, at, data);
+    }
+
     // -------------------------------------------------------------- resultado
 
     /** Fecha as guerras vencidas, na ordem do fim. */
@@ -687,7 +816,8 @@ public class WarService {
                 .map(WorldProvince::getCountryId).orElse(war.getAttackerCountryId());
         String defender = target.getCountryId();
         War.Result result;
-        if (war.getKind() == War.Kind.OPERACAO || attacker.equals(defender)) {
+        if (war.getKind() == War.Kind.OPERACAO
+                || (war.getKind() == War.Kind.CONQUISTA && attacker.equals(defender))) {
             result = War.Result.SEM_EFEITO;
         } else if (war.getAttackDamage() > war.getDefenseDamage()) {
             result = War.Result.ATAQUE;
@@ -706,7 +836,9 @@ public class WarService {
         data.put("attackDamage", war.getAttackDamage());
         data.put("defenseDamage", war.getDefenseDamage());
         eventLog.record(worldId, WorldEvent.WAR_ENDED, null, null, at, data);
-        if (result == War.Result.ATAQUE) {
+        if (result == War.Result.ATAQUE && war.getKind() == War.Kind.REVOLTA) {
+            revolutionWon(world, war, at);
+        } else if (result == War.Result.ATAQUE) {
             conquer(world, war, target, attacker, defender, at);
         }
     }

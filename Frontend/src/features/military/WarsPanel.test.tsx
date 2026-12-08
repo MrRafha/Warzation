@@ -38,6 +38,7 @@ function wars(overrides: Partial<WarsView> = {}): WarsView {
     auto: null,
     operation: null,
     pills: 30,
+    country: null,
     ...overrides,
   };
 }
@@ -115,5 +116,36 @@ describe("WarsPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Entrar na operação" }));
     expect(await screen.findByText(/Na operação militar de Teresina/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Entrar na operação" })).toBeNull();
+  });
+
+  it("mostra a felicidade, abre revolta e luta só como cidadão", async () => {
+    const country = {
+      id: "PI",
+      name: "Piauí",
+      happiness: { value: 40, taxes: 60, wars: 0, bonus: 0 },
+      revoltBelow: 50,
+      revoltProblem: null,
+    };
+    const revolt = war({
+      id: "r1",
+      kind: "REVOLTA",
+      defender: { id: "PI", name: "Piauí" },
+      startsAt: "2000-01-01T00:00:00Z",
+    });
+    revolt.attacker = { id: "PI", name: "Piauí" };
+    const get = vi.fn().mockResolvedValue(wars({ active: [], country }));
+    const post = vi
+      .fn()
+      .mockResolvedValue(
+        wars({ active: [revolt], country: { ...country, revoltProblem: "já há uma revolta no país" } }),
+      );
+    render(<WarsPanel api={{ get, post } as unknown as ApiClient} worldId="w1" me={playerView()} onPlayer={vi.fn()} />);
+    expect(await screen.findByText("40")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir revolta" }));
+    expect(await screen.findByText("Revolta em Piauí")).toBeTruthy();
+    expect(post).toHaveBeenCalledWith(`${WARS}/revolt`, expect.objectContaining({ commandId: expect.any(String) }));
+    expect(screen.getByText(/Não dá: já há uma revolta no país/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Lutar pelos rebeldes" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Viajar para/ })).toBeNull();
   });
 });

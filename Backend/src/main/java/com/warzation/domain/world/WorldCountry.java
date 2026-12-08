@@ -60,6 +60,18 @@ public class WorldCountry {
     @Column(name = "extinct_at")
     private java.time.OffsetDateTime extinctAt;
 
+    /** Última revolta vencida: por 48 horas o país não declara guerra de conquista. */
+    @Column(name = "revolt_won_at")
+    private java.time.OffsetDateTime revoltWonAt;
+
+    public java.time.OffsetDateTime getRevoltWonAt() {
+        return revoltWonAt;
+    }
+
+    public void revoltWon(java.time.OffsetDateTime at) {
+        this.revoltWonAt = at;
+    }
+
     @Column(name = "capital_province_id", length = 50)
     private String capitalProvinceId;
 

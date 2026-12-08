@@ -160,7 +160,9 @@ public class WorldRuleException extends RuntimeException {
         /** Depois do primeiro golpe, o lado não muda. */
         WAR_SIDE_LOCKED,
         /** Sem soldado no exército principal, não se contribui. */
-        NO_ARMY;
+        NO_ARMY,
+        /** Revolta só com felicidade abaixo de 50, sem outra aberta e fora da espera de 3 dias. */
+        REVOLT_NOT_ALLOWED;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED

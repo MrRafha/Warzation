@@ -334,15 +334,7 @@ public class BillResolver {
                 }
                 country.changeForm(GovernmentForm.REPUBLICA, at);
                 formChanged(worldId, country, GovernmentForm.DITADURA, at);
-                // A eleição começa na hora: candidaturas já, votação depois do prazo de candidatura.
-                var politics = rules.politics();
-                OffsetDateTime start = at.plus(rules.gameMinutes(politics.electionCandidacyHours() * 60L));
-                OffsetDateTime end = start.plus(rules.gameMinutes(politics.electionVotingHours() * 60L));
-                Election election = elections.save(new Election(java.util.UUID.randomUUID().toString(), worldId,
-                        country.getId(), at, start, end, country.getParliamentSize()));
-                eventLog.record(worldId, WorldEvent.ELECTION_OPENED, null, null, at, Map.of(
-                        "countryId", country.getId(), "electionId", election.getId(),
-                        "votingStartsAt", start.toString(), "votingEndsAt", end.toString()));
+                openElectionNow(worldId, country, at);
                 return true;
             }
             case TRANSFERENCIA_DE_PROVINCIA -> {
@@ -420,6 +412,66 @@ public class BillResolver {
      * títulos caem. Na volta à república, o primeiro-ministro vira o chefe de
      * Estado até a próxima eleição (decisão do Warzation, provisória).
      */
+    /** A eleição começa na hora: candidaturas já, votação depois do prazo de candidatura. */
+    private void openElectionNow(String worldId, WorldCountry country, OffsetDateTime at) {
+        var politics = rules.politics();
+        OffsetDateTime start = at.plus(rules.gameMinutes(politics.electionCandidacyHours() * 60L));
+        OffsetDateTime end = start.plus(rules.gameMinutes(politics.electionVotingHours() * 60L));
+        Election election = elections.save(new Election(java.util.UUID.randomUUID().toString(), worldId,
+                country.getId(), at, start, end, country.getParliamentSize()));
+        eventLog.record(worldId, WorldEvent.ELECTION_OPENED, null, null, at, Map.of(
+                "countryId", country.getId(), "electionId", election.getId(),
+                "votingStartsAt", start.toString(), "votingEndsAt", end.toString()));
+    }
+
+    private void cancelOpenElection(String worldId, WorldCountry country) {
+        elections.findFirstByWorldIdAndCountryIdAndClosedAtIsNullOrderByVotingStartsAt(worldId, country.getId())
+                .ifPresent(open -> {
+                    electionVotes.deleteAll(electionVotes.findByElectionIdOrderByVotedAt(open.getId()));
+                    electionCandidates.deleteAll(electionCandidates.findByElectionId(open.getId()));
+                    elections.delete(open);
+                    elections.flush();
+                });
+    }
+
+    /**
+     * Revolta vencida (Docs/01, seção 9.5): gabinete e parlamento esvaziados,
+     * leis em votação caem, ditadura volta a república. O rebelde que mais
+     * bateu vira chefe de Estado; no parlamentarismo e na monarquia, vira
+     * primeiro-ministro e a forma fica (a monarquia com prestígio abaixo de 50
+     * cai). A eleição começa na hora e, por 48 horas, o país não declara
+     * guerra de conquista.
+     */
+    public void revolutionWon(String worldId, WorldCountry country, String leader, OffsetDateTime at) {
+        cabinet.deleteAll(cabinet.findByWorldIdAndCountryId(worldId, country.getId()));
+        cabinet.flush();
+        seats.deleteAll(seats.findByWorldIdAndCountryIdOrderBySeatNo(worldId, country.getId()));
+        seats.flush();
+        for (Bill open : bills.findByWorldIdAndCountryIdAndStatusOrderByEndsAt(worldId, country.getId(),
+                Bill.Status.ABERTO)) {
+            open.stop(Bill.Status.REJEITADO, at);
+        }
+        GovernmentForm form = country.getGovernmentForm();
+        if (form == GovernmentForm.DITADURA) {
+            country.changeForm(GovernmentForm.REPUBLICA, at);
+            formChanged(worldId, country, GovernmentForm.DITADURA, at);
+        } else if (form == GovernmentForm.MONARQUIA_CONSTITUCIONAL
+                && country.getDynastyPrestige() < rules.military().revoltMonarchyPrestige()) {
+            endMonarchy(worldId, country, GovernmentForm.REPUBLICA, at);
+            formChanged(worldId, country, GovernmentForm.MONARQUIA_CONSTITUCIONAL, at);
+        }
+        if (leader != null) {
+            if (country.getGovernmentForm().parliamentary()) {
+                country.setPrimeMinister(leader);
+            } else {
+                country.setHead(leader);
+            }
+        }
+        country.revoltWon(at);
+        cancelOpenElection(worldId, country);
+        openElectionNow(worldId, country, at);
+    }
+
     public void endMonarchy(String worldId, WorldCountry country, GovernmentForm target, OffsetDateTime at) {
         String primeMinister = country.getPrimeMinisterAccountId();
         country.changeForm(target, at);
@@ -455,13 +507,7 @@ public class BillResolver {
                 other.stop(Bill.Status.REJEITADO, at);
             }
         }
-        elections.findFirstByWorldIdAndCountryIdAndClosedAtIsNullOrderByVotingStartsAt(worldId, country.getId())
-                .ifPresent(open -> {
-                    electionVotes.deleteAll(electionVotes.findByElectionIdOrderByVotedAt(open.getId()));
-                    electionCandidates.deleteAll(electionCandidates.findByElectionId(open.getId()));
-                    elections.delete(open);
-                    elections.flush();
-                });
+        cancelOpenElection(worldId, country);
     }
 
     private void formChanged(String worldId, WorldCountry country, GovernmentForm from, OffsetDateTime at) {

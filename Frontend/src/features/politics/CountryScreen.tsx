@@ -101,6 +101,12 @@ export function CountryScreen({ api, worldId, me, politics, onPolitics, onSectio
               <dt>Forma de governo</dt>
               <dd>{governmentLabel[politics.governmentForm]}</dd>
             </div>
+            {politics.happiness && (
+              <div>
+                <dt>Felicidade do povo</dt>
+                <dd>{politics.happiness.value} de 100</dd>
+              </div>
+            )}
             <div>
               <dt>
                 {kingdom

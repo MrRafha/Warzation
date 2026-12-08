@@ -72,6 +72,8 @@ export type PoliticsView = {
   monarchy: MonarchyView | null;
   /** Fronteiras fechadas: estrangeiros só entram com visto. */
   bordersClosed?: boolean;
+  /** Felicidade do povo, de 0 a 100; abaixo de 50 abre revolta. */
+  happiness?: { value: number; taxes: number; wars: number; bonus: number };
 };
 
 export type NobleRank = "DUQUE" | "CONDE" | "BARAO";

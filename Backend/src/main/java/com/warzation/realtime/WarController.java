@@ -62,6 +62,13 @@ public class WarController {
         return wars.stopAuto(player, UUID.fromString(request.commandId()), worldId);
     }
 
+    /** Abre a revolta contra o governo do próprio país. */
+    @PostMapping("/revolt")
+    public WarService.WarsView revolt(@CurrentPlayer Player player, @PathVariable String worldId,
+            @Valid @RequestBody CommandRequest request) {
+        return wars.startRevolt(player, UUID.fromString(request.commandId()), worldId);
+    }
+
     /** Entra na operação militar da província onde o jogador está. */
     @PostMapping("/operation")
     public WarService.WarsView operation(@CurrentPlayer Player player, @PathVariable String worldId,

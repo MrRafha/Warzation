@@ -32,7 +32,7 @@ type Place = { id: string; name: string };
 
 export type WarView = {
   id: string;
-  kind: "CONQUISTA" | "OPERACAO";
+  kind: "CONQUISTA" | "OPERACAO" | "REVOLTA";
   attacker: { id: string; name: string };
   defender: { id: string; name: string };
   attackerProvince: Place;
@@ -60,6 +60,18 @@ export type WarsView = {
   /** Operação militar aberta na província onde o jogador está; nula se ninguém abriu. */
   operation: OperationView | null;
   pills: number;
+  /** País do jogador: felicidade e por que não pode abrir revolta (nulo se pode); nulo sem cidadania. */
+  country: CountryMood | null;
+};
+
+export type Happiness = { value: number; taxes: number; wars: number; bonus: number };
+
+export type CountryMood = {
+  id: string;
+  name: string;
+  happiness: Happiness;
+  revoltBelow: number;
+  revoltProblem: string | null;
 };
 
 export type AutoMode = "NORMAL" | "FOCO_TOTAL";

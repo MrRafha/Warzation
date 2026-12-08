@@ -6,7 +6,7 @@ import { number } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import type { PlayerView } from "../world/types";
 import { getMe } from "../world/worldApi";
-import { attackWar, getWars, joinOperation, startAuto, stopAuto } from "./armyApi";
+import { attackWar, getWars, joinOperation, startAuto, startRevolt, stopAuto } from "./armyApi";
 import type { AutoMode, WarResult, WarSide, WarView, WarsView } from "./types";
 
 type Props = { api: ApiClient; worldId: string; me: PlayerView; onPlayer: (player: PlayerView) => void };
@@ -16,8 +16,14 @@ const modeLabel: Record<AutoMode, string> = {
   FOCO_TOTAL: "Foco total: a cada 10 min, completa o HP com pílulas",
 };
 
+function title(war: WarView): string {
+  return war.kind === "REVOLTA"
+    ? `Revolta em ${war.attacker.name}`
+    : `${war.attackerProvince.name} (${war.attacker.name}) contra ${war.targetProvince.name} (${war.defender.name})`;
+}
+
 const resultLabel: Record<WarResult, string> = {
-  ATAQUE: "o atacante conquistou a província",
+  ATAQUE: "o atacante venceu",
   DEFESA: "a defesa resistiu",
   EMPATE: "empate: cessar-fogo",
   SEM_EFEITO: "sem efeito: a província mudou de dono",
@@ -98,6 +104,9 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
     if (war.mySide && war.mySide !== side) {
       return "Você já luta do outro lado.";
     }
+    if (war.kind === "REVOLTA") {
+      return wars.country?.id === war.attacker.id ? null : "Na revolta só luta quem é cidadão do país.";
+    }
     if (me.travel) {
       return "Em viagem não se luta.";
     }
@@ -130,6 +139,30 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
           ? "Ataque grátis pronto."
           : `Próximo ataque grátis em ${formatDuration(freeIn ?? 0)}; até lá, cada golpe custa ${wars.attackHpCost} HP.`}
       </p>
+      {wars.country && (
+        <div aria-label="Felicidade do povo">
+          <p className="small">
+            Felicidade do povo em {wars.country.name}: <strong>{wars.country.happiness.value}</strong> (impostos −
+            {wars.country.happiness.taxes}, guerras −{wars.country.happiness.wars}
+            {wars.country.happiness.bonus > 0 ? `, bônus +${wars.country.happiness.bonus}` : ""}). Abaixo de{" "}
+            {wars.country.revoltBelow}, qualquer cidadão pode abrir revolta.
+          </p>
+          <button
+            type="button"
+            className="pol-button"
+            disabled={busy || wars.country.revoltProblem != null}
+            onClick={() =>
+              void refresh(
+                () => startRevolt(api, worldId),
+                "Revolta aberta: 5 minutos de preparação e 24 horas de luta. Sua força foi o primeiro golpe.",
+              )
+            }
+          >
+            Abrir revolta
+          </button>
+          {wars.country.revoltProblem && <span className="muted small"> Não dá: {wars.country.revoltProblem}.</span>}
+        </div>
+      )}
       {wars.auto ? (
         <p className="small" role="status" aria-label="Automático">
           {wars.auto.kind === "OPERACAO"
@@ -170,16 +203,9 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
           {wars.active.map((war) => {
             const endsIn = secondsUntil(war.endsAt, now);
             return (
-              <li
-                key={war.id}
-                className="card"
-                aria-label={`${war.attackerProvince.name} contra ${war.targetProvince.name}`}
-              >
+              <li key={war.id} className="card" aria-label={title(war)}>
                 <div>
-                  <strong>
-                    {war.attackerProvince.name} ({war.attacker.name}) contra {war.targetProvince.name} (
-                    {war.defender.name})
-                  </strong>
+                  <strong>{title(war)}</strong>
                   <p className="small">
                     Ataque {number.format(war.attackDamage)} × defesa {number.format(war.defenseDamage)}
                     {endsIn != null && endsIn > 0 ? ` · termina em ${formatDuration(endsIn)}` : ""}
@@ -194,7 +220,11 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
                 {(["ATAQUE", "DEFESA"] as WarSide[]).map((side) => {
                   const reason = reasonFor(war, side);
                   const zone = side === "ATAQUE" ? war.attackerProvince : war.targetProvince;
-                  const away = wars.location.id !== zone.id && !me.travel && !(war.mySide && war.mySide !== side);
+                  const away =
+                    war.kind !== "REVOLTA" &&
+                    wars.location.id !== zone.id &&
+                    !me.travel &&
+                    !(war.mySide && war.mySide !== side);
                   return (
                     <div key={side}>
                       <button
@@ -203,7 +233,13 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
                         disabled={busy || reason != null}
                         onClick={() => void hit(war, side)}
                       >
-                        {side === "ATAQUE" ? "Atacar" : "Defender"}
+                        {war.kind === "REVOLTA"
+                          ? side === "ATAQUE"
+                            ? "Lutar pelos rebeldes"
+                            : "Lutar pelo governo"
+                          : side === "ATAQUE"
+                            ? "Atacar"
+                            : "Defender"}
                       </button>
                       <button
                         type="button"
@@ -267,8 +303,7 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
           <ul className="rows" aria-label="Últimas guerras">
             {wars.recent.map((war) => (
               <li key={war.id} className="small">
-                {war.attackerProvince.name} contra {war.targetProvince.name}:{" "}
-                {war.result ? resultLabel[war.result] : ""} ({number.format(war.attackDamage)} ×{" "}
+                {title(war)}: {war.result ? resultLabel[war.result] : ""} ({number.format(war.attackDamage)} ×{" "}
                 {number.format(war.defenseDamage)})
               </li>
             ))}
