@@ -13,6 +13,7 @@ import type { ConnectionState, RealtimeClient } from "../../lib/realtimeClient";
 import { useDeadline } from "../../lib/time";
 import { getRules } from "../economy/economyApi";
 import { FactoriesTab } from "../economy/FactoriesTab";
+import { NewBadgeNotice } from "../economy/Badges";
 import { PlayerStatus } from "../economy/PlayerStatus";
 import { TasksCard } from "../tasks/TasksCard";
 import { markExplored } from "../tasks/tasksApi";
@@ -200,6 +201,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       )}
       {live && <p className={`realtime-status ${live}`}>{REALTIME_LABEL[live]}</p>}
       {me && <PlayerStatus me={me} />}
+      {me && <NewBadgeNotice me={me} />}
       {error && (
         <p className="lobby-error" role="alert">
           {error}

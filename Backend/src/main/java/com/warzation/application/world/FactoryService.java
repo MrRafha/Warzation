@@ -64,6 +64,7 @@ public class FactoryService {
     private final GameRules rules;
     private final IndexService indices;
     private final Clock clock;
+    private final Badges badges;
     private final com.warzation.domain.world.WorldCountryRepository countries;
 
     public FactoryService(
@@ -78,6 +79,7 @@ public class FactoryService {
             GameRules rules,
             IndexService indices,
             Clock clock,
+            Badges badges,
             com.warzation.domain.world.WorldCountryRepository countries) {
         this.countries = countries;
         this.factories = factories;
@@ -91,6 +93,7 @@ public class FactoryService {
         this.rules = rules;
         this.indices = indices;
         this.clock = clock;
+        this.badges = badges;
     }
 
     // ---------------------------------------------------------------- leituras
@@ -161,6 +164,7 @@ public class FactoryService {
         eventLog.record(worldId, WorldEvent.FACTORY_BUILT, player.id(), commandId, now, Map.of(
                 "factoryId", factory.getId(), "type", type.name(), "provinceId", factory.getProvinceId(),
                 "cost", rule.buildCost()));
+        badges.check(worldId, player.id(), now);
         return applied(commandId, world, player, me, factory, null, now);
     }
 
@@ -224,6 +228,7 @@ public class FactoryService {
                 now));
         eventLog.record(worldId, WorldEvent.FACTORY_UPGRADED, player.id(), commandId, now,
                 Map.of("factoryId", factoryId, "level", factory.getLevel(), "diamonds", cost));
+        badges.check(worldId, player.id(), now);
         return applied(commandId, world, player, me, factory, null, now);
     }
 
@@ -354,6 +359,7 @@ public class FactoryService {
             data.put("ownerLost", work.ownerLost());
         }
         eventLog.record(worldId, WorldEvent.WORKED, player.id(), commandId, now, data);
+        badges.check(worldId, player.id(), now);
         return applied(commandId, world, player, me, factory, work, now);
     }
 

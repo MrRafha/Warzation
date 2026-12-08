@@ -1,4 +1,5 @@
 import type { PassiveName, PlayerView } from "../world/types";
+import { BadgesCard } from "./Badges";
 import { classLabel, money, number, passiveLabel, percentOf, skillLabel } from "./format";
 
 /** Perfil (Docs/05, 4.17): dados do jogador no mundo. */
@@ -31,6 +32,7 @@ export function ProfileTab({ me }: { me: PlayerView }) {
             : "Nenhuma"}
         </dd>
       </dl>
+      <BadgesCard me={me} />
       <h3>Habilidades</h3>
       <ul className="player-card" aria-label="Níveis das habilidades">
         {me.skills.levels.map((level) => (

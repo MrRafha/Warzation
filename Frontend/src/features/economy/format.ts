@@ -1,4 +1,4 @@
-import type { PassiveName, PlayerClassName, SkillName } from "../world/types";
+import type { BadgeCategory, BadgeName, PassiveName, PlayerClassName, SkillName } from "../world/types";
 
 export const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 export const number = new Intl.NumberFormat("pt-BR");
@@ -20,6 +20,38 @@ export const classLabel: Record<PlayerClassName, string> = {
   BUROCRACIA: "Burocracia",
   ACADEMICO: "Acadêmico",
   REBELDE: "Rebelde",
+};
+
+/** Nome e condição de cada insígnia (página Rozetler & Başarımlar). */
+export const badgeLabel: Record<BadgeName, { name: string; how: string }> = {
+  PRIMEIRO_PASSO: { name: "Primeiro Passo", how: "entrar no mundo" },
+  CIDADAO: { name: "Cidadão", how: "ter cidadania de um país" },
+  TENENTE: { name: "Tenente", how: "nível 5" },
+  MAJOR: { name: "Major", how: "nível 10" },
+  CORONEL: { name: "Coronel", how: "nível 20" },
+  IMPERADOR: { name: "Imperador", how: "nível 50" },
+  EMPREENDEDOR: { name: "Empreendedor", how: "abrir a primeira fábrica" },
+  GIGANTE_INDUSTRIAL: { name: "Gigante Industrial", how: "ter 5 fábricas" },
+  OPERARIO: { name: "Operário", how: "trabalhar 1 vez" },
+  TRABALHADOR: { name: "Trabalhador", how: "trabalhar 10 vezes" },
+  MAQUINA_DE_PRODUCAO: { name: "Máquina de Produção", how: "trabalhar 100 vezes" },
+  RICO: { name: "Rico", how: "ter R$ 1.000.000" },
+  BILIONARIO: { name: "Bilionário", how: "ter R$ 1.000.000.000" },
+  MESTRE_DE_FABRICA: { name: "Mestre de Fábrica", how: "uma fábrica no nível 10" },
+  LENDA_INDUSTRIAL: { name: "Lenda Industrial", how: "uma fábrica no nível 50" },
+  MEMBRO_DO_GABINETE: { name: "Membro do Gabinete", how: "ser nomeado ministro" },
+  CHEFE_DE_ESTADO: { name: "Chefe de Estado", how: "chefiar um país" },
+  PRIMEIRA_VITORIA: { name: "Primeira Vitória", how: "vencer 1 guerra" },
+  GUERREIRO: { name: "Guerreiro", how: "vencer 10 guerras" },
+  COMANDANTE: { name: "Comandante", how: "vencer 50 guerras" },
+  ISYANCI: { name: "Rebelde", how: "fundar um Estado pela independência" },
+};
+
+export const badgeCategoryLabel: Record<BadgeCategory, string> = {
+  SOCIAL: "Social",
+  ECONOMIA: "Economia",
+  POLITICA: "Política",
+  GUERRA: "Guerra",
 };
 
 export const passiveLabel: Record<PassiveName, string> = {

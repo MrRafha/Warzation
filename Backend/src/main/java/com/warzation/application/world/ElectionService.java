@@ -82,6 +82,7 @@ public class ElectionService {
     private final PlayerService playerService;
     private final GameRules rules;
     private final Clock clock;
+    private final Badges badges;
     private final BillResolver billResolver;
     private final PrimeMinisters primeMinisters;
     private final Monarchy monarchy;
@@ -108,6 +109,7 @@ public class ElectionService {
             PlayerService playerService,
             GameRules rules,
             Clock clock,
+            Badges badges,
             BillResolver billResolver,
             com.warzation.domain.politics.CabinetMemberRepository cabinet,
             com.warzation.domain.politics.ProvinceGovernorRepository governors,
@@ -139,6 +141,7 @@ public class ElectionService {
         this.playerService = playerService;
         this.rules = rules;
         this.clock = clock;
+        this.badges = badges;
     }
 
     /** Política do país, depois de aplicar o que o relógio já resolveu. */
@@ -461,6 +464,9 @@ public class ElectionService {
         data.put("president", president);
         data.put("seats", won);
         eventLog.record(worldId, WorldEvent.ELECTION_CLOSED, null, null, election.getVotingEndsAt(), data);
+        if (president != null) {
+            badges.check(worldId, president, election.getVotingEndsAt());
+        }
     }
 
     private static boolean partyStands(Party party, String countryId, Map<String, String> owners) {

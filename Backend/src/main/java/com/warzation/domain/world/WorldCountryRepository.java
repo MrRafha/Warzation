@@ -7,6 +7,9 @@ public interface WorldCountryRepository extends JpaRepository<WorldCountry, Worl
 
     List<WorldCountry> findByWorldId(String worldId);
 
+    /** Se o jogador é chefe de Estado de algum país do mundo (insígnia Chefe de Estado). */
+    boolean existsByWorldIdAndHeadAccountId(String worldId, String headAccountId);
+
     /** Soma ao tesouro do país sem carregar a entidade (imposto do turno). */
     @org.springframework.data.jpa.repository.Modifying
     @org.springframework.data.jpa.repository.Query(

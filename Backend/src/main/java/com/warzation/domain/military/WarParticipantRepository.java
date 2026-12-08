@@ -15,5 +15,19 @@ public interface WarParticipantRepository extends JpaRepository<WarParticipant, 
             @org.springframework.data.repository.query.Param("accountId") String accountId,
             @org.springframework.data.repository.query.Param("since") java.time.OffsetDateTime since);
 
+    /**
+     * Guerras vencidas: o jogador lutou e o lado dele causou mais dano. Não
+     * contam cessar-fogo, empate nem a operação militar (Rozetler & Başarımlar).
+     */
+    @org.springframework.data.jpa.repository.Query("select count(p) from WarParticipant p, War w"
+            + " where w.id = p.warId and w.worldId = :worldId and p.accountId = :accountId"
+            + " and w.kind <> com.warzation.domain.military.War.Kind.OPERACAO"
+            + " and ((w.result = com.warzation.domain.military.War.Result.ATAQUE"
+            + " and p.side = com.warzation.domain.military.War.Side.ATAQUE)"
+            + " or (w.result = com.warzation.domain.military.War.Result.DEFESA"
+            + " and p.side = com.warzation.domain.military.War.Side.DEFESA))")
+    long countWins(@org.springframework.data.repository.query.Param("worldId") String worldId,
+            @org.springframework.data.repository.query.Param("accountId") String accountId);
+
     List<WarParticipant> findByAccountIdAndWarIdIn(String accountId, java.util.Collection<String> warIds);
 }

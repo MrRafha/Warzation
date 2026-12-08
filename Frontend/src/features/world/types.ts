@@ -39,6 +39,31 @@ export type Place = { id: string; name: string };
 export type SkillName = "QUARTEL" | "TECNICAS_DE_GUERRA" | "CIENTISTA" | "SUPRIMENTO";
 export type PlayerClassName = "MILITAR" | "BUROCRACIA" | "ACADEMICO" | "REBELDE";
 
+export type BadgeName =
+  | "PRIMEIRO_PASSO"
+  | "CIDADAO"
+  | "TENENTE"
+  | "MAJOR"
+  | "CORONEL"
+  | "IMPERADOR"
+  | "EMPREENDEDOR"
+  | "GIGANTE_INDUSTRIAL"
+  | "OPERARIO"
+  | "TRABALHADOR"
+  | "MAQUINA_DE_PRODUCAO"
+  | "RICO"
+  | "BILIONARIO"
+  | "MESTRE_DE_FABRICA"
+  | "LENDA_INDUSTRIAL"
+  | "MEMBRO_DO_GABINETE"
+  | "CHEFE_DE_ESTADO"
+  | "PRIMEIRA_VITORIA"
+  | "GUERREIRO"
+  | "COMANDANTE"
+  | "ISYANCI";
+
+export type BadgeCategory = "SOCIAL" | "ECONOMIA" | "POLITICA" | "GUERRA";
+
 export type PassiveName = "PROPAGANDA" | "IMPOSTOS" | "VOO_RAPIDO" | "ARMAZEM_GRANDE";
 
 /** Estado do próprio jogador (GET /worlds/{id}/me), já com HP, viagem e upgrade resolvidos no servidor. */
@@ -87,6 +112,8 @@ export type PlayerView = {
   joinedAt: string;
   /** Reputação: soma da pontuação dos artigos pessoais. */
   reputation: number;
+  /** Insígnias, da mais antiga à mais nova, e guerras vencidas. */
+  honors: { badges: Array<{ badge: BadgeName; category: BadgeCategory; earnedAt: string }>; warWins: number };
 };
 
 export type AccountView = { id: string; name: string; activeWorldId: string | null };

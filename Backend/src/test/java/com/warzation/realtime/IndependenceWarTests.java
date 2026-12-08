@@ -174,6 +174,10 @@ class IndependenceWarTests {
         transactions.executeWithoutResult(status -> independenceWar.awardFounders(worldId, state));
         assertThat(jdbc.queryForObject("select diamonds from world_players where world_id = ? and account_id = ?",
                 Integer.class, worldId, P2.id())).isEqualTo(1750);
+        // E a insígnia İsyancı, uma vez só.
+        transactions.executeWithoutResult(status -> independenceWar.awardFounders(worldId, state));
+        assertThat(jdbc.queryForObject("select count(*) from player_badges where world_id = ? and badge = 'ISYANCI'",
+                Integer.class, worldId)).isEqualTo(3);
     }
 
     private String openWar() throws Exception {

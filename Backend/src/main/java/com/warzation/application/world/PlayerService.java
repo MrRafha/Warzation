@@ -60,6 +60,7 @@ public class PlayerService {
     private final IndexService indices;
     private final PartyPerks partyPerks;
     private final Clock clock;
+    private final Badges badges;
     private final WarService wars;
     private final Borders borders;
 
@@ -75,6 +76,7 @@ public class PlayerService {
             IndexService indices,
             PartyPerks partyPerks,
             Clock clock,
+            Badges badges,
             Borders borders,
             @org.springframework.context.annotation.Lazy WarService wars) {
         this.wars = wars;
@@ -90,6 +92,7 @@ public class PlayerService {
         this.indices = indices;
         this.partyPerks = partyPerks;
         this.clock = clock;
+        this.badges = badges;
     }
 
     /**
@@ -402,7 +405,9 @@ public class PlayerService {
                 me.getPartyId() == null ? null : new PlayerView.Party(me.getPartyId(), me.getPartyRole()),
                 me.getPartyRequestId(),
                 me.getJoinedAt(),
-                me.getReputation());
+                me.getReputation(),
+                new PlayerView.Honors(badges.of(world.getId(), me.getAccountId()),
+                        badges.warWins(world.getId(), me.getAccountId())));
     }
 
     static PlayerView.Place place(LoadedScenario scenario, String provinceId) {

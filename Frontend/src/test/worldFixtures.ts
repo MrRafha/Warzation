@@ -83,6 +83,7 @@ export function playerView(overrides: Partial<PlayerView> = {}): PlayerView {
     party: null,
     partyRequestId: null,
     joinedAt: "2026-12-06T12:05:00Z",
+    honors: { badges: [], warWins: 0 },
     reputation: 0,
     ...overrides,
   };

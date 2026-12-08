@@ -18,6 +18,7 @@ import com.warzation.domain.province.BuildingType;
 import com.warzation.domain.skill.PlayerClass;
 import com.warzation.domain.world.Account;
 import com.warzation.domain.world.AccountRepository;
+import com.warzation.domain.world.Badge;
 import com.warzation.domain.world.World;
 import com.warzation.domain.world.WorldCommand;
 import com.warzation.domain.world.WorldCommandRepository;
@@ -92,13 +93,15 @@ public class IndependenceWar {
     private final WorldEventLog eventLog;
     private final GameRules rules;
     private final Clock clock;
+    private final Badges badges;
 
     public IndependenceWar(IndependenceDeclarationRepository declarations, IndependenceSignatureRepository signatures,
             WarRepository wars, WarParticipantRepository participants, WorldProvinceRepository provinces,
             WorldCountryRepository countries, WorldPlayerRepository players, AccountRepository accounts,
             IndexService indices, Independence independence, BillResolver billResolver,
             @Lazy WarService warService, ProvinceTransfers transfers, PlayerService playerService,
-            WorldCommandRepository commands, WorldEventLog eventLog, GameRules rules, Clock clock) {
+            WorldCommandRepository commands, WorldEventLog eventLog, GameRules rules, Clock clock,
+            Badges badges) {
         this.declarations = declarations;
         this.signatures = signatures;
         this.wars = wars;
@@ -117,6 +120,7 @@ public class IndependenceWar {
         this.eventLog = eventLog;
         this.rules = rules;
         this.clock = clock;
+        this.badges = badges;
     }
 
     @Transactional
@@ -254,10 +258,15 @@ public class IndependenceWar {
                             .map(p -> countryId.equals(p.getCountryId())).orElse(false);
                     if (stillOurs) {
                         GameRulesFile.Military military = rules.military();
+                        OffsetDateTime now = OffsetDateTime.now(clock);
                         signatures.findByDeclarationIdOrderBySignedAt(declaration.getId()).stream()
                                 .limit(military.independenceSignatures())
                                 .forEach(s -> players.findById(new WorldPlayerKey(worldId, s.getAccountId()))
-                                        .ifPresent(p -> p.addDiamonds(military.independencePrize())));
+                                        .ifPresent(p -> {
+                                            p.addDiamonds(military.independencePrize());
+                                            // Junto com o prêmio de fundador, a insígnia İsyancı (Rozetler & Başarımlar).
+                                            badges.award(worldId, s.getAccountId(), Badge.ISYANCI, now);
+                                        }));
                     }
                     declaration.awarded();
                 });
