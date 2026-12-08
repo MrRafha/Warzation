@@ -82,6 +82,7 @@ public class WorldCommand {
     public static final String COMMENT_LIKE = "COMMENT_LIKE";
     public static final String NEWSPAPER = "NEWSPAPER";
     public static final String PARTY_PRESS = "PARTY_PRESS";
+    public static final String AUCTION = "AUCTION";
     public static final String APPOINT_MINISTER = "APPOINT_MINISTER";
     public static final String RESIGN_MINISTER = "RESIGN_MINISTER";
     public static final String TRANSFER_HEAD = "TRANSFER_HEAD";

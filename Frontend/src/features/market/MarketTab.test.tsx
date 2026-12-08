@@ -46,6 +46,10 @@ function api(post = vi.fn()) {
     if (path === `${BASE}/COURO`) {
       return Promise.resolve(market());
     }
+    if (path.endsWith("/auctions")) {
+      // Os leilões têm o próprio teste (AuctionsSection.test.tsx).
+      return Promise.reject(new Error("sem leilões neste teste"));
+    }
     if (path.startsWith(`${BASE}/COURO/chart`)) {
       return Promise.resolve({ resource: "COURO", minutes: 120, points: [] });
     }

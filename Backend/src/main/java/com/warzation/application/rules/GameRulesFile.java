@@ -296,7 +296,24 @@ public record GameRulesFile(
             Integer transferMin,
             Long transferMax,
             /** Horas de histórico de transferências mostradas. */
-            Integer transferHistoryHours) {
+            Integer transferHistoryHours,
+            /** Leilão de diamantes: lote, nível para dar lance e lance mínimo em reais. */
+            Integer diamondLotSize,
+            Integer diamondLotMinLevel,
+            Integer diamondLotMinBid,
+            /** Leilão de fábricas: nível da fábrica, nível de quem dá lance, hora UTC e quantas por dia. */
+            Integer factoryAuctionMinFactoryLevel,
+            Integer factoryAuctionBidLevel,
+            Integer factoryAuctionHourUtc,
+            Integer factoryAuctionPerDay,
+            Integer factoryAuctionHours,
+            /** Prorrogação: um lance nos últimos N minutos estende o leilão em N minutos. */
+            Integer factoryAuctionExtendMinutes,
+            Integer factoryAuctionRaisePercent,
+            Integer factoryAuctionFeePercent,
+            Integer factoryAuctionResaleDays,
+            /** Lance mínimo: nível da fábrica vezes este valor, em diamantes. */
+            Integer factoryAuctionMinBidPerLevel) {
     }
 
     /**

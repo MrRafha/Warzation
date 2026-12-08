@@ -25,10 +25,12 @@ public class DayScheduler implements SchedulingConfigurer {
 
     private final DayClock days;
     private final GameRules rules;
+    private final com.warzation.application.world.AuctionService auctions;
 
-    public DayScheduler(DayClock days, GameRules rules) {
+    public DayScheduler(DayClock days, GameRules rules, com.warzation.application.world.AuctionService auctions) {
         this.days = days;
         this.rules = rules;
+        this.auctions = auctions;
     }
 
     @Override
@@ -47,5 +49,7 @@ public class DayScheduler implements SchedulingConfigurer {
         if (applied > 0) {
             log.debug("{} viradas do dia aplicadas", applied);
         }
+        // Os leilões fecham em horários de relógio; o mesmo tique os resolve.
+        auctions.processDue();
     }
 }

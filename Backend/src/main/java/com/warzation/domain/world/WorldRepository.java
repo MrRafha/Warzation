@@ -28,4 +28,7 @@ public interface WorldRepository extends JpaRepository<World, String> {
             order by w.id""")
     List<String> findIdsWithDayDue(@Param("statuses") Collection<WorldStatus> statuses,
             @Param("now") OffsetDateTime now);
+
+    @Query("select w.id from World w where w.status in :statuses order by w.id")
+    List<String> findIdsByStatusIn(@Param("statuses") Collection<WorldStatus> statuses);
 }

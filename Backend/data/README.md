@@ -319,3 +319,9 @@ Para testar sem esperar dias, suba o Backend com `GAME_SPEED` (ex.:
 | `press.newspaperSalaryMax` | Teto do salário diário de um cargo (provisório). |
 | `press.newspaperMoveCost` / `newspaperMoveSealedCost` / `newspaperMoveDays` | Mudar a sede: R$ 5.000.000, ou R$ 1.000.000 com o jornal selado, a cada 5 dias (wiki). |
 | `press.partyPressMinDays` / `partyPressMaxPosts` | Imprensa do partido: o porta-voz precisa de 3 dias de filiação e publica 1 texto por dia por nível da Assessoria de Imprensa, até 5 (wiki). |
+| `economy.diamondLotSize` / `diamondLotMinLevel` / `diamondLotMinBid` | Leilão de diamantes: lote de 500 a cada hora cheia (UTC), lance de nível 30+, a partir de R$ 1.000.000 (usuário). Superar é dar mais que o lance atual (provisório). |
+| `economy.factoryAuctionMinFactoryLevel` / `factoryAuctionBidLevel` | Leilão de fábricas: fábrica de nível 100+, lance de nível 60+ (usuário). |
+| `economy.factoryAuctionHourUtc` / `factoryAuctionPerDay` / `factoryAuctionHours` | Às 15:00 UTC, as 2 primeiras da fila vão a leilão por 24 horas (usuário). Horas de relógio, sem a velocidade do mundo. |
+| `economy.factoryAuctionExtendMinutes` | Lance nos últimos 5 minutos estende o leilão em 5 minutos (usuário). |
+| `economy.factoryAuctionRaisePercent` / `factoryAuctionFeePercent` | Lance novo ao menos 10% acima do atual; taxa de 5% do vendedor (usuário). |
+| `economy.factoryAuctionResaleDays` / `factoryAuctionMinBidPerLevel` | A vendida volta a leilão depois de 30 dias; lance mínimo = nível × 10 diamantes (usuário; o mínimo é provisório). |

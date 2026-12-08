@@ -178,7 +178,9 @@ public class WorldRuleException extends RuntimeException {
         /** Imprensa: espera entre artigos, voto repetido, fora do prazo, no próprio artigo ou artigo alheio. */
         PRESS_NOT_ALLOWED,
         /** Jornal: nível, dinheiro, vaga, cargo, convite, cota do dia ou jornal fechado. */
-        NEWSPAPER_NOT_ALLOWED;
+        NEWSPAPER_NOT_ALLOWED,
+        /** Leilão: nível, lance baixo, dinheiro ou diamantes, fábrica fora das regras ou leilão fechado. */
+        AUCTION_NOT_ALLOWED;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED

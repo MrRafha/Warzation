@@ -84,6 +84,11 @@ public class Factory {
         this.cash -= amount;
     }
 
+    /** Vendida no leilão: troca de dono com o cofre e os trabalhadores. */
+    public void sellTo(String accountId) {
+        this.ownerAccountId = accountId;
+    }
+
     public void levelUp() {
         this.level++;
     }
