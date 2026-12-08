@@ -348,6 +348,8 @@ Token do jogador de teste
   - **L6:** a tela Guerras mostra o cartão do **Quartel** em cima (poder, capacidade e **Abrir o quartel**) e as guerras embaixo, com a operação militar dentro delas; o Quartel virou tela própria (treinar, mover e dispensar), aberta pelo cartão e pelo menu.
   - **L8:** missões no menu com contador (feito na moldura).
 
+- **T1 (Início):** de cima para baixo: cartão do jogador, emprego, fundação (quando houver), **posição no país** ("Nº N entre M jogadores de <país>", pelo XP total; o país abre a página do país), **situação mundial** (faixa que rola para o lado: guerras abertas, províncias, países com território, partidos, jogadores, fábricas e ativos hoje), chat do país e **últimas notícias mundiais** (10, com selo do tipo, tempo e texto; **Mais notícias** traz até 50). A lista de países com jogadores saiu do Início. As notícias são montadas no servidor (`GET /worlds/{id}/home` e `/news`) a partir do registro de eventos: guerra declarada e encerrada, guerra de evento, independência, país fundado, província entregue, eleição, forma de governo, coroação e partido fundado. Operação militar não vira notícia. **Não feito:** "IR PARA MINHA OPERAÇÃO", vida e pílula no cartão; regras e moderadores no chat.
+
 ## 6. Ordem sugerida
 
 1. ~~**Entrada** (E1–E3)~~: feita (seção 5).
