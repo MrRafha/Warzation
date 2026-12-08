@@ -73,6 +73,8 @@ public class WorldCommand {
     public static final String MARKET_SELL = "MARKET_SELL";
     public static final String MARKET_BUY = "MARKET_BUY";
     public static final String MARKET_CANCEL = "MARKET_CANCEL";
+    public static final String EMBARGO = "EMBARGO";
+    public static final String MONEY_SEND = "MONEY_SEND";
     public static final String APPOINT_MINISTER = "APPOINT_MINISTER";
     public static final String RESIGN_MINISTER = "RESIGN_MINISTER";
     public static final String TRANSFER_HEAD = "TRANSFER_HEAD";

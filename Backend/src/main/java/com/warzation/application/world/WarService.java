@@ -145,6 +145,7 @@ public class WarService {
     private final Clock clock;
     private final Happiness happiness;
     private final IndependenceWar independenceWar;
+    private final com.warzation.domain.politics.EmbargoRepository embargoes;
     private final BillResolver billResolver;
 
     public WarService(WarRepository wars, WarParticipantRepository participants, WorldProvinceRepository provinces,
@@ -154,7 +155,9 @@ public class WarService {
             ProvinceTransfers transfers, ScenarioCatalog scenarios, PlayerService playerService,
             WorldCommandRepository commands, WorldEventLog eventLog, GameRules rules, Clock clock,
             Happiness happiness, BillResolver billResolver,
-            @org.springframework.context.annotation.Lazy IndependenceWar independenceWar) {
+            @org.springframework.context.annotation.Lazy IndependenceWar independenceWar,
+            com.warzation.domain.politics.EmbargoRepository embargoes) {
+        this.embargoes = embargoes;
         this.independenceWar = independenceWar;
         this.happiness = happiness;
         this.billResolver = billResolver;
@@ -1080,6 +1083,8 @@ public class WarService {
     /** O país perdeu a última província: os cidadãos passam ao vencedor e as outras guerras dele acabam. */
     void extinguish(String worldId, WorldCountry loser, String winner, War war, OffsetDateTime at) {
         loser.extinguish(at);
+        embargoes.deleteByWorldIdAndCountryId(worldId, loser.getId());
+        embargoes.deleteByWorldIdAndTargetCountryId(worldId, loser.getId());
         cabinet.deleteAll(cabinet.findByWorldIdAndCountryId(worldId, loser.getId()));
         cabinet.flush();
         int citizens = 0;

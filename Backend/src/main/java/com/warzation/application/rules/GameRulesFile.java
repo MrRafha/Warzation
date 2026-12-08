@@ -233,7 +233,13 @@ public record GameRulesFile(
             Integer marketChartMinutes,
             Integer marketChartTop,
             /** Quantos dias de gráfico se guardam e se recuperam. */
-            Integer marketChartDays) {
+            Integer marketChartDays,
+            /** Transferência de dinheiro entre jogadores (página Bağış & Para Transferi). */
+            Integer transferMinLevel,
+            Integer transferMin,
+            Long transferMax,
+            /** Horas de histórico de transferências mostradas. */
+            Integer transferHistoryHours) {
     }
 
     /**

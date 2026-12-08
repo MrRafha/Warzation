@@ -403,6 +403,14 @@ public final class GameRulesValidator {
         atLeast("economy.marketChartMinutes", economy.marketChartMinutes(), 1, problems);
         atLeast("economy.marketChartTop", economy.marketChartTop(), 1, problems);
         atLeast("economy.marketChartDays", economy.marketChartDays(), 1, problems);
+        atLeast("economy.transferMinLevel", economy.transferMinLevel(), 1, problems);
+        atLeast("economy.transferMin", economy.transferMin(), 1, problems);
+        atLeast("economy.transferHistoryHours", economy.transferHistoryHours(), 1, problems);
+        if (economy.transferMax() == null) {
+            problems.add("economy.transferMax é obrigatório");
+        } else if (economy.transferMin() != null && economy.transferMax() < economy.transferMin()) {
+            problems.add("economy.transferMax deve ser maior ou igual a transferMin");
+        }
         if (economy.marketMinPrice() != null && economy.marketMaxPrice() != null
                 && economy.marketMaxPrice() < economy.marketMinPrice()) {
             problems.add("economy.marketMaxPrice deve ser maior ou igual a marketMinPrice");

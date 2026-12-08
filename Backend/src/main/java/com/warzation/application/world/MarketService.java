@@ -14,6 +14,8 @@ import com.warzation.domain.market.MarketPoint;
 import com.warzation.domain.market.MarketPointRepository;
 import com.warzation.domain.market.MarketSale;
 import com.warzation.domain.market.MarketSaleRepository;
+import com.warzation.domain.politics.Embargo;
+import com.warzation.domain.politics.EmbargoRepository;
 import com.warzation.domain.world.Account;
 import com.warzation.domain.world.AccountRepository;
 import com.warzation.domain.world.World;
@@ -64,7 +66,7 @@ public class MarketService {
     }
 
     public record MarketView(Resource resource,
-            /** Média ponderada pela quantidade dos anúncios mais baratos agora; nula sem anúncio. */
+            /** Média ponderada pela quantidade dos anúncios mais baratos agora (todos, inclusive os embargados); nula sem anúncio. */
             Long price, List<Offer> offers, List<Offer> myOffers, List<Offer> myHistory,
             /** Quando cada recurso pode ser anunciado de novo; ausente se já pode. */
             Map<Resource, OffsetDateTime> nextListingAt, long money, Map<Resource, Long> stock, long room,
@@ -81,6 +83,7 @@ public class MarketService {
     private final MarketSaleRepository sales;
     private final MarketBookRepository books;
     private final MarketPointRepository points;
+    private final EmbargoRepository embargoes;
     private final WorldPlayerRepository players;
     private final WorldRepository worlds;
     private final AccountRepository accounts;
@@ -93,7 +96,8 @@ public class MarketService {
     public MarketService(MarketOfferRepository offers, MarketSaleRepository sales, MarketBookRepository books,
             MarketPointRepository points, WorldPlayerRepository players, WorldRepository worlds,
             AccountRepository accounts, WorldCommandRepository commands, WorldEventLog eventLog,
-            PlayerService playerService, GameRules rules, Clock clock) {
+            PlayerService playerService, GameRules rules, Clock clock, EmbargoRepository embargoes) {
+        this.embargoes = embargoes;
         this.offers = offers;
         this.sales = sales;
         this.books = books;
@@ -224,6 +228,10 @@ public class MarketService {
         if (!offer.isOpen()) {
             throw refused("Este anúncio já foi vendido ou cancelado");
         }
+        if (embargoes.existsById(new Embargo.Key(worldId, seller.getCitizenshipCountryId(),
+                me.getCitizenshipCountryId()))) {
+            throw refused("O país do vendedor embargou o seu: não dá para comprar dele");
+        }
         if (units > offer.getUnitsLeft()) {
             throw refused("O anúncio tem só " + offer.getUnitsLeft() + " unidades");
         }
@@ -341,7 +349,8 @@ public class MarketService {
     private MarketView view(World world, WorldPlayer me, Resource resource, OffsetDateTime now) {
         String worldId = world.getId();
         GameRulesFile.Economy economy = rules.economy();
-        List<MarketOffer> book = offers.book(worldId, resource, PageRequest.of(0, BOOK_PAGE));
+        List<MarketOffer> book = offers.bookFor(worldId, resource, me.getCitizenshipCountryId(),
+                PageRequest.of(0, BOOK_PAGE));
         List<MarketOffer> mine = offers.findByWorldIdAndSellerAccountIdAndStatusOrderByCreatedAt(worldId,
                 me.getAccountId(), MarketOffer.Status.ABERTA);
         List<MarketOffer> history = offers.findTop20ByWorldIdAndSellerAccountIdAndStatusNotOrderByCreatedAtDesc(
