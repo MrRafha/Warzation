@@ -18,7 +18,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * Prêmio diário da imprensa (Docs/01, seção 10): na virada, em cada idioma, o
+ * Prêmio diário da imprensa (Docs/01, seção 10): na virada, em cada idioma do prêmio, o
  * artigo do dia com a maior pontuação (acima de zero, com 100 caracteres ou
  * mais) ganha 250 diamantes; o primeiro de todos ganha 500 no lugar. No
  * empate, vence o publicado primeiro.
@@ -49,6 +49,7 @@ public class PressDay implements DayStep {
                 .findByWorldIdAndCreatedAtGreaterThanEqualAndCreatedAtLessThanAndPrizeIsNull(world.getId(),
                         at.minus(rules.dayDuration()), at)
                 .stream()
+                .filter(a -> press.prizeLanguages().contains(a.getLanguage()))
                 .filter(a -> a.getScore() > 0 && a.getBody().length() >= press.prizeMinChars())
                 .collect(Collectors.groupingBy(Article::getLanguage));
         List<Article> winners = new ArrayList<>();

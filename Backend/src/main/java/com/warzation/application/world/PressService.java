@@ -67,7 +67,8 @@ public class PressService {
             String voteProblem, int myWeight, List<Comment> comments) {
     }
 
-    public record FeedView(List<Summary> articles, List<String> languages, String language, Sort sort, int page,
+    public record FeedView(List<Summary> articles, List<String> languages, List<String> prizeLanguages,
+            String language, Sort sort, int page,
             /** Quando posso publicar de novo; nulo se já posso. */
             OffsetDateTime nextArticleAt, int titleMin, int titleMax, int bodyMin, int bodyMax, int commentMax,
             int myWeight, long reputation) {
@@ -121,7 +122,8 @@ public class PressService {
         List<Article> list = sort == Sort.EM_ALTA
                 ? articles.top(worldId, lang, now.minus(voteWindow()), request)
                 : articles.recent(worldId, lang, request);
-        return new FeedView(summaries(list, me.getAccountId()), press.languages(), lang, sort, index,
+        return new FeedView(summaries(list, me.getAccountId()), press.languages(), press.prizeLanguages(), lang,
+                sort, index,
                 nextArticleAt(me, now), press.titleMin(), press.titleMax(), press.bodyMin(), press.bodyMax(),
                 press.commentMax(), weight(me.getLevel()), me.getReputation());
     }

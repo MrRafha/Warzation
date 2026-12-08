@@ -128,11 +128,14 @@ class PressTests {
                 .andExpect(jsonPath("$.article.article.title", equalTo("Floriano livre já")))
                 .andExpect(jsonPath("$.article.article.editedAt").exists());
 
-        // Outro idioma: o melhor de cada idioma leva 250; o primeiro de todos, 500.
+        // Outro idioma do prêmio: o melhor de cada um leva 250; o primeiro de todos, 500.
         String english = objectMapper.readTree(publish(P2, "EN", "Free Floriano", TEXT).andReturn().getResponse()
                 .getContentAsString()).at("/article/article/id").asText();
         vote(P1, english, true).andExpect(status().isCreated());
-        publish(P3, "EN", "Curto demais", "Só um texto curto").andExpect(status().isCreated());
+        // Russo se escreve, mas não concorre ao prêmio.
+        String russian = objectMapper.readTree(publish(P3, "RU", "Свободу Флориано", TEXT).andReturn()
+                .getResponse().getContentAsString()).at("/article/article/id").asText();
+        vote(P1, russian, true).andExpect(status().isCreated());
 
         mockMvc.perform(get("/api/v1/worlds/{w}/articles", worldId).param("sort", "EM_ALTA")
                 .header("Authorization", TOKENS.get(P3.id())))

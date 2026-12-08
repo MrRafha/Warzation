@@ -38,8 +38,10 @@ public record GameRulesFile(
             Integer titleMax,
             Integer bodyMin,
             Integer bodyMax,
-            /** Idiomas aceitos; todos concorrem ao prêmio. */
+            /** Idiomas em que se escreve. */
             List<String> languages,
+            /** Idiomas que concorrem ao prêmio diário (parte de {@code languages}). */
+            List<String> prizeLanguages,
             Integer voteHours,
             /** Peso do voto: quem tem nível a partir de voteLevels[i] vota com voteWeights[i]. */
             List<Integer> voteLevels,

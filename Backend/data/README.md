@@ -300,7 +300,8 @@ Para testar sem esperar dias, suba o Backend com `GAME_SPEED` (ex.:
 |---|---|
 | `press.articleCooldownMinutes` / `articleMinCooldownMinutes` | Espera entre artigos: 60 minutos menos a passiva Propaganda, até 30 (wiki, página Basın ve Gazeteler). |
 | `press.titleMin` / `titleMax` / `bodyMin` / `bodyMax` | Título de 3 a 80 caracteres e texto de 10 a 5.000 (wiki). |
-| `press.languages` | Idiomas aceitos (provisório: os 9 que concorrem ao prêmio na wiki; a wiki cita 16 sem listar). |
+| `press.languages` | Os 17 idiomas do seletor do jogo, passados pelo usuário em 07/12/2026: turco, inglês, azeri, espanhol, árabe, indonésio, russo, português (BR), francês, italiano, alemão, coreano, híndi, japonês, malaio, romeno e polonês. |
+| `press.prizeLanguages` | Os 9 que concorrem ao prêmio diário (wiki): turco, português, espanhol, árabe, indonésio, italiano, azeri, inglês e malaio. |
 | `press.voteHours` | Horas em que o artigo recebe votos (wiki: 48). |
 | `press.voteLevels` / `voteWeights` | Peso do voto pelo nível de quem vota (wiki: 1–4 → 1, 5–9 → 2, 10–14 → 3, 15–19 → 4, 20–29 → 5, 30–39 → 6, 40–49 → 8, 50+ → 10). |
 | `press.commentMax` | Caracteres do comentário (wiki: 500). |

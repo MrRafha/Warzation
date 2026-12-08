@@ -29,7 +29,8 @@ function summary(overrides: Partial<ArticleSummary> = {}): ArticleSummary {
 function feed(overrides: Partial<FeedView> = {}): FeedView {
   return {
     articles: [summary()],
-    languages: ["PT", "EN"],
+    languages: ["PT", "EN", "RU"],
+    prizeLanguages: ["PT", "EN"],
     language: null,
     sort: "RECENTES",
     page: 0,

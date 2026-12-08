@@ -44,6 +44,7 @@ export type ArticleView = {
 export type FeedView = {
   articles: ArticleSummary[];
   languages: string[];
+  prizeLanguages: string[];
   language: string | null;
   sort: ArticleSort;
   page: number;
@@ -76,14 +77,23 @@ export const commentArticle = (api: ApiClient, w: string, id: string, body: stri
 export const likeComment = (api: ApiClient, w: string, commentId: string) =>
   api.post<PressResult>(`${base(w)}/comments/${encodeURIComponent(commentId)}/like`, { commandId: newId() });
 
+/** Nome de cada idioma na própria língua, como no seletor do jogo. */
 export const LANGUAGE_NAMES: Record<string, string> = {
-  PT: "Português",
-  TR: "Turco",
-  ES: "Espanhol",
-  AR: "Árabe",
-  ID: "Indonésio",
+  TR: "Türkçe",
+  EN: "English",
+  AZ: "Azərbaycan",
+  ES: "Español",
+  AR: "العربية",
+  ID: "Bahasa Indonesia",
+  RU: "Русский",
+  PT: "Português (BR)",
+  FR: "Français",
   IT: "Italiano",
-  AZ: "Azeri",
-  EN: "Inglês",
-  MS: "Malaio",
+  DE: "Deutsch",
+  KO: "한국어",
+  HI: "हिन्दी",
+  JA: "日本語",
+  MS: "Bahasa Melayu",
+  RO: "Română",
+  PL: "Polski",
 };

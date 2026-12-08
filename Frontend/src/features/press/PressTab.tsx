@@ -63,8 +63,9 @@ export function PressTab({ api, worldId }: Props) {
       {feed && (
         <p className="muted small">
           Seu voto vale {feed.myWeight} {feed.myWeight === 1 ? "ponto" : "pontos"} e sua reputação é{" "}
-          {number.format(feed.reputation)}. Todo dia, o artigo mais votado de cada idioma ganha 250 diamantes; o
-          primeiro de todos, 500.
+          {number.format(feed.reputation)}. Todo dia, o artigo mais votado de cada idioma do prêmio (
+          {feed.prizeLanguages.map((code) => LANGUAGE_NAMES[code] ?? code).join(", ")}) ganha 250 diamantes; o primeiro
+          de todos, 500.
         </p>
       )}
       <div className="pol-field">
@@ -90,6 +91,9 @@ export function PressTab({ api, worldId }: Props) {
 
       {writing && feed && (
         <div className="card" aria-label="Novo artigo">
+          {!feed.prizeLanguages.includes(draft.language) && (
+            <p className="muted small">Este idioma não concorre ao prêmio diário.</p>
+          )}
           {wait != null && wait > 0 && <p className="muted small">Próximo artigo em {formatDuration(wait)}.</p>}
           <div className="pol-field">
             <label htmlFor="press-novo-idioma">Idioma do artigo</label>

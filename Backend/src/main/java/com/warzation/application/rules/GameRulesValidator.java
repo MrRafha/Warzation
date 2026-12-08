@@ -55,6 +55,8 @@ public final class GameRulesValidator {
         atLeast("press.pageSize", press.pageSize(), 1, problems);
         if (press.languages() == null || press.languages().isEmpty()) {
             problems.add("press.languages precisa de ao menos um idioma");
+        } else if (press.prizeLanguages() == null || !press.languages().containsAll(press.prizeLanguages())) {
+            problems.add("press.prizeLanguages é obrigatório e precisa estar em press.languages");
         }
         if (press.voteLevels() == null || press.voteWeights() == null || press.voteLevels().isEmpty()
                 || press.voteLevels().size() != press.voteWeights().size()) {

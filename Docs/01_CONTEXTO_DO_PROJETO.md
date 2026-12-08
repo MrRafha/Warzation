@@ -629,7 +629,7 @@ Regras da página Basın ve Gazeteler, lida em 07/12/2026.
 - **Artigo pessoal:**
   - Título de 3 a 80 caracteres e texto de 10 a 5.000.
   - Um a cada 60 minutos, ou até 30 com a passiva Propaganda.
-  - Idioma: um de 16, dos quais 9 concorrem ao prêmio (turco, português, espanhol, árabe, indonésio, italiano, azeri, inglês e malaio).
+  - Idioma: um de 17 (lista do seletor do jogo, passada pelo usuário em 07/12/2026: turco, inglês, azeri, espanhol, árabe, indonésio, russo, português (BR), francês, italiano, alemão, coreano, híndi, japonês, malaio, romeno e polonês). A wiki fala em 16. Só 9 concorrem ao prêmio: turco, português, espanhol, árabe, indonésio, italiano, azeri, inglês e malaio.
   - O autor edita o próprio artigo.
 - **Enquete:** pergunta de 5 a 200 caracteres, com 2 a 5 opções de até 100 caracteres cada. Pode ser aberta (mostra quem votou) ou fechada (só a contagem). Cada jogador vota uma vez, sem mudar, e a enquete não se edita nem se apaga.
 - **Voto:**
@@ -685,9 +685,8 @@ Regras da página Basın ve Gazeteler, lida em 07/12/2026.
 - **Fechar o jornal:** sem volta, e não se fecha com anúncio ativo. Perde equipe, assinantes e título; os artigos ficam com os autores, e o caixa vai para o dono.
 - **Imprensa do partido:** o porta-voz publica em nome do partido, com o prédio Assessoria de Imprensa. A cota vai de 1 a 5 por dia conforme o nível do prédio. O porta-voz precisa de 3 dias de filiação, e o prédio tem de estar com a manutenção em dia. Não usa a espera pessoal nem mexe na reputação.
 - **Tarefa diária "Leitor de imprensa":** curtir 5 jornais diferentes (nível 10+).
-- **A wiki não diz:** a lista dos 16 idiomas, se o voto negativo vale o peso cheio (no Warzation vale), se o autor apaga o próprio artigo, e o custo do anúncio além do mínimo.
+- **A wiki não diz:** se o voto negativo vale o peso cheio (no Warzation vale), se o autor apaga o próprio artigo, e o custo do anúncio além do mínimo.
 - **Decisões do Warzation na parte 4c (provisórias):**
-  - **Idiomas:** só os 9 que concorrem ao prêmio.
   - **Prêmio:** sai na virada do dia do mundo, não à meia-noite da Turquia. Vale a pontuação daquele momento, para os artigos publicados no dia que acabou.
   - **Votos e comentários:** não se vota no próprio artigo nem se curte o próprio comentário.
   - **"Em alta":** os mais pontuados entre os que ainda recebem votos.
