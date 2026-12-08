@@ -160,6 +160,36 @@ export type NewspaperView = {
   headline: ArticleSummary | null;
   articles: ArticleSummary[];
   open: boolean;
+  ads: NewspaperAd[];
+  adPrice: number;
+  adHours: number[];
+  adsPaused: boolean;
+  adProblem: string | null;
+  adLinks: { type: AdLink; id: string; name: string | null }[];
+  salaries: Partial<Record<NewspaperRole, number>>;
+  moveCost: number;
+  moveProblem: string | null;
+  closeProblem: string | null;
+};
+
+export type AdLink = "PERFIL" | "PARTIDO" | "JORNAL" | "FABRICA";
+
+export const AD_LINK_NAMES: Record<AdLink, string> = {
+  PERFIL: "Perfil",
+  PARTIDO: "Partido",
+  JORNAL: "Jornal",
+  FABRICA: "Fábrica",
+};
+
+export type NewspaperAd = {
+  id: string;
+  buyerId: string;
+  buyerName: string | null;
+  text: string;
+  linkType: AdLink;
+  linkId: string;
+  linkName: string | null;
+  endsAt: string;
 };
 
 export type NewspaperResult = { status: "APPLIED" | "DUPLICATE"; newspaper: NewspaperView };
@@ -195,3 +225,20 @@ export const subscribeNewspaper = (api: ApiClient, w: string, id: string, subscr
   api.post<NewspaperResult>(`${paper(w, id)}/subscribe`, { commandId: newId(), subscribe });
 export const closeNewspaper = (api: ApiClient, w: string, id: string) =>
   api.post<NewspaperResult>(`${paper(w, id)}/close`, { commandId: newId() });
+export const advertise = (
+  api: ApiClient,
+  w: string,
+  id: string,
+  text: string,
+  linkType: AdLink,
+  linkId: string,
+  hours: number,
+) => api.post<NewspaperResult>(`${paper(w, id)}/ads`, { commandId: newId(), text, linkType, linkId, hours });
+export const setAdPolicy = (api: ApiClient, w: string, id: string, price: number, paused: boolean) =>
+  api.post<NewspaperResult>(`${paper(w, id)}/ad-policy`, { commandId: newId(), price, paused });
+export const setSalaries = (api: ApiClient, w: string, id: string, salaries: Partial<Record<NewspaperRole, number>>) =>
+  api.post<NewspaperResult>(`${paper(w, id)}/salaries`, { commandId: newId(), salaries });
+export const withdrawTreasury = (api: ApiClient, w: string, id: string, amount: number) =>
+  api.post<NewspaperResult>(`${paper(w, id)}/withdraw`, { commandId: newId(), amount });
+export const moveNewspaper = (api: ApiClient, w: string, id: string) =>
+  api.post<NewspaperResult>(`${paper(w, id)}/move`, { commandId: newId() });

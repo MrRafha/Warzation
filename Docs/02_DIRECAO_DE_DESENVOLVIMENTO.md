@@ -95,7 +95,8 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
   3. **4c** (migration `V40`): artigos pessoais com voto ponderado, reputação, comentários, enquete e prêmio diário.
   4. **4d:** jornais, em duas partes:
      - **4d1** (migration `V41`): criar, equipe por convite, um texto por membro a cada dia, manchete, assinantes, retirar texto e fechar.
-     - **4d2:** anúncios, caixa e salários, mudança de sede, censura por lei, jornal oficial e imprensa do partido.
+     - **4d2** (migration `V42`): anúncios, caixa e salários, mudança de sede e fechar só sem anúncio ativo.
+     - **4d3:** censura por lei, jornal oficial e imprensa do partido.
   5. **4e:** leilão de diamantes (lote de 500 a cada hora) e leilão de fábricas de nível 100+ por diamantes (2 por dia às 15:00 UTC, 24 horas, lances de nível 60+, taxa de 5%). Bancos e bolsa de diamantes ficam a levantar (a wiki não tem as páginas).
 - **Portão:** o artigo do dia é pago sozinho e uma oferta é comprada em partes sem vender mais do que existe. A segunda metade fica atendida na 4a (`MarketTests`); a primeira, na 4c (`PressTests`).
 

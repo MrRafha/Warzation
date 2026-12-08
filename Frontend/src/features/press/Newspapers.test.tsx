@@ -48,6 +48,16 @@ function paper(overrides: Partial<NewspaperView> = {}): NewspaperView {
     headline: null,
     articles: [],
     open: true,
+    ads: [],
+    adPrice: 10_000,
+    adHours: [24, 72],
+    adsPaused: false,
+    adProblem: null,
+    adLinks: [{ type: "PERFIL", id: "jogador-2", name: "Jogador 2" }],
+    salaries: { EDITOR_CHEFE: 0, EDITOR: 0, COLUNISTA: 0, REPORTER: 0, DONO: 0 },
+    moveCost: 5_000_000,
+    moveProblem: "a sede já é a província onde você está",
+    closeProblem: null,
     ...overrides,
   };
 }
@@ -109,5 +119,57 @@ describe("NewspaperScreen", () => {
     expect(screen.getByText("irreversível")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Fechar o jornal para sempre" }));
     await vi.waitFor(() => expect(post).toHaveBeenLastCalledWith(`${BASE}/n1/close`, expect.anything()));
+  });
+
+  it("compra um anúncio de 3 dias pelo triplo do preço", async () => {
+    const get = vi.fn((path: string) =>
+      Promise.resolve(path.endsWith("/messages") ? { contacts: [] } : paper({ myRole: null })),
+    );
+    const post = vi.fn().mockResolvedValue({ status: "APPLIED", newspaper: paper({ myRole: null }) });
+    render(
+      <NewspaperScreen
+        api={{ get, post } as unknown as ApiClient}
+        worldId="w1"
+        newspaperId="n1"
+        myId="jogador-2"
+        onBack={vi.fn()}
+        onOpenArticle={vi.fn()}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /Anunciar aqui/ }));
+    fireEvent.change(screen.getByLabelText("Texto do anúncio"), { target: { value: "Vote em mim" } });
+    fireEvent.change(screen.getByLabelText("Duração"), { target: { value: "72" } });
+    expect(screen.getByText(/Custa R\$\s?30\.000/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Comprar anúncio" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        `${BASE}/n1/ads`,
+        expect.objectContaining({ text: "Vote em mim", linkType: "PERFIL", linkId: "jogador-2", hours: 72 }),
+      ),
+    );
+  });
+
+  it("o dono fixa os salários", async () => {
+    const get = vi.fn((path: string) => Promise.resolve(path.endsWith("/messages") ? { contacts: [] } : paper()));
+    const post = vi.fn().mockResolvedValue({ status: "APPLIED", newspaper: paper() });
+    render(
+      <NewspaperScreen
+        api={{ get, post } as unknown as ApiClient}
+        worldId="w1"
+        newspaperId="n1"
+        myId="jogador-1"
+        onBack={vi.fn()}
+        onOpenArticle={vi.fn()}
+      />,
+    );
+    fireEvent.change(await screen.findByLabelText("Repórter"), { target: { value: "5000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar salários" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        `${BASE}/n1/salaries`,
+        expect.objectContaining({ salaries: expect.objectContaining({ REPORTER: 5000, DONO: 0 }) }),
+      ),
+    );
+    expect(screen.getByText(/Mudar a sede: a sede já é a província onde você está/)).toBeTruthy();
   });
 });

@@ -65,7 +65,19 @@ public record GameRulesFile(
             Integer newspaperChiefSlots,
             Integer newspaperEditorSlots,
             Integer newspaperColumnistSlots,
-            Integer newspaperReporterSlots) {
+            Integer newspaperReporterSlots,
+            /** Anúncio: preço mínimo e máximo por 24 horas, texto, ativos por jornal e durações. */
+            Integer newspaperAdMinPrice,
+            Integer newspaperAdMaxPrice,
+            Integer newspaperAdTextMax,
+            Integer newspaperAdMaxActive,
+            List<Integer> newspaperAdHours,
+            /** Teto do salário diário de um cargo. */
+            Integer newspaperSalaryMax,
+            /** Mudar a sede: custo, custo com o jornal selado e intervalo em dias. */
+            Integer newspaperMoveCost,
+            Integer newspaperMoveSealedCost,
+            Integer newspaperMoveDays) {
     }
 
     /**

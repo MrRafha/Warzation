@@ -4,7 +4,9 @@ import com.warzation.application.player.Player;
 import com.warzation.application.world.NewspaperService;
 import com.warzation.application.world.PressService;
 import com.warzation.application.world.WorldCommandResult;
+import com.warzation.domain.press.AdLink;
 import com.warzation.domain.press.NewspaperRole;
+import java.util.Map;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -65,6 +67,64 @@ public class NewspaperController {
     public record SubscribeRequest(
             @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
             @NotNull Boolean subscribe) {
+    }
+
+    public record AdRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            String text, @NotNull AdLink linkType, String linkId, @NotNull Integer hours) {
+    }
+
+    public record AdPolicyRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            @NotNull Long price, @NotNull Boolean paused) {
+    }
+
+    public record SalariesRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            @NotNull Map<NewspaperRole, Long> salaries) {
+    }
+
+    public record AmountRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            @NotNull Long amount) {
+    }
+
+    @PostMapping("/{newspaperId}/ads")
+    public ResponseEntity<NewspaperService.NewspaperResult> advertise(@CurrentPlayer Player player,
+            @PathVariable String worldId, @PathVariable String newspaperId, @Valid @RequestBody AdRequest request) {
+        return respond(newspapers.advertise(player, id(request.commandId()), worldId, newspaperId, request.text(),
+                request.linkType(), request.linkId(), request.hours()));
+    }
+
+    @PostMapping("/{newspaperId}/ad-policy")
+    public ResponseEntity<NewspaperService.NewspaperResult> adPolicy(@CurrentPlayer Player player,
+            @PathVariable String worldId, @PathVariable String newspaperId,
+            @Valid @RequestBody AdPolicyRequest request) {
+        return respond(newspapers.adPolicy(player, id(request.commandId()), worldId, newspaperId, request.price(),
+                request.paused()));
+    }
+
+    @PostMapping("/{newspaperId}/salaries")
+    public ResponseEntity<NewspaperService.NewspaperResult> salaries(@CurrentPlayer Player player,
+            @PathVariable String worldId, @PathVariable String newspaperId,
+            @Valid @RequestBody SalariesRequest request) {
+        return respond(newspapers.salaries(player, id(request.commandId()), worldId, newspaperId,
+                request.salaries()));
+    }
+
+    @PostMapping("/{newspaperId}/withdraw")
+    public ResponseEntity<NewspaperService.NewspaperResult> withdrawCash(@CurrentPlayer Player player,
+            @PathVariable String worldId, @PathVariable String newspaperId,
+            @Valid @RequestBody AmountRequest request) {
+        return respond(newspapers.withdrawCash(player, id(request.commandId()), worldId, newspaperId,
+                request.amount()));
+    }
+
+    @PostMapping("/{newspaperId}/move")
+    public ResponseEntity<NewspaperService.NewspaperResult> move(@CurrentPlayer Player player,
+            @PathVariable String worldId, @PathVariable String newspaperId,
+            @Valid @RequestBody CommandRequest request) {
+        return respond(newspapers.move(player, id(request.commandId()), worldId, newspaperId));
     }
 
     @GetMapping

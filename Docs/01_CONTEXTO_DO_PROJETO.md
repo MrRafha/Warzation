@@ -698,6 +698,12 @@ Regras da página Basın ve Gazeteler, lida em 07/12/2026.
   - **Retirar texto:** apaga o texto, com os votos e os comentários.
   - **O jornal fechado:** some da lista, mas os textos ficam com os autores.
   - **Ainda não:** o aviso de edição nova para os assinantes (não há notificações; o sistema está anotado para a Fase B, Docs/02 §3.1) e as estatísticas e marcos de tiragem.
+- **Decisões do Warzation na parte 4d2 (provisórias):**
+  - **Preço do anúncio:** o dono fixa o preço por 24 horas; o anúncio de 3 dias custa 3 vezes esse preço. Qualquer jogador anuncia, inclusive no próprio jornal.
+  - **Destino do anúncio:** a tela oferece o perfil, o partido, o jornal e as fábricas de quem anuncia; o servidor só confere que o destino existe. A imagem do anúncio fica para depois.
+  - **Salários:** saem na virada do dia do mundo. Quando o caixa não cobre o salário de alguém, o pagamento para ali, e ninguém depois dele recebe. O teto é provisório.
+  - **Mudar a sede:** leva a sede para a província onde o dono está, e o dinheiro sai do bolso do dono. A primeira mudança pode ser a qualquer hora; depois, a cada 5 dias. O preço com o jornal selado entra com a censura.
+  - **Caixa:** só o dono vê e saca.
   - **Ficam para depois:**
     - foto no artigo e no comentário;
     - enquete;

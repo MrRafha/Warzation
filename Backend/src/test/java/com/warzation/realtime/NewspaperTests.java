@@ -88,7 +88,13 @@ class NewspaperTests {
         set(P1, "level", 10);
         set(P2, "level", 10);
         set(P1, "money", 250_000);
+        starting.clear();
+        for (Player player : List.of(P1, P2, P3)) {
+            starting.put(player.id(), column(player, "money"));
+        }
     }
+
+    private final Map<String, Long> starting = new java.util.HashMap<>();
 
     @Test
     void aNewspaperGrowsAStaffThatPostsOncePerDay() throws Exception {
@@ -152,6 +158,69 @@ class NewspaperTests {
         mockMvc.perform(get("/api/v1/worlds/{w}/newspapers", worldId).header("Authorization", TOKENS.get(P2.id())))
                 .andExpect(jsonPath("$.newspapers", hasSize(0)))
                 .andExpect(jsonPath("$.mine", nullValue()));
+    }
+
+    @Test
+    void adsFillTheTreasuryThatPaysSalariesInOrder() throws Exception {
+        String paper = objectMapper.readTree(create(P1, "Diário do Piauí").andReturn().getResponse()
+                .getContentAsString()).at("/newspaper/newspaper/id").asText();
+        String base = "/newspapers/" + paper;
+        invite(P1, paper, P3, "REPORTER").andExpect(status().isCreated());
+        answer(P3, paper, true).andExpect(status().isCreated());
+
+        command(P1, base + "/ad-policy", Map.of("price", 9_999, "paused", false)).andExpect(status().isBadRequest());
+        command(P2, base + "/ad-policy", Map.of("price", 20_000, "paused", false)).andExpect(status().isConflict());
+        command(P1, base + "/ad-policy", Map.of("price", 20_000, "paused", true)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.newspaper.adsPaused", equalTo(true)));
+        set(P2, "money", 100_000);
+        ad(P2, 24).andExpect(status().isConflict());
+        command(P1, base + "/ad-policy", Map.of("price", 20_000, "paused", false)).andExpect(status().isCreated());
+        ad(P2, 24).andExpect(status().isCreated()).andExpect(jsonPath("$.newspaper.ads", hasSize(1)))
+                .andExpect(jsonPath("$.newspaper.ads[0].linkName").exists());
+        ad(P2, 72).andExpect(status().isCreated());
+        assertThat(column(P2, "money")).isEqualTo(20_000);
+        command(P1, base + "/close", Map.of()).andExpect(status().isConflict());
+
+        // O caixa (R$ 80.000) paga o repórter e para no dono, que pediu mais do que sobrou.
+        command(P1, base + "/salaries", Map.of("salaries", Map.of("REPORTER", 5_000, "DONO", 100_000)))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.newspaper.salaries.REPORTER", equalTo(5_000)));
+        long ownerMoney = column(P1, "money");
+        clock.advance(rules.dayDuration());
+        dayClock.processWorld(worldId, clock.offsetNow());
+        assertThat(column(P3, "money")).isEqualTo(5_000 + startingMoney(P3));
+        assertThat(column(P1, "money")).isEqualTo(ownerMoney);
+        command(P1, base + "/withdraw", Map.of("amount", 75_001)).andExpect(status().isConflict());
+        command(P1, base + "/withdraw", Map.of("amount", 75_000)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.newspaper.treasury", equalTo(0)));
+        assertThat(column(P1, "money")).isEqualTo(ownerMoney + 75_000);
+
+        // A sede vai para onde o dono está, por R$ 5.000.000, e não muda de novo antes de 5 dias.
+        command(P1, base + "/move", Map.of()).andExpect(status().isConflict());
+        jdbc.update("update world_players set location_province_id = 'pi-parnaiba', money = 6000000"
+                + " where world_id = ? and account_id = ?", worldId, P1.id());
+        command(P1, base + "/move", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.newspaper.newspaper.provinceId", equalTo("pi-parnaiba")));
+        assertThat(column(P1, "money")).isEqualTo(1_000_000);
+        jdbc.update("update world_players set location_province_id = 'pi-floriano', money = 6000000"
+                + " where world_id = ? and account_id = ?", worldId, P1.id());
+        command(P1, base + "/move", Map.of()).andExpect(status().isConflict());
+
+        clock.advance(rules.dayDuration().multipliedBy(3));
+        command(P1, base + "/close", Map.of()).andExpect(status().isCreated());
+    }
+
+    private long startingMoney(Player player) {
+        return starting.get(player.id());
+    }
+
+    private ResultActions ad(Player player, int hours) throws Exception {
+        return command(player, "/newspapers/" + paperOf(P1) + "/ads", Map.of("text", "Vote em mim", "linkType",
+                "PERFIL", "linkId", player.id(), "hours", hours));
+    }
+
+    private String paperOf(Player owner) {
+        return jdbc.queryForObject("select id from newspapers where world_id = ? and owner_account_id = ?"
+                + " and closed_at is null", String.class, worldId, owner.id());
     }
 
     private ResultActions create(Player player, String name) throws Exception {
