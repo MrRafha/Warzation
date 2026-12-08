@@ -48,3 +48,7 @@ __pycache__/
 
 # Saída temporária do gerador de mapa
 Backend/data/scenarios/*/derived.json
+
+# Prints do Diplomacia: só referência local (mostram outros jogadores e o visual do jogo original)
+Docs/prints-diplomacia/
+Docs/prints-diplomacia.zip

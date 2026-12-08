@@ -1,0 +1,329 @@
+# 06 — Fluxo de telas
+
+Como o jogador navega no Diplomacia e no Warzation de hoje, e o que muda para o Warzation seguir o original. Complementa o Docs/05, que descreve o conteúdo de cada tela.
+
+- **Fontes do Diplomacia:**
+  - Observação do jogo em 08/12/2026, numa conta de nível 58, só olhando. O jogo estava em português, no visual "Clássico" (há também o "Novo", não visto), numa janela de 948 px.
+  - Wiki oficial, para o primeiro acesso, que não dá para ver numa conta antiga.
+- **Prints:** os números entre colchetes, como [001], são os prints em `Docs/prints-diplomacia/` (`NNN-nome.png`). A pasta fica **fora do Git**, porque o repositório é público e os prints mostram outros jogadores e o visual do original. Peça a pasta a quem tem.
+- **Regra da Fase A:** copiar mecânica, fluxo e números; nada de nome, texto, arte ou visual do original.
+- O que não foi visto está marcado **não visto**.
+
+---
+
+## 1. Diplomacia
+
+### 1.1 Primeiro acesso (pela wiki)
+
+```
+Login com Google (Apple no iPhone)
+  → idade (só 13+)
+  → aceita os Termos de Uso
+  → o jogo coloca o jogador numa região (não se escolhe)
+  → escolhe a classe (Militar, Burocracia ou Acadêmico)
+  → Início
+```
+
+- **Conta:** não há cadastro; a conta nasce no primeiro login, com um nome neutro. A primeira troca de nome é grátis.
+- **Mundo e região:** há um mundo só. A cidadania é a do país dono da região onde o jogador caiu, ou a da própria região, se ela for independente. Os novos vão para regiões com poucos jogadores.
+- **Caminho guiado:** as 6 tarefas iniciais. Não há tutorial separado.
+- **Não visto no jogo:** esse fluxo, porque a conta usada é antiga.
+
+### 1.2 Moldura fixa
+
+- **Barra de abas embaixo**, fixa em todas as telas, com 6 abas [001]: **Início · Guerras · Mapa · Negócios · Imprensa · Perfil**.
+  - Cada aba tem ícone e rótulo; a ativa fica destacada.
+  - A aba de trabalho se chama "Negócios", e o título da tela é "Indústria".
+- **Botão flutuante de chat** no canto de baixo, à direita, por cima de tudo, com contador de não lidas [001, 113].
+  - Abre a central de chats, com as abas Todos, Salas (por idioma), DMs e Grupos.
+- **Barra de cima:** muda em cada tela, não é fixa [001, 011, 072, 080, 094].
+  - **Início:** jogadores ativos · nome do jogo · 🔍 busca · ✉ mensagens · ☰ menu (com contador).
+  - **Guerras:** título + **DECLARAR GUERRA**.
+  - **Negócios:** título + dinheiro e diamantes.
+  - **Mapa:** nenhuma barra, só o seletor de modo.
+  - **Telas internas:** "‹ VOLTAR" + título.
+- **Não há HUD fixo.** Dinheiro e diamantes aparecem no Perfil, em Negócios e no menu lateral. Vida e XP aparecem no cartão do Início e no Perfil.
+- **Faixa de guerra automática:** "GUERRA AUTO ATIVA" com o tempo que falta, logo acima das abas, só na tela de Guerras [011].
+
+### 1.3 Menu lateral (☰) [004–010, 117]
+
+É uma gaveta pela direita, por cima da tela, com ✕.
+
+- **Topo:** avatar, nome, nível e classe, país, barra de XP. Abaixo, chips com dinheiro e os 4 recursos [010].
+- **Rodapé:** volume da música e **SAIR**.
+- **Contador do ☰:** o número de missões do dia ainda não concluídas.
+
+| Seção | Itens (com subtítulo) |
+|---|---|
+| Missões | Missões "3/5": expande na própria gaveta, com cartões de dificuldade, progresso e prêmio [117] |
+| Loja | Loja de diamantes · Acesso premium |
+| Explorar | Mapa mundial · Província (a sua) |
+| Gestão | Parlamento · Diplomacia |
+| Competição | Rankings: mundial, de países, de reputação, da imprensa, de rebeldes · Jogadores inativos · Histórico de punições |
+| Jogo | Roda do destino · Quartel · Inventário · Baús · Mercado · Banco · Partidos · Eleições · Passaporte · Impérios caídos |
+
+### 1.4 Início [001–003]
+
+De cima para baixo:
+1. **Cartão do jogador:**
+   - foto, [SIGLA] nome, chips do país e da região (os dois abrem a página);
+   - classe e nível, barra de XP e "N XP para o próximo nível";
+   - **IR PARA MINHA OPERAÇÃO**;
+   - vida (barra e "0/100") e o tempo até a próxima pílula.
+2. **Posição no país:** bandeira e "entre N jogadores do seu país".
+3. **Situação mundial:** carrossel de números (guerras, regiões, países, partidos, blocos, jogadores, fábricas, ativos).
+4. **Chat do país:**
+   - links Regras e Moderadores;
+   - mensagens com [SIGLA] nome, tempo e ⚑ denunciar; as suas ficam à direita;
+   - campo de texto com foto e enviar.
+5. **Últimas notícias mundiais:** selo do tipo (cessar-fogo, rebelião…), tempo e texto, com **MAIS NOTÍCIAS**.
+
+**Não visto:** faixas de voo, de guerra e de tarefa inicial (a conta já fez as tarefas), anúncio do presidente e recompensa diária. No lugar da recompensa diária, o menu tem a **Roda do destino** [129].
+
+### 1.5 Janelas
+
+- **Subiu de nível:** nível antigo → novo, frase de parabéns e CONTINUAR [118].
+- **Confirmação de ação:** modo automático ligado [077]; denunciar [020]; pré-visualização no Parlamento [044].
+- **Não visto:** janela de tarefa concluída.
+
+### 1.6 Guerras [011–037]
+
+**Lista** [011–016], de cima para baixo:
+1. Cartão do **Quartel**.
+2. Cartão da **Operação militar** da região, com participantes e selo "ENTROU".
+3. **Guerras ativas**, com contador.
+4. Cartão da **Declaração de independência** da região, com o índice e um cadeado se estiver bloqueada.
+5. Ordenação: novo · tamanho · restante · meu país.
+6. Cartões de guerra: tempo, atacante × defensor com dano, tipo e barra de %.
+7. **Guerras recentes**, com o resultado, e **TODO O HISTÓRICO** [037].
+
+**DECLARAR GUERRA** abre o Parlamento, na proposta de Autorização de Guerra.
+
+**Guerra aberta** [017–024]:
+- tempo restante, lados e placar, barra de %;
+- **PARTICIPANTES** e **VER LISTA DE DANOS**: pódio dos 3 primeiros, depois os outros, por jogador ou por partido [021–023];
+- **SELECIONAR LADO**: dois cartões. **Não visto:** os botões de golpe, que devem aparecer depois de escolher o lado;
+- objetivo de guerra;
+- **GRÁFICO DE GUERRA** (dano por hora, em janela) [024];
+- **Chat de guerra** (1 mensagem por hora);
+- ⋯ denunciar.
+
+**Operação militar** [032–034]:
+- nome, região alvo e tempo;
+- dano total, participantes, progresso e relógio do golpe automático;
+- **SAIR DA OPERAÇÃO**;
+- lista de participantes e as regras.
+
+**Quartel** [025–031]:
+- poder, unidades e capacidade (fixos no topo);
+- links para o inventário militar e o relatório de baixas (48 h);
+- composição do exército;
+- nível do quartel, com a nota de que ele sobe por Habilidades;
+- um cartão por unidade: custo, quantidade, +1/+10, **TREINAR** e **DISPENSAR**;
+- **Exército de reserva**: À RESERVA / AO PRINCIPAL.
+
+### 1.7 Mapa, província e país [050–068, 121, 144–145]
+
+**Mapa:** tela cheia.
+- **Modos:** países, educação, militar, desenvolvimento, saúde, guerra, bloco, fronteira.
+- **Tocar numa região** mostra o dono embaixo, com **IR PARA PROVÍNCIA** e **IR PARA PAÍS** [056].
+
+**Província:**
+- **Topo:** brasão, selo capital/"AQUI", país, contadores de jogadores, fábricas e partidos (cada um abre uma lista), governador.
+- **Blocos:**
+  - infraestrutura (4 índices);
+  - carreira acadêmica (CANDIDATAR);
+  - receita de impostos;
+  - história;
+  - tesouro (HISTÓRICO e DOAR);
+  - imposto e felicidade;
+  - limites e bônus de recursos;
+  - construções;
+  - valor de recurso;
+  - regiões fronteiriças;
+  - **VIAJAR PARA ESTA PROVÍNCIA** e **SOLICITAR CIDADANIA**.
+
+**País**, que é o centro do governo:
+- **Topo:** bandeira, chips de forma de governo, ideologia e fronteiras; contadores de cidadãos, tesouro, fábricas e partidos; data de fundação; felicidade; faixa "em N guerras".
+- **Blocos, na ordem:**
+  1. Chefe de Estado.
+  2. Jornal oficial.
+  3. Bloco geopolítico.
+  4. Economia (DOAR, tesouro, impostos).
+  5. Custo de fronteira.
+  6. Receita de impostos.
+  7. História.
+  8. **Gabinete**: ministros com salário e titular.
+  9. **Grade de atalhos**: Parlamento · Diplomacia · Eleições · Pedido de visto · Cidadania.
+  10. Regiões.
+  11. Embargos.
+  12. Eleições.
+
+### 1.8 Negócios (Indústria) [072–079]
+
+**Tela, de cima para baixo:**
+1. Recursos, capacidade e **IR AO MERCADO**.
+2. Produção de pílulas e a regeneração de vida da região.
+3. **Salão de leilões** (não aberto).
+4. **Bancos**.
+5. **Fábrica ativa:**
+   - resultado do último turno, nome e nível;
+   - salário e bônus de nível;
+   - vida e pílulas, estado (ex.: "HP insuficiente");
+   - recurso da província;
+   - **MODO AUTO** (ABRIR/FECHAR), que trabalha sozinho a cada 10 minutos por 24 horas.
+6. Abas **Fábricas da região** (salário e vagas) e **Minhas fábricas** (melhorar, salário, orçamento, retirar, **CONSTRUIR NOVA FÁBRICA**).
+
+**Fábrica aberta:**
+- tipo e nível; dono, país e região;
+- trabalhadores, orçamento, salário e XP;
+- ganho esperado;
+- **SAIR E ENTRAR AQUI** se você trabalha em outra;
+- lista de trabalhadores.
+
+### 1.9 Imprensa [080–093]
+
+- **Abas:** Quente · Em alta · Guias · Jornais.
+  - Nas três primeiras: lista numerada com imagem, título, jornal, autor, comentários, idioma e pontos.
+  - Em **Jornais**: FUNDE SEU JORNAL, ranking e os mais lidos.
+- **Escrever:** botão flutuante (pena). Tela: categoria, idioma, rascunho local, título (80), conteúdo (5.000) com formatação, enquete e mídia, prévia, **PUBLICAR**.
+- **Artigo:** jornal, autor, pontos, texto, CURTIR/NÃO CURTIR, anúncio, comentários (traduzir, ⚑); campo de comentário fixo embaixo.
+- **Jornal:**
+  - número, lema, país, selo de oficial e ASSINAR;
+  - contadores;
+  - atalhos Arquivo · Estatísticas · Redação · Anúncios · Histórico;
+  - manchete, últimas edições, redação com cargos, anúncios e conquistas.
+
+### 1.10 Perfil [094–110]
+
+**Próprio perfil:**
+- **Topo:** ID, foto, nome, ranking, chips de país e região; ícones de governo, Telegram, busca de jogadores, notas e ⚙.
+- **SALDO** abre o histórico econômico de 48 h, com filtros [099]. **DIAMANTES** tem 🛒.
+- Nível e barra de XP; **Histórico de XP** [098].
+- **Blocos:**
+  - partido;
+  - as 4 habilidades, em cartões que expandem com MELHORAR por dinheiro ou diamantes [101];
+  - inventário;
+  - estilo de nome;
+  - passivas [100];
+  - academia militar;
+  - carreira acadêmica;
+  - informações detalhadas;
+  - guerra;
+  - conquistas.
+
+**Configurações (⚙)** [102–106]:
+- **Perfil:** foto, nome, classe, nação, biografia, Telegram.
+- **Identidade:** cidadania.
+- **Notificações.**
+- **Privacidade:** inclui "prefixo do partido".
+- **Aparência:** tema, visual, idioma, moeda, fonte e tamanho do texto.
+- **Sobre.**
+- **Jogadores bloqueados.**
+- **Conta:** reportar ao admin, baixar dados, trocar conta, sair, excluir.
+
+**Perfil de outro jogador** [107–110]:
+- abre pelo avatar ou pelo nome (endereço `/player/<id>`);
+- **MENSAGEM** e **ENVIAR DINHEIRO** no topo, Telegram e bloquear nos ícones;
+- **Posição política**: os cargos dele;
+- o resto igual ao próprio perfil, sem saldo nem ⚙.
+
+### 1.11 Mensagens e busca [111–116]
+
+- **Mensagens (✉):** lista com a conferência do partido em cima e as conversas embaixo; + NOVA e LIMPAR. Na conversa, as suas mensagens ficam à direita, com TRADUZIR e ⚑.
+- **Busca (🔍):** sobreposta à tela, com resultados agrupados por tipo (países, regiões, jogadores, fábricas, partidos).
+
+### 1.12 Itens do menu lateral [038–049, 069–071, 119–143]
+
+- **Parlamento:**
+  - cadeiras (semicírculo) e composição;
+  - abas Votando / Aprovadas / Rejeitadas / Vetadas.
+  - **Proposta:** autor, texto, prazo, atual → proposta, votos, requisito, quem vota, lista de votos e comentários.
+  - **PRÉ-VISUALIZAR:** para quem não é deputado; tipo (17) e depois o formulário.
+- **Diplomacia:** abas Alianças, Embargos, Mensagens.
+- **Mercado:** abas Mercado (filtro por recurso e COMPRAR) · Meus anúncios · Gráfico · Bolsa de diamantes; **+ VENDER**.
+- **Partidos:**
+  - ranking com busca;
+  - página do partido: líder, histórico, atividade, edifícios, direção, salários, manifesto e membros.
+- **Eleições:** abas Presidencial / Parlamento, contagem até a próxima e resultado.
+- **Passaporte:** cartão do passaporte, vistos e + NOVA SOLICITAÇÃO; aba Cidadania.
+- **Impérios caídos:** países extintos, quanto duraram e quem conquistou.
+- **Rankings, Roda do destino, Baús, Bancos, Loja, Premium:** um print cada.
+
+---
+
+## 2. Warzation hoje
+
+```
+Token do jogador de teste
+  → Lobby: lista de mundos, CRIAR MUNDO, escolher mundo e país
+  → Tela do mundo, com 11 abas no topo
+```
+
+- **Já iguais ao original:** exército de reserva no Quartel, página do país (dentro de Política), perfil de outro jogador com mensagem, dinheiro, Telegram e bloquear.
+- **Abas:** Início, Trabalho, Fábricas, Habilidades, Mercado, Imprensa, Guerra, Mapa, Política (país, parlamento, partido, eleições), Mensagens, Perfil.
+- **Sem menu lateral, sem botão de chat flutuante, sem busca global.**
+- **No teste local de 08/12/2026,** cada jogador criou um mundo e eles não conseguiram jogar juntos.
+
+---
+
+## 3. Diferenças e propostas
+
+### 3.1 Entrada
+| # | Diplomacia | Warzation hoje | Proposta |
+|---|---|---|---|
+| E1 | Um mundo; ninguém cria mundo | Qualquer conta cria mundo | Só o admin cria; o jogador entra direto no mundo aberto, sem lobby |
+| E2 | O jogo escolhe a região | O jogador escolhe o país | Colocação automática na região com menos jogadores |
+| E3 | Classe no primeiro acesso | Classe depois, no Perfil | Passo de classe logo ao entrar |
+
+### 3.2 Moldura
+| # | Diplomacia | Warzation hoje | Proposta |
+|---|---|---|---|
+| M1 | 6 abas embaixo | 11 abas no topo | As mesmas 6 abas, embaixo |
+| M2 | Menu lateral com 6 seções | Não existe | Menu lateral; o que sai das abas vai para ele |
+| M3 | Barra de cima por tela; 🔍 ✉ ☰ no Início | Cabeçalho fixo do jogador | Barra por tela, como no original |
+| M4 | Chat flutuante (salas e DMs) | Chat do país dentro de Política; Mensagens numa aba | Botão flutuante com chat do país e mensagens |
+| M5 | Busca global de jogador, país, região, fábrica e partido | Busca de jogador no Perfil | Busca global no Início |
+
+### 3.3 Onde cada coisa fica
+| # | Diplomacia | Warzation hoje | Proposta |
+|---|---|---|---|
+| L1 | Fábricas dentro de Negócios | Abas Trabalho e Fábricas | Juntar em Negócios |
+| L2 | Habilidades dentro do Perfil | Aba Habilidades | Mover para o Perfil |
+| L3 | Mercado no menu e em Negócios › IR AO MERCADO | Aba Mercado | Menu + atalho em Negócios |
+| L4 | País como centro: chefe de Estado, gabinete, atalhos para Parlamento, Diplomacia e Eleições | Aba Política | Página do país aberta pelo chip do país; Parlamento, Diplomacia, Partidos e Eleições também no menu |
+| L5 | DECLARAR GUERRA abre o Parlamento | Proposta só pelo Parlamento | Botão em Guerras que abre a proposta de guerra |
+| L6 | Quartel e Operação como cartões em Guerras | Quartel dentro de Guerra | Igual ao original |
+| L7 | Leilões e bancos em Negócios | Leilões em Mercado | Atalho de leilões em Negócios |
+| L8 | Missões no menu, com contador no ☰ | Missões no Início | Missões no menu, com contador |
+
+### 3.4 Telas que faltam ou mudam
+| # | No Diplomacia | Proposta |
+|---|---|---|
+| T1 | Início com posição no país, situação mundial, chat do país e notícias mundiais | Refazer o Início nessa ordem |
+| T2 | Guerra aberta com lista de danos (pódio, por partido), gráfico por hora e chat de guerra | Pódio e por partido; gráfico e chat de guerra **a decidir** |
+| T3 | Modo auto de fábrica (24 h, a cada 10 min) | **A decidir:** entra no servidor de teste? |
+| T4 | Histórico econômico de 48 h (toque no saldo) | Fazer (só existe o histórico de XP) |
+| T5 | Página de província com contadores que abrem listas | Conferir com a tela atual |
+| T6 | Janela "Subiu de nível" | Fazer |
+| T7 | Roda do destino, bancos, bolsa de diamantes, baús, loja, premium, estilo de nome, rankings, impérios caídos, histórico de punições | **Fora do servidor de teste**, ou Fase B (rankings) |
+
+---
+
+## 4. Ordem sugerida
+
+1. **Entrada** (E1–E3): mundo único, colocação automática e classe no primeiro acesso. É o que travou o teste.
+2. **Moldura** (M1–M5): 6 abas, menu lateral, barra de cima por tela, chat flutuante e busca.
+3. **Lugares** (L1–L8): mover as telas para onde o original põe.
+4. **Telas** (T1–T6), começando pelo Início.
+
+---
+
+## 5. Ainda não visto
+
+- Versão de celular estreita e o visual "Novo".
+- Primeiro acesso, faixas do Início (voo, guerra, tarefa), anúncio do presidente, janela de tarefa concluída.
+- Botões de golpe depois de escolher o lado.
+- Salão de leilões por dentro.
+- Diplomacia do próprio país.
+- Modos de mapa militar, desenvolvimento e saúde.
