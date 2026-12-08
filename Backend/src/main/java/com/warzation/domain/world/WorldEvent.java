@@ -74,6 +74,7 @@ public class WorldEvent {
     public static final String UNITS_TRAINED = "UNITS_TRAINED";
     public static final String WAR_DECLARED = "WAR_DECLARED";
     public static final String WAR_ENDED = "WAR_ENDED";
+    public static final String EVENT_WAR_OPENED = "EVENT_WAR_OPENED";
     public static final String PROVINCE_CONQUERED = "PROVINCE_CONQUERED";
     public static final String COUNTRY_EXTINCT = "COUNTRY_EXTINCT";
     public static final String REVOLT_STARTED = "REVOLT_STARTED";

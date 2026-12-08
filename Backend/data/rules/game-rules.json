@@ -328,5 +328,11 @@
     "historyLimit": 50,
     "warHistoryLimit": 20,
     "recentDamageDays": 7
+  },
+  "eventWars": {
+    "defaultHours": 24,
+    "maxHours": 168,
+    "defaultXpMultiplier": 3,
+    "maxXpMultiplier": 10
   }
 }

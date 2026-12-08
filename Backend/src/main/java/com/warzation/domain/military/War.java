@@ -19,7 +19,8 @@ public class War {
     /** OPERACAO: operação militar da província, sempre aberta, sem efeito no mapa (Docs/01, seção 9.4). */
     /** REVOLTA: rebeldes (ATAQUE) contra o governo (DEFESA) do mesmo país (Docs/01, seção 9.5). */
     /** INDEPENDENCIA: rebeldes (ATAQUE) da província contra o Estado (DEFESA) (Docs/01, seção 9.6). */
-    public enum Kind { CONQUISTA, OPERACAO, REVOLTA, INDEPENDENCIA }
+    /** EVENTO: guerra de evento aberta pelo admin, sem efeito no mapa, de qualquer lugar (Docs/01, seção 9.4). */
+    public enum Kind { CONQUISTA, OPERACAO, REVOLTA, INDEPENDENCIA, EVENTO }
 
     public enum Side { ATAQUE, DEFESA }
 
@@ -101,7 +102,7 @@ public class War {
         }
     }
 
-    /** Proposta de cessar-fogo pendente: o país que propôs e quem propôs (Docs/01, seção 9.7). */
+    /** Proposta de cessar-fogo pendente: o país que propôs e quem propôs (Docs/01, seção 9.4). */
     @Column(name = "ceasefire_country_id", length = 10)
     private String ceasefireCountryId;
 

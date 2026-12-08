@@ -93,7 +93,9 @@ public class WarService {
             /** Operação militar aberta na província onde o jogador está; nula se ninguém abriu. */
             OperationView operation, int pills,
             /** País do jogador: felicidade e por que não pode abrir revolta (nulo se pode); nulo sem cidadania. */
-            CountryMood country) {
+            CountryMood country,
+            /** Guerras de evento abertas e as últimas encerradas. */
+            List<EventView> events) {
     }
 
     public record CountryMood(String id, String name, Happiness.View happiness, int revoltBelow,
@@ -105,6 +107,12 @@ public class WarService {
 
     public record AutoView(String warId, War.Kind kind, War.Side side, String mode, PlayerView.Place province,
             OffsetDateTime nextAt, OffsetDateTime until) {
+    }
+
+    /** Guerra de evento na tela de guerras (Docs/01, seção 9.4). */
+    public record EventView(String id, String name, String attackLabel, String defenseLabel, OffsetDateTime endsAt,
+            long attackDamage, long defenseDamage, int xpMultiplier, long prizeMoney, War.Result result,
+            OffsetDateTime closedAt, War.Side mySide, long myDamage, List<Fighter> top) {
     }
 
     public record OperationView(String id, PlayerView.Place province, OffsetDateTime endsAt, long damage,
@@ -137,6 +145,7 @@ public class WarService {
     private final BillRepository bills;
     private final ArmyService army;
     private final ArmyUnitRepository units;
+    private final EventWarService eventWars;
     private final IndexService indices;
     private final PartyPerks partyPerks;
     private final Offices offices;
@@ -156,6 +165,7 @@ public class WarService {
             WorldCountryRepository countries, WorldPlayerRepository players, AccountRepository accounts,
             ProvinceGovernorRepository governors, CabinetMemberRepository cabinet, BillRepository bills,
             ArmyService army, ArmyUnitRepository units, IndexService indices, PartyPerks partyPerks, Offices offices,
+            EventWarService eventWars,
             ProvinceTransfers transfers, ScenarioCatalog scenarios, PlayerService playerService,
             WorldCommandRepository commands, WorldEventLog eventLog, GameRules rules, Clock clock,
             Happiness happiness, BillResolver billResolver,
@@ -177,6 +187,7 @@ public class WarService {
         this.army = army;
         this.units = units;
         this.indices = indices;
+        this.eventWars = eventWars;
         this.partyPerks = partyPerks;
         this.offices = offices;
         this.transfers = transfers;
@@ -357,12 +368,24 @@ public class WarService {
                         rules.military().revoltBelow(), revoltProblem(worldId, mine, now).orElse(null));
             }
         }
-        return new WarsView(open.stream().filter(w -> w.getKind() != War.Kind.OPERACAO).map(toView).toList(),
+        List<War> eventRows = new java.util.ArrayList<>(open.stream().filter(w -> w.getKind() == War.Kind.EVENTO)
+                .toList());
+        eventRows.addAll(wars.findTop10ByWorldIdAndKindAndClosedAtIsNotNullOrderByClosedAtDesc(worldId,
+                War.Kind.EVENTO).stream().limit(3).toList());
+        List<EventView> events = eventRows.stream().flatMap(war -> eventWars.of(war.getId()).stream().map(event -> {
+            WarView v = toView.apply(war);
+            return new EventView(war.getId(), event.getName(), event.getAttackLabel(), event.getDefenseLabel(),
+                    war.getEndsAt(), war.getAttackDamage(), war.getDefenseDamage(), event.getXpMultiplier(),
+                    event.getPrizeMoney(), war.getResult(), war.getClosedAt(), v.mySide(), v.myDamage(), v.top());
+        })).toList();
+        return new WarsView(open.stream()
+                .filter(w -> w.getKind() != War.Kind.OPERACAO && w.getKind() != War.Kind.EVENTO).map(toView)
+                .toList(),
                 wars.findTop10ByWorldIdAndKindInAndClosedAtIsNotNullOrderByClosedAtDesc(worldId,
                         List.of(War.Kind.CONQUISTA, War.Kind.REVOLTA, War.Kind.INDEPENDENCIA)).stream().map(toView)
                         .toList(),
                 freeAttackReadyAt(me, now), rules.military().attackHpCost(), place(worldId, location), auto,
-                operation, me.getPills(), mood);
+                operation, me.getPills(), mood, events);
     }
 
     private static Optional<War> openOperation(List<War> open, String provinceId, OffsetDateTime now) {
@@ -438,8 +461,8 @@ public class WarService {
      * na revolta, só o cidadão do país, de qualquer lugar (Docs/01, seção 9.5).
      */
     private void requirePlace(WorldPlayer me, War war, War.Side side, OffsetDateTime now) {
-        if (war.getKind() == War.Kind.INDEPENDENCIA) {
-            // Qualquer jogador luta, de qualquer lugar; a distância tira dano.
+        if (war.getKind() == War.Kind.INDEPENDENCIA || war.getKind() == War.Kind.EVENTO) {
+            // Qualquer jogador luta, de qualquer lugar (na independência, a distância tira dano).
             return;
         }
         if (war.getKind() == War.Kind.REVOLTA) {
@@ -469,7 +492,7 @@ public class WarService {
         WarParticipant participant = participants.findById(new WarParticipant.Key(war.getId(), me.getAccountId()))
                 .orElseGet(() -> participants.save(new WarParticipant(war.getId(), me.getAccountId(), side)));
         participant.hit(damage, at);
-        long xp = Math.max(military.xpMin(), damage / military.xpDamageDivisor());
+        long xp = Math.max(military.xpMin(), damage / military.xpDamageDivisor()) * eventWars.xpMultiplier(war);
         xpLog.gain(me, "GUERRA", xp, at);
         Map<String, Long> losses = casualties(worldId, me.getAccountId(),
                 new Random(Objects.hash(war.getId(), me.getAccountId(), participant.getHits())));
@@ -496,6 +519,10 @@ public class WarService {
         WorldPlayer me = lockMe(worldId, player);
         settleDue(world, now);
         War war = lockFightable(worldId, warId);
+        if (war.getKind() == War.Kind.EVENTO) {
+            throw new com.warzation.application.InvalidCommandException("Comando inválido",
+                    Map.of("warId", "na guerra de evento os golpes são à mão"));
+        }
         if (war.getClosedAt() != null || !now.isBefore(war.getEndsAt())) {
             throw new WorldRuleException(WorldRuleException.Reason.WAR_NOT_ACTIVE, "A guerra acabou");
         }
@@ -673,7 +700,9 @@ public class WarService {
         if (defenseMinister) {
             additive += military.defenseMinisterBp();
         }
-        long armyBp = indices.militaryBp(indices.of(worldId, zone, BuildingType.BASE_MILITAR));
+        // A guerra de evento não está no mapa: sem índice militar de zona.
+        long armyBp = war.getKind() == War.Kind.EVENTO ? 0
+                : indices.militaryBp(indices.of(worldId, zone, BuildingType.BASE_MILITAR));
         long partyBp = partyPerks.damageBp(me, now);
         long damage = raw * (10_000 + additive) / 10_000;
         damage = damage * (10_000 + armyBp) / 10_000;
@@ -873,7 +902,7 @@ public class WarService {
     public enum CeasefireAction { PROPOR, ACEITAR, RECUSAR, RETIRAR }
 
     /**
-     * Cessar-fogo (Docs/01, seção 9.7, página Ateşkes): só na guerra de
+     * Cessar-fogo (Docs/01, seção 9.4, página Ateşkes): só na guerra de
      * conquista em luta, pelo chefe de Estado ou pelo Ministro das Relações
      * Exteriores de um lado; o outro lado aceita ou recusa, e quem propôs
      * pode retirar. Uma proposta por vez. Aceito, a guerra acaba na hora sem
@@ -996,6 +1025,10 @@ public class WarService {
     private void resolve(World world, War war) {
         String worldId = world.getId();
         OffsetDateTime at = war.getEndsAt();
+        if (war.getKind() == War.Kind.EVENTO) {
+            resolveEvent(war, at);
+            return;
+        }
         WorldProvince target = provinces.findByIdForUpdate(worldId, war.getTargetProvinceId()).orElseThrow();
         // Se as províncias trocaram de dono, a guerra segue com os donos de agora.
         String attacker = provinces.findById(new WorldKey(worldId, war.getAttackerProvinceId()))
@@ -1029,6 +1062,21 @@ public class WarService {
         } else if (result == War.Result.ATAQUE) {
             conquer(world, war, target, attacker, defender, at);
         }
+    }
+
+    /** Fim da guerra de evento: vence o lado de mais dano; o prêmio vai ao lado vencedor. */
+    private void resolveEvent(War war, OffsetDateTime at) {
+        War.Result result = war.getAttackDamage() > war.getDefenseDamage() ? War.Result.ATAQUE
+                : war.getAttackDamage() < war.getDefenseDamage() ? War.Result.DEFESA : War.Result.EMPATE;
+        war.close(result, at);
+        eventWars.payPrize(war, at);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("warId", war.getId());
+        data.put("kind", war.getKind().name());
+        data.put("result", result.name());
+        data.put("attackDamage", war.getAttackDamage());
+        data.put("defenseDamage", war.getDefenseDamage());
+        eventLog.record(war.getWorldId(), WorldEvent.WAR_ENDED, null, null, at, data);
     }
 
     /**

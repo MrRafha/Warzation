@@ -33,7 +33,7 @@ type Place = { id: string; name: string };
 
 export type WarView = {
   id: string;
-  kind: "CONQUISTA" | "OPERACAO" | "REVOLTA" | "INDEPENDENCIA";
+  kind: "CONQUISTA" | "OPERACAO" | "REVOLTA" | "INDEPENDENCIA" | "EVENTO";
   attacker: { id: string; name: string };
   defender: { id: string; name: string };
   attackerProvince: Place;
@@ -67,6 +67,26 @@ export type WarsView = {
   pills: number;
   /** País do jogador: felicidade e por que não pode abrir revolta (nulo se pode); nulo sem cidadania. */
   country: CountryMood | null;
+  /** Guerras de evento abertas e as últimas encerradas. */
+  events: EventWarView[];
+};
+
+/** Guerra de evento: dois lados com nome, de qualquer lugar, XP multiplicado e prêmio ao lado vencedor. */
+export type EventWarView = {
+  id: string;
+  name: string;
+  attackLabel: string;
+  defenseLabel: string;
+  endsAt: string;
+  attackDamage: number;
+  defenseDamage: number;
+  xpMultiplier: number;
+  prizeMoney: number;
+  result: WarResult | null;
+  closedAt: string | null;
+  mySide: WarSide | null;
+  myDamage: number;
+  top: WarView["top"];
 };
 
 export type Happiness = { value: number; taxes: number; wars: number; bonus: number };

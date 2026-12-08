@@ -149,6 +149,7 @@ Cada tela lista o conteúdo, as ações (comandos) e a etapa em que nasce.
 - Guerras abertas do mundo, com lado do meu país em destaque.
 - Placar de cada guerra (dano por lado, tempo restante, maiores contribuintes).
 - Ação: atacar (custo de HP, dano previsto).
+- Guerras de evento (Etapa A5, parte 5e): placar com os nomes dos lados, multiplicador de XP, prêmio e tempo restante; escolher o lado pede confirmação, porque ele não muda; depois, um botão de golpe pelo lado escolhido; no fim, quem venceu.
 
 ### 4.15 Imprensa — Etapa A4
 
