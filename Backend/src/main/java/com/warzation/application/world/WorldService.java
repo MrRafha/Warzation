@@ -468,7 +468,9 @@ public class WorldService {
                 world.getEndsAt(),
                 world.getCreatedBy(),
                 countryViews,
-                new WorldView.Clock(world.getDaysProcessed(), world.getDaysSkipped(), world.getNextDayAt()));
+                new WorldView.Clock(world.getDaysProcessed(), world.getDaysSkipped(), world.getNextDayAt()),
+                world.getAdminNotice() == null ? null
+                        : new WorldView.Notice(world.getAdminNotice(), world.getAdminNoticeAt()));
     }
 
     /** Países na ordem dos estados do cenário, para respostas estáveis. */

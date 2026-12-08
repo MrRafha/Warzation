@@ -117,7 +117,7 @@ async function signIn() {
 
 afterEach(() => sessionStorage.clear());
 
-describe("AdminPanel (Docs/06, seção 8, partes 1 a 3)", () => {
+describe("AdminPanel (Docs/06, seção 8, partes 1 a 4)", () => {
   it("só responde na rota /admin", () => {
     expect(isAdminPath("/admin")).toBe(true);
     expect(isAdminPath("/admin/")).toBe(true);
@@ -289,5 +289,53 @@ describe("AdminPanel (Docs/06, seção 8, partes 1 a 3)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Liberar Caio" }));
     await vi.waitFor(() => expect(post).toHaveBeenCalledWith("/api/v1/admin/accounts/jogador-3/unban", {}, TOKEN));
+  });
+
+  it("dá dinheiro com motivo e mostra o saldo novo", async () => {
+    const post = vi.fn().mockResolvedValue({ ...players[0], money: 4000 });
+    const { api } = fakeApi({ post });
+    render(<AdminPanel api={api} />);
+    await signIn();
+    fireEvent.click(screen.getByRole("button", { name: `Ver jogadores de ${worldView().name}` }));
+    await screen.findByRole("table", { name: `Jogadores de ${worldView().name}` });
+    fireEvent.click(screen.getByRole("button", { name: "Ajustar dinheiro de Ana" }));
+    const confirm = screen.getByRole("button", { name: "Confirmar ajuste" });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Valor (R$)"), { target: { value: "2500" } });
+    expect(confirm).toBeDisabled(); // sem motivo
+    fireEvent.change(screen.getByLabelText(/Motivo \(fica/), { target: { value: "compensação" } });
+    fireEvent.click(confirm);
+    expect(await screen.findByRole("status")).toHaveTextContent("Saldo:");
+    expect(post).toHaveBeenCalledWith(
+      `/api/v1/admin/worlds/${worldView().id}/players/jogador-1/money`,
+      { amount: 2500, reason: "compensação" },
+      TOKEN,
+    );
+  });
+
+  it("publica e tira o aviso para todos", async () => {
+    const withNotice = { ...worldView(), notice: { text: "Manutenção às 22h", at: "2026-12-08T20:00:00Z" } };
+    let current = worldView();
+    const get = vi.fn((path: string) =>
+      Promise.resolve(path === "/api/v1/scenarios" ? [] : [current]),
+    );
+    const post = vi.fn((_path: string, body: { text: string }) => {
+      current = body.text ? withNotice : worldView();
+      return Promise.resolve(current);
+    });
+    render(<AdminPanel api={fakeApi({ get, post }).api} />);
+    await signIn();
+    fireEvent.click(screen.getByRole("tab", { name: "Aviso" }));
+    expect(screen.getByText("Nenhum aviso no ar neste mundo.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Texto do aviso"), { target: { value: " Manutenção às 22h " } });
+    fireEvent.click(screen.getByRole("button", { name: "Publicar aviso" }));
+    expect(await screen.findByText(/No ar desde/)).toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith(
+      `/api/v1/admin/worlds/${worldView().id}/notice`,
+      { text: "Manutenção às 22h" },
+      TOKEN,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Tirar aviso" }));
+    expect(await screen.findByText("Nenhum aviso no ar neste mundo.")).toBeInTheDocument();
   });
 });

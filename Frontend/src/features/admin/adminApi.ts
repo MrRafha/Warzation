@@ -200,3 +200,24 @@ export function deleteArticle(api: ApiClient, token: string, worldId: string, ar
     auth(token),
   );
 }
+
+/** Dá (positivo) ou tira (negativo) dinheiro do jogador; devolve a linha atualizada. */
+export function adjustMoney(
+  api: ApiClient,
+  token: string,
+  worldId: string,
+  accountId: string,
+  amount: number,
+  reason: string,
+): Promise<AdminPlayer> {
+  return api.post<AdminPlayer>(
+    `${world(worldId)}/players/${encodeURIComponent(accountId)}/money`,
+    { amount, reason: reason.trim() },
+    auth(token),
+  );
+}
+
+/** Aviso para todos os jogadores do mundo; texto vazio tira o aviso. */
+export function postNotice(api: ApiClient, token: string, worldId: string, text: string): Promise<WorldView> {
+  return api.post<WorldView>(`${world(worldId)}/notice`, { text: text.trim() }, auth(token));
+}

@@ -206,6 +206,11 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
           {dayLabel(world)} · {world.players}/{world.maxPlayers} jogadores
         </p>
       )}
+      {world?.notice && (
+        <p className="admin-notice" role="status">
+          <strong>Aviso do admin:</strong> {world.notice.text}
+        </p>
+      )}
       {live && <p className={`realtime-status ${live}`}>{REALTIME_LABEL[live]}</p>}
       {me && <PlayerStatus me={me} />}
       {me && <NewBadgeNotice me={me} />}

@@ -98,6 +98,63 @@ public class AdminService {
         return worldService.get(worldId);
     }
 
+    static final int MAX_NOTICE = 500;
+    static final int MAX_REASON = 200;
+
+    /**
+     * Dá (positivo) ou tira (negativo) dinheiro do jogador, com motivo. Não
+     * deixa o saldo negativo. Fica no log de eventos do mundo como {@code ADMIN_MONEY}.
+     */
+    @Transactional
+    public PlayerRow adjustMoney(String worldId, String accountId, long amount, String reason) {
+        String why = reason == null ? "" : reason.strip();
+        if (amount == 0) {
+            throw new com.warzation.application.InvalidCommandException("Comando inválido",
+                    Map.of("amount", "diferente de zero"));
+        }
+        if (why.isEmpty() || why.length() > MAX_REASON) {
+            throw new com.warzation.application.InvalidCommandException("Comando inválido",
+                    Map.of("reason", "obrigatório, até " + MAX_REASON + " caracteres"));
+        }
+        require(worldId);
+        WorldPlayer player = players.findByIdForUpdate(worldId, accountId)
+                .orElseThrow(() -> new ResourceNotFoundException("Jogador não encontrado neste mundo: " + accountId));
+        if (amount > 0) {
+            player.earn(amount);
+        } else if (-amount > player.getMoney()) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_MONEY,
+                    "O jogador só tem R$ " + player.getMoney());
+        } else {
+            player.pay(-amount);
+        }
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        eventLog.record(worldId, WorldEvent.ADMIN_MONEY, accountId, null, now,
+                Map.of("amount", amount, "reason", why));
+        events.publishEvent(new WorldChanged(worldId));
+        return players(worldId).stream().filter(row -> row.accountId().equals(accountId)).findFirst()
+                .orElseThrow();
+    }
+
+    /** Põe (ou tira, com texto vazio) o aviso do admin para todos os jogadores do mundo. */
+    @Transactional
+    public WorldView notice(String worldId, String text) {
+        String clean = text == null ? "" : text.strip();
+        if (clean.length() > MAX_NOTICE) {
+            throw new com.warzation.application.InvalidCommandException("Comando inválido",
+                    Map.of("text", "no máximo " + MAX_NOTICE + " caracteres"));
+        }
+        World world = worlds.findByIdForUpdate(worldId)
+                .orElseThrow(() -> new ResourceNotFoundException("Mundo não encontrado: " + worldId));
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        world.notice(clean.isEmpty() ? null : clean, now);
+        world.touch(now);
+        if (!clean.isEmpty()) {
+            eventLog.record(worldId, WorldEvent.ADMIN_NOTICE, null, null, now, Map.of("text", clean));
+        }
+        events.publishEvent(new WorldChanged(worldId));
+        return worldService.get(worldId);
+    }
+
     private void require(String worldId) {
         if (!worlds.existsById(worldId)) {
             throw new ResourceNotFoundException("Mundo não encontrado: " + worldId);
