@@ -165,7 +165,7 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 - O uso de cada recurso (unidades, prédios) é a levantar.
 - Subir o nível da fábrica custa diamantes (nível 2 → 3: 20 diamantes; curva a levantar).
 - Cada nível tem um número de vagas de trabalhador (ex.: 5 vagas no nível 2; curva a levantar).
-- **Armazém pessoal** com capacidade (ex.: 133.650 com Cientista 93; fórmula a levantar).
+- **Armazém pessoal** com capacidade (ex.: 133.650 com Cientista 93). Fórmula da página Pazar: por recurso, (8.000 + nível × 2.000) × (1 + Cientista × 0,5% + Grande Depósito × 1%); o código ainda usa uma capacidade única provisória.
 - **Cota diária por recurso em cada província**, dividida entre todos que trabalham nela (ex.: Buenos Aires 1.700). Acabou, ninguém produz aquele recurso ali até a meia-noite. Valor por província a levantar.
 
 ### 5.3 Impostos
@@ -175,17 +175,41 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 
 ### 5.4 Mercado
 
-- Livro de ofertas por recurso. **Uma oferta ativa por recurso**, até 40.000 unidades. Compra parcial.
-- **Sem taxa.**
-- Preço exibido = média ponderada das 10 ofertas mais baratas; gráfico com um ponto a cada 2 horas.
+Regras da página Pazar, lida em 07/12/2026.
+
+- **O que se negocia:** couro, ouro, petróleo e TRM, por dinheiro do jogo. Diamante não; diamante vai a leilão (seção 5.5).
+- **Anunciar:** um anúncio aberto por recurso (no máximo 4); 10 minutos de espera depois do último anúncio do mesmo recurso; 1 a 40.000 unidades; preço unitário de 1 a 1.000.000. O recurso sai do armazém na hora; o dinheiro entra a cada venda.
+- **Comprar:** do anúncio escolhido, a quantidade que quiser (compra parcial), até o que resta e o que cabe no armazém. Não se compra o próprio anúncio.
+- **Cancelar:** o resto volta ao armazém, e só se couber.
+- **Sem taxa nem imposto.**
+- **Lista:** do mais barato ao mais caro, com filtro por recurso.
+- **Gráfico** (1 dia ou 1 semana, um registro a cada 2 horas):
+  - Preço: média ponderada pela quantidade dos 10 anúncios mais baratos naquele instante.
+  - Média das vendas do intervalo, volume e número de vendas.
+- **Acesso:** quem tem país ou está em região independente.
+- **A wiki não diz:** prazo do anúncio (no Warzation ele fica aberto até vender ou ser cancelado) e o que vem antes no mesmo preço (no Warzation, o mais antigo).
+- **Decisões do Warzation na parte 4a (provisórias):**
+  - O armazém continua com capacidade única somando todos os recursos (seção 5.2, provisório no código). A wiki dá capacidade por recurso: (8.000 + nível × 2.000) × (1 + Cientista × 0,5% + Grande Depósito × 1%). Trocar numa parte própria.
+  - O vendedor recebe mesmo fora do mundo.
+  - O histórico mostra uma tabela das últimas 24 horas, sem desenho de gráfico.
 - **Embargo** (regra passada pelo usuário em 07/12/2026): só o Presidente ou o Ministro das Relações Exteriores impõem, na aba de diplomacia da página do país. Os cidadãos do país embargado não compram os anúncios do Mercado feitos por cidadãos do país que impôs: na prática, corta a exportação de recursos para eles. Só quem impôs tira. Não se embarga aliado: antes é preciso cancelar a aliança.
 - Outras pressões entre países: fronteira fechada e vistos (seção 8, parte 6e); cancelar aliança (qualquer lado, quando quiser); mensagem diplomática (ultimatos e avisos, sem efeito mecânico); guerra, o extremo, com autorização votada no parlamento.
 
 ### 5.5 Economia avançada
 
-- Salão de leilões: fábricas, diamantes e premium.
-- Bancos abertos por jogadores.
-- Bolsa de diamantes: 1.000 diamantes ≈ R$ 10,45 milhões; compra a partir do nível 30, conta com 30 dias.
+- **Leilão de diamantes** (página Pazar; tamanho do lote passado pelo usuário em 07/12/2026): o sistema abre um lote de **500 diamantes** a cada hora cheia, que dura 1 hora; dá lance quem tem nível 30+, a partir de R$ 1.000.000. O lance vencedor sai do jogo; o lance superado volta na hora.
+- **Leilão de fábricas** (regras passadas pelo usuário em 07/12/2026):
+  - **Fila:** o dono anuncia a fábrica, que precisa ter nível 100 ou mais. Todo dia às 15:00 UTC, as 2 primeiras da fila vão a leilão por 24 horas.
+  - **Lances:** em diamantes, só de quem tem nível 60 ou mais. O lance fica bloqueado, e quem é superado recebe os diamantes de volta na hora.
+  - **Prorrogação:** um lance nos últimos 5 minutos estende o leilão em 5 minutos.
+  - **Venda:** o vendedor recebe o lance vencedor menos 5% de taxa. O cofre da fábrica e os trabalhadores vão junto com ela.
+  - **Revenda:** a fábrica vendida só volta a leilão depois de 30 dias.
+  - **Anunciar é irreversível:** depois de entrar na fila, o dono não tira a fábrica nem cancela o leilão. A tela avisa isso antes de confirmar.
+  - **Superar:** cada lance precisa ser pelo menos 10% maior que o lance atual.
+  - **Sem lance:** a fábrica volta ao dono.
+  - **Lance mínimo:** nível da fábrica × 10 diamantes (provisório; ex.: nível 100 começa em 1.000).
+- **Transferência de dinheiro** (página Bağış & Para Transferi): de jogador a jogador, pelo perfil; nível 20+; de R$ 100 a R$ 1.000.000.000 por vez; na hora e sem volta; só dinheiro. Doações ao tesouro do país ou da província (dinheiro e recursos) já existem (seção 7).
+- Leilão de premium, bancos de jogadores e bolsa de diamantes (1.000 diamantes ≈ R$ 10,45 milhões; nível 30, conta com 30 dias): a wiki não tem página. A levantar.
 
 ---
 
@@ -594,10 +618,68 @@ Regras da página Ateşkes, lida em 07/12/2026.
 
 ## 10. Imprensa
 
-- Artigo pessoal a cada 60 minutos (até 30 com a passiva Propaganda), de 10 a 5.000 caracteres, em 16 idiomas.
-- Voto vale de 1 a 10 pontos conforme o nível de quem vota; a nota vira reputação do autor.
-- Todo dia o artigo com mais pontos em cada idioma ganha diamantes.
-- Jornais com dono, editores e repórteres, assinantes, anúncios pagos e selo de censura.
+Regras da página Basın ve Gazeteler, lida em 07/12/2026.
+
+- **Artigo pessoal:**
+  - Título de 3 a 80 caracteres e texto de 10 a 5.000.
+  - Um a cada 60 minutos, ou até 30 com a passiva Propaganda.
+  - Idioma: um de 16, dos quais 9 concorrem ao prêmio (turco, português, espanhol, árabe, indonésio, italiano, azeri, inglês e malaio).
+  - O autor edita o próprio artigo.
+- **Enquete:** pergunta de 5 a 200 caracteres, com 2 a 5 opções de até 100 caracteres cada. Pode ser aberta (mostra quem votou) ou fechada (só a contagem). Cada jogador vota uma vez, sem mudar, e a enquete não se edita nem se apaga.
+- **Voto:**
+  - Gostei ou não gostei, um por artigo, sem mudar, aberto por 48 horas depois da publicação.
+  - Peso pelo nível de quem vota:
+
+    | Nível | Peso |
+    |---|---|
+    | 1–4 | 1 |
+    | 5–9 | 2 |
+    | 10–14 | 3 |
+    | 15–19 | 4 |
+    | 20–29 | 5 |
+    | 30–39 | 6 |
+    | 40–49 | 8 |
+    | 50+ | 10 |
+
+  - A pontuação do artigo pessoal soma ou tira o mesmo valor da reputação do autor. Artigo de partido não mexe na reputação.
+- **Comentários:** até 500 caracteres e 2 fotos; dá para responder e curtir, e a curtida não se desfaz. Há denúncia para moderação.
+- **Prêmio diário** (à meia-noite):
+  - Em cada idioma ativo, o artigo com a maior pontuação do dia ganha 250 diamantes; o primeiro de todos os idiomas ganha 500 no lugar.
+  - Pede 100 caracteres ou mais e pontuação acima de zero.
+  - No empate, ganha o publicado primeiro.
+  - Artigos de partido e de contas oficiais não concorrem.
+- **Jornal:**
+  - Quem cria: nível 10+, por R$ 100.000, um jornal por jogador.
+  - Nome de 3 a 40 caracteres e lema de até 100; idioma único ou geral.
+  - A sede é a província onde o criador está, e não se cria em viagem.
+- **Equipe do jornal:**
+
+  | Cargo | Vagas | Pode |
+  |---|---|---|
+  | Dono | 1 | tudo |
+  | Editor-chefe | 1 | escolher a manchete, retirar artigo e cuidar da equipe (menos o dono) |
+  | Editor | 2 | escolher a manchete e escrever em nome do jornal |
+  | Colunista | 2 | publicar coluna |
+  | Repórter | 2 | publicar notícia |
+
+  - O convite para a equipe vale 3 dias.
+  - Cada membro, o dono incluído, publica 1 texto por dia; apagar um texto não devolve a vez.
+- **Assinantes:** nível 10+; o aviso de edição nova chega no máximo a cada 3 horas por jornal.
+- **Anúncio no jornal:**
+  - O dono define o preço (mínimo R$ 10.000) e pode pausar.
+  - O anúncio tem texto de até 200 caracteres, imagem e um link (perfil, partido, jornal ou fábrica), e dura 24 horas ou 3 dias.
+  - No máximo 3 ativos por jornal; não se cancela. O pagamento vai para o caixa do jornal.
+- **Salários do jornal:** o dono fixa um salário diário por cargo, pago do caixa à meia-noite nesta ordem: editor-chefe, editores, colunistas, repórteres e, por último, o dono. Se não houver dinheiro, quem sobrar não recebe e não fica dívida. O dono saca o resto.
+- **Mudar a sede:** R$ 5.000.000 (R$ 1.000.000 se o jornal está selado), a cada 5 dias.
+- **Censura de imprensa:**
+  - Lei do país da sede. Sela o jornal, que não publica edição nova.
+  - O selo sai se a sede for para outro país ou região independente, se a censura acabar ou se o jornal virar jornal oficial. Mudar de sede no mesmo país não adianta.
+  - Ler, assinar e anunciar continuam.
+- **Jornal oficial:** o chefe de Estado convida um jornal com sede no país, e o dono aceita. É um por Estado, a censura não o atinge, e ele perde o título se a sede sair do país.
+- **Fechar o jornal:** sem volta, e não se fecha com anúncio ativo. Perde equipe, assinantes e título; os artigos ficam com os autores, e o caixa vai para o dono.
+- **Imprensa do partido:** o porta-voz publica em nome do partido, com o prédio Assessoria de Imprensa. A cota vai de 1 a 5 por dia conforme o nível do prédio. O porta-voz precisa de 3 dias de filiação, e o prédio tem de estar com a manutenção em dia. Não usa a espera pessoal nem mexe na reputação.
+- **Tarefa diária "Leitor de imprensa":** curtir 5 jornais diferentes (nível 10+).
+- **A wiki não diz:** a lista dos 16 idiomas, se o voto negativo vale o peso cheio (no Warzation vale), se o autor apaga o próprio artigo, e o custo do anúncio além do mínimo.
 
 ---
 

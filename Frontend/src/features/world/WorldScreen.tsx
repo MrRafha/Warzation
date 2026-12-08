@@ -1,6 +1,7 @@
 import { CountryChat } from "../chat/CountryChat";
 import { FoundingCard } from "../founding/FoundingCard";
 import { IndependenceCard } from "../independence/IndependenceCard";
+import { MarketTab } from "../market/MarketTab";
 import { ArmyTab } from "../military/ArmyTab";
 import { getInbox } from "../chat/chatApi";
 import { MessagesTab } from "../chat/MessagesTab";
@@ -48,6 +49,7 @@ const TABS = [
   { id: "trabalho", label: "Trabalho" },
   { id: "fabricas", label: "Fábricas" },
   { id: "habilidades", label: "Habilidades" },
+  { id: "mercado", label: "Mercado" },
   { id: "guerra", label: "Guerra" },
   { id: "mapa", label: "Mapa" },
   { id: "politica", label: "Política" },
@@ -241,6 +243,8 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       content = <FactoriesTab {...props} />;
     } else if (tab === "habilidades") {
       content = <SkillsTab {...props} />;
+    } else if (tab === "mercado") {
+      content = <MarketTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
     } else if (tab === "guerra") {
       content = <ArmyTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
     } else if (tab === "politica") {

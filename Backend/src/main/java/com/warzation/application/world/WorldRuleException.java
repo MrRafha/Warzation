@@ -168,7 +168,9 @@ public class WorldRuleException extends RuntimeException {
         /** Cessar-fogo: guerra que não é de conquista, fora da luta, sem proposta ou com proposta pendente. */
         CEASEFIRE_NOT_ALLOWED,
         /** Cessar-fogo é do chefe de Estado ou do Ministro das Relações Exteriores de um dos lados. */
-        NOT_A_NEGOTIATOR;
+        NOT_A_NEGOTIATOR,
+        /** Mercado: anúncio já aberto do recurso, espera, estoque, dinheiro, armazém ou anúncio fechado. */
+        MARKET_NOT_ALLOWED;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED
