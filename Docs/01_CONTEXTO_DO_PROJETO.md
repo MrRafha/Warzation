@@ -821,18 +821,30 @@ Regras da página Basın ve Gazeteler, lida em 07/12/2026.
   - O perfil público fica em `GET /worlds/{id}/players/{accountId}` e a busca em `GET /worlds/{id}/players?name=`.
   - Nomes que abrem o perfil: parlamento, autores de artigos e de comentários, jornais e chat do país.
   - O perfil mostra cabeçalho (classe, ranking, cidadania, onde está), nível e XP, política e partido, habilidades e passivas, carreira acadêmica, informações (XP total, fábricas, reputação, registro), guerra (vitórias, derrotas, taxa, participação) e insígnias.
-  - Ações: mensagem e envio de dinheiro com confirmação.
+  - Ações: mensagem, envio de dinheiro com confirmação, Telegram e bloquear.
+  - **Configurações** (aba Perfil, `POST /worlds/{id}/me/profile-settings`): biografia, nome no Telegram e a sigla do partido antes do nome.
+  - **Telegram:** com nome cadastrado, o botão abre `t.me/nome`. Sem nome, manda uma mensagem privada automática pedindo o nome (`POST .../players/{accountId}/telegram`), com as regras e a espera das mensagens privadas.
+  - **Bloquear** (`POST .../players/{accountId}/block`): o bloqueado não manda mensagem privada a quem bloqueou (código `BLOCKED`). Desbloquear desfaz.
+  - **Coroa do rei:** o monarca de um país em monarquia constitucional tem a coroa ao lado do nome, com o país e os dias desde a coroação (`world_countries.crowned_at`).
+  - **Históricos** (`GET .../players/{accountId}/history/{tipo}`): XP das últimas 24 horas, partidos (fundou, entrou, saiu, expulso), doações às províncias (com o total), guerras (lado, dano, golpes, resultado), artigos e fábricas.
+  - Informações detalhadas ganharam artigos publicados, total doado e dano recente.
+  - A tela de guerras mostra a lista de contribuição de cada guerra e da operação, com link para o perfil.
 - **Decisões do Warzation (provisórias):**
-  - A sigla do partido aparece sempre antes do nome, sem a configuração.
   - O ranking conta só os jogadores ativos do mundo.
   - "Participação" é o número de guerras de verdade em que o jogador golpeou.
-  - A lista de contribuição de guerra ainda não aparece na tela de guerras, então não há link por ela.
-- **Fica para depois:**
-  - Biografia, Telegram, bloquear e a configuração da sigla.
-  - Os históricos: XP de outro jogador, partidos, doações, dano recebido e guerras.
-  - Jornais publicados, a Crônica Mundial e o inventário (os itens estão fora do servidor de teste).
-  - Coroa do rei e estilos de nome (parte 5d).
-  - Rankings (Fase B).
+  - A página não diz o que é "dano recebido nos últimos 7 dias". O Warzation mostra o **dano recente**: a soma do dano causado nas guerras em que o jogador golpeou nos últimos 7 dias.
+  - A página não dá limites. A biografia tem até 500 caracteres. Cada histórico mostra até 50 linhas, e o de guerras até 20. Tudo fica na seção `profile` das regras.
+  - O nome do Telegram segue a regra do próprio Telegram: 5 a 32 letras, números ou `_`, começando por letra; o `@` é tirado.
+  - O texto da mensagem automática do Telegram é do Warzation.
+  - O bloqueio vale só para mensagens privadas.
+  - "Jornais publicados" virou artigos publicados.
+  - A Crônica Mundial do jogador fica coberta pelos históricos de partidos, doações e guerras.
+  - Doações aos países não entram no histórico, porque o Warzation só tem doação às províncias.
+  - A coroa vale para coroações feitas a partir desta versão; numa coroação mais antiga, os dias não aparecem.
+- **Fora do servidor de teste:**
+  - Inventário militar, porque os itens estão fora.
+  - Estilos de nome dos reis: decisão de 08/12/2026, só a coroa entra.
+  - Rankings ficam para a Fase B.
 
 ---
 

@@ -109,7 +109,7 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
     - **5c1** (migration `V46`): classes (Askeriye, Kalemiye, İlmiye, İsyancı), com bônus da primeira escolha, trava de 7 dias e efeitos no turno, no dano, no tempo das habilidades e na assinatura da independência.
     - **5c2** (migration `V47`): insígnias dadas sozinhas pelas conquistas (social, economia, política e guerra), só prestígio, no perfil.
   - **Perfil de outros jogadores** (sem migration): perfil público, busca por nome e nomes clicáveis (Docs/01, seção 13.3).
-  - **5d:** estilos de nome e reis.
+  - **Perfil, parte 2** (migration `V48`): biografia, Telegram, bloquear, sigla do partido, coroa do rei, históricos e lista de contribuição de guerra (Docs/01, seção 13.3). Os estilos de nome dos reis saíram do servidor de teste (decisão de 08/12/2026).
   - **5e:** guerras de evento (a levantar).
   - **Fora do servidor de teste** (decisão do dono do projeto, 08/12/2026): premium, preços da loja de diamantes, baús e os itens que saem deles. Não entram no clone de teste nem na linha de base.
 - Rodar o clone com jogadores de teste por pelo menos 2 semanas e **guardar as métricas de linha de base**.

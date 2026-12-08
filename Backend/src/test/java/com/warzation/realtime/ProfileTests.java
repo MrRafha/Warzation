@@ -10,7 +10,9 @@ import com.warzation.application.clock.ClockTestSupport;
 import com.warzation.application.clock.ClockTestSupport.MutableClock;
 import com.warzation.application.player.Player;
 import com.warzation.application.world.WorldService;
+import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,6 +35,7 @@ class ProfileTests {
     private static final Player P1 = new Player("jogador-1", "Jogador 1");
     private static final Player P2 = new Player("jogador-2", "Jogador 2");
     private static final String TOKEN_1 = "Bearer token-de-teste-jogador-1";
+    private static final String TOKEN_2 = "Bearer token-de-teste-jogador-2";
 
     @Autowired
     private MockMvc mockMvc;
@@ -100,6 +103,71 @@ class ProfileTests {
                 .andExpect(jsonPath("$[0].accountId", equalTo(P2.id())))
                 .andExpect(jsonPath("$[0].citizenship.id", equalTo("CE")));
         search("  ").andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void settingsBlockTelegramCrownAndHistories() throws Exception {
+        // Configurações: biografia, Telegram sem o @ e a sigla do partido (sem partido, sem sigla).
+        post(TOKEN_1, "/me/profile-settings", Map.of("bio", "Piauiense de fé", "telegram", "@meu_nome",
+                "showPartyPrefix", true)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.profile.bio", equalTo("Piauiense de fé")))
+                .andExpect(jsonPath("$.profile.telegram", equalTo("meu_nome")))
+                .andExpect(jsonPath("$.profile.showPartyPrefix", equalTo(true)))
+                .andExpect(jsonPath("$.profile.partyPrefix").doesNotExist());
+        post(TOKEN_1, "/me/profile-settings", Map.of("telegram", "ab", "showPartyPrefix", false))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.telegram").exists());
+
+        // Telegram: quem não cadastrou recebe a mensagem automática; quem cadastrou, não.
+        post(TOKEN_1, "/players/" + P2.id() + "/telegram", Map.of()).andExpect(status().isCreated());
+        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject("select count(*) from private_messages"
+                + " where world_id = ? and recipient_account_id = ?", Integer.class, worldId, P2.id())).isEqualTo(1);
+        post(TOKEN_2, "/players/" + P1.id() + "/telegram", Map.of()).andExpect(status().isBadRequest());
+
+        // Bloqueio: o bloqueado não manda mensagem; desbloquear volta a deixar.
+        post(TOKEN_2, "/players/" + P1.id() + "/block", Map.of("blocked", true)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.profile.blockedByMe", equalTo(true)));
+        clock.advance(Duration.ofMinutes(5));
+        post(TOKEN_1, "/messages", Map.of("toAccountId", P2.id(), "body", "Oi")).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("BLOCKED")));
+        post(TOKEN_2, "/players/" + P1.id() + "/block", Map.of("blocked", false)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.profile.blockedByMe", equalTo(false)));
+        post(TOKEN_1, "/messages", Map.of("toAccountId", P2.id(), "body", "Oi")).andExpect(status().isCreated());
+
+        // Coroa: monarca de um país em monarquia, com os dias desde a coroação.
+        jdbc.update("update world_countries set government_form = 'MONARQUIA_CONSTITUCIONAL', head_account_id = ?,"
+                + " crowned_at = ? where world_id = ? and id = 'CE'", P2.id(), clock.offsetNow().minusDays(3), worldId);
+        profile(P2.id()).andExpect(jsonPath("$.king.country.id", equalTo("CE")))
+                .andExpect(jsonPath("$.king.days", equalTo(3)));
+        profile(P1.id()).andExpect(jsonPath("$.king").doesNotExist());
+
+        // Doações: total e linhas, da mais nova à mais antiga.
+        String province = jdbc.queryForObject("select location_province_id from world_players where world_id = ?"
+                + " and account_id = ?", String.class, worldId, P1.id());
+        post(TOKEN_1, "/provinces/" + province + "/donate", Map.of("money", 300)).andExpect(status().isCreated());
+        post(TOKEN_1, "/provinces/" + province + "/donate", Map.of("money", 200)).andExpect(status().isCreated());
+        history(P1.id(), "DOACOES").andExpect(jsonPath("$.total", equalTo(500)))
+                .andExpect(jsonPath("$.lines", hasSize(2)))
+                .andExpect(jsonPath("$.lines[0].money", equalTo(200)))
+                .andExpect(jsonPath("$.lines[0].province.id", equalTo(province)));
+        profile(P1.id()).andExpect(jsonPath("$.donated", equalTo(500)));
+        history(P1.id(), "GUERRAS").andExpect(jsonPath("$.lines", hasSize(0)));
+        history(P1.id(), "PARTIDOS").andExpect(jsonPath("$.lines", hasSize(0)));
+        history(P1.id(), "INEXISTENTE").andExpect(status().isBadRequest());
+    }
+
+    private ResultActions post(String token, String path, Map<String, Object> body) throws Exception {
+        Map<String, Object> payload = new java.util.HashMap<>(body);
+        payload.put("commandId", UUID.randomUUID().toString());
+        return mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .post("/api/v1/worlds/" + worldId + path).header("Authorization", token)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(payload)));
+    }
+
+    private ResultActions history(String accountId, String kind) throws Exception {
+        return mockMvc.perform(get("/api/v1/worlds/{w}/players/{a}/history/{k}", worldId, accountId, kind)
+                .header("Authorization", TOKEN_1));
     }
 
     private ResultActions profile(String accountId) throws Exception {

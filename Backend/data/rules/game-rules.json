@@ -322,5 +322,11 @@
     "academicTimeBp": 1000,
     "rebelDamageBp": 3000,
     "rebelIndependenceDiamonds": 125
+  },
+  "profile": {
+    "bioMax": 500,
+    "historyLimit": 50,
+    "warHistoryLimit": 20,
+    "recentDamageDays": 7
   }
 }

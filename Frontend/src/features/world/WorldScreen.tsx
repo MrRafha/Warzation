@@ -18,6 +18,7 @@ import { PlayerStatus } from "../economy/PlayerStatus";
 import { PlayerProfile } from "../profile/PlayerProfile";
 import { ProfileOpener } from "../profile/PlayerLink";
 import { PlayerSearch } from "../profile/PlayerSearch";
+import { ProfileSettings } from "../profile/ProfileSettings";
 import { TasksCard } from "../tasks/TasksCard";
 import { markExplored } from "../tasks/tasksApi";
 import { ProfileTab } from "../economy/ProfileTab";
@@ -292,6 +293,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       content = (
         <>
           <ProfileTab me={me} />
+          <ProfileSettings api={api} worldId={worldId} accountId={me.accountId} />
           <PlayerSearch api={api} worldId={worldId} />
           <TransferCard api={api} worldId={worldId} onPlayer={setMe} />
         </>

@@ -165,7 +165,8 @@ Cada tela lista o conteúdo, as ações (comandos) e a etapa em que nasce.
 ### 4.17 Perfil — Etapas A1 e A5
 
 - Do mundo: nível, habilidades, quartel, artigos, histórico de cargos.
-- De outro jogador (`PlayerProfile`, aberto pelo nome em qualquer tela com `PlayerLink`, ou pela busca do Perfil): cartões da página Oyuncu Profili, sem saldo nem diamantes, com mensagem e envio de dinheiro (Docs/01, seção 13.3).
+- De outro jogador (`PlayerProfile`, aberto pelo nome em qualquer tela com `PlayerLink`, ou pela busca do Perfil): cartões da página Oyuncu Profili, sem saldo nem diamantes, com coroa do rei, biografia, históricos (`ProfileHistory`), mensagem, envio de dinheiro, Telegram e bloquear (Docs/01, seção 13.3).
+- Configurações do perfil (`ProfileSettings`, na aba Perfil): biografia, Telegram e a sigla do partido antes do nome.
 - Global (Fase B): temporadas jogadas, títulos, medalhas.
 
 ### 4.18 Missões diárias — Etapa A5

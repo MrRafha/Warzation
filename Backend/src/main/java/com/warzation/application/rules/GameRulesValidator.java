@@ -34,6 +34,17 @@ public final class GameRulesValidator {
         validateMilitary(file.military(), problems);
         validatePress(file.press(), problems);
         validateClasses(file.classes(), problems);
+        if (file.profile() == null) {
+            problems.add("profile é obrigatório");
+        } else {
+            atLeast("profile.bioMax", file.profile().bioMax(), 0, problems);
+            if (file.profile().bioMax() != null && file.profile().bioMax() > 500) {
+                problems.add("profile.bioMax não pode passar de 500 (tamanho da coluna)");
+            }
+            atLeast("profile.historyLimit", file.profile().historyLimit(), 1, problems);
+            atLeast("profile.warHistoryLimit", file.profile().warHistoryLimit(), 1, problems);
+            atLeast("profile.recentDamageDays", file.profile().recentDamageDays(), 1, problems);
+        }
         return problems;
     }
 

@@ -147,6 +147,10 @@ public class GameRules implements InitializingBean {
         return file.classes();
     }
 
+    public GameRulesFile.Profile profile() {
+        return file.profile();
+    }
+
     public GameRulesFile.Military military() {
         return file.military();
     }

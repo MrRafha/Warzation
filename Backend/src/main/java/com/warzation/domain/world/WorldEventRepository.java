@@ -14,6 +14,13 @@ public interface WorldEventRepository extends JpaRepository<WorldEvent, UUID> {
     long countByWorldIdAndAccountIdAndEventTypeAndOccurredAtGreaterThanEqual(String worldId, String accountId,
             String eventType, java.time.OffsetDateTime since);
 
+    /** Eventos de um tipo feitos pelo jogador, do mais novo ao mais antigo (históricos do perfil). */
+    List<WorldEvent> findByWorldIdAndAccountIdAndEventTypeOrderBySeqDesc(String worldId, String accountId,
+            String eventType);
+
+    /** Eventos destes tipos no mundo, do mais novo ao mais antigo (histórico de partidos do perfil). */
+    List<WorldEvent> findByWorldIdAndEventTypeInOrderBySeqDesc(String worldId, java.util.Collection<String> types);
+
     @Query("select coalesce(max(e.seq), 0) from WorldEvent e where e.worldId = :worldId")
     long lastSeq(@Param("worldId") String worldId);
 }
