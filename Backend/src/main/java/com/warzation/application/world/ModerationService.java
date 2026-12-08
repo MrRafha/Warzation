@@ -56,11 +56,14 @@ public class ModerationService {
     private final WorldEventLog eventLog;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final WarRoomService warRooms;
 
     public ModerationService(WorldRepository worlds, WorldPlayerRepository players, AccountRepository accounts,
             ChatMessageRepository chat, ChatReportRepository reports, ArticleRepository articles,
             ArticleVoteRepository votes, ArticleCommentRepository comments, NewspaperRepository newspapers,
-            PlayerDirectory directory, WorldEventLog eventLog, ApplicationEventPublisher events, Clock clock) {
+            PlayerDirectory directory, WorldEventLog eventLog, ApplicationEventPublisher events, Clock clock,
+            WarRoomService warRooms) {
+        this.warRooms = warRooms;
         this.worlds = worlds;
         this.players = players;
         this.accounts = accounts;
@@ -76,8 +79,9 @@ public class ModerationService {
         this.clock = clock;
     }
 
+    /** Mensagem de chat: do país ({@code countryId}) ou de uma guerra ({@code warId}). */
     public record ChatLine(String id, String countryId, String authorId, String authorName, String body,
-            OffsetDateTime postedAt, int reports) {
+            OffsetDateTime postedAt, int reports, String warId) {
     }
 
     public record ArticleLine(String id, String authorId, String authorName, String language, String title,
@@ -143,18 +147,29 @@ public class ModerationService {
         Map<String, Long> reported = recent.isEmpty() ? Map.of()
                 : reports.findByMessageIdIn(recent.stream().map(ChatMessage::getId).toList()).stream()
                         .collect(Collectors.groupingBy(ChatReport::getMessageId, Collectors.counting()));
-        return recent.stream()
+        // Chat dos países e das guerras juntos: denunciadas primeiro, depois as mais novas.
+        List<ChatLine> lines = new java.util.ArrayList<>(recent.stream()
                 .map(m -> new ChatLine(m.getId(), m.getCountryId(), m.getAuthorAccountId(),
                         nameOf(m.getAuthorAccountId()), m.getBody(), m.getPostedAt(),
-                        reported.getOrDefault(m.getId(), 0L).intValue()))
-                .sorted(Comparator.comparing((ChatLine line) -> line.reports() == 0))
-                .toList();
+                        reported.getOrDefault(m.getId(), 0L).intValue(), null))
+                .toList());
+        warRooms.moderation(worldId, RECENT).forEach(m -> lines.add(new ChatLine(m.id(), null, m.authorId(),
+                m.authorName(), m.body(), m.postedAt(), m.reports(), m.warId())));
+        lines.sort(Comparator.comparing((ChatLine line) -> line.reports() == 0)
+                .thenComparing(ChatLine::postedAt, Comparator.reverseOrder()));
+        return lines.size() > RECENT * 2 ? lines.subList(0, RECENT * 2) : lines;
     }
 
     @Transactional
     public void removeChat(String worldId, String messageId) {
-        ChatMessage message = chat.findById(messageId).filter(m -> m.getWorldId().equals(worldId))
-                .orElseThrow(() -> new ResourceNotFoundException("Mensagem não encontrada: " + messageId));
+        var found = chat.findById(messageId).filter(m -> m.getWorldId().equals(worldId));
+        if (found.isEmpty()) {
+            if (!warRooms.remove(worldId, messageId, ADMIN)) {
+                throw new ResourceNotFoundException("Mensagem não encontrada: " + messageId);
+            }
+            return;
+        }
+        ChatMessage message = found.get();
         if (!message.isRemoved()) {
             message.remove(ADMIN, OffsetDateTime.now(clock));
             events.publishEvent(new ChatService.ChatChanged(worldId, message.getCountryId()));

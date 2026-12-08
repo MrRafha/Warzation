@@ -47,6 +47,13 @@ public class WarController {
         return rooms.room(player, worldId, warId);
     }
 
+    /** Denuncia uma mensagem do chat da guerra; vai para a moderação do painel do admin. */
+    @PostMapping("/{warId}/chat/{messageId}/report")
+    public WarRoomService.Room report(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String warId, @PathVariable String messageId) {
+        return rooms.report(player, worldId, warId, messageId);
+    }
+
     /** Escreve no chat da guerra. */
     @PostMapping("/{warId}/chat")
     public ResponseEntity<WarRoomService.RoomResult> chat(@CurrentPlayer Player player, @PathVariable String worldId,

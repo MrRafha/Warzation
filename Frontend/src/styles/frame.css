@@ -791,6 +791,10 @@
   font: inherit;
 }
 
+.war-chat-report {
+  float: right;
+}
+
 /* Trabalho automático (Docs/06, T3). */
 .auto-work {
   margin-top: 12px;

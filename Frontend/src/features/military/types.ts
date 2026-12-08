@@ -150,7 +150,13 @@ export type WarRoomView = {
   chat: {
     open: boolean;
     nextPostAt: string | null;
-    messages: Array<{ id: string; author: { accountId: string; name: string | null }; body: string; postedAt: string }>;
+    messages: Array<{
+      id: string;
+      author: { accountId: string; name: string | null };
+      body: string;
+      postedAt: string;
+      reportedByMe: boolean;
+    }>;
   };
 };
 

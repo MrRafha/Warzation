@@ -18,7 +18,7 @@ import { isLive, messageOf, when } from "./adminFormat";
 type Props = { api: ApiClient; call: AdminCall; worlds: WorldView[] };
 
 /**
- * Moderação (Docs/06, seção 8.2): mensagens do chat dos países (as
+ * Moderação (Docs/06, seção 8.2): mensagens do chat dos países e das guerras (as
  * denunciadas primeiro), artigos recentes e contas banidas. Expulsar e
  * banir ficam na lista de jogadores, na aba Mundos e jogadores.
  */
@@ -106,8 +106,10 @@ export function ModerationView({ api, call, worlds }: Props) {
 
       <div className="admin-metrics">
         <section className="pol-section" aria-labelledby={`${id}-chat`}>
-          <h3 id={`${id}-chat`}>Chat dos países</h3>
-          <p className="pol-help">As últimas 100 mensagens; as denunciadas primeiro. Apagar some para todos.</p>
+          <h3 id={`${id}-chat`}>Chat dos países e das guerras</h3>
+          <p className="pol-help">
+            As últimas 100 mensagens de cada um; as denunciadas primeiro. Apagar some para todos.
+          </p>
           {!chat ? (
             <p className="pol-muted">Carregando…</p>
           ) : chat.length === 0 ? (
@@ -120,7 +122,7 @@ export function ModerationView({ api, call, worlds }: Props) {
                     <p>
                       <strong>{line.authorName}</strong>{" "}
                       <span className="pol-muted">
-                        · chat {line.countryId} · {when(line.postedAt)}
+                        · {line.warId ? "chat da guerra" : `chat ${line.countryId}`} · {when(line.postedAt)}
                       </span>
                       {line.reports > 0 && (
                         <span className="pol-chip admin-reports">

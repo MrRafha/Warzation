@@ -142,12 +142,15 @@ export type Ban = { accountId: string; name: string; bannedAt: string; reason: s
 
 export type ChatLine = {
   id: string;
-  countryId: string;
+  /** País do chat; nulo quando a mensagem é do chat de uma guerra. */
+  countryId: string | null;
   authorId: string;
   authorName: string;
   body: string;
   postedAt: string;
   reports: number;
+  /** Guerra do chat; nulo no chat de país. */
+  warId?: string | null;
 };
 
 export type ArticleLine = {

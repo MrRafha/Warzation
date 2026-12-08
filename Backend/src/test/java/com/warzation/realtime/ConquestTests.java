@@ -168,6 +168,9 @@ class ConquestTests {
                 .andExpect(jsonPath("$.wars.active[0].defenseDamage", equalTo(720)));
 
         // Sala da guerra (Docs/06, T2): pódio, dano por partido, dano por hora e chat.
+        // O segundo golpe perde tropas ao acaso (a semente usa o id da guerra): o dano do ataque vem da guerra.
+        int attackDamage = objectMapper.readTree(wars(P1).andReturn().getResponse().getContentAsString())
+                .at("/active/0/attackDamage").asInt();
         command(P2, "/wars/" + warId + "/chat", Map.of("body", "Segurem Sobral!")).andExpect(status().isCreated());
         command(P2, "/wars/" + warId + "/chat", Map.of("body", "De novo")).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("CHAT_COOLDOWN")));
@@ -175,16 +178,37 @@ class ConquestTests {
                         .header("Authorization", TOKENS.get(P2.id())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fighters[*].accountId", equalTo(List.of(P1.id(), P3.id()))))
-                .andExpect(jsonPath("$.fighters[0].damage", equalTo(1200)))
+                .andExpect(jsonPath("$.fighters[0].damage", equalTo(attackDamage)))
                 .andExpect(jsonPath("$.parties", hasSize(2)))
                 .andExpect(jsonPath("$.parties[0].name", equalTo("Sem partido")))
                 .andExpect(jsonPath("$.parties[0].side", equalTo("ATAQUE")))
                 .andExpect(jsonPath("$.hours", hasSize(1)))
-                .andExpect(jsonPath("$.hours[0].attack", equalTo(1200)))
+                .andExpect(jsonPath("$.hours[0].attack", equalTo(attackDamage)))
                 .andExpect(jsonPath("$.hours[0].defense", equalTo(720)))
                 .andExpect(jsonPath("$.chat.open", equalTo(true)))
                 .andExpect(jsonPath("$.chat.messages[0].body", equalTo("Segurem Sobral!")))
                 .andExpect(jsonPath("$.chat.messages[0].author.name", equalTo("Jogador 2")));
+
+        // Denúncia (⚑): a própria mensagem não; a denunciada vai para o painel do admin, que apaga.
+        String messageId = objectMapper.readTree(mockMvc.perform(get("/api/v1/worlds/{w}/wars/{id}/room", worldId,
+                        warId).header("Authorization", TOKENS.get(P2.id()))).andReturn().getResponse()
+                .getContentAsString()).at("/chat/messages/0/id").asText();
+        command(P2, "/wars/" + warId + "/chat/" + messageId + "/report", Map.of())
+                .andExpect(status().isBadRequest());
+        command(P3, "/wars/" + warId + "/chat/" + messageId + "/report", Map.of()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.chat.messages[0].reportedByMe", equalTo(true)));
+        command(P3, "/wars/" + warId + "/chat/" + messageId + "/report", Map.of()).andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/admin/worlds/{w}/chat", worldId).header("X-Admin-Token", "token-de-teste-admin"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id", equalTo(messageId)))
+                .andExpect(jsonPath("$[0].warId", equalTo(warId)))
+                .andExpect(jsonPath("$[0].reports", equalTo(1)));
+        mockMvc.perform(post("/api/v1/admin/worlds/{w}/chat/{m}/remove", worldId, messageId)
+                        .header("X-Admin-Token", "token-de-teste-admin"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/worlds/{w}/wars/{id}/room", worldId, warId)
+                        .header("Authorization", TOKENS.get(P2.id())))
+                .andExpect(jsonPath("$.chat.messages", hasSize(0)));
 
         // Fim: 1200 contra 720. Sobral passa ao Piauí com metade dos prédios e 30% de saque em Parnaíba.
         long before = treasury("pi-parnaiba");
