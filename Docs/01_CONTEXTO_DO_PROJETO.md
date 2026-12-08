@@ -198,7 +198,13 @@ Regras da página Pazar, lida em 07/12/2026.
 ### 5.5 Economia avançada
 
 - **Leilão de diamantes** (página Pazar; tamanho do lote passado pelo usuário em 07/12/2026): o sistema abre um lote de **500 diamantes** a cada hora cheia, que dura 1 hora; dá lance quem tem nível 30+, a partir de R$ 1.000.000. O lance vencedor sai do jogo; o lance superado volta na hora.
-- **Leilão de fábricas** (regra passada pelo usuário em 07/12/2026): só fábricas de **nível 100 ou mais**, vendidas por **diamantes**. Duração, lance mínimo e incremento: a levantar.
+- **Leilão de fábricas** (regras passadas pelo usuário em 07/12/2026):
+  - **Fila:** o dono anuncia a fábrica, que precisa ter nível 100 ou mais. Todo dia às 15:00 UTC, as 2 primeiras da fila vão a leilão por 24 horas.
+  - **Lances:** em diamantes, só de quem tem nível 60 ou mais. O lance fica bloqueado, e quem é superado recebe os diamantes de volta na hora.
+  - **Prorrogação:** um lance nos últimos 5 minutos estende o leilão em 5 minutos.
+  - **Venda:** o vendedor recebe o lance vencedor menos 5% de taxa. O cofre da fábrica e os trabalhadores vão junto com ela.
+  - **Revenda:** a fábrica vendida só volta a leilão depois de 30 dias.
+  - **A levantar:** lance mínimo, quanto um lance tem de superar o anterior, se o dono pode tirar a fábrica da fila e o que acontece com o leilão sem lance.
 - **Transferência de dinheiro** (página Bağış & Para Transferi): de jogador a jogador, pelo perfil; nível 20+; de R$ 100 a R$ 1.000.000.000 por vez; na hora e sem volta; só dinheiro. Doações ao tesouro do país ou da província (dinheiro e recursos) já existem (seção 7).
 - Leilão de premium, bancos de jogadores e bolsa de diamantes (1.000 diamantes ≈ R$ 10,45 milhões; nível 30, conta com 30 dias): a wiki não tem página. A levantar.
 
