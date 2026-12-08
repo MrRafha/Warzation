@@ -94,7 +94,7 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
   2. **4b:** embargo na aba de diplomacia do país e transferência de dinheiro entre jogadores.
   3. **4c:** artigos pessoais com voto ponderado, reputação, comentários, enquete e prêmio diário.
   4. **4d:** jornais com equipe, assinantes, anúncios, salários, censura e jornal oficial; imprensa do partido.
-  5. **4e:** leilão de diamantes a cada hora. Leilão de fábricas, bancos e bolsa de diamantes ficam a levantar (a wiki não tem as páginas).
+  5. **4e:** leilão de diamantes (lote de 500 a cada hora) e leilão de fábricas de nível 100+ por diamantes. Bancos e bolsa de diamantes ficam a levantar (a wiki não tem as páginas).
 - **Portão:** o artigo do dia é pago sozinho e uma oferta é comprada em partes sem vender mais do que existe. A segunda metade fica atendida na 4a (`MarketTests`).
 
 ### Etapa A5 — Retenção e linha de base
