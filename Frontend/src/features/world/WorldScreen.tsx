@@ -36,6 +36,7 @@ import {
   type TabId,
 } from "./frame/Frame";
 import { GlobalSearch } from "./frame/GlobalSearch";
+import { LevelUpDialog, useLevelUp } from "./frame/LevelUp";
 import { HomeFeed } from "../home/HomeFeed";
 import { money, number } from "../economy/format";
 import { ProfileTab } from "../economy/ProfileTab";
@@ -91,6 +92,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   const [world, setWorld] = useState<WorldView | null>(null);
   const [map, setMap] = useState<WorldMapView | null>(null);
   const [me, setMe] = useState<PlayerView | null>(null);
+  const { levelUp, closeLevelUp } = useLevelUp(me?.level);
   const [rules, setRules] = useState<RulesView | null>(null);
   // Cada aviso COUNTRY_CHAT do tempo real faz o chat do país buscar as mensagens de novo.
   const [chatSignal, setChatSignal] = useState(0);
@@ -499,6 +501,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
             )}
           </ChatPanel>
         )}
+        {levelUp && <LevelUpDialog from={levelUp.from} to={levelUp.to} onClose={closeLevelUp} />}
         {searchOpen && me && (
           <GlobalSearch
             api={api}
