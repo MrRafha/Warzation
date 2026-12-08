@@ -55,7 +55,9 @@ public class PressService {
             /** Meu voto: true gostei, false não gostei, nulo se não votei. */
             Boolean myVote,
             /** Jornal em nome do qual saiu; nulos no artigo pessoal. */
-            String newspaperId, String newspaperName) {
+            String newspaperId, String newspaperName,
+            /** Partido em nome do qual o porta-voz publicou; nulos nos outros. */
+            String partyId, String partyName) {
     }
 
     public record Comment(String id, String authorId, String authorName, String parentId, String body, int likes,
@@ -86,6 +88,7 @@ public class PressService {
     private final ArticleCommentRepository comments;
     private final CommentLikeRepository likes;
     private final com.warzation.domain.press.NewspaperRepository newspapers;
+    private final com.warzation.domain.politics.PartyRepository parties;
     private final WorldPlayerRepository players;
     private final AccountRepository accounts;
     private final WorldCommandRepository commands;
@@ -97,7 +100,9 @@ public class PressService {
     public PressService(ArticleRepository articles, ArticleVoteRepository votes, ArticleCommentRepository comments,
             CommentLikeRepository likes, WorldPlayerRepository players, AccountRepository accounts,
             WorldCommandRepository commands, WorldEventLog eventLog, PlayerService playerService, GameRules rules,
-            Clock clock, com.warzation.domain.press.NewspaperRepository newspapers) {
+            Clock clock, com.warzation.domain.press.NewspaperRepository newspapers,
+            com.warzation.domain.politics.PartyRepository parties) {
+        this.parties = parties;
         this.newspapers = newspapers;
         this.articles = articles;
         this.votes = votes;
@@ -157,7 +162,7 @@ public class PressService {
             throw new InvalidCommandException("Comando inválido", fields);
         }
         Optional<PressResult> replay = replay(player, commandId, WorldCommand.ARTICLE, worldId, lang + ":" + head,
-                () -> articles.findFirstByWorldIdAndAuthorAccountIdAndNewspaperIdIsNullOrderByCreatedAtDesc(worldId,
+                () -> articles.findFirstByWorldIdAndAuthorAccountIdAndNewspaperIdIsNullAndPartyIdIsNullOrderByCreatedAtDesc(worldId,
                         player.id())
                         .map(Article::getId).orElse(null));
         if (replay.isPresent()) {
@@ -311,7 +316,7 @@ public class PressService {
         GameRulesFile.Press press = rules.press();
         long minutes = Math.max(press.articleMinCooldownMinutes(), press.articleCooldownMinutes()
                 - (long) me.passive(Passive.PROPAGANDA) * rules.skills().propagandaMinutesPerPoint());
-        return articles.findFirstByWorldIdAndAuthorAccountIdAndNewspaperIdIsNullOrderByCreatedAtDesc(me.getWorldId(),
+        return articles.findFirstByWorldIdAndAuthorAccountIdAndNewspaperIdIsNullAndPartyIdIsNullOrderByCreatedAtDesc(me.getWorldId(),
                 me.getAccountId())
                 .map(last -> last.getCreatedAt().plus(rules.gameMinutes(minutes)))
                 .filter(now::isBefore).orElse(null);
@@ -357,6 +362,10 @@ public class PressService {
                 .filter(java.util.Objects::nonNull).collect(Collectors.toSet())).stream()
                 .collect(Collectors.toMap(com.warzation.domain.press.Newspaper::getId,
                         com.warzation.domain.press.Newspaper::getName));
+        Map<String, String> partyNames = parties.findAllById(list.stream().map(Article::getPartyId)
+                .filter(java.util.Objects::nonNull).collect(Collectors.toSet())).stream()
+                .collect(Collectors.toMap(com.warzation.domain.politics.Party::getId,
+                        com.warzation.domain.politics.Party::getName));
         Map<String, Boolean> mine = votes.findByAccountIdAndArticleIdIn(viewerId,
                 list.stream().map(Article::getId).toList()).stream()
                 .collect(Collectors.toMap(ArticleVote::getArticleId, ArticleVote::isUp));
@@ -364,7 +373,8 @@ public class PressService {
                 names.get(a.getAuthorAccountId()), a.getLanguage(), a.getTitle(), preview(a.getBody()), a.getScore(),
                 a.getLikes(), a.getDislikes(), a.getComments(), a.getCreatedAt(), a.getEditedAt(), a.getPrize(),
                 mine.get(a.getId()), a.getNewspaperId(),
-                a.getNewspaperId() == null ? null : papers.get(a.getNewspaperId()))).toList();
+                a.getNewspaperId() == null ? null : papers.get(a.getNewspaperId()), a.getPartyId(),
+                a.getPartyId() == null ? null : partyNames.get(a.getPartyId()))).toList();
     }
 
     private Map<String, String> names(Set<String> ids) {

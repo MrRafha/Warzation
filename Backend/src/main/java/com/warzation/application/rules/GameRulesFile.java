@@ -77,7 +77,10 @@ public record GameRulesFile(
             /** Mudar a sede: custo, custo com o jornal selado e intervalo em dias. */
             Integer newspaperMoveCost,
             Integer newspaperMoveSealedCost,
-            Integer newspaperMoveDays) {
+            Integer newspaperMoveDays,
+            /** Imprensa do partido: dias de filiação do porta-voz e teto de textos por dia. */
+            Integer partyPressMinDays,
+            Integer partyPressMaxPosts) {
     }
 
     /**

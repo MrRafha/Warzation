@@ -56,6 +56,18 @@ public class WorldCountry {
     @Column(name = "borders_closed", nullable = false)
     private boolean bordersClosed;
 
+    /** Censura de imprensa: sela os jornais com sede no país, menos o oficial (Docs/01, seção 10). */
+    @Column(name = "press_censored", nullable = false)
+    private boolean pressCensored;
+
+    /** Jornal oficial do Estado; só vale enquanto a sede dele está no país. */
+    @Column(name = "official_newspaper_id", length = 36)
+    private String officialNewspaperId;
+
+    /** Jornal convidado pelo chefe de Estado para ser o oficial. */
+    @Column(name = "official_invite_newspaper_id", length = 36)
+    private String officialInviteNewspaperId;
+
     /** País sem províncias: acabou numa guerra e ficou na história. */
     @Column(name = "extinct_at")
     private java.time.OffsetDateTime extinctAt;
@@ -175,6 +187,30 @@ public class WorldCountry {
 
     public void setBordersClosed(boolean closed) {
         this.bordersClosed = closed;
+    }
+
+    public boolean isPressCensored() {
+        return pressCensored;
+    }
+
+    public void setPressCensored(boolean censored) {
+        this.pressCensored = censored;
+    }
+
+    public String getOfficialNewspaperId() {
+        return officialNewspaperId;
+    }
+
+    public void setOfficialNewspaperId(String newspaperId) {
+        this.officialNewspaperId = newspaperId;
+    }
+
+    public String getOfficialInviteNewspaperId() {
+        return officialInviteNewspaperId;
+    }
+
+    public void setOfficialInviteNewspaperId(String newspaperId) {
+        this.officialInviteNewspaperId = newspaperId;
     }
 
     /** Capital de um país nascido de independência; nula nos países do cenário (vale a do estado). */

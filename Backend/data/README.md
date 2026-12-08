@@ -318,3 +318,4 @@ Para testar sem esperar dias, suba o Backend com `GAME_SPEED` (ex.:
 | `press.newspaperAdHours` | Durações do anúncio: 24 horas ou 3 dias (wiki). O de 3 dias custa 3 vezes o preço (provisório). |
 | `press.newspaperSalaryMax` | Teto do salário diário de um cargo (provisório). |
 | `press.newspaperMoveCost` / `newspaperMoveSealedCost` / `newspaperMoveDays` | Mudar a sede: R$ 5.000.000, ou R$ 1.000.000 com o jornal selado, a cada 5 dias (wiki). |
+| `press.partyPressMinDays` / `partyPressMaxPosts` | Imprensa do partido: o porta-voz precisa de 3 dias de filiação e publica 1 texto por dia por nível da Assessoria de Imprensa, até 5 (wiki). |

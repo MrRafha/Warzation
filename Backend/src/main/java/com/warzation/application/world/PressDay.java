@@ -49,6 +49,7 @@ public class PressDay implements DayStep {
                 .findByWorldIdAndCreatedAtGreaterThanEqualAndCreatedAtLessThanAndPrizeIsNull(world.getId(),
                         at.minus(rules.dayDuration()), at)
                 .stream()
+                .filter(a -> a.getPartyId() == null)
                 .filter(a -> press.prizeLanguages().contains(a.getLanguage()))
                 .filter(a -> a.getScore() > 0 && a.getBody().length() >= press.prizeMinChars())
                 .collect(Collectors.groupingBy(Article::getLanguage));

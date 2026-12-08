@@ -34,6 +34,11 @@ import com.warzation.domain.world.WorldEvent;
 import com.warzation.domain.world.WorldPlayer;
 import com.warzation.domain.world.WorldPlayerKey;
 import com.warzation.domain.world.WorldPlayerRepository;
+import com.warzation.domain.world.WorldCountry;
+import com.warzation.domain.world.WorldCountryRepository;
+import com.warzation.domain.world.WorldKey;
+import com.warzation.domain.world.WorldProvince;
+import com.warzation.domain.world.WorldProvinceRepository;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Comparator;
@@ -102,7 +107,17 @@ public class NewspaperService {
             /** Mudar a sede: custo e por que não dá; só para o dono. */
             long moveCost, String moveProblem,
             /** Por que o dono não pode fechar; nulo se pode. */
-            String closeProblem) {
+            String closeProblem,
+            /** País da sede; nulo em região independente. */
+            String countryName,
+            /** Selado pela censura do país da sede: não publica. */
+            boolean sealed,
+            /** Jornal oficial do Estado da sede. */
+            boolean official,
+            /** O chefe de Estado convidou este jornal para ser o oficial; o dono responde. */
+            boolean officialInvited,
+            /** Eu, chefe de Estado do país da sede, posso convidar este jornal. */
+            boolean canInviteOfficial) {
     }
 
     public record Ad(String id, String buyerId, String buyerName, String text, AdLink linkType, String linkId,
@@ -136,14 +151,21 @@ public class NewspaperService {
     private final NewspaperAdRepository ads;
     private final PartyRepository parties;
     private final FactoryRepository factories;
+    private final WorldProvinceRepository provinces;
+    private final WorldCountryRepository countries;
+    private final ElectionService elections;
 
-    public NewspaperService(NewspaperAdRepository ads, PartyRepository parties, FactoryRepository factories,
+    public NewspaperService(WorldProvinceRepository provinces, WorldCountryRepository countries,
+            ElectionService elections, NewspaperAdRepository ads, PartyRepository parties, FactoryRepository factories,
             NewspaperRepository newspapers, NewspaperStaffRepository staff,
             NewspaperInviteRepository invites, NewspaperSubscriptionRepository subscriptions,
             ArticleRepository articles, ArticleVoteRepository votes, ArticleCommentRepository comments,
             WorldPlayerRepository players, AccountRepository accounts, WorldCommandRepository commands,
             WorldEventLog eventLog, PlayerService playerService, PressService press, ProvinceTransfers transfers,
             GameRules rules, Clock clock) {
+        this.provinces = provinces;
+        this.countries = countries;
+        this.elections = elections;
         this.ads = ads;
         this.parties = parties;
         this.factories = factories;
@@ -366,6 +388,9 @@ public class NewspaperService {
         if (!rules.press().languages().contains(lang)) {
             throw new InvalidCommandException("Comando inválido", Map.of("language", "escolha o idioma do texto"));
         }
+        if (sealed(paper, countryOf(paper))) {
+            throw refused("O jornal está selado pela censura do país da sede");
+        }
         String problem = publishProblem(world, member, now);
         if (problem != null) {
             throw refused(problem);
@@ -476,6 +501,10 @@ public class NewspaperService {
         WorldPlayer me = lock(worldId, player.id(), now);
         me.earn(paper.empty());
         paper.headline(null);
+        WorldCountry home = countryOf(paper);
+        if (home != null) {
+            countries.findByIdForUpdate(worldId, home.getId()).ifPresent(c -> forget(c, newspaperId));
+        }
         paper.close(now);
         staff.deleteByNewspaperId(newspaperId);
         invites.deleteByNewspaperId(newspaperId);
@@ -506,8 +535,12 @@ public class NewspaperService {
         List<Invite> invited = myRole != null && myRole.managesStaff() ? pending.stream()
                 .map(i -> new Invite(paper.getId(), paper.getName(), i.getAccountId(), names.get(i.getAccountId()),
                         i.getRole(), i.getExpiresAt())).toList() : List.of();
+        WorldCountry country = countryOf(paper);
+        boolean official = official(paper, country);
+        boolean sealed = sealed(paper, country);
         String publishProblem = members.stream().filter(m -> m.getAccountId().equals(me.getAccountId())).findFirst()
-                .map(m -> publishProblem(world, m, now)).orElse("só a equipe publica no jornal");
+                .map(m -> sealed ? "o jornal está selado pela censura do país da sede" : publishProblem(world, m, now))
+                .orElse("só a equipe publica no jornal");
         if (!paper.isOpen()) {
             publishProblem = "o jornal fechou";
         }
@@ -531,8 +564,13 @@ public class NewspaperService {
                 openSlots(paper), myRole, subscribed, subscribed ? null : subscribeProblem(me, paper),
                 publishProblem, headline, press.summaries(latest, me.getAccountId()), paper.isOpen(),
                 activeAds(paper, now), paper.getAdPrice(), rule.newspaperAdHours(), paper.isAdsPaused(),
-                adProblem(paper, me, now), links(me), salaries, owner ? rule.newspaperMoveCost() : 0,
-                owner ? moveProblem(paper, me, now) : null, owner ? closeProblem(paper, now) : null);
+                adProblem(paper, me, now), links(me), salaries, owner ? moveCost(paper) : 0,
+                owner ? moveProblem(paper, me, now) : null, owner ? closeProblem(paper, now) : null,
+                country == null ? null : country.getName(), sealed, official,
+                owner && country != null && paper.getId().equals(country.getOfficialInviteNewspaperId()),
+                country != null && paper.isOpen() && me.getAccountId().equals(country.getRulerAccountId())
+                        && !official && !paper.getId().equals(country.getOfficialInviteNewspaperId())
+                        && !validOfficial(country));
     }
 
     // ------------------------------------------------------- anúncios e caixa
@@ -682,8 +720,15 @@ public class NewspaperService {
         if (problem != null) {
             throw refused(problem);
         }
-        me.pay(rules.press().newspaperMoveCost());
+        long cost = moveCost(paper);
+        WorldCountry before = countryOf(paper);
+        me.pay(cost);
         paper.moveTo(me.getLocationProvinceId(), now);
+        WorldCountry after = countryOf(paper);
+        if (before != null && (after == null || !after.getId().equals(before.getId()))) {
+            // A sede saiu do país: perde o título de oficial e o convite.
+            countries.findByIdForUpdate(worldId, before.getId()).ifPresent(c -> forget(c, newspaperId));
+        }
         return done(commandId, player, worldId, argument, world, paper, me, now);
     }
 
@@ -731,8 +776,105 @@ public class NewspaperService {
         if (me.getLocationProvinceId().equals(paper.getProvinceId())) {
             return "a sede já é a província onde você está";
         }
-        return me.getMoney() < rule.newspaperMoveCost() ? "faltam R$ " + (rule.newspaperMoveCost() - me.getMoney())
-                : null;
+        long cost = moveCost(paper);
+        return me.getMoney() < cost ? "faltam R$ " + (cost - me.getMoney()) : null;
+    }
+
+    /** O jornal selado muda de sede mais barato. */
+    private long moveCost(Newspaper paper) {
+        GameRulesFile.Press rule = rules.press();
+        return sealed(paper, countryOf(paper)) ? rule.newspaperMoveSealedCost() : rule.newspaperMoveCost();
+    }
+
+    // ---------------------------------------------------- censura e oficial
+
+    /** O chefe de Estado convida um jornal com sede no país para ser o oficial; é um por Estado. */
+    @Transactional
+    public NewspaperResult inviteOfficial(Player player, UUID commandId, String worldId, String newspaperId) {
+        String argument = "oficial:" + newspaperId;
+        Optional<NewspaperResult> replay = replay(player, commandId, worldId, argument, () -> newspaperId);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        Newspaper paper = lockOpen(worldId, newspaperId);
+        WorldPlayer me = active(worldId, player.id());
+        WorldCountry found = countryOf(paper);
+        if (found == null) {
+            throw refused("A sede do jornal não fica em nenhum país");
+        }
+        WorldCountry country = elections.lockCountry(world, found.getId(), now);
+        if (!player.id().equals(country.getRulerAccountId())) {
+            throw refused("Só o chefe de Estado do país da sede convida o jornal oficial");
+        }
+        if (official(paper, country)) {
+            throw refused("Este já é o jornal oficial");
+        }
+        if (validOfficial(country)) {
+            throw refused("O país já tem um jornal oficial");
+        }
+        country.setOfficialInviteNewspaperId(newspaperId);
+        return done(commandId, player, worldId, argument, world, paper, me, now);
+    }
+
+    /** O dono aceita ou recusa ser o jornal oficial. */
+    @Transactional
+    public NewspaperResult answerOfficial(Player player, UUID commandId, String worldId, String newspaperId,
+            boolean accept) {
+        String argument = "responderOficial:" + newspaperId + ":" + accept;
+        Optional<NewspaperResult> replay = replay(player, commandId, worldId, argument, () -> newspaperId);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        Newspaper paper = lockOpen(worldId, newspaperId);
+        WorldPlayer me = owner(paper, player);
+        WorldCountry found = countryOf(paper);
+        if (found == null || !newspaperId.equals(found.getOfficialInviteNewspaperId())) {
+            throw refused("Não há convite para ser o jornal oficial");
+        }
+        WorldCountry country = elections.lockCountry(world, found.getId(), now);
+        country.setOfficialInviteNewspaperId(null);
+        if (accept) {
+            if (validOfficial(country)) {
+                throw refused("O país já tem um jornal oficial");
+            }
+            country.setOfficialNewspaperId(newspaperId);
+        }
+        return done(commandId, player, worldId, argument, world, paper, me, now);
+    }
+
+    private WorldCountry countryOf(Newspaper paper) {
+        return provinces.findById(new WorldKey(paper.getWorldId(), paper.getProvinceId()))
+                .map(WorldProvince::getCountryId).filter(java.util.Objects::nonNull)
+                .flatMap(id -> countries.findById(new WorldKey(paper.getWorldId(), id))).orElse(null);
+    }
+
+    private static boolean official(Newspaper paper, WorldCountry country) {
+        return country != null && paper.getId().equals(country.getOfficialNewspaperId());
+    }
+
+    /** Selado: o país da sede tem censura e o jornal não é o oficial. */
+    private static boolean sealed(Newspaper paper, WorldCountry country) {
+        return country != null && country.isPressCensored() && !official(paper, country);
+    }
+
+    /** O jornal oficial do país ainda vale: aberto e com a sede no país. */
+    private boolean validOfficial(WorldCountry country) {
+        String id = country.getOfficialNewspaperId();
+        return id != null && newspapers.findById(id).filter(Newspaper::isOpen).map(this::countryOf)
+                .map(c -> c.getId().equals(country.getId())).orElse(false);
+    }
+
+    private static void forget(WorldCountry country, String newspaperId) {
+        if (newspaperId.equals(country.getOfficialNewspaperId())) {
+            country.setOfficialNewspaperId(null);
+        }
+        if (newspaperId.equals(country.getOfficialInviteNewspaperId())) {
+            country.setOfficialInviteNewspaperId(null);
+        }
     }
 
     private String closeProblem(Newspaper paper, OffsetDateTime now) {

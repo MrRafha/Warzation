@@ -49,6 +49,10 @@ public class Article {
     @Column(name = "edited_at")
     private OffsetDateTime editedAt;
 
+    /** Partido em nome do qual o porta-voz publicou; nulo nos outros. */
+    @Column(name = "party_id", length = 36)
+    private String partyId;
+
     /** Jornal em nome do qual foi publicado; nulo no artigo pessoal. */
     @Column(name = "newspaper_id", length = 36)
     private String newspaperId;
@@ -80,8 +84,18 @@ public class Article {
         return newspaperId;
     }
 
+    public Article inParty(String partyId) {
+        this.partyId = partyId;
+        return this;
+    }
+
+    public String getPartyId() {
+        return partyId;
+    }
+
+    /** Artigo pessoal: nem de jornal nem de partido; só ele mexe na reputação e conta na recarga. */
     public boolean isPersonal() {
-        return newspaperId == null;
+        return newspaperId == null && partyId == null;
     }
 
     public void edit(String title, String body, OffsetDateTime at) {

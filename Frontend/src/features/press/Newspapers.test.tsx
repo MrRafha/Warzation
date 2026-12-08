@@ -58,6 +58,11 @@ function paper(overrides: Partial<NewspaperView> = {}): NewspaperView {
     moveCost: 5_000_000,
     moveProblem: "a sede já é a província onde você está",
     closeProblem: null,
+    countryName: "Piauí",
+    sealed: false,
+    official: false,
+    officialInvited: false,
+    canInviteOfficial: false,
     ...overrides,
   };
 }
@@ -171,5 +176,26 @@ describe("NewspaperScreen", () => {
       ),
     );
     expect(screen.getByText(/Mudar a sede: a sede já é a província onde você está/)).toBeTruthy();
+  });
+
+  it("o selado avisa, e o dono aceita virar o jornal oficial", async () => {
+    const get = vi.fn((path: string) =>
+      Promise.resolve(path.endsWith("/messages") ? { contacts: [] } : paper({ sealed: true, officialInvited: true })),
+    );
+    const post = vi.fn().mockResolvedValue({ status: "APPLIED", newspaper: paper({ official: true }) });
+    render(
+      <NewspaperScreen
+        api={{ get, post } as unknown as ApiClient}
+        worldId="w1"
+        newspaperId="n1"
+        myId="jogador-1"
+        onBack={vi.fn()}
+        onOpenArticle={vi.fn()}
+      />,
+    );
+    expect(await screen.findByText(/Selado pela censura de Piauí/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Aceitar" }));
+    expect(await screen.findByText("Jornal oficial de Piauí.")).toBeTruthy();
+    expect(post).toHaveBeenCalledWith(`${BASE}/n1/official/answer`, expect.objectContaining({ accept: true }));
   });
 });

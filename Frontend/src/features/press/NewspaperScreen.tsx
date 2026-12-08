@@ -6,7 +6,9 @@ import { NewspaperOwnerPanel } from "./NewspaperOwnerPanel";
 import { money, number } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import {
+  answerOfficial,
   closeNewspaper,
+  inviteOfficial,
   getNewspaper,
   inviteToNewspaper,
   LANGUAGE_NAMES,
@@ -103,6 +105,46 @@ export function NewspaperScreen({ api, worldId, newspaperId, myId, onBack, onOpe
         {view.myRole === "DONO" && ` · caixa ${money.format(view.treasury)}`}
         {!view.open && " · fechado"}
       </p>
+      {view.official && <p className="small">Jornal oficial de {view.countryName}.</p>}
+      {view.sealed && (
+        <p className="small">
+          Selado pela censura de {view.countryName}: não publica até a censura acabar, a sede sair do país ou o jornal
+          virar o oficial. Ler, assinar e anunciar continuam.
+        </p>
+      )}
+      {view.officialInvited && (
+        <p className="small">
+          O chefe de Estado de {view.countryName} convidou este jornal para ser o oficial.{" "}
+          <button
+            type="button"
+            className="link-button"
+            disabled={busy}
+            onClick={() => void apply(() => answerOfficial(api, worldId, card.id, true))}
+          >
+            Aceitar
+          </button>{" "}
+          <button
+            type="button"
+            className="link-button"
+            disabled={busy}
+            onClick={() => void apply(() => answerOfficial(api, worldId, card.id, false))}
+          >
+            Recusar
+          </button>
+        </p>
+      )}
+      {view.canInviteOfficial && (
+        <p>
+          <button
+            type="button"
+            className="link-button"
+            disabled={busy}
+            onClick={() => void apply(() => inviteOfficial(api, worldId, card.id))}
+          >
+            Convidar para jornal oficial de {view.countryName}
+          </button>
+        </p>
+      )}
       {view.open && (
         <p>
           {view.subscribed ? (

@@ -271,6 +271,8 @@
     "newspaperSalaryMax": 1000000000,
     "newspaperMoveCost": 5000000,
     "newspaperMoveSealedCost": 1000000,
-    "newspaperMoveDays": 5
+    "newspaperMoveDays": 5,
+    "partyPressMinDays": 3,
+    "partyPressMaxPosts": 5
   }
 }

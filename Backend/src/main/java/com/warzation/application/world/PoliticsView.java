@@ -40,6 +40,8 @@ public record PoliticsView(
         MonarchyView monarchy,
         /** Fronteiras fechadas: estrangeiros só entram com visto. */
         boolean bordersClosed,
+        /** Censura de imprensa ativa: os jornais com sede no país, menos o oficial, não publicam. */
+        boolean pressCensored,
         /** Felicidade do povo, de 0 a 100; abaixo de 50 abre revolta. */
         Happiness.View happiness) {
 

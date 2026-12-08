@@ -704,6 +704,17 @@ Regras da página Basın ve Gazeteler, lida em 07/12/2026.
   - **Salários:** saem na virada do dia do mundo. Quando o caixa não cobre o salário de alguém, o pagamento para ali, e ninguém depois dele recebe. O teto é provisório.
   - **Mudar a sede:** leva a sede para a província onde o dono está, e o dinheiro sai do bolso do dono. A primeira mudança pode ser a qualquer hora; depois, a cada 5 dias. O preço com o jornal selado entra com a censura.
   - **Caixa:** só o dono vê e saca.
+- **Decisões do Warzation na parte 4d3 (provisórias):**
+  - **Selo:** não é guardado. É calculado na hora: o jornal está selado quando o país dono da província da sede tem censura e o jornal não é o oficial dele. Por isso o selo sai sozinho quando a sede muda de país ou a província troca de dono.
+  - **Lei de censura:** maioria simples, com veto e devolução, como a de fronteiras.
+  - **Jornal oficial:**
+    - O chefe de Estado é quem exerce o cargo; no parlamentarismo, o primeiro-ministro.
+    - Há um convite por vez, e um convite novo troca o anterior.
+    - O título cai se a sede sair do país ou o jornal fechar.
+    - O chefe de Estado ainda não tira o título.
+  - **Imprensa do partido:**
+    - A cota é 1 texto por nível da Assessoria de Imprensa, até 5, e conta na virada do dia do mundo.
+    - As notas do partido aparecem na lista de artigos com o nome do partido.
   - **Ficam para depois:**
     - foto no artigo e no comentário;
     - enquete;

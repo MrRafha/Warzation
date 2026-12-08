@@ -353,6 +353,11 @@ public class LawService {
             wars.problem(world, country, parts[0], parts[1], null, now).ifPresent(problem -> {
                 throw new InvalidCommandException("Comando inválido", Map.of("targetProvinceId", problem));
             });
+        } else if (kind == BillKind.CENSURA_DE_IMPRENSA) {
+            if ("ATIVA".equals(params) == country.isPressCensored()) {
+                throw new InvalidCommandException("Comando inválido", Map.of("closed",
+                        country.isPressCensored() ? "a censura já está ativa" : "a imprensa já está livre"));
+            }
         } else if (kind == BillKind.POLITICA_DE_FRONTEIRAS) {
             if ("FECHADAS".equals(params) == country.isBordersClosed()) {
                 throw new InvalidCommandException("Comando inválido", Map.of("closed",
@@ -535,6 +540,12 @@ public class LawService {
                     problems.put("targetProvinceId", "a província alvo é obrigatória");
                 }
                 params = from + ":" + target;
+            }
+            case CENSURA_DE_IMPRENSA -> {
+                if (proposal.closed() == null) {
+                    problems.put("closed", "diga se a censura começa ou acaba");
+                }
+                params = Boolean.TRUE.equals(proposal.closed()) ? "ATIVA" : "INATIVA";
             }
             case POLITICA_DE_FRONTEIRAS -> {
                 if (proposal.closed() == null) {

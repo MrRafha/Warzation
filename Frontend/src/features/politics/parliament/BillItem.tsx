@@ -50,6 +50,11 @@ export function changeText(
   if (bill.kind === "AUTORIZACAO_DE_GUERRA") {
     return `Guerra: ${bill.subject ?? "conquista de uma província vizinha"}; 30 min de preparação e 24 h de luta`;
   }
+  if (bill.kind === "CENSURA_DE_IMPRENSA") {
+    return params === "ATIVA"
+      ? "Liga a censura: os jornais do país, menos o oficial, ficam selados"
+      : "Acaba a censura: os jornais do país voltam a publicar";
+  }
   if (bill.kind === "POLITICA_DE_FRONTEIRAS") {
     return params === "FECHADAS"
       ? "Fecha as fronteiras: estrangeiros só entram com visto"
