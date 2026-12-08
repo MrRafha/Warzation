@@ -190,7 +190,7 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `world.startingMoney` | Dinheiro de quem entra num mundo (provisório: R$ 5.000; a levantar). |
 | `world.maxHp` | HP máximo do jogador (Diplomacia: 100). |
 | `clock.maxCatchUpDays` | Quantas viradas do dia perdidas o servidor recupera depois de ficar desligado (v0: 3). |
-| `player.xpPerLevel` | XP para subir do nível n = este valor × n (provisório: 50; curva a levantar). |
+| `player.xpFirstLevel` / `player.xpBands` | Curva de nível da página Seviye Sistemi: 250 XP do 1 para o 2, ×1,085 por nível até o 80, ×1,30 até o 90 e ×1,40 depois. Arredondamento para baixo como na tabela da wiki (bate do nível 2 ao 100). |
 | `player.hpTickMinutes` | Intervalo da regeneração de HP (Diplomacia: 6 minutos de jogo). O HP por intervalo vem do índice de Saúde (`buildings.healthRegen*`). |
 | `player.pillCooldownMinutes` | Espera entre usos de pílulas, em minutos de jogo (Diplomacia: 10). |
 | `skills.maxLevel` | Nível máximo das habilidades (Diplomacia: 999). |
@@ -208,12 +208,14 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `buildings.military*` | Militar: +2% de dano por ponto, +30% com 10+ (Diplomacia). |
 | `buildings.development*` | Desenvolvimento: +3% por ponto nas fábricas de diamante (+40% com 10+) e +2% nas de recurso (+30% com 10+) (Diplomacia). |
 | `buildings.healthRegenByIndex` / `healthRegenTop` | HP a cada intervalo para os índices 0 a 10 e para o 10+ (Diplomacia: 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6 e 7). |
-| `economy.workHpCost` / `economy.xpPerWork` | HP gasto e XP ganho por turno de trabalho (Diplomacia: 100 e 20). |
+| `economy.workHpCost` | HP gasto por turno de trabalho (Diplomacia: 100). |
+| `economy.workXpBase` / `workXpPerFactoryLevel` / `workXpPercent` | XP do turno = (50 + nível da fábrica × 5) × 30% (Seviye Sistemi); arredonda para o inteiro mais próximo (provisório: com a fábrica nível 3 dá os 20 XP do exemplo). Bônus de XP somam por cima. |
 | `economy.*Bp` | Bônus em pontos-base (100 = 1%): nível do jogador na renda (Diplomacia: 75, conferido no caso real) e efeitos do Cientista na renda, na produção e no armazém (Diplomacia: 25, 50 e 50). |
 | `economy.diamondBase` / `diamondBaseGrowthBp` / `diamondBaseMaxLevel` | Base do turno na fábrica de diamante: 1.293 × (1 + (nível − 1) × 3,9%), nível travado em 200 (Diplomacia). |
 | `economy.diamondsPerTurn` / `provinceDailyDiamondQuota` | 20 diamantes por turno para quem trabalha (Diplomacia), até a cota diária da província (provisório 1.700). |
 | `economy.resourceUnitsPerFactoryLevel` | Produção da fábrica de recurso por nível (provisório 10). |
-| `economy.provinceDailyQuota` / `warehouseBaseCapacity` | Cota diária por recurso e província e armazém base (provisórios: 1.700 e 90.000). |
+| `economy.provinceDailyQuota` | Cota diária por recurso e província (provisório: 1.700). |
+| `economy.warehouseBaseCapacity` / `warehousePerPlayerLevel` | Armazém **por recurso** (página Pazar): (8.000 + nível × 2.000) × (1 + Cientista × 0,5% + Armazém Grande × 1%). |
 | `economy.upgradeDiamondsPerLevel` / `workerSlotsBase` | Upgrade do nível n custa este valor × n diamantes; vagas = base + nível (provisórios: 10 e 3). |
 | `economy.marketCooldownMinutes` | Espera entre anúncios do mesmo recurso no mercado (wiki, página Pazar: 10). |
 | `economy.marketMinPrice` / `marketMaxPrice` / `marketMaxUnits` | Preço unitário de 1 a 1.000.000 e até 40.000 unidades por anúncio (wiki). |

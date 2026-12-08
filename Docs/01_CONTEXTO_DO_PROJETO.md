@@ -95,8 +95,8 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 
 | Regra | Valor |
 |---|---|
-| XP por turno de trabalho | 20 |
-| Curva de XP por nível | A levantar (provisório no código: 50 × nível atual) |
+| XP por turno de trabalho | (50 + nível da fábrica × 5) × 0,3, arredondado (Seviye Sistemi; com a fábrica nível 3 dá 20), mais os bônus de XP |
+| Curva de XP por nível | 250 do 1 para o 2; ×1,085 por nível até o 80, ×1,30 do 81 ao 90 e ×1,40 do 91 em diante. Arredondado para baixo: até o 80, piso(250 × 1,085^(n−1)); depois, piso do custo anterior × multiplicador. Bate com a tabela da wiki (nível 10: 3.184; 50: 157.203; 100: 160.001.266) |
 | Votar | Nível 15 |
 | Fundar partido | Nível 20 |
 | Bônus de nível na renda | +30% no nível 41 (curva exata a levantar) |
@@ -116,7 +116,7 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 
 - Um turno de trabalho custa **100 HP**.
 - O jogador trabalha numa fábrica **da província onde está**, dele ou de outro jogador, se houver vaga de trabalhador.
-- Cada turno rende dinheiro e 20 diamantes (fábrica de diamante) ou recurso (as outras), conforme a fábrica, e 20 XP.
+- Cada turno rende dinheiro e 20 diamantes (fábrica de diamante) ou recurso (as outras), conforme a fábrica, e XP conforme o nível da fábrica (seção 4.2).
 
 **Turno numa fábrica de diamante** (levantado parcela por parcela e conferido em 5 fábricas de Buenos Aires, níveis 26, 48, 76, 111 e 141, e na wiki oficial). Toda parcela é arredondada para baixo.
 
@@ -145,7 +145,7 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 |---|---|---|
 | Produção de recurso | 10 × nível da fábrica × (1 + Cientista × 0,5%) | Sem dado; a levantar (a Burocracia dá +10% e o Desenvolvimento +2% por ponto) |
 | Cota diária por recurso e província | 1.700, igual em todas | Exemplo de Buenos Aires |
-| Armazém | 90.000 × (1 + Cientista × 0,5%) | Aproximado do exemplo de 133.650 com Cientista 93 |
+| Armazém, por recurso | (8.000 + nível × 2.000) × (1 + Cientista × 0,5% + Armazém Grande × 1%) | Página Pazar |
 | Subir a fábrica do nível n | 10 × n diamantes | Exemplo nível 2 → 3: 20 diamantes |
 | Vagas de trabalhador | 3 + nível da fábrica | Exemplo: 5 vagas no nível 2 |
 
@@ -165,7 +165,7 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 - O uso de cada recurso (unidades, prédios) é a levantar.
 - Subir o nível da fábrica custa diamantes (nível 2 → 3: 20 diamantes; curva a levantar).
 - Cada nível tem um número de vagas de trabalhador (ex.: 5 vagas no nível 2; curva a levantar).
-- **Armazém pessoal** com capacidade (ex.: 133.650 com Cientista 93). Fórmula da página Pazar: por recurso, (8.000 + nível × 2.000) × (1 + Cientista × 0,5% + Grande Depósito × 1%); o código ainda usa uma capacidade única provisória.
+- **Armazém pessoal** com capacidade (ex.: 133.650 com Cientista 93). Fórmula da página Pazar: por recurso, (8.000 + nível × 2.000) × (1 + Cientista × 0,5% + Grande Depósito × 1%); o código usa essa fórmula desde a parte 5b.
 - **Cota diária por recurso em cada província**, dividida entre todos que trabalham nela (ex.: Buenos Aires 1.700). Acabou, ninguém produz aquele recurso ali até a meia-noite. Valor por província a levantar.
 
 ### 5.3 Impostos
@@ -189,7 +189,7 @@ Regras da página Pazar, lida em 07/12/2026.
 - **Acesso:** quem tem país ou está em região independente.
 - **A wiki não diz:** prazo do anúncio (no Warzation ele fica aberto até vender ou ser cancelado) e o que vem antes no mesmo preço (no Warzation, o mais antigo).
 - **Decisões do Warzation na parte 4a (provisórias):**
-  - O armazém continua com capacidade única somando todos os recursos (seção 5.2, provisório no código). A wiki dá capacidade por recurso: (8.000 + nível × 2.000) × (1 + Cientista × 0,5% + Grande Depósito × 1%). Trocar numa parte própria.
+  - O armazém é por recurso desde a parte 5b da A5: (8.000 + nível × 2.000) × (1 + Cientista × 0,5% + Grande Depósito × 1%). Comprar, cancelar um anúncio e trabalhar checam só o espaço do recurso em questão.
   - O vendedor recebe mesmo fora do mundo.
   - O histórico mostra uma tabela das últimas 24 horas, sem desenho de gráfico.
 - **Embargo** (regra passada pelo usuário em 07/12/2026): só o Presidente ou o Ministro das Relações Exteriores impõem, na aba de diplomacia da página do país. Os cidadãos do país embargado não compram os anúncios do Mercado feitos por cidadãos do país que impôs: na prática, corta a exportação de recursos para eles. Só quem impôs tira. Não se embarga aliado: antes é preciso cancelar a aliança.
@@ -770,7 +770,7 @@ Regras da página Basın ve Gazeteler, lida em 07/12/2026.
 - **Tarefas de início** (página Başlangıç Görevleri): 6 em ordem, pagas assim que feitas, sem XP: trabalhar (R$ 100.000 e 150 diamantes), entrar na operação militar (R$ 100.000 e 150), entrar ou fundar um partido (R$ 50.000 e 150), abrir o mapa, o parlamento e as eleições (R$ 50.000 e 150), publicar o primeiro artigo (R$ 50.000 e 150) e começar a subir uma habilidade (R$ 100.000 e 500). A da operação e a do partido contam o que o jogador já tem; as outras pedem a ação depois de a tarefa abrir.
 - **Histórico de XP** das últimas 24 horas no perfil, com a fonte de cada ganho (trabalho, guerra, missão).
 - **A levantar:** a caixa de suprimentos grátis, o preço e a duração do premium, os baús e suas chances, os itens e editais, e as guerras de evento não estão na wiki.
-- **Da wiki, para a parte 5b:** curva de nível (250 XP do 1 para o 2; ×1,085 por nível até o 80, ×1,30 do 81 ao 90 e ×1,40 do 91 em diante), XP do trabalho (50 + nível da fábrica × 5) × 0,3, XP de guerra dano/10 (mínimo 5), bônus por nível (+3% de dano, +0,75% de renda na fábrica, armazém 8.000 + 2.000 × nível).
+- **Da wiki, aplicado na parte 5b:** curva de nível (250 XP do 1 para o 2; ×1,085 por nível até o 80, ×1,30 do 81 ao 90 e ×1,40 do 91 em diante), XP do trabalho (50 + nível da fábrica × 5) × 0,3, XP de guerra dano/10 (mínimo 5), bônus por nível (+3% de dano, +0,75% de renda na fábrica, armazém 8.000 + 2.000 × nível).
 
 ---
 

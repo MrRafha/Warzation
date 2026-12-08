@@ -337,8 +337,8 @@ public class WorldPlayer {
         this.travelArrivesAt = arrivesAt;
     }
 
-    public void gainXp(long amount, int xpPerLevel) {
-        Progression.Level next = Progression.gain(level, xp, amount, xpPerLevel);
+    public void gainXp(long amount, Progression curve) {
+        Progression.Level next = curve.gain(level, xp, amount);
         this.level = next.level();
         this.xp = next.xp();
     }

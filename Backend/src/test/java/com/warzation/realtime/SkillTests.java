@@ -109,8 +109,8 @@ class SkillTests {
         clock.advance(Duration.ofSeconds(1));
         me().andExpect(jsonPath("$.skills.levels[2].level", equalTo(2)))
                 .andExpect(jsonPath("$.skills.upgrade", nullValue()))
-                // Cientista 2: armazém 90.000 × 1,01.
-                .andExpect(jsonPath("$.warehouse.capacity", equalTo(90_900)));
+                // Cientista 2: armazém por recurso (8.000 + 2.000) × 1,01.
+                .andExpect(jsonPath("$.warehouse.capacity", equalTo(10_100)));
 
         // A próxima começa só depois de terminar a anterior, e o nível gravado sobe na ação.
         command(UUID.randomUUID(), "/me/skills/upgrade", Map.of("skill", "CIENTISTA")).andExpect(status().isCreated())
@@ -143,8 +143,8 @@ class SkillTests {
         command(UUID.randomUUID(), "/me/passives", passives(0, 0, 25, 5)).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.player.skills.passives.used", equalTo(30)))
                 .andExpect(jsonPath("$.player.skills.passives.values.ARMAZEM_GRANDE", equalTo(5)))
-                // Armazém Grande 5: +5%, somado ao Cientista 1 (+0,5%).
-                .andExpect(jsonPath("$.player.warehouse.capacity", equalTo(94_950)));
+                // Nível 30: (8.000 + 60.000) × (1 + Armazém Grande 5% + Cientista 1 0,5%).
+                .andExpect(jsonPath("$.player.warehouse.capacity", equalTo(71_740)));
 
         // Voo Rápido 25 (provisório: −2% por ponto) corta 50% do tempo de viagem.
         mockMvc.perform(get("/api/v1/worlds/" + worldId + "/me/travel").param("to", "pi-parnaiba")

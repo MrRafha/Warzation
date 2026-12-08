@@ -13,7 +13,12 @@
     "maxCatchUpDays": 3
   },
   "player": {
-    "xpPerLevel": 50,
+    "xpFirstLevel": 250,
+    "xpBands": [
+      { "toLevel": 80, "multiplier": 1.085 },
+      { "toLevel": 90, "multiplier": 1.30 },
+      { "toLevel": null, "multiplier": 1.40 }
+    ],
     "hpTickMinutes": 6,
     "pillCooldownMinutes": 10,
     "xpHistoryHours": 24,
@@ -84,7 +89,9 @@
   },
   "economy": {
     "workHpCost": 100,
-    "xpPerWork": 20,
+    "workXpBase": 50,
+    "workXpPerFactoryLevel": 5,
+    "workXpPercent": 30,
     "incomeBonusPerPlayerLevelBp": 75,
     "diamondBase": 1293,
     "diamondBaseGrowthBp": 390,
@@ -96,7 +103,8 @@
     "scientistProductionBp": 50,
     "scientistWarehouseBp": 50,
     "provinceDailyQuota": 1700,
-    "warehouseBaseCapacity": 90000,
+    "warehouseBaseCapacity": 8000,
+    "warehousePerPlayerLevel": 2000,
     "upgradeDiamondsPerLevel": 10,
     "workerSlotsBase": 3,
     "factories": {

@@ -24,7 +24,7 @@ public class XpLog {
         if (amount <= 0) {
             return;
         }
-        player.gainXp(amount, rules.player().xpPerLevel());
+        player.gainXp(amount, rules.progression());
         gains.save(new XpGain(UUID.randomUUID().toString(), player.getWorldId(), player.getAccountId(), source,
                 amount, at));
     }

@@ -79,6 +79,10 @@ class ProductionTests {
     @Test
     void supplyAddsXpPerTurn() {
         assertThat(Production.workXp(20, 1, 25)).isEqualTo(20);
+        // Seviye Sistemi: (50 + nível da fábrica × 5) × 0,3, arredondado.
+        assertThat(Production.baseWorkXp(50, 5, 1, 30)).isEqualTo(17);
+        assertThat(Production.baseWorkXp(50, 5, 3, 30)).isEqualTo(20);
+        assertThat(Production.baseWorkXp(50, 5, 100, 30)).isEqualTo(165);
         assertThat(Production.workXp(20, 100, 25)).isEqualTo(25);
     }
 }

@@ -104,7 +104,7 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
 
 - Missões, premium, baús e itens temporários, guerras de evento. Em partes:
   - **5a:** missões diárias com resgate e virada às 00:00 UTC, as 6 tarefas de início e o histórico de XP das últimas 24 horas (Docs/01, seção 13.1).
-  - **5b:** curva de nível, fontes de XP e bônus por nível iguais aos da wiki.
+  - **5b:** curva de nível, XP do trabalho e armazém por recurso iguais aos da wiki. O XP de guerra (dano ÷ 10, mínimo 5), o +3% de dano e o +0,75% de renda por nível já batiam.
   - **5c:** classes (Askeriye, Kalemiye, İlmiye, İsyancı) e insígnias.
   - **5d:** estilos de nome e reis.
   - **5e:** premium, loja de diamantes, baús, itens, editais e guerras de evento (a levantar).

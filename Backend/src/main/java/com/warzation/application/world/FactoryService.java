@@ -331,7 +331,7 @@ public class FactoryService {
                     "O caixa da fábrica não cobre o salário de R$ " + factory.getWageValue());
         }
 
-        int xp = playerService.workXp(me, now);
+        int xp = playerService.workXp(me, factory.getLevel(), now);
         WorkView work = factory.getType().producesMoney()
                 ? workForMoney(world, me, owner, factory, fixed, economy, xp, now)
                 : workForResource(world, me, owner, factory, fixed, economy, xp, now);
@@ -423,12 +423,12 @@ public class FactoryService {
             workerShare += ownerShare;
             ownerShare = 0;
         }
-        long workerRoom = playerService.warehouseCapacity(me, now) - me.stockTotal();
+        long workerRoom = playerService.warehouseRoom(me, resource, now);
         if (workerShare > workerRoom) {
             throw new WorldRuleException(WorldRuleException.Reason.WAREHOUSE_FULL,
                     "Seu armazém tem espaço para " + Math.max(0, workerRoom) + " e sua parte é " + workerShare);
         }
-        long ownerKept = Math.min(ownerShare, Math.max(0, playerService.warehouseCapacity(owner, now) - owner.stockTotal()));
+        long ownerKept = Math.min(ownerShare, playerService.warehouseRoom(owner, resource, now));
 
         long wagePaid = 0;
         if (fixed) {
