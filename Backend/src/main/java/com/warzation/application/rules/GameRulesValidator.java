@@ -77,6 +77,8 @@ public final class GameRulesValidator {
         atLeast("press.newspaperMoveCost", press.newspaperMoveCost(), 0, problems);
         atLeast("press.newspaperMoveSealedCost", press.newspaperMoveSealedCost(), 0, problems);
         atLeast("press.newspaperMoveDays", press.newspaperMoveDays(), 0, problems);
+        atLeast("press.partyPressMinDays", press.partyPressMinDays(), 0, problems);
+        atLeast("press.partyPressMaxPosts", press.partyPressMaxPosts(), 1, problems);
         if (press.languages() == null || press.languages().isEmpty()) {
             problems.add("press.languages precisa de ao menos um idioma");
         } else if (press.prizeLanguages() == null || !press.languages().containsAll(press.prizeLanguages())) {

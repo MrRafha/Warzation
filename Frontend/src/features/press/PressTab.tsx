@@ -5,6 +5,7 @@ import { number } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import { ArticleScreen } from "./ArticleScreen";
 import { NewspaperScreen } from "./NewspaperScreen";
+import { PartyPressCard } from "./PartyPressCard";
 import { NewspapersSection } from "./NewspapersSection";
 import { getFeed, LANGUAGE_NAMES, publishArticle, type ArticleSort, type FeedView } from "./pressApi";
 
@@ -105,6 +106,7 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
     <section className="tab-panel" aria-label="Imprensa">
       <h2>Imprensa</h2>
       {modes}
+      <PartyPressCard api={api} worldId={worldId} onPublished={setOpen} />
       {feed && (
         <p className="muted small">
           Seu voto vale {feed.myWeight} {feed.myWeight === 1 ? "ponto" : "pontos"} e sua reputação é{" "}
@@ -203,8 +205,8 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
                 {article.title}
               </button>{" "}
               <span className="muted small">
-                {article.newspaperName
-                  ? `${article.newspaperName} (${article.authorName ?? article.authorId})`
+                {article.newspaperName || article.partyName
+                  ? `${article.newspaperName ?? article.partyName} (${article.authorName ?? article.authorId})`
                   : (article.authorName ?? article.authorId)}{" "}
                 · {LANGUAGE_NAMES[article.language] ?? article.language} · {article.score} pontos · {article.comments}{" "}
                 comentários

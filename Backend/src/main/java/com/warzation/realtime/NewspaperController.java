@@ -120,6 +120,21 @@ public class NewspaperController {
                 request.amount()));
     }
 
+    @PostMapping("/{newspaperId}/official")
+    public ResponseEntity<NewspaperService.NewspaperResult> inviteOfficial(@CurrentPlayer Player player,
+            @PathVariable String worldId, @PathVariable String newspaperId,
+            @Valid @RequestBody CommandRequest request) {
+        return respond(newspapers.inviteOfficial(player, id(request.commandId()), worldId, newspaperId));
+    }
+
+    @PostMapping("/{newspaperId}/official/answer")
+    public ResponseEntity<NewspaperService.NewspaperResult> answerOfficial(@CurrentPlayer Player player,
+            @PathVariable String worldId, @PathVariable String newspaperId,
+            @Valid @RequestBody AnswerRequest request) {
+        return respond(newspapers.answerOfficial(player, id(request.commandId()), worldId, newspaperId,
+                request.accept()));
+    }
+
     @PostMapping("/{newspaperId}/move")
     public ResponseEntity<NewspaperService.NewspaperResult> move(@CurrentPlayer Player player,
             @PathVariable String worldId, @PathVariable String newspaperId,

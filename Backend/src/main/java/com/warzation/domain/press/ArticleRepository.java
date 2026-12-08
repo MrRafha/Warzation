@@ -27,8 +27,12 @@ public interface ArticleRepository extends JpaRepository<Article, String> {
             Pageable page);
 
     /** Último artigo pessoal: é dele que conta a recarga. */
-    Optional<Article> findFirstByWorldIdAndAuthorAccountIdAndNewspaperIdIsNullOrderByCreatedAtDesc(String worldId,
-            String authorAccountId);
+    Optional<Article> findFirstByWorldIdAndAuthorAccountIdAndNewspaperIdIsNullAndPartyIdIsNullOrderByCreatedAtDesc(
+            String worldId, String authorAccountId);
+
+    long countByPartyIdAndCreatedAtGreaterThanEqual(String partyId, java.time.OffsetDateTime since);
+
+    Optional<Article> findFirstByPartyIdOrderByCreatedAtDesc(String partyId);
 
     List<Article> findByNewspaperIdOrderByCreatedAtDesc(String newspaperId, Pageable page);
 

@@ -350,6 +350,10 @@ public class BillResolver {
                 country.setBordersClosed("FECHADAS".equals(params));
                 return true;
             }
+            case CENSURA_DE_IMPRENSA -> {
+                country.setPressCensored("ATIVA".equals(params));
+                return true;
+            }
             case INDEPENDENCIA_DE_PROVINCIA -> {
                 return independence.declare(worldId, country, bill, at);
             }

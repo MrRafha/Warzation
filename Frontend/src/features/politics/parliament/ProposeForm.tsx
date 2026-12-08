@@ -27,6 +27,7 @@ const BASE_KINDS: BillKind[] = [
   "TRANSFERENCIA_DE_PROVINCIA",
   "INDEPENDENCIA_DE_PROVINCIA",
   "POLITICA_DE_FRONTEIRAS",
+  "CENSURA_DE_IMPRENSA",
   "AUTORIZACAO_DE_GUERRA",
 ];
 
@@ -82,6 +83,8 @@ const kindHelp: Record<BillKind, string> = {
     "Entrega uma província (não a capital) a outro país, com prédios, tesouro e fábricas; o governador sai. Maioria absoluta aqui e, depois, aprovação de 1 hora no outro país, com o voto do chefe do governo de lá.",
   AUTORIZACAO_DE_GUERRA:
     "Declara guerra de conquista de uma província do país contra uma vizinha de outro. O sim ou não do chefe do governo ou do Ministro das Relações Exteriores decide na hora; sem eles, maioria simples em 24 h. Depois, 30 minutos de preparação e 24 horas de luta.",
+  CENSURA_DE_IMPRENSA:
+    "Liga ou desliga a censura. Com ela, os jornais com sede no país, menos o oficial, não publicam; ler, assinar e anunciar continuam. Maioria simples.",
   POLITICA_DE_FRONTEIRAS:
     "Abre as fronteiras fechadas ou fecha as abertas. Fechadas, estrangeiros só entram com visto, e cada província paga toda noite uma taxa do próprio tesouro; sem saldo, as fronteiras abrem sozinhas. Maioria simples.",
   INDEPENDENCIA_DE_PROVINCIA:
@@ -334,6 +337,8 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
       proposal.provinceId = province;
     } else if (kind === "POLITICA_DE_FRONTEIRAS") {
       proposal.closed = !politics.bordersClosed;
+    } else if (kind === "CENSURA_DE_IMPRENSA") {
+      proposal.closed = !politics.pressCensored;
     } else if (kind === "AUTORIZACAO_DE_GUERRA") {
       proposal.provinceId = front;
       proposal.targetProvinceId = warTarget;
@@ -617,6 +622,14 @@ export function ProposeForm({ api, worldId, myAccountId, rules, politics, bills,
             </span>
           </div>
         </>
+      ) : null}
+
+      {kind === "CENSURA_DE_IMPRENSA" ? (
+        <p className="pol-help">
+          {politics.pressCensored
+            ? "A censura está ativa; este projeto a acaba."
+            : "A imprensa está livre; este projeto liga a censura."}
+        </p>
       ) : null}
 
       {kind === "POLITICA_DE_FRONTEIRAS" ? (

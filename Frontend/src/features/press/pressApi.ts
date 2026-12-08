@@ -20,6 +20,8 @@ export type ArticleSummary = {
   myVote: boolean | null;
   newspaperId: string | null;
   newspaperName: string | null;
+  partyId: string | null;
+  partyName: string | null;
 };
 
 export type ArticleComment = {
@@ -170,6 +172,11 @@ export type NewspaperView = {
   moveCost: number;
   moveProblem: string | null;
   closeProblem: string | null;
+  countryName: string | null;
+  sealed: boolean;
+  official: boolean;
+  officialInvited: boolean;
+  canInviteOfficial: boolean;
 };
 
 export type AdLink = "PERFIL" | "PARTIDO" | "JORNAL" | "FABRICA";
@@ -242,3 +249,22 @@ export const withdrawTreasury = (api: ApiClient, w: string, id: string, amount: 
   api.post<NewspaperResult>(`${paper(w, id)}/withdraw`, { commandId: newId(), amount });
 export const moveNewspaper = (api: ApiClient, w: string, id: string) =>
   api.post<NewspaperResult>(`${paper(w, id)}/move`, { commandId: newId() });
+export const inviteOfficial = (api: ApiClient, w: string, id: string) =>
+  api.post<NewspaperResult>(`${paper(w, id)}/official`, { commandId: newId() });
+export const answerOfficial = (api: ApiClient, w: string, id: string, accept: boolean) =>
+  api.post<NewspaperResult>(`${paper(w, id)}/official/answer`, { commandId: newId(), accept });
+
+// ---------------------------------------------------------- imprensa do partido
+
+/** Situação do porta-voz; para quem não é porta-voz, o partido vem nulo. */
+export type PartyPressStatus = {
+  partyId: string | null;
+  partyName: string | null;
+  quota: number;
+  used: number;
+  problem: string | null;
+};
+
+export const getPartyPress = (api: ApiClient, w: string) => api.get<PartyPressStatus>(`${base(w)}/party-press`);
+export const publishForParty = (api: ApiClient, w: string, language: string, title: string, body: string) =>
+  api.post<PressResult>(`${base(w)}/party-press`, { commandId: newId(), language, title, body });

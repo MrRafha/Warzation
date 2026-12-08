@@ -116,6 +116,20 @@ class BordersTests {
     }
 
     @Test
+    void thePressCensorshipLawPassesLikeTheBorders() throws Exception {
+        propose(Map.of("kind", "CENSURA_DE_IMPRENSA", "title", "Mordaça", "description", "Texto", "closed", false))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.closed", equalTo("a imprensa já está livre")));
+        String law = open(propose(Map.of("kind", "CENSURA_DE_IMPRENSA", "title", "Mordaça", "description", "Texto",
+                "closed", true)).andExpect(status().isCreated()));
+        command(P1, "/countries/PI/bills/" + law + "/vote", Map.of("approve", true)).andExpect(status().isCreated());
+        clock.advance(Duration.ofHours(24));
+        mockMvc.perform(get("/api/v1/worlds/{w}/countries/PI/politics", worldId)
+                .header("Authorization", "Bearer token-de-teste-jogador-1"))
+                .andExpect(jsonPath("$.pressCensored", equalTo(true)));
+    }
+
+    @Test
     void closedBordersNeedAVisaAndTheHeadDecides() throws Exception {
         propose(Map.of("kind", "POLITICA_DE_FRONTEIRAS", "title", "Muro", "description", "Texto", "closed", false))
                 .andExpect(status().isBadRequest())

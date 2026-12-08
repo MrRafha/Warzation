@@ -209,6 +209,63 @@ class NewspaperTests {
         command(P1, base + "/close", Map.of()).andExpect(status().isCreated());
     }
 
+    @Test
+    void censorshipSealsEveryPaperButTheOfficialOne() throws Exception {
+        String paper = objectMapper.readTree(create(P1, "Diário do Piauí").andReturn().getResponse()
+                .getContentAsString()).at("/newspaper/newspaper/id").asText();
+        String base = "/newspapers/" + paper;
+        jdbc.update("update world_countries set press_censored = true, head_account_id = ?"
+                + " where world_id = ? and id = 'PI'", P1.id(), worldId);
+        mockMvc.perform(get("/api/v1/worlds/{w}/newspapers/{n}", worldId, paper)
+                .header("Authorization", TOKENS.get(P1.id())))
+                .andExpect(jsonPath("$.sealed", equalTo(true)))
+                .andExpect(jsonPath("$.moveCost", equalTo(1_000_000)))
+                .andExpect(jsonPath("$.canInviteOfficial", equalTo(true)));
+        publishIn(P1, paper, "Censurado").andExpect(status().isConflict());
+
+        command(P2, base + "/official", Map.of()).andExpect(status().isConflict());
+        command(P1, base + "/official", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.newspaper.officialInvited", equalTo(true)));
+        command(P1, base + "/official/answer", Map.of("accept", true)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.newspaper.official", equalTo(true)))
+                .andExpect(jsonPath("$.newspaper.sealed", equalTo(false)));
+        publishIn(P1, paper, "Liberado").andExpect(status().isCreated());
+    }
+
+    @Test
+    void theSpokespersonPublishesForTheParty() throws Exception {
+        jdbc.update("update world_players set level = 70, money = 200000000 where world_id = ? and account_id = ?",
+                worldId, P1.id());
+        String party = objectMapper.readTree(command(P1, "/parties", Map.of("name", "Partido da Imprensa"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString())
+                .at("/party/id").asText();
+        mockMvc.perform(get("/api/v1/worlds/{w}/party-press", worldId).header("Authorization", TOKENS.get(P1.id())))
+                .andExpect(jsonPath("$.partyId", nullValue()));
+        jdbc.update("update world_players set party_role = 'PORTA_VOZ' where world_id = ? and account_id = ?",
+                worldId, P1.id());
+        mockMvc.perform(get("/api/v1/worlds/{w}/party-press", worldId).header("Authorization", TOKENS.get(P1.id())))
+                .andExpect(jsonPath("$.problem", org.hamcrest.Matchers.containsString("dias de filiação")));
+        jdbc.update("update world_players set party_joined_at = ? where world_id = ? and account_id = ?",
+                clock.offsetNow().minusDays(30), worldId, P1.id());
+        partyPost().andExpect(status().isConflict());
+        jdbc.update("update parties set building_assessoria_imprensa = 1 where id = ?", party);
+        mockMvc.perform(get("/api/v1/worlds/{w}/party-press", worldId).header("Authorization", TOKENS.get(P1.id())))
+                .andExpect(jsonPath("$.quota", equalTo(1))).andExpect(jsonPath("$.problem", nullValue()));
+        String article = objectMapper.readTree(partyPost().andExpect(status().isCreated())
+                .andExpect(jsonPath("$.article.article.partyName", equalTo("Partido da Imprensa")))
+                .andReturn().getResponse().getContentAsString()).at("/article/article/id").asText();
+        partyPost().andExpect(status().isConflict());
+        // Fora da espera pessoal e da reputação.
+        command(P1, "/articles", Map.of("language", "PT", "title", "Meu artigo", "body", TEXT))
+                .andExpect(status().isCreated());
+        command(P2, "/articles/" + article + "/vote", Map.of("up", true)).andExpect(status().isCreated());
+        assertThat(column(P1, "reputation")).isZero();
+    }
+
+    private ResultActions partyPost() throws Exception {
+        return command(P1, "/party-press", Map.of("language", "PT", "title", "Nota do partido", "body", TEXT));
+    }
+
     private long startingMoney(Player player) {
         return starting.get(player.id());
     }

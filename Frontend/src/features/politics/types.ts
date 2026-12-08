@@ -72,6 +72,8 @@ export type PoliticsView = {
   monarchy: MonarchyView | null;
   /** Fronteiras fechadas: estrangeiros só entram com visto. */
   bordersClosed?: boolean;
+  /** Censura de imprensa: sela os jornais com sede no país, menos o oficial. */
+  pressCensored?: boolean;
   /** Felicidade do povo, de 0 a 100; abaixo de 50 abre revolta. */
   happiness?: { value: number; taxes: number; wars: number; bonus: number };
 };
@@ -107,6 +109,7 @@ export type BillKind =
   | "APROVACAO_DE_TRANSFERENCIA"
   | "INDEPENDENCIA_DE_PROVINCIA"
   | "POLITICA_DE_FRONTEIRAS"
+  | "CENSURA_DE_IMPRENSA"
   | "AUTORIZACAO_DE_GUERRA";
 export type BillStatus = "ABERTO" | "APROVADO" | "NAO_APLICADO" | "REJEITADO" | "VETADO" | "RETIRADO";
 

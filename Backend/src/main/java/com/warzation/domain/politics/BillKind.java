@@ -49,7 +49,9 @@ public enum BillKind {
      * params "provinciaAtacante:provinciaAlvo". O sim ou não do chefe do
      * governo ou do Ministro das Relações Exteriores decide na hora.
      */
-    AUTORIZACAO_DE_GUERRA(Majority.SIMPLES, false, false);
+    AUTORIZACAO_DE_GUERRA(Majority.SIMPLES, false, false),
+    /** Liga ou desliga a censura de imprensa; params "ATIVA" ou "INATIVA" (Docs/01, seção 10). */
+    CENSURA_DE_IMPRENSA(Majority.SIMPLES, true, true);
 
     private final Majority majority;
     private final boolean vetoable;
