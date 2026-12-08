@@ -697,7 +697,7 @@ Regras da página Basın ve Gazeteler, lida em 07/12/2026.
   - **Textos do jornal:** concorrem ao prêmio diário, mas não mexem na reputação.
   - **Retirar texto:** apaga o texto, com os votos e os comentários.
   - **O jornal fechado:** some da lista, mas os textos ficam com os autores.
-  - **Ainda não:** o aviso de edição nova para os assinantes (não há notificações) e as estatísticas e marcos de tiragem.
+  - **Ainda não:** o aviso de edição nova para os assinantes (não há notificações; o sistema está anotado para a Fase B, Docs/02 §3.1) e as estatísticas e marcos de tiragem.
   - **Ficam para depois:**
     - foto no artigo e no comentário;
     - enquete;
