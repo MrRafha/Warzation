@@ -1,7 +1,14 @@
 package com.warzation.realtime;
 
 import com.warzation.application.player.UnauthenticatedException;
+import com.warzation.application.player.Player;
 import com.warzation.application.world.EventWarService;
+import com.warzation.application.world.WorldCommandResult;
+import com.warzation.application.world.WorldService;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.util.UUID;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -24,12 +31,37 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/admin")
 public class AdminController {
 
+    /** Quem fica como autor dos comandos do admin. */
+    static final Player ADMIN = new Player("admin", "Admin");
+
     private final EventWarService eventWars;
+    private final WorldService worlds;
     private final byte[] token;
 
-    public AdminController(EventWarService eventWars, @Value("${application.admin.token:}") String token) {
+    public AdminController(EventWarService eventWars, WorldService worlds,
+            @Value("${application.admin.token:}") String token) {
         this.eventWars = eventWars;
+        this.worlds = worlds;
         this.token = token == null ? new byte[0] : token.strip().getBytes(StandardCharsets.UTF_8);
+    }
+
+    public record CreateWorldRequest(
+            @NotBlank @Pattern(regexp = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    message = "deve ser um UUID") String commandId,
+            @NotBlank String scenarioId,
+            @Size(max = WorldService.MAX_NAME_LENGTH) String name) {
+    }
+
+    /** Abre um mundo (Docs/06, E1): os jogadores entram nele pela entrada automática. */
+    @PostMapping("/worlds")
+    public ResponseEntity<WorldCommandResult> createWorld(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given,
+            @Valid @RequestBody CreateWorldRequest request) {
+        requireAdmin(given);
+        WorldCommandResult result = worlds.create(ADMIN, UUID.fromString(request.commandId()), request.scenarioId(),
+                request.name());
+        return ResponseEntity.status(result.status() == WorldCommandResult.Status.APPLIED ? HttpStatus.CREATED
+                : HttpStatus.OK).body(result);
     }
 
     /** Horas e multiplicador nulos usam o padrão das regras; prêmio nulo é zero. */

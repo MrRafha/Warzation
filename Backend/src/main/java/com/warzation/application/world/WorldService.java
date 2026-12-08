@@ -152,20 +152,68 @@ public class WorldService {
     }
 
     /**
-     * Entra no mundo com cidadania em {@code countryId}. O jogador começa na
-     * primeira província do país. Quem já saiu deste mundo volta com o mesmo
-     * personagem e a mesma cidadania.
+     * Entrar no jogo (Docs/06, itens E1 e E2): como no Diplomacia, não se
+     * escolhe mundo nem país. O servidor usa o mundo aberto em que o jogador
+     * já tem personagem; se não tem, o mundo aberto mais antigo com vaga. A
+     * região é a de menos jogadores (ver {@link #join}).
      */
     @Transactional
-    public WorldCommandResult join(Player player, UUID commandId, String worldId, String countryId) {
+    public WorldCommandResult enter(Player player, UUID commandId) {
         Optional<WorldCommand> previous = commands.findById(commandId);
         if (previous.isPresent()) {
-            return duplicate(previous.get(), commandId, player, WorldCommand.JOIN_WORLD, worldId, countryId);
+            if (!previous.get().madeBy(player.id(), WorldCommand.JOIN_WORLD)) {
+                throw new CommandConflictException("O commandId " + commandId + " já foi usado por outro comando");
+            }
+            return new WorldCommandResult(commandId, WorldCommandResult.Status.DUPLICATE,
+                    view(require(previous.get().getWorldId()), OffsetDateTime.now(clock)));
+        }
+        Account account = lockAccount(player);
+        if (account.getActiveWorldId() != null) {
+            throw new WorldRuleException(WorldRuleException.Reason.ALREADY_JOINED, "Você já está num mundo");
+        }
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        List<World> open = new java.util.ArrayList<>(worlds.findByStatusOrderByCreatedAtDesc(WorldStatus.OPEN));
+        java.util.Collections.reverse(open);
+        List<World> accepting = open.stream()
+                .filter(w -> w.acceptsPlayersAt(now) && players.countActive(w.getId()) < w.getMaxPlayers())
+                .toList();
+        World target = accepting.stream()
+                .filter(w -> players.findById(new WorldPlayerKey(w.getId(), player.id())).isPresent())
+                .findFirst()
+                .or(() -> accepting.stream().findFirst())
+                .orElseThrow(() -> new WorldRuleException(WorldRuleException.Reason.NO_OPEN_WORLD,
+                        "Nenhum mundo aberto agora: espere o admin abrir um"));
+        return join(player, commandId, target.getId(), null);
+    }
+
+    /**
+     * Entra no mundo. Sem {@code countryId}, o servidor põe o jogador na
+     * província de menos jogadores e a cidadania vem do dono dela (página
+     * Başlangıç Bölgesi da wiki). Com {@code countryId} (testes e API), o
+     * jogador começa na capital do país. Quem já saiu deste mundo volta com o
+     * mesmo personagem e a mesma cidadania.
+     */
+    @Transactional
+    public WorldCommandResult join(Player player, UUID commandId, String worldId, String requestedCountryId) {
+        Optional<WorldCommand> previous = commands.findById(commandId);
+        if (previous.isPresent()) {
+            return duplicate(previous.get(), commandId, player, WorldCommand.JOIN_WORLD, worldId,
+                    requestedCountryId == null ? previous.get().getCountryId() : requestedCountryId);
         }
 
         Account account = lockAccount(player);
         World world = worlds.findByIdForUpdate(worldId)
                 .orElseThrow(() -> new ResourceNotFoundException("Mundo não encontrado: " + worldId));
+        Optional<WorldPlayer> returning = players.findById(new WorldPlayerKey(worldId, player.id()));
+        String countryId = requestedCountryId;
+        String startProvince = null;
+        if (countryId == null && returning.isPresent()) {
+            countryId = returning.get().getCitizenshipCountryId();
+        } else if (countryId == null) {
+            WorldProvince start = emptiestProvince(world);
+            countryId = start.getCountryId();
+            startProvince = start.getId();
+        }
         WorldCountry joined = countries.findById(new WorldKey(worldId, countryId)).orElse(null);
         if (joined == null) {
             throw new InvalidCommandException("Comando inválido",
@@ -199,7 +247,6 @@ public class WorldService {
             throw new WorldRuleException(WorldRuleException.Reason.WORLD_FULL, "O mundo está cheio");
         }
 
-        Optional<WorldPlayer> returning = players.findById(new WorldPlayerKey(worldId, player.id()));
         if (returning.isPresent()) {
             WorldPlayer back = returning.get();
             if (!back.getCitizenshipCountryId().equals(countryId)) {
@@ -209,7 +256,8 @@ public class WorldService {
             back.rejoin(now);
         } else {
             GameRulesFile.World season = rules.world();
-            players.save(new WorldPlayer(worldId, player.id(), countryId, startingProvinceOf(world, joined),
+            players.save(new WorldPlayer(worldId, player.id(), countryId,
+                    startProvince != null ? startProvince : startingProvinceOf(world, joined),
                     season.startingMoney(), season.maxHp(), now));
             army.enlist(worldId, player.id());
         }
@@ -337,6 +385,29 @@ public class WorldService {
      * Onde o jogador começa: a capital do estado que deu origem ao país
      * (Docs/01, seção 3), ou a do país nascido de independência.
      */
+    /**
+     * Província de menos jogadores ativos, entre as de países que existem e
+     * já foram fundados; no empate, a primeira na ordem do cenário.
+     */
+    private WorldProvince emptiestProvince(World world) {
+        String worldId = world.getId();
+        Map<String, WorldCountry> playable = countries.findByWorldId(worldId).stream()
+                .filter(c -> !c.isExtinct() && !c.isAwaitingFounding())
+                .collect(Collectors.toMap(WorldCountry::getId, Function.identity()));
+        Map<String, Long> crowd = new java.util.HashMap<>();
+        for (Object[] row : players.countActiveByLocation(worldId)) {
+            crowd.put((String) row[0], ((Number) row[1]).longValue());
+        }
+        List<String> order = scenarios.get(world.getScenarioId()).file().provinces().stream()
+                .map(ScenarioFile.Province::id).toList();
+        return provinces.findByWorldId(worldId).stream()
+                .filter(p -> p.getCountryId() != null && playable.containsKey(p.getCountryId()))
+                .min(java.util.Comparator.<WorldProvince>comparingLong(p -> crowd.getOrDefault(p.getId(), 0L))
+                        .thenComparingInt(p -> order.indexOf(p.getId())))
+                .orElseThrow(() -> new WorldRuleException(WorldRuleException.Reason.WORLD_FULL,
+                        "Nenhuma província com país para começar"));
+    }
+
     private String startingProvinceOf(World world, WorldCountry country) {
         return country.getCapitalProvinceId() != null ? country.getCapitalProvinceId()
                 : scenarios.get(world.getScenarioId()).capitalOf(country.getId());

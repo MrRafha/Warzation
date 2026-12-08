@@ -39,6 +39,8 @@ class WorldControllerTests {
     static final String PLAYER_2 = "Bearer token-de-teste-jogador-2";
     static final String PLAYER_3 = "Bearer token-de-teste-jogador-3";
 
+    private static final String ADMIN_TOKEN = "token-de-teste-admin";
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -99,6 +101,53 @@ class WorldControllerTests {
         create(PLAYER_2, uuid(), "nao-existe", null).andExpect(status().isNotFound());
         create(PLAYER_2, uuid(), "nordeste-teste", "x".repeat(61)).andExpect(status().isBadRequest());
         create(null, uuid(), "nordeste-teste", null).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void onlyTheAdminOpensWorlds() throws Exception {
+        mockMvc.perform(post("/api/v1/admin/worlds").header("X-Admin-Token", "errado")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("commandId", uuid(), "scenarioId", "nordeste-teste"))))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/v1/worlds").header("Authorization", PLAYER_1)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("commandId", uuid(), "scenarioId", "nordeste-teste"))))
+                .andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    void withoutCountryThePlayerStartsInTheEmptiestProvince() throws Exception {
+        // Ninguém no mundo: a primeira província do cenário; depois, a seguinte (a primeira já tem um).
+        String first = uuid();
+        joinAuto(PLAYER_1, first).andExpect(status().isCreated());
+        mockMvc.perform(get("/api/v1/worlds/{id}/me", worldId).header("Authorization", PLAYER_1))
+                .andExpect(jsonPath("$.location.id", equalTo("ma-sao-luis")))
+                .andExpect(jsonPath("$.citizenship.id", equalTo("MA")));
+        joinAuto(PLAYER_1, first).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", equalTo("DUPLICATE")));
+        joinAuto(PLAYER_2, uuid()).andExpect(status().isCreated());
+        mockMvc.perform(get("/api/v1/worlds/{id}/me", worldId).header("Authorization", PLAYER_2))
+                .andExpect(jsonPath("$.location.id", equalTo("ma-imperatriz")));
+    }
+
+    @Test
+    void enteringTheGamePicksTheOpenWorldAndKeepsTheCharacter() throws Exception {
+        jdbc.update("UPDATE worlds SET status = 'FINISHED' WHERE id <> ?", worldId);
+        String command = uuid();
+        enter(PLAYER_1, command).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.world.id", equalTo(worldId)));
+        enter(PLAYER_1, command).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", equalTo("DUPLICATE")));
+        enter(PLAYER_1, uuid()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("ALREADY_JOINED")));
+        leave(PLAYER_1, uuid()).andExpect(status().isCreated());
+        // Um mundo mais novo não tira o jogador do mundo onde já tem personagem.
+        create(PLAYER_1, uuid(), "nordeste-teste", "Mais novo").andExpect(status().isCreated());
+        enter(PLAYER_1, uuid()).andExpect(jsonPath("$.world.id", equalTo(worldId)));
+        leave(PLAYER_1, uuid()).andExpect(status().isCreated());
+        jdbc.update("UPDATE worlds SET status = 'FINISHED'");
+        enter(PLAYER_1, uuid()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NO_OPEN_WORLD")));
     }
 
     @Test
@@ -242,13 +291,28 @@ class WorldControllerTests {
         if (name != null) {
             body.put("name", name);
         }
-        var request = post("/api/v1/worlds")
+        // Abrir mundo é só do admin (Docs/06, E1): auth nulo manda sem token.
+        var request = post("/api/v1/admin/worlds")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body));
         if (auth != null) {
-            request.header("Authorization", auth);
+            request.header("X-Admin-Token", ADMIN_TOKEN);
         }
         return mockMvc.perform(request);
+    }
+
+    private ResultActions joinAuto(String auth, String commandId) throws Exception {
+        return mockMvc.perform(post("/api/v1/worlds/{id}/join", worldId)
+                .header("Authorization", auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("commandId", commandId))));
+    }
+
+    private ResultActions enter(String auth, String commandId) throws Exception {
+        return mockMvc.perform(post("/api/v1/enter")
+                .header("Authorization", auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("commandId", commandId))));
     }
 
     private ResultActions join(String auth, String commandId, String countryId) throws Exception {

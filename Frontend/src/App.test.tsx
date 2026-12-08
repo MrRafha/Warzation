@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { FakeSocket } from "./test/fakeSocket";
 import { scenarioResponseFixture } from "./test/scenarioFixture";
-import { playerView } from "./test/worldFixtures";
+import { playerWithClass } from "./test/worldFixtures";
 
 const health = { status: "UP", service: "warzation-backend", version: "0.0.1-SNAPSHOT" };
 
@@ -87,7 +87,7 @@ it("carrega o mapa pela API quando o Backend está conectado", async () => {
 
   fireEvent.click(map.querySelector('[data-province-id="ba-salvador"]')!);
   expect(screen.getByText("— (entre num mundo)")).toBeInTheDocument();
-  expect(await screen.findByRole("heading", { name: "Mundos" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Jogar" })).toBeInTheDocument();
 });
 
 it("mostra erro se o mapa não vier da API", async () => {
@@ -156,7 +156,7 @@ it("abre direto o mundo ativo da conta e entra no canal dele", async () => {
       return Response.json({ worldId: "w1", scenarioId: "nordeste-teste", countries: [{ id: "PI", name: "Piauí" }], provinces: [{ id: "pi-teresina", countryId: "PI" }] });
     }
     if (url.endsWith("/api/v1/worlds/w1/me")) {
-      return Response.json(playerView());
+      return Response.json(playerWithClass());
     }
     return onlineBackend(url, init);
   });

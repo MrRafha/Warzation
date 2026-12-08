@@ -41,6 +41,11 @@ public interface WorldPlayerRepository extends JpaRepository<WorldPlayer, WorldP
     @Query("select count(p) from WorldPlayer p where p.worldId = :worldId and p.leftAt is null")
     long countActive(@Param("worldId") String worldId);
 
+    /** Jogadores ativos por província onde estão: a entrada automática vai para a mais vazia. */
+    @Query("select p.locationProvinceId, count(p) from WorldPlayer p where p.worldId = :worldId and p.leftAt is null"
+            + " group by p.locationProvinceId")
+    List<Object[]> countActiveByLocation(@Param("worldId") String worldId);
+
     /**
      * Fábrica do emprego, sem carregar o jogador: carregá-lo antes de
      * {@link #findByIdForUpdate} faria o bloqueio devolver a cópia já em

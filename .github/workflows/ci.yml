@@ -74,6 +74,9 @@ jobs:
             echo "::add-mask::$token"
             echo "PLAYER_${n}_TOKEN=$token" >> "$GITHUB_ENV"
           done
+          token=$(openssl rand -hex 24)
+          echo "::add-mask::$token"
+          echo "ADMIN_TOKEN=$token" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:

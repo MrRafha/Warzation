@@ -46,15 +46,11 @@ public class WorldController {
         this.playerService = playerService;
     }
 
-    public record CreateWorldRequest(
-            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
-            @NotBlank String scenarioId,
-            @Size(max = WorldService.MAX_NAME_LENGTH) String name) {
-    }
 
     public record JoinWorldRequest(
             @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
-            @NotBlank String countryId) {
+            /** Opcional: sem país, o servidor escolhe a região (entrada automática). */
+            String countryId) {
     }
 
     public record UsePillsRequest(
@@ -87,13 +83,15 @@ public class WorldController {
         return worldService.get(worldId);
     }
 
-    /** Abre um mundo novo. Provisório: qualquer conta pode abrir até existir o painel de admin. */
-    @PostMapping("/worlds")
-    public ResponseEntity<WorldCommandResult> create(
+    /**
+     * Entrar no jogo: o servidor escolhe o mundo aberto e a região de menos
+     * jogadores (Docs/06, E1 e E2). Abrir mundo é só do admin.
+     */
+    @PostMapping("/enter")
+    public ResponseEntity<WorldCommandResult> enter(
             @CurrentPlayer Player player,
-            @Valid @RequestBody CreateWorldRequest request) {
-        return respond(worldService.create(
-                player, UUID.fromString(request.commandId()), request.scenarioId(), request.name()));
+            @Valid @RequestBody CommandOnlyRequest request) {
+        return respond(worldService.enter(player, UUID.fromString(request.commandId())));
     }
 
     @PostMapping("/worlds/{worldId}/join")

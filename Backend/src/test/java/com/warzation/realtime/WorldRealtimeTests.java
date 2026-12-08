@@ -47,7 +47,7 @@ class WorldRealtimeTests {
     @BeforeEach
     void createWorldWithOnePlayer() throws Exception {
         jdbc.update("UPDATE accounts SET active_world_id = NULL");
-        worldId = post(TOKEN_1, "/api/v1/worlds", Map.of("commandId", uuid(), "scenarioId", "nordeste-teste"))
+        worldId = adminPost("/api/v1/admin/worlds", Map.of("commandId", uuid(), "scenarioId", "nordeste-teste"))
                 .path("world").path("id").asText();
         post(TOKEN_1, "/api/v1/worlds/" + worldId + "/join", Map.of("commandId", uuid(), "countryId", "PI"));
     }
@@ -93,6 +93,18 @@ class WorldRealtimeTests {
         WsTestClient client = WsTestClient.connect(objectMapper, port, token);
         clients.add(client);
         return client;
+    }
+
+    /** Abrir mundo é só do admin (Docs/06, E1). */
+    private JsonNode adminPost(String path, Map<String, Object> body) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .header("X-Admin-Token", "token-de-teste-admin")
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
+                .build();
+        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).as("POST %s: %s", path, response.body()).isBetween(200, 299);
+        return objectMapper.readTree(response.body());
     }
 
     private JsonNode post(String token, String path, Map<String, Object> body) throws Exception {

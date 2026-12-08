@@ -10,6 +10,8 @@ public class WorldRuleException extends RuntimeException {
         ALREADY_JOINED,
         /** A conta já tem outro mundo ativo. */
         ACTIVE_IN_OTHER_WORLD,
+        /** Nenhum mundo aceita jogadores agora (só o admin abre mundos). */
+        NO_OPEN_WORLD,
         /** Quem volta a um mundo mantém a cidadania que tinha. */
         CITIZENSHIP_LOCKED,
         /** Ação ou leitura reservada a jogadores ativos do mundo (403). */

@@ -55,7 +55,7 @@ O Diplomacia (diplomacia.com.tr) é a referência. Os números foram levantados 
 
 ### 2.2 Entrada
 
-- O jogador escolhe o país de cidadania e começa na capital desse país.
+- Como no Diplomacia (página Başlangıç Bölgesi): o jogador não escolhe mundo nem país. Ele começa na província de menos jogadores do mundo aberto, com a cidadania do dono dela, e escolhe a classe logo ao entrar. Só o admin abre mundo (Docs/06, E1 a E3).
 - Dinheiro inicial: provisório (R$ 5.000), a levantar.
 
 ### 2.3 Fase B: mundos com temporada
