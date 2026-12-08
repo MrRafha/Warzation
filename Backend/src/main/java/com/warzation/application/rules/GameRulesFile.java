@@ -50,7 +50,22 @@ public record GameRulesFile(
             Integer prizeMinChars,
             Integer prizeDiamonds,
             Integer prizeTopDiamonds,
-            Integer pageSize) {
+            Integer pageSize,
+            /** Jornal: nível e custo para criar, nome, lema e convites. */
+            Integer newspaperMinLevel,
+            Integer newspaperCost,
+            Integer newspaperNameMin,
+            Integer newspaperNameMax,
+            Integer newspaperSloganMax,
+            Integer newspaperInviteDays,
+            Integer newspaperSubscribeMinLevel,
+            /** Textos por membro da equipe a cada dia. */
+            Integer newspaperDailyPosts,
+            /** Vagas por cargo: editor-chefe, editores, colunistas e repórteres. */
+            Integer newspaperChiefSlots,
+            Integer newspaperEditorSlots,
+            Integer newspaperColumnistSlots,
+            Integer newspaperReporterSlots) {
     }
 
     /**

@@ -22,6 +22,8 @@ function summary(overrides: Partial<ArticleSummary> = {}): ArticleSummary {
     editedAt: null,
     prize: null,
     myVote: null,
+    newspaperId: null,
+    newspaperName: null,
     ...overrides,
   };
 }

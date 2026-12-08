@@ -90,6 +90,8 @@ public class WorldEvent {
     public static final String MONEY_SENT = "MONEY_SENT";
     public static final String ARTICLE_PUBLISHED = "ARTICLE_PUBLISHED";
     public static final String ARTICLE_PRIZE = "ARTICLE_PRIZE";
+    public static final String NEWSPAPER_FOUNDED = "NEWSPAPER_FOUNDED";
+    public static final String NEWSPAPER_CLOSED = "NEWSPAPER_CLOSED";
     public static final String BORDERS_FEE_PAID = "BORDERS_FEE_PAID";
     public static final String BORDERS_OPENED_UNPAID = "BORDERS_OPENED_UNPAID";
     public static final String FOUNDING_POSTPONED = "FOUNDING_POSTPONED";

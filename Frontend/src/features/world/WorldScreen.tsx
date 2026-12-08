@@ -247,7 +247,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
     } else if (tab === "habilidades") {
       content = <SkillsTab {...props} />;
     } else if (tab === "imprensa") {
-      content = <PressTab api={api} worldId={worldId} />;
+      content = <PressTab api={api} worldId={worldId} myId={me.accountId} />;
     } else if (tab === "mercado") {
       content = <MarketTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
     } else if (tab === "guerra") {

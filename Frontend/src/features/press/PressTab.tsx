@@ -4,15 +4,19 @@ import { formatDuration, secondsUntil, useNow } from "../../lib/time";
 import { number } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import { ArticleScreen } from "./ArticleScreen";
+import { NewspaperScreen } from "./NewspaperScreen";
+import { NewspapersSection } from "./NewspapersSection";
 import { getFeed, LANGUAGE_NAMES, publishArticle, type ArticleSort, type FeedView } from "./pressApi";
 
-type Props = { api: ApiClient; worldId: string };
+type Props = { api: ApiClient; worldId: string; myId?: string };
 
 /**
  * Imprensa (Docs/01, seção 10): lista de artigos, escrever um artigo e abrir
  * um para votar e comentar. O melhor de cada idioma no dia ganha diamantes.
  */
-export function PressTab({ api, worldId }: Props) {
+export function PressTab({ api, worldId, myId = "" }: Props) {
+  const [mode, setMode] = useState<"artigos" | "jornais">("artigos");
+  const [paper, setPaper] = useState<string | null>(null);
   const [sort, setSort] = useState<ArticleSort>("RECENTES");
   const [language, setLanguage] = useState("");
   const [feed, setFeed] = useState<FeedView | null>(null);
@@ -47,6 +51,46 @@ export function PressTab({ api, worldId }: Props) {
     );
   }
 
+  const modes = (
+    <nav className="tab-bar" aria-label="Seções da imprensa">
+      {(["artigos", "jornais"] as const).map((item) => (
+        <button
+          key={item}
+          type="button"
+          className="tab-button"
+          aria-current={mode === item ? "page" : undefined}
+          onClick={() => {
+            setMode(item);
+            setPaper(null);
+          }}
+        >
+          {item === "artigos" ? "Artigos" : "Jornais"}
+        </button>
+      ))}
+    </nav>
+  );
+
+  if (mode === "jornais") {
+    return (
+      <section className="tab-panel" aria-label="Imprensa">
+        <h2>Imprensa</h2>
+        {modes}
+        {paper ? (
+          <NewspaperScreen
+            api={api}
+            worldId={worldId}
+            newspaperId={paper}
+            myId={myId}
+            onBack={() => setPaper(null)}
+            onOpenArticle={setOpen}
+          />
+        ) : (
+          <NewspapersSection api={api} worldId={worldId} onOpen={setPaper} />
+        )}
+      </section>
+    );
+  }
+
   const wait = feed?.nextArticleAt ? secondsUntil(feed.nextArticleAt, now) : null;
   const publish = async () => {
     const result = await run(() => publishArticle(api, worldId, draft.language, draft.title, draft.body));
@@ -60,6 +104,7 @@ export function PressTab({ api, worldId }: Props) {
   return (
     <section className="tab-panel" aria-label="Imprensa">
       <h2>Imprensa</h2>
+      {modes}
       {feed && (
         <p className="muted small">
           Seu voto vale {feed.myWeight} {feed.myWeight === 1 ? "ponto" : "pontos"} e sua reputação é{" "}
@@ -158,8 +203,11 @@ export function PressTab({ api, worldId }: Props) {
                 {article.title}
               </button>{" "}
               <span className="muted small">
-                {article.authorName ?? article.authorId} · {LANGUAGE_NAMES[article.language] ?? article.language} ·{" "}
-                {article.score} pontos · {article.comments} comentários
+                {article.newspaperName
+                  ? `${article.newspaperName} (${article.authorName ?? article.authorId})`
+                  : (article.authorName ?? article.authorId)}{" "}
+                · {LANGUAGE_NAMES[article.language] ?? article.language} · {article.score} pontos · {article.comments}{" "}
+                comentários
                 {article.prize != null && ` · ganhou ${article.prize} diamantes`}
               </span>
             </li>

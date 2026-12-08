@@ -250,6 +250,18 @@
     "prizeMinChars": 100,
     "prizeDiamonds": 250,
     "prizeTopDiamonds": 500,
-    "pageSize": 20
+    "pageSize": 20,
+    "newspaperMinLevel": 10,
+    "newspaperCost": 100000,
+    "newspaperNameMin": 3,
+    "newspaperNameMax": 40,
+    "newspaperSloganMax": 100,
+    "newspaperInviteDays": 3,
+    "newspaperSubscribeMinLevel": 10,
+    "newspaperDailyPosts": 1,
+    "newspaperChiefSlots": 1,
+    "newspaperEditorSlots": 2,
+    "newspaperColumnistSlots": 2,
+    "newspaperReporterSlots": 2
   }
 }

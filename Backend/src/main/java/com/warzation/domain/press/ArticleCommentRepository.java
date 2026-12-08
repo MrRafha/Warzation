@@ -12,6 +12,8 @@ public interface ArticleCommentRepository extends JpaRepository<ArticleComment, 
 
     List<ArticleComment> findByArticleIdOrderByCreatedAt(String articleId);
 
+    void deleteByArticleId(String articleId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from ArticleComment c where c.id = :id")
     Optional<ArticleComment> findByIdForUpdate(@Param("id") String id);

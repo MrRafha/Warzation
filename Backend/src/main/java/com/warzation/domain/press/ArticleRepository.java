@@ -26,8 +26,13 @@ public interface ArticleRepository extends JpaRepository<Article, String> {
     List<Article> findByWorldIdAndAuthorAccountIdOrderByCreatedAtDesc(String worldId, String authorAccountId,
             Pageable page);
 
-    Optional<Article> findFirstByWorldIdAndAuthorAccountIdOrderByCreatedAtDesc(String worldId,
+    /** Último artigo pessoal: é dele que conta a recarga. */
+    Optional<Article> findFirstByWorldIdAndAuthorAccountIdAndNewspaperIdIsNullOrderByCreatedAtDesc(String worldId,
             String authorAccountId);
+
+    List<Article> findByNewspaperIdOrderByCreatedAtDesc(String newspaperId, Pageable page);
+
+    long countByNewspaperId(String newspaperId);
 
     /** Os do dia que acabou, para o prêmio. */
     List<Article> findByWorldIdAndCreatedAtGreaterThanEqualAndCreatedAtLessThanAndPrizeIsNull(String worldId,
