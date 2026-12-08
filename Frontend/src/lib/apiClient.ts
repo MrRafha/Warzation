@@ -30,6 +30,8 @@ export type RequestOptions = {
   timeoutMs?: number;
   /** Token de jogador só para esta requisição (ex.: validar antes de guardar). */
   token?: string;
+  /** Cabeçalhos extras só para esta requisição (ex.: `X-Admin-Token` do painel). */
+  headers?: Record<string, string>;
 };
 
 const DEFAULT_TIMEOUT_MS = 5_000;
@@ -55,7 +57,7 @@ export function createApiClient(
 
     let response: Response;
     try {
-      const headers: Record<string, string> = { Accept: "application/json" };
+      const headers: Record<string, string> = { Accept: "application/json", ...options.headers };
       if (body !== undefined) {
         headers["Content-Type"] = "application/json";
       }

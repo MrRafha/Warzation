@@ -1,0 +1,552 @@
+import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
+import { ApiError, type ApiClient } from "../../lib/apiClient";
+import { money, number } from "../economy/format";
+import type { WorldView } from "../world/types";
+import {
+  finishWorld,
+  listAdminWorlds,
+  listScenarios,
+  listWorldPlayers,
+  openEventWar,
+  openWorld,
+  readAdminToken,
+  storeAdminToken,
+  type AdminPlayer,
+  type EventWarOpened,
+  type ScenarioSummary,
+} from "./adminApi";
+import "../../styles/politics.css";
+import "../../styles/admin.css";
+
+type Props = { api: ApiClient };
+type View = "mundos" | "evento";
+
+const STATUS_LABEL: Record<WorldView["status"], string> = {
+  SCHEDULED: "Agendado",
+  OPEN: "Aberto",
+  RUNNING: "Em andamento",
+  FINISHED: "Encerrado",
+  ARCHIVED: "Arquivado",
+};
+
+const isLive = (world: WorldView) => world.status === "OPEN" || world.status === "RUNNING";
+const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("pt-BR") : "—");
+const messageOf = (caught: unknown) => (caught instanceof ApiError ? caught.message : "Erro inesperado");
+
+/**
+ * Painel do admin em `/admin` (Docs/06, seção 8, parte 1). O token é
+ * digitado aqui e fica só na aba; o servidor confere em cada pedido.
+ */
+export function AdminPanel({ api }: Props) {
+  const [token, setToken] = useState<string | null>(() => readAdminToken());
+  const [worlds, setWorlds] = useState<WorldView[] | null>(null);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [view, setView] = useState<View>("mundos");
+
+  const signOut = useCallback((reason: string | null) => {
+    storeAdminToken(null);
+    setToken(null);
+    setWorlds(null);
+    setLoginError(reason);
+  }, []);
+
+  /** Executa uma chamada do admin; com 401, esquece o token e volta ao login. */
+  const call = useCallback(
+    async <T,>(run: (current: string) => Promise<T>): Promise<T> => {
+      if (!token) {
+        throw new ApiError("http", "Sem token de admin", 401);
+      }
+      try {
+        return await run(token);
+      } catch (caught) {
+        if (caught instanceof ApiError && caught.status === 401) {
+          signOut("Token de admin inválido ou rotas do admin desligadas no servidor.");
+        }
+        throw caught;
+      }
+    },
+    [token, signOut],
+  );
+
+  const reloadWorlds = useCallback(async () => {
+    setWorlds(await call((current) => listAdminWorlds(api, current)));
+  }, [api, call]);
+
+  useEffect(() => {
+    if (token) {
+      reloadWorlds().catch(() => {
+        // o erro já aparece no login (401) ou o painel mostra a lista vazia
+      });
+    }
+  }, [token, reloadWorlds]);
+
+  if (!token) {
+    return (
+      <AdminLogin
+        error={loginError}
+        onSubmit={(given) => {
+          storeAdminToken(given);
+          setLoginError(null);
+          setToken(given);
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="pol admin">
+      <div className="pol-subnav">
+        <span className="pol-country">Painel do admin</span>
+        <div className="pol-tabs" role="tablist" aria-label="Seções do painel">
+          <button type="button" role="tab" aria-selected={view === "mundos"} onClick={() => setView("mundos")}>
+            Mundos e jogadores
+          </button>
+          <button type="button" role="tab" aria-selected={view === "evento"} onClick={() => setView("evento")}>
+            Guerra de evento
+          </button>
+        </div>
+        <button type="button" className="pol-button ghost admin-signout" onClick={() => signOut(null)}>
+          Sair do painel
+        </button>
+      </div>
+      {worlds === null ? (
+        <p className="pol-muted">Carregando mundos…</p>
+      ) : view === "mundos" ? (
+        <WorldsView api={api} call={call} worlds={worlds} onChanged={reloadWorlds} />
+      ) : (
+        <EventWarView api={api} call={call} worlds={worlds.filter(isLive)} />
+      )}
+    </div>
+  );
+}
+
+type Call = <T>(run: (token: string) => Promise<T>) => Promise<T>;
+
+function AdminLogin({ error, onSubmit }: { error: string | null; onSubmit: (token: string) => void }) {
+  const id = useId();
+  const [value, setValue] = useState("");
+  return (
+    <form
+      className="pol admin admin-login"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (value.trim()) {
+          onSubmit(value.trim());
+        }
+      }}
+    >
+      <h2>Painel do admin</h2>
+      <div className="pol-field">
+        <label htmlFor={`${id}-token`}>Token do admin</label>
+        <input
+          id={`${id}-token`}
+          type="password"
+          autoComplete="off"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+        />
+        <span className="pol-help">O mesmo valor de ADMIN_TOKEN no servidor. Fica guardado só nesta aba.</span>
+      </div>
+      <div className="pol-actions">
+        <button type="submit" className="pol-button primary" disabled={!value.trim()}>
+          Entrar
+        </button>
+      </div>
+      {error && (
+        <p className="pol-error" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
+function WorldsView({
+  api,
+  call,
+  worlds,
+  onChanged,
+}: {
+  api: ApiClient;
+  call: Call;
+  worlds: WorldView[];
+  onChanged: () => Promise<void>;
+}) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const chosen = worlds.find((world) => world.id === selected) ?? null;
+  return (
+    <div className="pol-layout admin-layout">
+      <div className="pol-column">
+        <OpenWorldForm api={api} call={call} onOpened={onChanged} />
+      </div>
+      <div className="pol-column">
+        <section className="pol-section" aria-labelledby="admin-mundos">
+          <h3 id="admin-mundos">Mundos</h3>
+          {worlds.length === 0 ? (
+            <p className="pol-muted">Nenhum mundo ainda. Abra o primeiro ao lado.</p>
+          ) : (
+            <div className="pol-table-wrap">
+              <table className="pol-table" aria-labelledby="admin-mundos">
+                <thead>
+                  <tr>
+                    <th scope="col">Mundo</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">Dia</th>
+                    <th scope="col">Jogadores</th>
+                    <th scope="col">Aberto em</th>
+                    <th scope="col">
+                      <span className="admin-sr-only">Ações</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {worlds.map((world) => (
+                    <tr key={world.id} aria-current={world.id === selected ? "true" : undefined}>
+                      <td>{world.name}</td>
+                      <td>{STATUS_LABEL[world.status]}</td>
+                      <td>{number.format(world.day)}</td>
+                      <td>
+                        {number.format(world.players)} de {number.format(world.maxPlayers)}
+                      </td>
+                      <td>{when(world.opensAt)}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="pol-button ghost"
+                          aria-label={`Ver jogadores de ${world.name}`}
+                          onClick={() => setSelected(world.id)}
+                        >
+                          Jogadores
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+        {chosen && (
+          <WorldPlayers key={chosen.id} api={api} call={call} world={chosen} onFinished={onChanged} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function OpenWorldForm({ api, call, onOpened }: { api: ApiClient; call: Call; onOpened: () => Promise<void> }) {
+  const id = useId();
+  const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
+  const [scenarioId, setScenarioId] = useState("");
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  useEffect(() => {
+    listScenarios(api)
+      .then((found) => {
+        setScenarios(found);
+        setScenarioId((current) => current || found[0]?.id || "");
+      })
+      .catch((caught) => setError(messageOf(caught)));
+  }, [api]);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setDone(null);
+    try {
+      const result = await call((token) => openWorld(api, token, scenarioId, name));
+      setError(null);
+      setName("");
+      setDone(`Mundo "${result.world.name}" aberto. Os jogadores já podem entrar.`);
+      await onOpened();
+    } catch (caught) {
+      setError(messageOf(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="pol-section pol-well" aria-labelledby={`${id}-titulo`} onSubmit={(event) => void submit(event)}>
+      <h3 id={`${id}-titulo`}>Abrir mundo</h3>
+      <div className="pol-field">
+        <label htmlFor={`${id}-cenario`}>Mapa</label>
+        <select id={`${id}-cenario`} value={scenarioId} onChange={(event) => setScenarioId(event.target.value)}>
+          {scenarios.map((scenario) => (
+            <option key={scenario.id} value={scenario.id}>
+              {scenario.name} ({scenario.provinces} províncias)
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="pol-field">
+        <label htmlFor={`${id}-nome`}>Nome</label>
+        <input id={`${id}-nome`} value={name} maxLength={60} onChange={(event) => setName(event.target.value)} />
+        <span className="pol-help">Vazio vira "Mundo N".</span>
+      </div>
+      <div className="pol-actions">
+        <button type="submit" className="pol-button primary" disabled={busy || !scenarioId}>
+          Abrir mundo
+        </button>
+      </div>
+      {done && <p role="status">{done}</p>}
+      {error && (
+        <p className="pol-error" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
+function WorldPlayers({
+  api,
+  call,
+  world,
+  onFinished,
+}: {
+  api: ApiClient;
+  call: Call;
+  world: WorldView;
+  onFinished: () => Promise<void>;
+}) {
+  const [players, setPlayers] = useState<AdminPlayer[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setPlayers(await call((token) => listWorldPlayers(api, token, world.id)));
+      setError(null);
+    } catch (caught) {
+      setError(messageOf(caught));
+    }
+  }, [api, call, world.id]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function finish() {
+    setBusy(true);
+    try {
+      await call((token) => finishWorld(api, token, world.id));
+      setConfirming(false);
+      await Promise.all([onFinished(), load()]);
+    } catch (caught) {
+      setError(messageOf(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const active = players?.filter((player) => !player.leftAt).length ?? 0;
+  return (
+    <section className="pol-section" aria-labelledby="admin-jogadores">
+      <div className="pol-section-head">
+        <h3 id="admin-jogadores">Jogadores de {world.name}</h3>
+        {players && (
+          <span className="pol-muted">
+            {number.format(active)} no mundo, {number.format(players.length - active)} saíram
+          </span>
+        )}
+      </div>
+      {error && (
+        <p className="pol-error" role="alert">
+          {error}
+        </p>
+      )}
+      {!players ? (
+        <p className="pol-muted">Carregando jogadores…</p>
+      ) : players.length === 0 ? (
+        <p className="pol-muted">Ninguém entrou neste mundo ainda.</p>
+      ) : (
+        <div className="pol-table-wrap">
+          <table className="pol-table" aria-labelledby="admin-jogadores">
+            <thead>
+              <tr>
+                <th scope="col">Jogador</th>
+                <th scope="col">País</th>
+                <th scope="col">Província</th>
+                <th scope="col">Nível</th>
+                <th scope="col">Dinheiro</th>
+                <th scope="col">Diamantes</th>
+                <th scope="col">Visto por último</th>
+                <th scope="col">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {players.map((player) => (
+                <tr key={player.accountId}>
+                  <td>{player.name}</td>
+                  <td>{player.countryId}</td>
+                  <td>{player.provinceId}</td>
+                  <td>{number.format(player.level)}</td>
+                  <td>{money.format(player.money)}</td>
+                  <td>{number.format(player.diamonds)}</td>
+                  <td>{when(player.lastSeenAt)}</td>
+                  <td>{player.leftAt ? `Saiu em ${when(player.leftAt)}` : "No mundo"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {isLive(world) && (
+        <div className="pol-well danger">
+          <p>
+            Encerrar para a virada do dia e tira todos os jogadores deste mundo. Os personagens ficam guardados, mas
+            ninguém entra mais nele.
+          </p>
+          <div className="pol-actions">
+            {confirming ? (
+              <>
+                <button type="button" className="pol-button danger" disabled={busy} onClick={() => void finish()}>
+                  Confirmar: encerrar {world.name}
+                </button>
+                <button type="button" className="pol-button ghost" onClick={() => setConfirming(false)}>
+                  Cancelar
+                </button>
+              </>
+            ) : (
+              <button type="button" className="pol-button danger" onClick={() => setConfirming(true)}>
+                Encerrar mundo
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function EventWarView({ api, call, worlds }: { api: ApiClient; call: Call; worlds: WorldView[] }) {
+  const id = useId();
+  const [worldId, setWorldId] = useState(worlds[0]?.id ?? "");
+  const [name, setName] = useState("");
+  const [attackLabel, setAttackLabel] = useState("");
+  const [defenseLabel, setDefenseLabel] = useState("");
+  const [hours, setHours] = useState("");
+  const [xpMultiplier, setXpMultiplier] = useState("");
+  const [prizeMoney, setPrizeMoney] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [opened, setOpened] = useState<EventWarOpened | null>(null);
+
+  if (worlds.length === 0) {
+    return <p className="pol-muted">Nenhum mundo aberto. Abra um mundo antes de criar a guerra de evento.</p>;
+  }
+
+  const optional = (value: string) => (value.trim() === "" ? undefined : Number(value));
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      const result = await call((token) =>
+        openEventWar(api, token, worldId, {
+          name: name.trim(),
+          attackLabel: attackLabel.trim(),
+          defenseLabel: defenseLabel.trim(),
+          hours: optional(hours),
+          xpMultiplier: optional(xpMultiplier),
+          prizeMoney: optional(prizeMoney),
+        }),
+      );
+      setOpened(result);
+      setError(null);
+    } catch (caught) {
+      setError(messageOf(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      className="pol-section admin-narrow"
+      aria-labelledby={`${id}-titulo`}
+      onSubmit={(event) => void submit(event)}
+    >
+      <h3 id={`${id}-titulo`}>Abrir guerra de evento</h3>
+      <p className="pol-muted">
+        Dois lados fixos; qualquer jogador luta de onde estiver. O prêmio vai ao lado vencedor pela porcentagem do
+        dano. Campos vazios usam o padrão das regras.
+      </p>
+      <div className="pol-field">
+        <label htmlFor={`${id}-mundo`}>Mundo</label>
+        <select id={`${id}-mundo`} value={worldId} onChange={(event) => setWorldId(event.target.value)}>
+          {worlds.map((world) => (
+            <option key={world.id} value={world.id}>
+              {world.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="pol-field">
+        <label htmlFor={`${id}-nome`}>Nome da guerra</label>
+        <input id={`${id}-nome`} value={name} onChange={(event) => setName(event.target.value)} />
+      </div>
+      <div className="admin-pair">
+        <div className="pol-field">
+          <label htmlFor={`${id}-ataque`}>Lado de ataque</label>
+          <input id={`${id}-ataque`} value={attackLabel} onChange={(event) => setAttackLabel(event.target.value)} />
+        </div>
+        <div className="pol-field">
+          <label htmlFor={`${id}-defesa`}>Lado de defesa</label>
+          <input id={`${id}-defesa`} value={defenseLabel} onChange={(event) => setDefenseLabel(event.target.value)} />
+        </div>
+      </div>
+      <div className="admin-pair">
+        <div className="pol-field">
+          <label htmlFor={`${id}-horas`}>Horas</label>
+          <input id={`${id}-horas`} type="number" min={1} value={hours} onChange={(e) => setHours(e.target.value)} />
+        </div>
+        <div className="pol-field">
+          <label htmlFor={`${id}-xp`}>Multiplicador de XP</label>
+          <input
+            id={`${id}-xp`}
+            type="number"
+            min={1}
+            value={xpMultiplier}
+            onChange={(event) => setXpMultiplier(event.target.value)}
+          />
+        </div>
+        <div className="pol-field">
+          <label htmlFor={`${id}-premio`}>Prêmio (R$)</label>
+          <input
+            id={`${id}-premio`}
+            type="number"
+            min={0}
+            value={prizeMoney}
+            onChange={(event) => setPrizeMoney(event.target.value)}
+          />
+        </div>
+      </div>
+      <div className="pol-actions">
+        <button
+          type="submit"
+          className="pol-button primary"
+          disabled={busy || !worldId || !name.trim() || !attackLabel.trim() || !defenseLabel.trim()}
+        >
+          Abrir guerra
+        </button>
+      </div>
+      {opened && (
+        <p role="status">
+          "{opened.name}" aberta: {opened.attackLabel} contra {opened.defenseLabel}, até {when(opened.endsAt)}, XP ×
+          {opened.xpMultiplier}, prêmio de {money.format(opened.prizeMoney)}.
+        </p>
+      )}
+      {error && (
+        <p className="pol-error" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}

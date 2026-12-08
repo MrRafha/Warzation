@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { AdminPanel } from "./features/admin/AdminPanel";
 import { ConnectionStatus } from "./features/connection/ConnectionStatus";
 import { useBackendHealth } from "./features/connection/useBackendHealth";
 import { MapScreen } from "./features/map/MapScreen";
@@ -30,7 +31,26 @@ export function App() {
       />
     );
   }
+  if (isAdminPath(window.location.pathname)) {
+    return <AdminApp config={configResult.config} />;
+  }
   return <ConnectedApp config={configResult.config} />;
+}
+
+/** Painel do admin (Docs/06, seção 8): rota própria, sem sessão de jogador. */
+export function isAdminPath(pathname: string): boolean {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
+
+function AdminApp({ config }: { config: AppConfig }) {
+  const api = useMemo(() => createApiClient(config.apiBaseUrl), [config.apiBaseUrl]);
+  const { health, retry } = useBackendHealth(api);
+  return (
+    <Layout
+      status={<ConnectionStatus health={health} onRetry={retry} />}
+      main={health.status === "online" ? <AdminPanel api={api} /> : null}
+    />
+  );
 }
 
 function ConnectedApp({ config }: { config: AppConfig }) {

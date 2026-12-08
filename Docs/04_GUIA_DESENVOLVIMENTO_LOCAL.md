@@ -251,7 +251,9 @@ guarda o próprio jogador, então duas abas podem ser os dois jogadores.
 2. Abra `http://localhost:5173` em duas abas e entre como Jogador 1 numa e
    Jogador 2 na outra.
 3. Abra o mundo como admin (só o admin abre mundo, Docs/06, E1). Defina
-   `ADMIN_TOKEN` antes de subir o Backend e rode:
+   `ADMIN_TOKEN` antes de subir o Backend, abra `http://localhost:5173/admin`,
+   digite o token e clique em **Abrir mundo**. O token fica guardado só na aba.
+   Sem o painel, a mesma rota responde pelo PowerShell:
 
    ```powershell
    $id = [guid]::NewGuid().ToString()

@@ -1,0 +1,156 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { isAdminPath } from "../../App";
+import { ApiError, type ApiClient } from "../../lib/apiClient";
+import { worldView } from "../../test/worldFixtures";
+import { AdminPanel } from "./AdminPanel";
+import type { AdminPlayer } from "./adminApi";
+
+const TOKEN = { headers: { "X-Admin-Token": "segredo" } };
+
+const players: AdminPlayer[] = [
+  {
+    accountId: "jogador-1",
+    name: "Ana",
+    countryId: "MA",
+    provinceId: "ma-sao-luis",
+    level: 3,
+    money: 1500,
+    diamonds: 20,
+    joinedAt: "2026-12-08T10:00:00Z",
+    lastSeenAt: "2026-12-08T11:00:00Z",
+    leftAt: null,
+  },
+  {
+    accountId: "jogador-2",
+    name: "Bia",
+    countryId: "PI",
+    provinceId: "pi-teresina",
+    level: 1,
+    money: 500,
+    diamonds: 0,
+    joinedAt: "2026-12-08T10:30:00Z",
+    lastSeenAt: null,
+    leftAt: "2026-12-08T12:00:00Z",
+  },
+];
+
+function fakeApi({ get, post }: { get?: ReturnType<typeof vi.fn>; post?: ReturnType<typeof vi.fn> } = {}) {
+  const getMock =
+    get ??
+    vi.fn((path: string) => {
+      if (path === "/api/v1/scenarios") {
+        return Promise.resolve([{ id: "nordeste-teste", name: "Nordeste", provinces: 20 }]);
+      }
+      if (path.endsWith("/players")) {
+        return Promise.resolve(players);
+      }
+      return Promise.resolve([worldView()]);
+    });
+  const postMock = post ?? vi.fn().mockResolvedValue({ status: "APPLIED", world: worldView() });
+  return { api: { get: getMock, post: postMock } as unknown as ApiClient, get: getMock, post: postMock };
+}
+
+async function signIn() {
+  fireEvent.change(screen.getByLabelText("Token do admin"), { target: { value: " segredo " } });
+  fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+  await screen.findByRole("table", { name: "Mundos" });
+}
+
+afterEach(() => sessionStorage.clear());
+
+describe("AdminPanel (Docs/06, seção 8, parte 1)", () => {
+  it("só responde na rota /admin", () => {
+    expect(isAdminPath("/admin")).toBe(true);
+    expect(isAdminPath("/admin/")).toBe(true);
+    expect(isAdminPath("/")).toBe(false);
+    expect(isAdminPath("/administrar")).toBe(false);
+  });
+
+  it("pede o token, guarda só na aba e manda no cabeçalho", async () => {
+    const { api, get } = fakeApi();
+    render(<AdminPanel api={api} />);
+    await signIn();
+    expect(sessionStorage.getItem("warzation.adminToken")).toBe("segredo");
+    expect(get).toHaveBeenCalledWith("/api/v1/admin/worlds", TOKEN);
+    expect(screen.getByRole("cell", { name: worldView().name })).toBeInTheDocument();
+  });
+
+  it("com token errado, volta ao login e esquece o token", async () => {
+    const get = vi.fn().mockRejectedValue(new ApiError("http", "Token de admin inválido", 401));
+    render(<AdminPanel api={fakeApi({ get }).api} />);
+    fireEvent.change(screen.getByLabelText("Token do admin"), { target: { value: "errado" } });
+    fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Token de admin inválido");
+    expect(sessionStorage.getItem("warzation.adminToken")).toBeNull();
+  });
+
+  it("abre mundo com o mapa escolhido", async () => {
+    const { api, post } = fakeApi();
+    render(<AdminPanel api={api} />);
+    await signIn();
+    await screen.findByRole("option", { name: /Nordeste/ });
+    fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Mundo do teste" } });
+    fireEvent.click(screen.getByRole("button", { name: "Abrir mundo" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("aberto");
+    expect(post).toHaveBeenCalledWith(
+      "/api/v1/admin/worlds",
+      { commandId: expect.any(String), scenarioId: "nordeste-teste", name: "Mundo do teste" },
+      TOKEN,
+    );
+  });
+
+  it("lista os jogadores do mundo e encerra só depois de confirmar", async () => {
+    const post = vi.fn().mockResolvedValue({ ...worldView(), status: "FINISHED" });
+    const { api } = fakeApi({ post });
+    render(<AdminPanel api={api} />);
+    await signIn();
+    fireEvent.click(screen.getByRole("button", { name: `Ver jogadores de ${worldView().name}` }));
+    const table = await screen.findByRole("table", { name: `Jogadores de ${worldView().name}` });
+    expect(within(table).getByText("Ana")).toBeInTheDocument();
+    expect(within(table).getByText(/^Saiu em/)).toBeInTheDocument();
+    expect(screen.getByText("1 no mundo, 1 saíram")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Encerrar mundo" }));
+    expect(post).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: `Confirmar: encerrar ${worldView().name}` }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`/api/v1/admin/worlds/${worldView().id}/finish`, {}, TOKEN),
+    );
+  });
+
+  it("abre guerra de evento; campos vazios ficam com o padrão das regras", async () => {
+    const post = vi.fn().mockResolvedValue({
+      warId: "g1",
+      name: "Guerra das Cores",
+      attackLabel: "Azul",
+      defenseLabel: "Vermelho",
+      startsAt: "2026-12-08T10:00:00Z",
+      endsAt: "2026-12-09T10:00:00Z",
+      xpMultiplier: 2,
+      prizeMoney: 0,
+    });
+    const { api } = fakeApi({ post });
+    render(<AdminPanel api={api} />);
+    await signIn();
+    fireEvent.click(screen.getByRole("tab", { name: "Guerra de evento" }));
+    fireEvent.change(screen.getByLabelText("Nome da guerra"), { target: { value: "Guerra das Cores" } });
+    fireEvent.change(screen.getByLabelText("Lado de ataque"), { target: { value: "Azul" } });
+    fireEvent.change(screen.getByLabelText("Lado de defesa"), { target: { value: "Vermelho" } });
+    fireEvent.change(screen.getByLabelText("Multiplicador de XP"), { target: { value: "2" } });
+    fireEvent.click(screen.getByRole("button", { name: "Abrir guerra" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Azul contra Vermelho");
+    expect(post).toHaveBeenCalledWith(
+      `/api/v1/admin/worlds/${worldView().id}/event-wars`,
+      {
+        name: "Guerra das Cores",
+        attackLabel: "Azul",
+        defenseLabel: "Vermelho",
+        hours: undefined,
+        xpMultiplier: 2,
+        prizeMoney: undefined,
+      },
+      TOKEN,
+    );
+  });
+});

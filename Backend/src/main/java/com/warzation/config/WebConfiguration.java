@@ -25,7 +25,7 @@ public class WebConfiguration implements WebMvcConfigurer {
         registry.addMapping("/api/**")
                 .allowedOrigins(webProperties.allowedOriginsArray())
                 .allowedMethods("GET", "POST")
-                .allowedHeaders("Content-Type", "Authorization")
+                .allowedHeaders("Content-Type", "Authorization", "X-Admin-Token")
                 .maxAge(3600);
     }
 
