@@ -903,3 +903,42 @@
   grid-column: 2;
   text-align: right;
 }
+
+/* Página de província, país e partido (Docs/06, T5). */
+.province-people {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.province-people p {
+  margin: 0;
+}
+
+.province-counters {
+  display: flex;
+  gap: 8px;
+}
+
+.province-counters button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--frame-rule);
+  border-radius: 8px;
+  background: var(--frame-raised);
+  color: var(--frame-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.province-counters button[aria-expanded="true"] {
+  border-color: var(--frame-accent);
+}
+
+.public-page h3 {
+  margin-top: 0;
+}
+
+.public-manifesto {
+  white-space: pre-wrap;
+}

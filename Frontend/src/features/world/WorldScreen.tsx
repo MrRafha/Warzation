@@ -4,6 +4,8 @@ import { IndependenceCard } from "../independence/IndependenceCard";
 import { MarketTab } from "../market/MarketTab";
 import { AuctionsSection } from "../market/AuctionsSection";
 import { MoneyHistory } from "../economy/MoneyHistory";
+import { ProvincePeople } from "../map/ProvincePeople";
+import { CountryPage, PartyPage } from "../politics/PublicPages";
 import { PressTab } from "../press/PressTab";
 import { TransferCard } from "../diplomacy/TransferCard";
 import { ArmyTab } from "../military/ArmyTab";
@@ -116,6 +118,8 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   const [mapFocus, setMapFocus] = useState<string | null>(null);
   /** Perfil de jogador aberto por cima da aba; nulo mostra a aba. */
   const [profileId, setProfileId] = useState<string | null>(null);
+  /** Página de outro país ou partido (Docs/06, T5), por cima da tela. */
+  const [page, setPage] = useState<{ kind: "pais" | "partido"; id: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState<ConnectionState | null>(null);
@@ -245,15 +249,37 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
     setTab(next);
     setInner(null);
     setProfileId(null);
+    setPage(null);
   }
 
   function open(id: InnerId | TabId) {
     setMenuOpen(false);
     setProfileId(null);
+    setPage(null);
     if (id in INNER) {
       setInner(id as InnerId);
     } else {
       openTab(id as TabId);
+    }
+  }
+
+  /** País: o próprio abre a página do país com as ações; outro abre só para ler. */
+  function openCountry(countryId: string) {
+    if (me && countryId === me.citizenship.id) {
+      open("pais");
+    } else {
+      setProfileId(null);
+      setPage({ kind: "pais", id: countryId });
+    }
+  }
+
+  /** Partido: o próprio abre a tela do partido; outro abre só para ler. */
+  function openParty(partyId: string) {
+    if (me?.party?.id === partyId) {
+      open("partido");
+    } else {
+      setProfileId(null);
+      setPage({ kind: "partido", id: partyId });
     }
   }
 
@@ -286,6 +312,14 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       <PlayerProfile api={api} worldId={worldId} accountId={profileId} onClose={() => setProfileId(null)}
         onPlayer={setMe} />
     );
+  } else if (me && page) {
+    top = <TopBar title={page.kind === "pais" ? "País" : "Partido"} onBack={() => setPage(null)} />;
+    content =
+      page.kind === "pais" ? (
+        <CountryPage key={page.id} api={api} worldId={worldId} countryId={page.id} onParty={openParty} />
+      ) : (
+        <PartyPage key={page.id} api={api} worldId={worldId} partyId={page.id} />
+      );
   } else if (me && inner) {
     top = <TopBar title={INNER[inner]} onBack={() => setInner(null)} />;
     const props = { api, worldId, me, rules, onPlayer: setMe };
@@ -330,6 +364,18 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
         renderSelected={(provinceId) =>
           me && (
             <>
+              <ProvincePeople
+                api={api}
+                worldId={worldId}
+                provinceId={provinceId}
+                countryId={map?.provinces.find((p) => p.id === provinceId)?.countryId ?? null}
+                countryName={
+                  map?.countries.find((c) => c.id === map?.provinces.find((p) => p.id === provinceId)?.countryId)
+                    ?.name ?? null
+                }
+                onCountry={openCountry}
+                onParty={openParty}
+              />
               <ProvinceActions
                 api={api}
                 worldId={worldId}
@@ -477,12 +523,12 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
 
   return (
     <ProfileOpener.Provider value={setProfileId}>
-      <div className={tab === "mapa" && !inner && !profileId ? "world-screen frame frame-map" : "world-screen frame"}>
+      <div className={tab === "mapa" && !inner && !profileId && !page ? "world-screen frame frame-map" : "world-screen frame"}>
         {top}
         {notices}
         <main className="frame-body">{content}</main>
         {!firstClass && (
-          <BottomTabs active={inner || profileId ? null : tab} onSelect={openTab} />
+          <BottomTabs active={inner || profileId || page ? null : tab} onSelect={openTab} />
         )}
         {!firstClass && me && (
           <ChatButton unread={unread + countryNew} onClick={() => setChatRoom((room) => (room ? null : "pais"))} />
@@ -516,7 +562,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
             worldId={worldId}
             loadScenario={loadScenario}
             map={map}
-            myPartyId={me.party?.id ?? null}
+
             onClose={() => setSearchOpen(false)}
             onPlayer={(accountId) => {
               setSearchOpen(false);
@@ -528,9 +574,13 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
               openTab("mapa");
               setMapFocus(provinceId);
             }}
-            onMyParty={() => {
+            onCountry={(countryId) => {
               setSearchOpen(false);
-              open("partido");
+              openCountry(countryId);
+            }}
+            onParty={(partyId) => {
+              setSearchOpen(false);
+              openParty(partyId);
             }}
           />
         )}

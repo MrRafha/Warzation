@@ -12,17 +12,16 @@ type Props = {
   worldId: string;
   loadScenario: () => Promise<Scenario>;
   map: WorldMapView | null;
-  /** Partido do jogador: o único com página no jogo por enquanto. */
-  myPartyId: string | null;
   onPlayer: (accountId: string) => void;
   onProvince: (provinceId: string) => void;
-  onMyParty: () => void;
+  onCountry: (countryId: string) => void;
+  onParty: (partyId: string) => void;
   onClose: () => void;
 };
 
 type Results = {
   players: FoundPlayer[];
-  countries: Array<{ id: string; name: string; provinceId: string | null }>;
+  countries: Array<{ id: string; name: string }>;
   provinces: Array<{ id: string; name: string; countryName: string }>;
   parties: PartySummary[];
 };
@@ -34,7 +33,7 @@ export function fold(text: string): string {
 
 /**
  * Busca global (Docs/06, M5): por cima da tela, com resultados agrupados por
- * tipo. Países e províncias vêm do mapa do mundo, partidos da lista de
+ * tipo. País e partido abrem a página deles (T5); província abre no mapa. Países e províncias vêm do mapa do mundo, partidos da lista de
  * partidos e jogadores da busca por nome do servidor. Fábricas não têm nome
  * no Warzation e ficam fora.
  */
@@ -43,10 +42,10 @@ export function GlobalSearch({
   worldId,
   loadScenario,
   map,
-  myPartyId,
   onPlayer,
   onProvince,
-  onMyParty,
+  onCountry,
+  onParty,
   onClose,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -95,11 +94,7 @@ export function GlobalSearch({
       : [];
     const countries = (map?.countries ?? [])
       .filter((country) => fold(country.name).includes(term))
-      .map((country) => {
-        const owned = (map?.provinces ?? []).filter((p) => p.countryId === country.id).map((p) => p.id);
-        const capital = owned.find((id) => scenario?.capitals.has(id)) ?? owned[0] ?? null;
-        return { id: country.id, name: country.name, provinceId: capital };
-      });
+      .map((country) => ({ id: country.id, name: country.name }));
     const matchedParties = parties.filter(
       (party) => fold(party.name).includes(term) || (party.acronym != null && fold(party.acronym).includes(term)),
     );
@@ -152,13 +147,9 @@ export function GlobalSearch({
             <Group title="Países" count={results.countries.length}>
               {results.countries.map((country) => (
                 <li key={country.id}>
-                  <button
-                    type="button"
-                    disabled={!country.provinceId}
-                    onClick={() => country.provinceId && onProvince(country.provinceId)}
-                  >
+                  <button type="button" onClick={() => onCountry(country.id)}>
                     {country.name}
-                    <small>ver no mapa</small>
+                    <small>página do país</small>
                   </button>
                 </li>
               ))}
@@ -188,21 +179,13 @@ export function GlobalSearch({
             <Group title="Partidos" count={results.parties.length}>
               {results.parties.map((party) => (
                 <li key={party.id}>
-                  {party.id === myPartyId ? (
-                    <button type="button" onClick={onMyParty}>
-                      {party.acronym ? `[${party.acronym}] ` : ""}
-                      {party.name}
-                      <small>seu partido · {party.members} membros</small>
-                    </button>
-                  ) : (
-                    <p>
-                      {party.acronym ? `[${party.acronym}] ` : ""}
-                      {party.name}
-                      <small>
-                        líder {party.leaderName} · {party.members} membros
-                      </small>
-                    </p>
-                  )}
+                  <button type="button" onClick={() => onParty(party.id)}>
+                    {party.acronym ? `[${party.acronym}] ` : ""}
+                    {party.name}
+                    <small>
+                      líder {party.leaderName} · {party.members} membros
+                    </small>
+                  </button>
                 </li>
               ))}
             </Group>

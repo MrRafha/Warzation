@@ -7,6 +7,7 @@ import { FakeSocket, fakeSocketFactory } from "../../test/fakeSocket";
 import { loadFixtureScenario } from "../../test/scenarioFixture";
 import { provinceView, rulesView } from "../../test/economyFixtures";
 import { playerView, playerWithClass, worldMap, worldView } from "../../test/worldFixtures";
+import { politicsView } from "../../test/politicsFixtures";
 import { WorldScreen } from "./WorldScreen";
 
 const homeView = {
@@ -216,18 +217,34 @@ describe("WorldScreen", () => {
     expect(screen.queryByRole("dialog", { name: "Chat" })).not.toBeInTheDocument();
   });
 
-  it("busca global: acha província sem acento e abre o mapa nela", async () => {
-    await renderScreen();
-    fireEvent.click(screen.getByRole("button", { name: "Buscar" }));
-    const search = within(screen.getByRole("dialog", { name: "Busca" }));
-    fireEvent.change(search.getByRole("searchbox"), { target: { value: "piaui" } });
-    fireEvent.click(search.getByRole("button", { name: "Buscar" }));
-    const countries = within(await search.findByRole("region", { name: "Países" }));
-    fireEvent.click(countries.getByRole("button", { name: /Piauí/ }));
+  it("busca global: província abre no mapa, país e partido abrem a página", async () => {
+    const { get } = await renderScreen();
+    const search = async (term: string) => {
+      fireEvent.click(screen.getByRole("button", { name: "Buscar" }));
+      const dialog = within(screen.getByRole("dialog", { name: "Busca" }));
+      fireEvent.change(dialog.getByRole("searchbox"), { target: { value: term } });
+      fireEvent.click(dialog.getByRole("button", { name: "Buscar" }));
+      return dialog;
+    };
 
+    // O próprio país abre a página do país com as ações.
+    let dialog = await search("piaui");
+    fireEvent.click(within(await dialog.findByRole("region", { name: "Países" })).getByRole("button", { name: /Piauí/ }));
     expect(screen.queryByRole("dialog", { name: "Busca" })).not.toBeInTheDocument();
-    expect(await screen.findByRole("complementary", { name: "Província selecionada" })).toBeInTheDocument();
-    expect(panel().getByText("Piauí", { selector: "dd" })).toBeInTheDocument();
+    expect(screen.getByText("Meu país", { selector: ".frame-title" })).toBeInTheDocument();
+
+    // Outro país abre a página só de leitura.
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Telas do mundo" })).getByRole("button", { name: "Início" }));
+    get.mockImplementation(async (path: string) =>
+      path.endsWith("/countries/PE/politics") ? politicsView({ countryId: "PE", countryName: "Pernambuco" })
+        : path.includes("/parties") ? [] : path.endsWith("/me") ? playerWithClass() : path.endsWith("/map") ? worldMap()
+        : path.endsWith("/rules") ? rulesView() : worldView(),
+    );
+    dialog = await search("pernambuco");
+    fireEvent.click(within(await dialog.findByRole("region", { name: "Países" })).getByRole("button", { name: /Pernambuco/ }));
+    expect(screen.getByText("País", { selector: ".frame-title" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "País Pernambuco" })).toBeInTheDocument();
+    expect(screen.getByText("Nenhum partido com sede neste país.")).toBeInTheDocument();
   });
 
   it("lugares: habilidades no perfil, atalhos em Negócios e Declarar guerra", async () => {
