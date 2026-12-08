@@ -83,6 +83,12 @@ public final class Production {
                 / BP;
     }
 
+    /** XP base do turno: (base + nível da fábrica × porNível) × percent / 100, arredondado (Seviye Sistemi). */
+    public static int baseWorkXp(int base, int perFactoryLevel, int factoryLevel, int percent) {
+        long raw = (long) (base + (long) perFactoryLevel * Math.max(1, factoryLevel)) * percent;
+        return (int) ((raw + 50) / 100);
+    }
+
     /** XP de um turno com o bônus do Suprimento e Instrução. */
     public static int workXp(int base, int supply, int supplyXpBp) {
         return workXp(base, supply, supplyXpBp, 0);

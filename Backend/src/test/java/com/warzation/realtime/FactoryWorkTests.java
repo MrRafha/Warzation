@@ -165,7 +165,8 @@ class FactoryWorkTests {
                 .andExpect(jsonPath("$.player.diamonds", equalTo(20)))
                 .andExpect(jsonPath("$.player.money", equalTo(6_425)))
                 .andExpect(jsonPath("$.player.hp", equalTo(0)))
-                .andExpect(jsonPath("$.player.xp", equalTo(20)));
+                // Fábrica nível 1: (50 + 5) × 0,3 = 16,5, arredondado para 17.
+                .andExpect(jsonPath("$.player.xp", equalTo(17)));
         command(WORKER, turn, "/me/work", Map.of()).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status", equalTo("DUPLICATE")))
                 .andExpect(jsonPath("$.player.money", equalTo(6_425)))
@@ -235,8 +236,8 @@ class FactoryWorkTests {
                 .andExpect(jsonPath("$.work.ownerShare", equalTo(5)))
                 .andExpect(jsonPath("$.work.quotaLeft", equalTo(1_690)))
                 .andExpect(jsonPath("$.player.warehouse.couro", equalTo(5)))
-                // Cientista começa no 1: +0,5% sobre a base de 90.000.
-                .andExpect(jsonPath("$.player.warehouse.capacity", equalTo(90_450)));
+                // Por recurso: (8.000 + nível 1 × 2.000) × (1 + Cientista 1 × 0,5%).
+                .andExpect(jsonPath("$.player.warehouse.capacity", equalTo(10_050)));
         me(OWNER).andExpect(jsonPath("$.warehouse.couro", equalTo(5)));
 
         // Sobram 4 na cota: o turno produz só isso; depois, ninguém produz até o dia virar.
@@ -255,8 +256,12 @@ class FactoryWorkTests {
         command(WORKER, "/me/work", Map.of()).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.work.quotaLeft", equalTo(1_690)));
 
-        // Armazém cheio: a parte de quem trabalha precisa caber.
-        update(WORKER, me -> me.store(Resource.OURO, 90_450 - me.stockTotal()));
+        // Outro recurso cheio não atrapalha: o armazém é por recurso.
+        update(WORKER, me -> me.store(Resource.OURO, 10_050));
+        rest(WORKER);
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isCreated());
+        // Couro cheio: a parte de quem trabalha precisa caber.
+        update(WORKER, me -> me.store(Resource.COURO, 10_050 - me.stock(Resource.COURO)));
         rest(WORKER);
         command(WORKER, "/me/work", Map.of()).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("WAREHOUSE_FULL")));

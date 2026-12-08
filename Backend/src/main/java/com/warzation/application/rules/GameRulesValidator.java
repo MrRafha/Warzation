@@ -194,7 +194,12 @@ public final class GameRulesValidator {
             problems.add("player é obrigatório");
             return;
         }
-        atLeast("player.xpPerLevel", player.xpPerLevel(), 1, problems);
+        if (player.xpFirstLevel() == null || player.xpFirstLevel() < 1 || player.xpBands() == null
+                || player.xpBands().isEmpty()
+                || player.xpBands().get(player.xpBands().size() - 1).toLevel() != null
+                || player.xpBands().stream().anyMatch(b -> b.multiplier() == null || b.multiplier() < 1)) {
+            problems.add("player.xpFirstLevel/xpBands: curva inválida (multiplicadores ≥ 1, a última faixa sem toLevel)");
+        }
         atLeast("player.hpTickMinutes", player.hpTickMinutes(), 1, problems);
         atLeast("player.pillCooldownMinutes", player.pillCooldownMinutes(), 0, problems);
         atLeast("player.xpHistoryHours", player.xpHistoryHours(), 1, problems);
@@ -461,7 +466,9 @@ public final class GameRulesValidator {
                 && economy.workHpCost() > world.maxHp()) {
             problems.add("economy.workHpCost não pode passar de world.maxHp");
         }
-        atLeast("economy.xpPerWork", economy.xpPerWork(), 0, problems);
+        atLeast("economy.workXpBase", economy.workXpBase(), 0, problems);
+        atLeast("economy.workXpPerFactoryLevel", economy.workXpPerFactoryLevel(), 0, problems);
+        atLeast("economy.workXpPercent", economy.workXpPercent(), 1, problems);
         atLeast("economy.incomeBonusPerPlayerLevelBp", economy.incomeBonusPerPlayerLevelBp(), 0, problems);
         atLeast("economy.diamondBase", economy.diamondBase(), 1, problems);
         atLeast("economy.diamondBaseGrowthBp", economy.diamondBaseGrowthBp(), 0, problems);
@@ -474,6 +481,7 @@ public final class GameRulesValidator {
         atLeast("economy.scientistWarehouseBp", economy.scientistWarehouseBp(), 0, problems);
         atLeast("economy.provinceDailyQuota", economy.provinceDailyQuota(), 1, problems);
         atLeast("economy.warehouseBaseCapacity", economy.warehouseBaseCapacity(), 1, problems);
+        atLeast("economy.warehousePerPlayerLevel", economy.warehousePerPlayerLevel(), 0, problems);
         atLeast("economy.upgradeDiamondsPerLevel", economy.upgradeDiamondsPerLevel(), 0, problems);
         atLeast("economy.workerSlotsBase", economy.workerSlotsBase(), 0, problems);
         atLeast("economy.marketCooldownMinutes", economy.marketCooldownMinutes(), 0, problems);

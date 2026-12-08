@@ -191,21 +191,17 @@ export function WorkTab({ api, worldId, me, rules, onPlayer }: Props) {
 
       <div className="card">
         <h3>Armazém</h3>
-        <ProgressBar label="Ocupação" value={w.used} max={w.capacity} />
-        <ul className="player-card" aria-label="Estoque">
-          <li>
-            <span>Couro</span> {number.format(w.couro)}
-          </li>
-          <li>
-            <span>TRM</span> {number.format(w.trm)}
-          </li>
-          <li>
-            <span>Petróleo</span> {number.format(w.petroleo)}
-          </li>
-          <li>
-            <span>Ouro</span> {number.format(w.ouro)}
-          </li>
-        </ul>
+        <p className="muted small">Cada recurso cabe até {number.format(w.capacity)} unidades.</p>
+        {(
+          [
+            ["Couro", w.couro],
+            ["TRM", w.trm],
+            ["Petróleo", w.petroleo],
+            ["Ouro", w.ouro],
+          ] as const
+        ).map(([label, value]) => (
+          <ProgressBar key={label} label={label} value={value} max={w.capacity} />
+        ))}
       </div>
       <ErrorLine message={error} />
     </section>

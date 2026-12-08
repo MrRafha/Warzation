@@ -235,7 +235,7 @@ public class MarketService {
         if (units > offer.getUnitsLeft()) {
             throw refused("O anúncio tem só " + offer.getUnitsLeft() + " unidades");
         }
-        long room = room(me, now);
+        long room = room(me, offer.getResource(), now);
         if (units > room) {
             throw refused("Cabem só " + room + " unidades no seu armazém");
         }
@@ -278,7 +278,7 @@ public class MarketService {
         if (!offer.isOpen()) {
             throw refused("Este anúncio já foi vendido ou cancelado");
         }
-        long room = room(me, now);
+        long room = room(me, resource, now);
         if (offer.getUnitsLeft() > room) {
             throw refused("Libere espaço no armazém: voltam " + offer.getUnitsLeft() + " unidades e cabem " + room);
         }
@@ -373,7 +373,7 @@ public class MarketService {
         }
         return new MarketView(resource, bookPrice(worldId, resource), book.stream().map(toView).toList(),
                 mine.stream().map(toView).toList(), history.stream().map(toView).toList(), next, me.getMoney(),
-                stock, room(me, now), economy.marketMinPrice(), economy.marketMaxPrice(), economy.marketMaxUnits());
+                stock, room(me, resource, now), economy.marketMinPrice(), economy.marketMaxPrice(), economy.marketMaxUnits());
     }
 
     private MarketResult replay(Player player, String worldId, Resource resource) {
@@ -413,8 +413,8 @@ public class MarketService {
         return player;
     }
 
-    private long room(WorldPlayer me, OffsetDateTime now) {
-        return Math.max(0, playerService.warehouseCapacity(me, now) - me.stockTotal());
+    private long room(WorldPlayer me, Resource resource, OffsetDateTime now) {
+        return playerService.warehouseRoom(me, resource, now);
     }
 
     private Duration cooldown() {

@@ -251,7 +251,10 @@ public record GameRulesFile(
      * conforme o índice de Saúde (seção {@code buildings}); cada pílula devolve 1 HP.
      */
     public record Player(
-            Integer xpPerLevel,
+            /** XP do nível 1 para o 2 (wiki: 250). */
+            Long xpFirstLevel,
+            /** Faixas da curva, em ordem; a última sem {@code toLevel}. */
+            List<XpBand> xpBands,
             Integer hpTickMinutes,
             Integer pillCooldownMinutes,
             /** Missões diárias (página Günlük Rutinler); zeram às 00:00 UTC. */
@@ -271,6 +274,10 @@ public record GameRulesFile(
             Integer minLevel) {
     }
 
+    /** Faixa da curva de XP: multiplicador do custo por nível até {@code toLevel} (nulo = sem fim). */
+    public record XpBand(Integer toLevel, Double multiplier) {
+    }
+
     /** Tarefa de início: TRABALHAR, OPERACAO, PARTIDO, EXPLORAR, ARTIGO ou HABILIDADE. */
     public record StarterTask(String key, Long money, Integer diamonds) {
     }
@@ -284,7 +291,10 @@ public record GameRulesFile(
      */
     public record Economy(
             Integer workHpCost,
-            Integer xpPerWork,
+            /** XP do turno = (base + nível da fábrica × porNível) × percent / 100, arredondado (wiki). */
+            Integer workXpBase,
+            Integer workXpPerFactoryLevel,
+            Integer workXpPercent,
             Integer incomeBonusPerPlayerLevelBp,
             Integer diamondBase,
             Integer diamondBaseGrowthBp,
@@ -296,7 +306,9 @@ public record GameRulesFile(
             Integer scientistProductionBp,
             Integer scientistWarehouseBp,
             Integer provinceDailyQuota,
+            /** Armazém por recurso: base + nível do jogador × porNível, antes dos bônus (wiki). */
             Integer warehouseBaseCapacity,
+            Integer warehousePerPlayerLevel,
             Integer upgradeDiamondsPerLevel,
             Integer workerSlotsBase,
             Map<FactoryType, FactoryRule> factories,

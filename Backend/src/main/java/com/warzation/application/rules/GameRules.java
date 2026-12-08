@@ -102,6 +102,19 @@ public class GameRules implements InitializingBean {
         return Duration.ofDays(days).dividedBy(speed);
     }
 
+    private com.warzation.domain.world.Progression progression;
+
+    /** Curva de XP por nível montada das regras (Docs/01, seção 4.2). */
+    public synchronized com.warzation.domain.world.Progression progression() {
+        if (progression == null) {
+            progression = new com.warzation.domain.world.Progression(file.player().xpFirstLevel(),
+                    file.player().xpBands().stream()
+                            .map(b -> new com.warzation.domain.world.Progression.Band(b.toLevel(), b.multiplier()))
+                            .toList());
+        }
+        return progression;
+    }
+
     public GameRulesFile.Player player() {
         return file.player();
     }

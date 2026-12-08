@@ -230,11 +230,18 @@ public class PlayerService {
         return me.skillAt(Skill.CIENTISTA, now);
     }
 
+    /** Capacidade do armazém para cada recurso (página Pazar). */
     long warehouseCapacity(WorldPlayer me, OffsetDateTime now) {
         GameRulesFile.Economy economy = rules.economy();
-        return Production.warehouseCapacity(economy.warehouseBaseCapacity(), scientistOf(me, now),
+        long base = economy.warehouseBaseCapacity() + (long) economy.warehousePerPlayerLevel() * me.getLevel();
+        return Production.warehouseCapacity(base, scientistOf(me, now),
                 economy.scientistWarehouseBp(), me.passive(Passive.ARMAZEM_GRANDE),
                 rules.skills().armazemGrandeBpPerPoint());
+    }
+
+    /** Quanto ainda cabe de um recurso no armazém. */
+    long warehouseRoom(WorldPlayer me, Resource resource, OffsetDateTime now) {
+        return Math.max(0, warehouseCapacity(me, now) - me.stock(resource));
     }
 
     /** Custo para subir a habilidade ao nível {@code level}. */
@@ -301,8 +308,11 @@ public class PlayerService {
     }
 
     /** XP de um turno de trabalho, com o bônus do Suprimento e Instrução e o da Sede de formação. */
-    int workXp(WorldPlayer me, OffsetDateTime now) {
-        return Production.workXp(rules.economy().xpPerWork(), me.skillAt(Skill.SUPRIMENTO, now),
+    int workXp(WorldPlayer me, int factoryLevel, OffsetDateTime now) {
+        GameRulesFile.Economy economy = rules.economy();
+        int base = Production.baseWorkXp(economy.workXpBase(), economy.workXpPerFactoryLevel(), factoryLevel,
+                economy.workXpPercent());
+        return Production.workXp(base, me.skillAt(Skill.SUPRIMENTO, now),
                 rules.skills().suprimentoXpBp(), partyPerks.xpBp(me, now));
     }
 
@@ -346,7 +356,7 @@ public class PlayerService {
                 player.name(),
                 me.getLevel(),
                 me.getXp(),
-                Progression.xpToNext(me.getLevel(), p.xpPerLevel()),
+                rules.progression().xpToNext(me.getLevel()),
                 energy.hp(),
                 maxHp,
                 new PlayerView.Regen(perTick, Math.max(1, tick.toSeconds()),

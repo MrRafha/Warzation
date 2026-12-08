@@ -85,7 +85,7 @@ class PlayerActionsTests {
                 .andExpect(jsonPath("$.regen.tickSeconds", equalTo(360)))
                 .andExpect(jsonPath("$.regen.nextAt", equalTo("2026-11-16T12:18:00Z")))
                 .andExpect(jsonPath("$.regen.fullAt", equalTo("2026-11-16T15:00:00Z")))
-                .andExpect(jsonPath("$.xpToNextLevel", equalTo(50)));
+                .andExpect(jsonPath("$.xpToNextLevel", equalTo(250)));
 
         // Usar uma pílula grava o HP; o minuto parcial não se perde.
         command("/me/pills", Map.of("amount", 1)).andExpect(status().isCreated())
