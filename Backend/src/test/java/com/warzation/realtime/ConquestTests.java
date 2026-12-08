@@ -168,6 +168,9 @@ class ConquestTests {
                 .andExpect(jsonPath("$.wars.active[0].defenseDamage", equalTo(720)));
 
         // Sala da guerra (Docs/06, T2): pódio, dano por partido, dano por hora e chat.
+        // O segundo golpe perde tropas ao acaso (a semente usa o id da guerra): o dano do ataque vem da guerra.
+        int attackDamage = objectMapper.readTree(wars(P1).andReturn().getResponse().getContentAsString())
+                .at("/active/0/attackDamage").asInt();
         command(P2, "/wars/" + warId + "/chat", Map.of("body", "Segurem Sobral!")).andExpect(status().isCreated());
         command(P2, "/wars/" + warId + "/chat", Map.of("body", "De novo")).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("CHAT_COOLDOWN")));
@@ -175,12 +178,12 @@ class ConquestTests {
                         .header("Authorization", TOKENS.get(P2.id())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fighters[*].accountId", equalTo(List.of(P1.id(), P3.id()))))
-                .andExpect(jsonPath("$.fighters[0].damage", equalTo(1200)))
+                .andExpect(jsonPath("$.fighters[0].damage", equalTo(attackDamage)))
                 .andExpect(jsonPath("$.parties", hasSize(2)))
                 .andExpect(jsonPath("$.parties[0].name", equalTo("Sem partido")))
                 .andExpect(jsonPath("$.parties[0].side", equalTo("ATAQUE")))
                 .andExpect(jsonPath("$.hours", hasSize(1)))
-                .andExpect(jsonPath("$.hours[0].attack", equalTo(1200)))
+                .andExpect(jsonPath("$.hours[0].attack", equalTo(attackDamage)))
                 .andExpect(jsonPath("$.hours[0].defense", equalTo(720)))
                 .andExpect(jsonPath("$.chat.open", equalTo(true)))
                 .andExpect(jsonPath("$.chat.messages[0].body", equalTo("Segurem Sobral!")))
