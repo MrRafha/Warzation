@@ -24,11 +24,14 @@ import { TasksCard } from "../tasks/TasksCard";
 import { getTasks, markExplored } from "../tasks/tasksApi";
 import {
   BottomTabs,
+  ChatButton,
+  ChatPanel,
   INNER,
   SideMenu,
   TOP_ICONS,
   TopBar,
   TopButton,
+  type ChatRoom,
   type InnerId,
   type TabId,
 } from "./frame/Frame";
@@ -98,6 +101,11 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   const [business, setBusiness] = useState<BusinessView>("trabalho");
   const [menuOpen, setMenuOpen] = useState(false);
   const [missionsLeft, setMissionsLeft] = useState(0);
+  /** Central de chat flutuante (M4): sala aberta, ou nula fechada. */
+  const [chatRoom, setChatRoom] = useState<ChatRoom | null>(null);
+  /** Avisos do chat do país chegados com a sala do país fechada. */
+  const [countryNew, setCountryNew] = useState(0);
+  const countryOpen = chatRoom === "pais";
   /** Perfil de jogador aberto por cima da aba; nulo mostra a aba. */
   const [profileId, setProfileId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -125,6 +133,13 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       markExplored(api, worldId, "MAPA");
     }
   }, [api, worldId, tab, inner]);
+
+  // Sala do país aberta: as novas foram vistas.
+  useEffect(() => {
+    if (countryOpen) {
+      setCountryNew(0);
+    }
+  }, [countryOpen, chatSignal]);
 
   /** Missões do dia ainda não resgatadas: o contador do menu (Docs/06, seção 1.3). */
   const reloadMissions = useCallback(() => {
@@ -188,6 +203,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
         setInboxSignal((value) => value + 1);
       } else if (message.type === "COUNTRY_CHAT") {
         setChatSignal((value) => value + 1);
+        setCountryNew((value) => value + 1);
       } else if (message.type === "ERROR") {
         setError((message.payload as { message?: string }).message ?? "Erro no tempo real");
       }
@@ -427,6 +443,31 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
         <main className="frame-body">{content}</main>
         {!firstClass && (
           <BottomTabs active={inner || profileId ? null : tab} onSelect={openTab} />
+        )}
+        {!firstClass && me && (
+          <ChatButton unread={unread + countryNew} onClick={() => setChatRoom((room) => (room ? null : "pais"))} />
+        )}
+        {chatRoom && me && (
+          <ChatPanel
+            room={chatRoom}
+            onRoom={setChatRoom}
+            countryNew={countryNew}
+            dmUnread={unread}
+            onClose={() => setChatRoom(null)}
+          >
+            {chatRoom === "pais" ? (
+              <CountryChat api={api} worldId={worldId} me={me} rules={rules?.politics ?? null} signal={chatSignal} />
+            ) : (
+              <MessagesTab
+                api={api}
+                worldId={worldId}
+                me={me}
+                rules={rules?.politics ?? null}
+                signal={inboxSignal}
+                onUnread={setUnread}
+              />
+            )}
+          </ChatPanel>
         )}
         {menuOpen && me && (
           <SideMenu

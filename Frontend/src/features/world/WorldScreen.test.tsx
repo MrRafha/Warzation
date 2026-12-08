@@ -181,4 +181,23 @@ describe("WorldScreen", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: "Menu" })).not.toBeInTheDocument();
   });
+
+  it("chat flutuante: conta as novas do país e abre país e mensagens", async () => {
+    FakeSocket.reset();
+    const realtime = new RealtimeClient("ws://test/ws", fakeSocketFactory, "meu-token");
+    await renderScreen(realtime);
+    const socket = FakeSocket.latest();
+    act(() => socket.serverOpen());
+    act(() => socket.serverSend({ type: "COUNTRY_CHAT", id: "c1", roomId: "w1", payload: { countryId: "PI" } }));
+    fireEvent.click(screen.getByRole("button", { name: "Chat (1 não lidas)" }));
+
+    const chat = within(screen.getByRole("dialog", { name: "Chat" }));
+    expect(chat.getByRole("tab", { name: "País" })).toHaveAttribute("aria-selected", "true");
+    // Com a sala do país aberta, as novas foram vistas.
+    expect(screen.getByRole("button", { name: "Chat" })).toBeInTheDocument();
+    fireEvent.click(chat.getByRole("tab", { name: "Mensagens" }));
+    expect(chat.getByRole("tab", { name: "Mensagens" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Chat" })).not.toBeInTheDocument();
+  });
 });

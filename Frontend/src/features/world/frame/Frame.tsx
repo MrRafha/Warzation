@@ -257,3 +257,70 @@ export function SideMenu({
     </div>
   );
 }
+
+export type ChatRoom = "pais" | "mensagens";
+
+/** Botão flutuante do chat (Docs/06, M4), acima das abas, com o total de não lidas. */
+export function ChatButton({ unread, onClick }: { unread: number; onClick: () => void }) {
+  const label = unread > 0 ? `Chat (${unread} não lidas)` : "Chat";
+  return (
+    <button type="button" className="frame-chat-button" aria-label={label} title={label} onClick={onClick}>
+      <Icon>
+        <path d="M4 5h16v11H9l-5 4z" />
+      </Icon>
+      {unread > 0 && <span className="frame-count">{unread}</span>}
+    </button>
+  );
+}
+
+/**
+ * Central de chat (Docs/06, M4): painel por cima da tela com o chat do país
+ * e as mensagens privadas. Esc ou ✕ fecham.
+ */
+export function ChatPanel({
+  room,
+  onRoom,
+  countryNew,
+  dmUnread,
+  onClose,
+  children,
+}: {
+  room: ChatRoom;
+  onRoom: (room: ChatRoom) => void;
+  countryNew: number;
+  dmUnread: number;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const tab = (id: ChatRoom, label: string, count: number) => (
+    <button type="button" role="tab" aria-selected={room === id} onClick={() => onRoom(id)}>
+      {label}
+      {count > 0 && <span className="frame-count static">{count}</span>}
+    </button>
+  );
+  return (
+    <aside className="frame-chat" role="dialog" aria-modal="false" aria-label="Chat">
+      <div className="frame-chat-head">
+        <div className="frame-chat-tabs" role="tablist" aria-label="Salas">
+          {tab("pais", "País", countryNew)}
+          {tab("mensagens", "Mensagens", dmUnread)}
+        </div>
+        <button ref={closeRef} type="button" className="frame-icon-button" aria-label="Fechar chat" onClick={onClose}>
+          ✕
+        </button>
+      </div>
+      <div className="frame-chat-body">{children}</div>
+    </aside>
+  );
+}
