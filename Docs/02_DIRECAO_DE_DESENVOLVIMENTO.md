@@ -107,7 +107,8 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
   - **5b:** curva de nível, XP do trabalho e armazém por recurso iguais aos da wiki. O XP de guerra (dano ÷ 10, mínimo 5), o +3% de dano e o +0,75% de renda por nível já batiam.
   - **5c:** classes (Askeriye, Kalemiye, İlmiye, İsyancı) e insígnias.
   - **5d:** estilos de nome e reis.
-  - **5e:** premium, loja de diamantes, baús, itens, editais e guerras de evento (a levantar).
+  - **5e:** guerras de evento (a levantar).
+  - **Fora do servidor de teste** (decisão do dono do projeto, 08/12/2026): premium, preços da loja de diamantes, baús e os itens que saem deles. Não entram no clone de teste nem na linha de base.
 - Rodar o clone com jogadores de teste por pelo menos 2 semanas e **guardar as métricas de linha de base**.
 - **Portão:** métricas do clone coletadas e comparadas com o comportamento observado no Diplomacia.
 

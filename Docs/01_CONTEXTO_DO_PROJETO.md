@@ -769,7 +769,8 @@ Regras da página Basın ve Gazeteler, lida em 07/12/2026.
   - Leitor de imprensa (nível 10+): curtir artigos de 5 autores diferentes no dia; o próprio artigo e artigos com menos de 100 caracteres não contam. Prêmio: 40 diamantes.
 - **Tarefas de início** (página Başlangıç Görevleri): 6 em ordem, pagas assim que feitas, sem XP: trabalhar (R$ 100.000 e 150 diamantes), entrar na operação militar (R$ 100.000 e 150), entrar ou fundar um partido (R$ 50.000 e 150), abrir o mapa, o parlamento e as eleições (R$ 50.000 e 150), publicar o primeiro artigo (R$ 50.000 e 150) e começar a subir uma habilidade (R$ 100.000 e 500). A da operação e a do partido contam o que o jogador já tem; as outras pedem a ação depois de a tarefa abrir.
 - **Histórico de XP** das últimas 24 horas no perfil, com a fonte de cada ganho (trabalho, guerra, missão).
-- **A levantar:** a caixa de suprimentos grátis, o preço e a duração do premium, os baús e suas chances, os itens e editais, e as guerras de evento não estão na wiki.
+- **Fora do servidor de teste:** premium, loja de diamantes, baús e itens (decisão do dono do projeto, 08/12/2026).
+- **A levantar:** a caixa de suprimentos grátis, os editais e as guerras de evento não estão na wiki.
 - **Da wiki, aplicado na parte 5b:** curva de nível (250 XP do 1 para o 2; ×1,085 por nível até o 80, ×1,30 do 81 ao 90 e ×1,40 do 91 em diante), XP do trabalho (50 + nível da fábrica × 5) × 0,3, XP de guerra dano/10 (mínimo 5), bônus por nível (+3% de dano, +0,75% de renda na fábrica, armazém 8.000 + 2.000 × nível).
 
 ---
