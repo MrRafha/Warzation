@@ -116,6 +116,46 @@ class WorldControllerTests {
     }
 
     @Test
+    void adminListsPlayersAndFinishesTheWorld() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/worlds").header("X-Admin-Token", "errado"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/admin/worlds").header("X-Admin-Token", ADMIN_TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id", hasItem(worldId)));
+
+        joinAuto(PLAYER_1, uuid()).andExpect(status().isCreated());
+        joinAuto(PLAYER_2, uuid()).andExpect(status().isCreated());
+        leave(PLAYER_2, uuid()).andExpect(status().isCreated());
+        mockMvc.perform(get("/api/v1/admin/worlds/{id}/players", worldId).header("X-Admin-Token", ADMIN_TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                // Ativos primeiro; quem saiu vem depois, com leftAt.
+                .andExpect(jsonPath("$[0].leftAt").value(nullValue()))
+                .andExpect(jsonPath("$[0].countryId", equalTo("MA")))
+                .andExpect(jsonPath("$[0].level", equalTo(1)))
+                .andExpect(jsonPath("$[1].leftAt").value(not(nullValue())));
+        mockMvc.perform(get("/api/v1/admin/worlds/{id}/players", "nao-existe").header("X-Admin-Token", ADMIN_TOKEN))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(post("/api/v1/admin/worlds/{id}/finish", worldId).header("X-Admin-Token", "errado"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/v1/admin/worlds/{id}/finish", worldId).header("X-Admin-Token", ADMIN_TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", equalTo("FINISHED")))
+                .andExpect(jsonPath("$.acceptingPlayers", equalTo(false)))
+                .andExpect(jsonPath("$.players", equalTo(0)));
+        // O jogador saiu junto e não entra mais; encerrar de novo não muda nada.
+        mockMvc.perform(get("/api/v1/accounts/me").header("Authorization", PLAYER_1))
+                .andExpect(jsonPath("$.activeWorldId").value(nullValue()));
+        joinAuto(PLAYER_1, uuid()).andExpect(status().is4xxClientError());
+        mockMvc.perform(post("/api/v1/admin/worlds/{id}/finish", worldId).header("X-Admin-Token", ADMIN_TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", equalTo("FINISHED")));
+        mockMvc.perform(get("/api/v1/worlds/{id}/events", worldId))
+                .andExpect(jsonPath("$[*].type", hasItem("WORLD_FINISHED")));
+    }
+
+    @Test
     void withoutCountryThePlayerStartsInTheEmptiestProvince() throws Exception {
         // Ninguém no mundo: a primeira província do cenário; depois, a seguinte (a primeira já tem um).
         String first = uuid();

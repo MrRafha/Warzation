@@ -13,6 +13,7 @@ import java.util.UUID;
 public class WorldEvent {
 
     public static final String WORLD_CREATED = "WORLD_CREATED";
+    public static final String WORLD_FINISHED = "WORLD_FINISHED";
     public static final String PLAYER_JOINED = "PLAYER_JOINED";
     public static final String PLAYER_LEFT = "PLAYER_LEFT";
     public static final String PLAYER_TRAVELED = "PLAYER_TRAVELED";

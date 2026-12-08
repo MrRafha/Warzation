@@ -1,0 +1,44 @@
+/*
+ * Painel do admin (Docs/06, seção 8). Usa a base visual da política
+ * (politics.css); aqui ficam só os ajustes do painel.
+ */
+.admin {
+  max-width: 1280px;
+}
+
+.admin .pol-subnav {
+  flex-wrap: wrap;
+}
+
+.admin-signout {
+  margin-left: auto;
+}
+
+.admin-login,
+.admin-narrow {
+  max-width: 560px;
+}
+
+.admin-pair {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .admin-pair {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}
+
+.admin .pol-table tr[aria-current="true"] td {
+  background: var(--pol-raised);
+}
+
+.admin-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

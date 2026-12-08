@@ -2,9 +2,12 @@ package com.warzation.realtime;
 
 import com.warzation.application.player.UnauthenticatedException;
 import com.warzation.application.player.Player;
+import com.warzation.application.world.AdminService;
 import com.warzation.application.world.EventWarService;
 import com.warzation.application.world.WorldCommandResult;
 import com.warzation.application.world.WorldService;
+import com.warzation.application.world.WorldView;
+import java.util.List;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -15,6 +18,7 @@ import java.security.MessageDigest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,7 +27,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Rotas do admin, provisórias até existir o painel (Docs/02, seção 4.20).
+ * Rotas do admin, usadas pelo painel em {@code /admin} (Docs/06, seção 8).
  * Pedem o cabeçalho {@code X-Admin-Token} igual a {@code application.admin.token};
  * com o token vazio na configuração, ficam desligadas.
  */
@@ -36,12 +40,14 @@ public class AdminController {
 
     private final EventWarService eventWars;
     private final WorldService worlds;
+    private final AdminService admin;
     private final byte[] token;
 
-    public AdminController(EventWarService eventWars, WorldService worlds,
+    public AdminController(EventWarService eventWars, WorldService worlds, AdminService admin,
             @Value("${application.admin.token:}") String token) {
         this.eventWars = eventWars;
         this.worlds = worlds;
+        this.admin = admin;
         this.token = token == null ? new byte[0] : token.strip().getBytes(StandardCharsets.UTF_8);
     }
 
@@ -50,6 +56,29 @@ public class AdminController {
                     message = "deve ser um UUID") String commandId,
             @NotBlank String scenarioId,
             @Size(max = WorldService.MAX_NAME_LENGTH) String name) {
+    }
+
+    /** Todos os mundos, inclusive os encerrados. O painel também usa esta rota para conferir o token. */
+    @GetMapping("/worlds")
+    public List<WorldView> listWorlds(@RequestHeader(name = "X-Admin-Token", required = false) String given) {
+        requireAdmin(given);
+        return worlds.list(null);
+    }
+
+    /** Jogadores do mundo, ativos e os que saíram. */
+    @GetMapping("/worlds/{worldId}/players")
+    public List<AdminService.PlayerRow> listPlayers(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given, @PathVariable String worldId) {
+        requireAdmin(given);
+        return admin.players(worldId);
+    }
+
+    /** Encerra o mundo: para a virada do dia e tira os jogadores ativos dele. */
+    @PostMapping("/worlds/{worldId}/finish")
+    public WorldView finishWorld(@RequestHeader(name = "X-Admin-Token", required = false) String given,
+            @PathVariable String worldId) {
+        requireAdmin(given);
+        return admin.finish(worldId);
     }
 
     /** Abre um mundo (Docs/06, E1): os jogadores entram nele pela entrada automática. */

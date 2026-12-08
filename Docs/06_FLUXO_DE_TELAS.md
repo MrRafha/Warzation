@@ -326,6 +326,8 @@ Token do jogador de teste
   - **Provisório:** a rota `POST /worlds/{id}/join` ainda aceita `countryId`, para os testes automatizados; a tela não oferece mais escolha de país.
   - **Diferença que fica:** a wiki diz que comunidades de idioma começam nas próprias regiões. O Warzation tem um idioma só, então a regra não se aplica.
 
+- **Painel do admin, parte 1:** rota `/admin` do site, com o token digitado na tela e guardado só na aba (sessionStorage). Abre mundo, abre guerra de evento, lista os mundos (inclusive encerrados) e os jogadores de cada um, e encerra mundo. Encerrar para a virada do dia, tira os jogadores ativos (o personagem fica guardado) e grava `WORLD_FINISHED`. Rotas novas: `GET /api/v1/admin/worlds`, `GET /api/v1/admin/worlds/{id}/players` e `POST /api/v1/admin/worlds/{id}/finish`.
+
 ## 6. Ordem sugerida
 
 1. ~~**Entrada** (E1–E3)~~: feita (seção 5).
@@ -343,3 +345,16 @@ Token do jogador de teste
 - Salão de leilões por dentro.
 - Diplomacia do próprio país.
 - Modos de mapa militar, desenvolvimento e saúde.
+
+---
+
+## 8. Painel do admin
+
+Pedido do dono do projeto em 08/12/2026, para rodar o teste de 2 semanas sem chamar rotas à mão. Fica na rota `/admin` do próprio site; o token é o `ADMIN_TOKEN` do servidor, digitado na tela e guardado só na aba. Em partes:
+
+1. ~~**Mundos e eventos:** abrir mundo, guerra de evento, listar mundos e jogadores, encerrar mundo.~~ Feita (seção 5).
+2. **Métricas do portão:** os números da linha de base da Etapa A5 (Docs/02).
+3. **Moderação:** expulsar ou banir jogador, apagar artigo e mensagem.
+4. **Ajustes e avisos:** dar ou tirar dinheiro, aviso para todos.
+
+O site ainda não tem hospedagem configurada. Quando tiver, a hospedagem precisa devolver o `index.html` em `/admin` (o Vite em modo dev já faz isso).
