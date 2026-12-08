@@ -1,6 +1,7 @@
 package com.warzation.realtime;
 
 import com.warzation.application.player.Player;
+import com.warzation.application.world.WarRoomService;
 import com.warzation.application.world.WarService;
 import com.warzation.application.world.WorldCommandResult;
 import com.warzation.domain.military.War;
@@ -27,9 +28,33 @@ public class WarController {
             "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$";
 
     private final WarService wars;
+    private final WarRoomService rooms;
 
-    public WarController(WarService wars) {
+    public WarController(WarService wars, WarRoomService rooms) {
         this.wars = wars;
+        this.rooms = rooms;
+    }
+
+    public record ChatRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            String body) {
+    }
+
+    /** Sala da guerra (Docs/06, T2): danos, partidos, gráfico por hora e chat. */
+    @GetMapping("/{warId}/room")
+    public WarRoomService.Room room(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String warId) {
+        return rooms.room(player, worldId, warId);
+    }
+
+    /** Escreve no chat da guerra. */
+    @PostMapping("/{warId}/chat")
+    public ResponseEntity<WarRoomService.RoomResult> chat(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String warId, @Valid @RequestBody ChatRequest request) {
+        WarRoomService.RoomResult result = rooms.post(player, UUID.fromString(request.commandId()), worldId, warId,
+                request.body());
+        return ResponseEntity.status(result.status() == WorldCommandResult.Status.APPLIED ? HttpStatus.CREATED
+                : HttpStatus.OK).body(result);
     }
 
     public record AttackRequest(

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ApiClient } from "../../lib/apiClient";
 import { playerView } from "../../test/worldFixtures";
@@ -213,5 +213,55 @@ describe("WarsPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Aceitar cessar-fogo" }));
     expect(await screen.findByText(/cessar-fogo assinado/)).toBeTruthy();
     expect(post).toHaveBeenCalledWith(`${WARS}/g1/ceasefire`, expect.objectContaining({ action: "ACEITAR" }));
+  });
+
+  it("abre a sala da guerra com pódio, partidos, gráfico e chat", async () => {
+    const me = playerView();
+    const room = {
+      warId: "g1",
+      fighters: [
+        { accountId: "a", name: "Ana", partyAcronym: "PS", side: "ATAQUE", damage: 900, hits: 3 },
+        { accountId: "b", name: "Beto", partyAcronym: null, side: "DEFESA", damage: 500, hits: 2 },
+      ],
+      parties: [
+        { partyId: "p1", name: "Partido do Sertão", acronym: "PS", side: "ATAQUE", damage: 900, fighters: 1 },
+        { partyId: null, name: "Sem partido", acronym: null, side: "DEFESA", damage: 500, fighters: 1 },
+      ],
+      hours: [{ hour: "2026-12-07T11:00:00Z", attack: 900, defense: 500 }],
+      chat: { open: true, nextPostAt: null, messages: [] },
+    };
+    const get = vi.fn((path: string) =>
+      Promise.resolve(path === WARS ? wars({ active: [war({ attackDamage: 900, defenseDamage: 500 })] })
+        : path === `${WARS}/g1/room` ? room : me),
+    );
+    const post = vi.fn().mockResolvedValue({
+      commandId: "c",
+      status: "APPLIED",
+      room: {
+        ...room,
+        chat: {
+          ...room.chat,
+          messages: [{ id: "m1", author: { accountId: "jogador-1", name: "Jogador 1" }, body: "Avante!", postedAt: "2026-12-07T11:05:00Z" }],
+        },
+      },
+    });
+    render(<WarsPanel api={{ get, post } as unknown as ApiClient} worldId="w1" me={me} onPlayer={vi.fn()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Abrir a guerra" }));
+
+    const podium = within(await screen.findByRole("list", { name: "Pódio" }));
+    expect(podium.getByText("1º").parentElement).toHaveTextContent("Ana");
+    expect(screen.getByRole("img", { name: "Ataque com 64% do dano, defesa com 36%" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Por partido" }));
+    expect(within(screen.getByRole("list", { name: "Danos por partido" })).getByText("[PS] Partido do Sertão"))
+      .toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Gráfico de dano por hora" })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Mensagem para a guerra"), { target: { value: "Avante!" } });
+    fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
+    expect(await screen.findByText("Avante!")).toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith(`${WARS}/g1/chat`, { commandId: expect.any(String), body: "Avante!" });
+
+    fireEvent.click(screen.getByRole("button", { name: "‹ Voltar às guerras" }));
+    expect(screen.getByRole("button", { name: "Abrir a guerra" })).toBeInTheDocument();
   });
 });

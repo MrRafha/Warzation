@@ -126,3 +126,32 @@ export type AttackResult = {
   hit: { damage: number; xp: number; free: boolean; casualties: Record<string, number> } | null;
   wars: WarsView;
 };
+
+/** Sala da guerra (Docs/06, T2). */
+export type WarRoomView = {
+  warId: string;
+  fighters: Array<{
+    accountId: string;
+    name: string | null;
+    partyAcronym: string | null;
+    side: WarSide;
+    damage: number;
+    hits: number;
+  }>;
+  parties: Array<{
+    partyId: string | null;
+    name: string;
+    acronym: string | null;
+    side: WarSide;
+    damage: number;
+    fighters: number;
+  }>;
+  hours: Array<{ hour: string; attack: number; defense: number }>;
+  chat: {
+    open: boolean;
+    nextPostAt: string | null;
+    messages: Array<{ id: string; author: { accountId: string; name: string | null }; body: string; postedAt: string }>;
+  };
+};
+
+export type WarRoomResult = { commandId: string; status: string; room: WarRoomView };

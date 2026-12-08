@@ -167,6 +167,25 @@ class ConquestTests {
         attack(P3, warId, "DEFESA").andExpect(status().isCreated())
                 .andExpect(jsonPath("$.wars.active[0].defenseDamage", equalTo(720)));
 
+        // Sala da guerra (Docs/06, T2): pódio, dano por partido, dano por hora e chat.
+        command(P2, "/wars/" + warId + "/chat", Map.of("body", "Segurem Sobral!")).andExpect(status().isCreated());
+        command(P2, "/wars/" + warId + "/chat", Map.of("body", "De novo")).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("CHAT_COOLDOWN")));
+        mockMvc.perform(get("/api/v1/worlds/{w}/wars/{id}/room", worldId, warId)
+                        .header("Authorization", TOKENS.get(P2.id())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fighters[*].accountId", equalTo(List.of(P1.id(), P3.id()))))
+                .andExpect(jsonPath("$.fighters[0].damage", equalTo(1200)))
+                .andExpect(jsonPath("$.parties", hasSize(2)))
+                .andExpect(jsonPath("$.parties[0].name", equalTo("Sem partido")))
+                .andExpect(jsonPath("$.parties[0].side", equalTo("ATAQUE")))
+                .andExpect(jsonPath("$.hours", hasSize(1)))
+                .andExpect(jsonPath("$.hours[0].attack", equalTo(1200)))
+                .andExpect(jsonPath("$.hours[0].defense", equalTo(720)))
+                .andExpect(jsonPath("$.chat.open", equalTo(true)))
+                .andExpect(jsonPath("$.chat.messages[0].body", equalTo("Segurem Sobral!")))
+                .andExpect(jsonPath("$.chat.messages[0].author.name", equalTo("Jogador 2")));
+
         // Fim: 1200 contra 720. Sobral passa ao Piauí com metade dos prédios e 30% de saque em Parnaíba.
         long before = treasury("pi-parnaiba");
         clock.advance(Duration.ofHours(24));
