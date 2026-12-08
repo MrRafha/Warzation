@@ -4,6 +4,7 @@ import com.warzation.application.player.UnauthenticatedException;
 import com.warzation.application.player.Player;
 import com.warzation.application.world.AdminService;
 import com.warzation.application.world.EventWarService;
+import com.warzation.application.world.MetricsService;
 import com.warzation.application.world.WorldCommandResult;
 import com.warzation.application.world.WorldService;
 import com.warzation.application.world.WorldView;
@@ -41,10 +42,12 @@ public class AdminController {
     private final EventWarService eventWars;
     private final WorldService worlds;
     private final AdminService admin;
+    private final MetricsService metrics;
     private final byte[] token;
 
     public AdminController(EventWarService eventWars, WorldService worlds, AdminService admin,
-            @Value("${application.admin.token:}") String token) {
+            MetricsService metrics, @Value("${application.admin.token:}") String token) {
+        this.metrics = metrics;
         this.eventWars = eventWars;
         this.worlds = worlds;
         this.admin = admin;
@@ -79,6 +82,30 @@ public class AdminController {
             @PathVariable String worldId) {
         requireAdmin(given);
         return admin.finish(worldId);
+    }
+
+    /** Métricas de linha de base do portão da A5, calculadas agora. */
+    @GetMapping("/worlds/{worldId}/metrics")
+    public MetricsService.Metrics currentMetrics(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given, @PathVariable String worldId) {
+        requireAdmin(given);
+        return metrics.current(worldId);
+    }
+
+    /** Fotos diárias guardadas, da mais antiga para a mais nova. */
+    @GetMapping("/worlds/{worldId}/metrics/history")
+    public List<MetricsService.Snapshot> metricsHistory(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given, @PathVariable String worldId) {
+        requireAdmin(given);
+        return metrics.history(worldId);
+    }
+
+    /** Guarda a foto de hoje agora (substitui a do mesmo dia). */
+    @PostMapping("/worlds/{worldId}/metrics/snapshot")
+    public MetricsService.Snapshot saveMetrics(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given, @PathVariable String worldId) {
+        requireAdmin(given);
+        return metrics.save(worldId);
     }
 
     /** Abre um mundo (Docs/06, E1): os jogadores entram nele pela entrada automática. */

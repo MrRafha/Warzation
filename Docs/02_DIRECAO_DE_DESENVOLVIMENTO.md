@@ -112,7 +112,7 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
   - **Perfil, parte 2** (migration `V48`): biografia, Telegram, bloquear, sigla do partido, coroa do rei, históricos e lista de contribuição de guerra (Docs/01, seção 13.3). Os estilos de nome dos reis saíram do servidor de teste (decisão de 08/12/2026).
   - **5e** (migration `V49`): guerras de evento abertas pelo admin, com lado fixo, XP multiplicado e prêmio ao lado vencedor pela porcentagem do dano (Docs/01, seção 9.4).
   - **Fora do servidor de teste** (decisão do dono do projeto, 08/12/2026): premium, preços da loja de diamantes, baús e os itens que saem deles. Não entram no clone de teste nem na linha de base.
-- Rodar o clone com jogadores de teste por pelo menos 2 semanas e **guardar as métricas de linha de base**.
+- Rodar o clone com jogadores de teste por pelo menos 2 semanas e **guardar as métricas de linha de base**. O painel do admin calcula e guarda uma foto por dia (Docs/06, seção 8.1).
 - **Portão:** métricas do clone coletadas e comparadas com o comportamento observado no Diplomacia.
 
 ---

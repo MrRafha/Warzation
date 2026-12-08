@@ -63,6 +63,7 @@ public class PlayerService {
     private final Badges badges;
     private final WarService wars;
     private final Borders borders;
+    private final MetricsService metrics;
 
     public PlayerService(
             WorldRepository worlds,
@@ -78,7 +79,9 @@ public class PlayerService {
             Clock clock,
             Badges badges,
             Borders borders,
+            MetricsService metrics,
             @org.springframework.context.annotation.Lazy WarService wars) {
+        this.metrics = metrics;
         this.wars = wars;
         this.borders = borders;
         this.worlds = worlds;
@@ -103,7 +106,10 @@ public class PlayerService {
     public PlayerView me(Player player, String worldId) {
         World world = require(worldId);
         OffsetDateTime now = OffsetDateTime.now(clock);
-        players.touch(worldId, player.id(), now, now.minus(rules.gameMinutes(1)));
+        // A marca trava a linha do jogador: o dia ativo (métricas do admin) só grava uma vez.
+        if (players.touch(worldId, player.id(), now, now.minus(rules.gameMinutes(1))) > 0) {
+            metrics.markActive(worldId, player.id(), now);
+        }
         WorldPlayer me = players.findById(new WorldPlayerKey(worldId, player.id()))
                 .filter(WorldPlayer::isActive)
                 .orElseThrow(PlayerService::notInWorld);
