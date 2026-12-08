@@ -22,7 +22,7 @@ const homeView = {
 };
 
 function fakeApi() {
-  const get = vi.fn(async (path: string) =>
+  const get = vi.fn(async (path: string): Promise<unknown> =>
     path.endsWith("/home")
       ? homeView
       : path.includes("/news?")
