@@ -219,6 +219,8 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `economy.marketMinPrice` / `marketMaxPrice` / `marketMaxUnits` | Preço unitário de 1 a 1.000.000 e até 40.000 unidades por anúncio (wiki). |
 | `economy.marketChartMinutes` / `marketChartTop` | Gráfico: um ponto a cada 120 minutos, com a média ponderada dos 10 anúncios mais baratos (wiki). |
 | `economy.marketChartDays` | Dias de gráfico guardados e recuperados (wiki mostra 1 dia e 1 semana: 7). |
+| `economy.transferMinLevel` / `transferMin` / `transferMax` | Transferência de dinheiro: nível 20+, de 100 a 1.000.000.000 por vez (wiki, página Bağış & Para Transferi). |
+| `economy.transferHistoryHours` | Horas de histórico de transferências (wiki: 48). |
 | `economy.factories` | Custo de construção e Cientista exigido de cada fábrica (Diplomacia). |
 | `travel.costPerHop` / `travel.minutesPerHop` | Custo e tempo por fronteira cruzada numa viagem (provisório: R$ 200 e 10 min; a levantar). |
 | `politics.partySalaryMax` | Salário diário máximo por pessoa que o líder define para um cargo do partido (Diplomacia: R$ 2.500.000). |

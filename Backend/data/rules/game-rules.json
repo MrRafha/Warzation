@@ -96,7 +96,11 @@
     "marketMaxUnits": 40000,
     "marketChartMinutes": 120,
     "marketChartTop": 10,
-    "marketChartDays": 7
+    "marketChartDays": 7,
+    "transferMinLevel": 20,
+    "transferMin": 100,
+    "transferMax": 1000000000,
+    "transferHistoryHours": 48
   },
   "politics": {
     "partyFoundLevel": 20,

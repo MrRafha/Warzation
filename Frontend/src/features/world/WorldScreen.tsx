@@ -2,6 +2,7 @@ import { CountryChat } from "../chat/CountryChat";
 import { FoundingCard } from "../founding/FoundingCard";
 import { IndependenceCard } from "../independence/IndependenceCard";
 import { MarketTab } from "../market/MarketTab";
+import { TransferCard } from "../diplomacy/TransferCard";
 import { ArmyTab } from "../military/ArmyTab";
 import { getInbox } from "../chat/chatApi";
 import { MessagesTab } from "../chat/MessagesTab";
@@ -261,7 +262,12 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
         />
       );
     } else if (tab === "perfil") {
-      content = <ProfileTab me={me} />;
+      content = (
+        <>
+          <ProfileTab me={me} />
+          <TransferCard api={api} worldId={worldId} onPlayer={setMe} />
+        </>
+      );
     } else {
       content = (
         <section className="tab-panel" aria-label="Início">

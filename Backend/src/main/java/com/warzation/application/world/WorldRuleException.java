@@ -170,7 +170,11 @@ public class WorldRuleException extends RuntimeException {
         /** Cessar-fogo é do chefe de Estado ou do Ministro das Relações Exteriores de um dos lados. */
         NOT_A_NEGOTIATOR,
         /** Mercado: anúncio já aberto do recurso, espera, estoque, dinheiro, armazém ou anúncio fechado. */
-        MARKET_NOT_ALLOWED;
+        MARKET_NOT_ALLOWED,
+        /** Embargo: alvo inválido, já embargado ou sem embargo para tirar. */
+        EMBARGO_NOT_ALLOWED,
+        /** Transferência: nível, valor, destino ou dinheiro. */
+        TRANSFER_NOT_ALLOWED;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED

@@ -85,6 +85,9 @@ public class WorldEvent {
     public static final String MARKET_LISTED = "MARKET_LISTED";
     public static final String MARKET_BOUGHT = "MARKET_BOUGHT";
     public static final String MARKET_CANCELED = "MARKET_CANCELED";
+    public static final String EMBARGO_IMPOSED = "EMBARGO_IMPOSED";
+    public static final String EMBARGO_LIFTED = "EMBARGO_LIFTED";
+    public static final String MONEY_SENT = "MONEY_SENT";
     public static final String BORDERS_FEE_PAID = "BORDERS_FEE_PAID";
     public static final String BORDERS_OPENED_UNPAID = "BORDERS_OPENED_UNPAID";
     public static final String FOUNDING_POSTPONED = "FOUNDING_POSTPONED";

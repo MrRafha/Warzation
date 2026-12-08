@@ -91,7 +91,7 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
 - Artigos com voto ponderado, prêmio diário, jornais; livro de ofertas, embargo; leilões, bancos e bolsa de diamantes.
 - Partes (regras das páginas Pazar, Basın ve Gazeteler e Bağış & Para Transferi da wiki):
   1. **4a** (migration `V38`): mercado de recursos com compra parcial, cancelamento e histórico a cada 2 horas.
-  2. **4b:** embargo na aba de diplomacia do país e transferência de dinheiro entre jogadores.
+  2. **4b** (migration `V39`): embargo na aba de diplomacia do país e transferência de dinheiro entre jogadores.
   3. **4c:** artigos pessoais com voto ponderado, reputação, comentários, enquete e prêmio diário.
   4. **4d:** jornais com equipe, assinantes, anúncios, salários, censura e jornal oficial; imprensa do partido.
   5. **4e:** leilão de diamantes (lote de 500 a cada hora) e leilão de fábricas de nível 100+ por diamantes (2 por dia às 15:00 UTC, 24 horas, lances de nível 60+, taxa de 5%). Bancos e bolsa de diamantes ficam a levantar (a wiki não tem as páginas).
