@@ -32,7 +32,8 @@ class DevLeveRealtimeTests {
 
     @Test
     void worldStateIsBroadcastUnderTheLightProfile() throws Exception {
-        String worldId = post("token-de-teste-jogador-1", "/api/v1/worlds",
+        // Só o admin abre mundo (Docs/06, E1).
+        String worldId = post(null, "/api/v1/admin/worlds",
                 Map.of("commandId", uuid(), "scenarioId", "nordeste-teste")).path("world").path("id").asText();
         post("token-de-teste-jogador-1", "/api/v1/worlds/" + worldId + "/join",
                 Map.of("commandId", uuid(), "countryId", "PI"));
@@ -49,8 +50,13 @@ class DevLeveRealtimeTests {
     }
 
     private JsonNode post(String token, String path, Map<String, Object> body) throws Exception {
-        HttpResponse<String> response = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
-                .header("Authorization", "Bearer " + token)
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path));
+        if (token == null) {
+            request.header("X-Admin-Token", "token-de-teste-admin");
+        } else {
+            request.header("Authorization", "Bearer " + token);
+        }
+        HttpResponse<String> response = http.send(request
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
                 .build(), HttpResponse.BodyHandlers.ofString());
