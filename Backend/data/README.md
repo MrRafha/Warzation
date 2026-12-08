@@ -270,6 +270,14 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `military.revoltWarBlockHours` | Horas sem declarar guerra de conquista depois de revolta vencida (Diplomacia: 48). |
 | `military.revoltMonarchyPrestige` | Revolta vencida na monarquia: com prestígio abaixo de 50 a monarquia cai e vira república (Diplomacia). |
 | `military.prestigeHappyAt` / `prestigeHappyPoints` / `prestigeUnhappyBelow` / `prestigeUnhappyPenalty` | Prestígio da dinastia à noite pela felicidade: 60 ou mais dá +1; abaixo de 40 tira 2 (Diplomacia). |
+| `military.independenceIndexBelow` | Declaração de independência só na província cujos quatro índices somam menos de 15 (Diplomacia; a outra porta, felicidade regional abaixo de 70, depende do imposto regional, que o Warzation ainda não tem). |
+| `military.independenceSignatures` / `independenceMinLevel` / `independenceAccountDays` / `independenceDiamonds` | 3 assinaturas de quem está na província, nível 20+, conta com 14 dias ou mais, 250 diamantes cada, sem devolução (Diplomacia). |
+| `military.independenceOpenHours` | A declaração fica aberta 48 h (Diplomacia). |
+| `military.independencePreparationMinutes` | 5 min de preparação; a luta dura `warHours` (Diplomacia). |
+| `military.independenceCooldownDays` | 3 dias sem nova declaração na província depois de uma guerra de independência (Diplomacia). |
+| `military.independencePrize` | Diamantes para cada um dos 3 primeiros assinantes quando a província funda o Estado (Diplomacia: 1.000). |
+| `military.independenceMottoMax` | Lema de cada assinante (Diplomacia: até 100 caracteres). |
+| `military.independenceDistanceKm` / `independenceDistanceBp` | Dano cai com a distância até a província, por último: mesma província 0; até 1.000 km −10%; até 3.000 −25%; até 6.000 −40%; até 10.000 −55%; mais longe ou em viagem −70% (Diplomacia). |
 | `military.startingUnits` | Exército de quem entra no mundo: 200 infantarias e 100 caças (Diplomacia). |
 | `politics.announcementMax` | Tamanho do anúncio do país (Diplomacia: 500 caracteres). |
 | `politics.stateSalaryPrimeMinisterPercent` / `stateSalaryPresidentPercent` | Parte do salário do Estado do primeiro-ministro e do presidente no parlamentarismo (Diplomacia: 25% e 10%, no lugar dos 35% do chefe de Estado). |

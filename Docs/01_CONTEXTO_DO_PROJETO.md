@@ -387,7 +387,7 @@ Levantado na wiki do Diplomacia (páginas de partidos, eleições, parlamento, g
 
 - **País** (HALK HUZURU, página Savaş Mekaniği): 100 − (soma dos impostos do país × 0,2) − 20 por guerra em que ataca − 10 por guerra em que defende, de 0 a 100. Guerras em preparação contam; operações militares não; durante uma revolta o país conta como atacante e defensor (−30). Abaixo de 50%, abre revolta (seção 9.5). Aparece no cartão do país.
 - Monarquia: +1 por 10 de prestígio da dinastia, até +10. E a felicidade mexe no prestígio: à noite, 60 ou mais dá +1; abaixo de 40 tira 2 (página Yönetim Biçimleri).
-- **Província:** 100 − (impostos da província × 0,5). Abaixo de 70, ou com os índices somando menos de 15, abre independência.
+- **Província:** 100 − (impostos da província × 0,5). Abaixo de 70, ou com os índices somando menos de 15, abre independência (seção 9.6). A guerra de independência conta só como guerra de defesa para o país (−10).
 - Parlamentarismo com o partido do primeiro-ministro acima da metade das cadeiras: +5 de felicidade do país.
 
 ### 8.4 Eleições
@@ -568,9 +568,15 @@ Regras das páginas Savaş Mekaniği e Yönetim Biçimleri, lidas em 07/12/2026.
 
 ### 9.6 Independência
 
-- 3 assinaturas de jogadores **nível 20+** presentes na província, **250 diamantes** cada.
-- O dano cai com a distância (até −70%).
-- Só pode declarar independência a província cujos quatro índices somam menos de 15.
+Regras da página Savaş Mekaniği, lida em 07/12/2026.
+
+- **Declaração** (BAĞIMSIZLIK BİLDİRGESİ): numa região de um Estado cujos quatro índices (Educação, Exército, Desenvolvimento, Saúde) somam menos de 15, **ou** cuja felicidade regional está abaixo de 70 (100 − soma dos impostos regionais × 0,5). Não vale em região em paz, alvo de guerra de conquista, ou com guerra de independência terminada nos últimos 3 dias.
+- **Assinar:** estar na região, fora de viagem; nível 20+; conta com 14 dias ou mais; 250 diamantes (a classe Rebelde paga 125), sem devolução, salvo se a declaração cair porque o governo resolveu a razão dela; um lema de até 100 caracteres. Cidadania não é exigida.
+- **Prazo:** a declaração fica aberta 48 horas. Com 3 assinaturas, a guerra começa. Cai se o prazo vencer, se o governo resolver a razão ou se a região trocar de dono.
+- **Guerra:** 5 minutos de preparação e 24 horas de luta. Qualquer jogador do mundo luta, de qualquer lado e de qualquer lugar. O dano cai com a distância até a região, por último: mesma região 0; até 1.000 km −10%; 1.000–3.000 km −25%; 3.000–6.000 km −40%; 6.000–10.000 km −55%; mais longe ou posição desconhecida −70%.
+- **Rebeldes vencem:** a região vira Estado independente com 5 dias de paz, sem perder prédios; a eleição de fundação começa 72 horas depois. Quem lutou pelos rebeldes vira cidadão da região (3 dias sem trocar de cidadania) e, se era de outro país, perde cargo no gabinete, cadeira no parlamento e candidaturas. Se o Estado que perdeu é ditadura, volta a república; se era a última região dele, acaba. Os 3 primeiros assinantes ganham 1.000 diamantes e o distintivo "İsyancı" quando a região funda o Estado, se ela ainda for dele.
+- **Estado vence ou empate:** a região fica; 3 dias sem nova declaração nela. Sem trégua.
+- **Decisões do Warzation na parte 3d2 (provisórias):** só vale a porta dos índices, porque o Warzation ainda não tem imposto regional (a felicidade regional seria sempre 100); a distância é em linha reta entre as cidades principais; a primeira assinatura abre a declaração; a assinatura vale no momento em que é feita; os diamantes voltam só quando os índices passam de 15; o distintivo, a classe Rebelde e a trava de 3 dias na cidadania entram com esses sistemas (hoje não há troca de cidadania voluntária).
 
 ### 9.7 Paz e cessar-fogo
 

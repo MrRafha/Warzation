@@ -56,7 +56,7 @@ public class Happiness {
             if (war.getKind() == War.Kind.OPERACAO) {
                 continue;
             }
-            if (country.getId().equals(war.getAttackerCountryId())) {
+            if (country.getId().equals(war.getAttackerCountryId()) && war.getKind() != War.Kind.INDEPENDENCIA) {
                 warPenalty += m.happinessAttackPenalty();
             }
             if (country.getId().equals(war.getDefenderCountryId())) {

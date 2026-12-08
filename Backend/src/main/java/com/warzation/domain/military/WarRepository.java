@@ -19,6 +19,9 @@ public interface WarRepository extends JpaRepository<War, String> {
     List<War> findTop10ByWorldIdAndKindInAndClosedAtIsNotNullOrderByClosedAtDesc(String worldId,
             java.util.Collection<War.Kind> kinds);
 
+    java.util.Optional<War> findFirstByWorldIdAndKindAndTargetProvinceIdOrderByDeclaredAtDesc(String worldId,
+            War.Kind kind, String targetProvinceId);
+
     java.util.Optional<War> findFirstByWorldIdAndKindAndAttackerCountryIdOrderByDeclaredAtDesc(String worldId,
             War.Kind kind, String attackerCountryId);
 

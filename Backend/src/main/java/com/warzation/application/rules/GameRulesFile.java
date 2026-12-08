@@ -69,7 +69,19 @@ public record GameRulesFile(
             Integer prestigeHappyAt,
             Integer prestigeHappyPoints,
             Integer prestigeUnhappyBelow,
-            Integer prestigeUnhappyPenalty) {
+            Integer prestigeUnhappyPenalty,
+            Integer independenceIndexBelow,
+            Integer independenceSignatures,
+            Integer independenceMinLevel,
+            Integer independenceAccountDays,
+            Integer independenceDiamonds,
+            Integer independenceOpenHours,
+            Integer independencePreparationMinutes,
+            Integer independenceCooldownDays,
+            Integer independencePrize,
+            Integer independenceMottoMax,
+            java.util.List<Integer> independenceDistanceKm,
+            java.util.List<Integer> independenceDistanceBp) {
     }
 
     public record UnitRule(Integer power, Integer money,

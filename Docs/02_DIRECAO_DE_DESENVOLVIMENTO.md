@@ -82,7 +82,7 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
   2. **3b** (migration `V33`): guerra de conquista: lei Autorização de guerra, 30 min de preparação e 24 h de luta, zona de guerra, ataque grátis por hora ou por 100 HP, fórmula de dano, XP de guerra, baixas e reposição pela reserva, conquista (prédios, saque, capital, extinção do país).
   3. **3c** (migration `V34`): guerra automática e operação militar.
   4. **3d1** (migration `V35`): felicidade do povo e revolta.
-  5. **3d2:** guerra de independência com assinaturas.
+  5. **3d2** (migration `V36`): guerra de independência com assinaturas.
   6. **3e:** paz e cessar-fogo (detalhes a levantar).
 - **Portão:** uma província troca de dono por guerra e outra por lei, sem erro de tesouro ou de prédios.
 

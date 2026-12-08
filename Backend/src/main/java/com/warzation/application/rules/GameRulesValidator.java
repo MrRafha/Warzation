@@ -74,6 +74,20 @@ public final class GameRulesValidator {
         atLeast("military.prestigeHappyPoints", military.prestigeHappyPoints(), 0, problems);
         atLeast("military.prestigeUnhappyBelow", military.prestigeUnhappyBelow(), 0, problems);
         atLeast("military.prestigeUnhappyPenalty", military.prestigeUnhappyPenalty(), 0, problems);
+        atLeast("military.independenceIndexBelow", military.independenceIndexBelow(), 0, problems);
+        atLeast("military.independenceSignatures", military.independenceSignatures(), 1, problems);
+        atLeast("military.independenceMinLevel", military.independenceMinLevel(), 0, problems);
+        atLeast("military.independenceAccountDays", military.independenceAccountDays(), 0, problems);
+        atLeast("military.independenceDiamonds", military.independenceDiamonds(), 0, problems);
+        atLeast("military.independenceOpenHours", military.independenceOpenHours(), 1, problems);
+        atLeast("military.independencePreparationMinutes", military.independencePreparationMinutes(), 0, problems);
+        atLeast("military.independenceCooldownDays", military.independenceCooldownDays(), 0, problems);
+        atLeast("military.independencePrize", military.independencePrize(), 0, problems);
+        atLeast("military.independenceMottoMax", military.independenceMottoMax(), 1, problems);
+        if (military.independenceDistanceKm() == null || military.independenceDistanceBp() == null
+                || military.independenceDistanceBp().size() != military.independenceDistanceKm().size() + 1) {
+            problems.add("military.independenceDistanceBp precisa de uma faixa a mais que independenceDistanceKm");
+        }
         if (military.units() == null || military.startingUnits() == null) {
             problems.add("military.units e military.startingUnits são obrigatórios");
             return;

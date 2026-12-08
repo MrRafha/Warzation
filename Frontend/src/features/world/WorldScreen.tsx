@@ -1,5 +1,6 @@
 import { CountryChat } from "../chat/CountryChat";
 import { FoundingCard } from "../founding/FoundingCard";
+import { IndependenceCard } from "../independence/IndependenceCard";
 import { ArmyTab } from "../military/ArmyTab";
 import { getInbox } from "../chat/chatApi";
 import { MessagesTab } from "../chat/MessagesTab";
@@ -217,14 +218,17 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
         overlay={overlay}
         renderSelected={(provinceId) =>
           me && (
-            <ProvinceActions
-              api={api}
-              worldId={worldId}
-              provinceId={provinceId}
-              me={me}
-              rules={rules}
-              onPlayer={setMe}
-            />
+            <>
+              <ProvinceActions
+                api={api}
+                worldId={worldId}
+                provinceId={provinceId}
+                me={me}
+                rules={rules}
+                onPlayer={setMe}
+              />
+              <IndependenceCard api={api} worldId={worldId} provinceId={provinceId} onPlayer={setMe} />
+            </>
           )
         }
       />

@@ -18,7 +18,8 @@ public class War {
 
     /** OPERACAO: operação militar da província, sempre aberta, sem efeito no mapa (Docs/01, seção 9.4). */
     /** REVOLTA: rebeldes (ATAQUE) contra o governo (DEFESA) do mesmo país (Docs/01, seção 9.5). */
-    public enum Kind { CONQUISTA, OPERACAO, REVOLTA }
+    /** INDEPENDENCIA: rebeldes (ATAQUE) da província contra o Estado (DEFESA) (Docs/01, seção 9.6). */
+    public enum Kind { CONQUISTA, OPERACAO, REVOLTA, INDEPENDENCIA }
 
     public enum Side { ATAQUE, DEFESA }
 

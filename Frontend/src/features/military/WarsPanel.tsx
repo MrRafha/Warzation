@@ -16,7 +16,20 @@ const modeLabel: Record<AutoMode, string> = {
   FOCO_TOTAL: "Foco total: a cada 10 min, completa o HP com pílulas",
 };
 
+function sideLabel(war: WarView, side: WarSide): string {
+  const labels: Record<WarView["kind"], [string, string]> = {
+    CONQUISTA: ["Atacar", "Defender"],
+    OPERACAO: ["Atacar", "Defender"],
+    REVOLTA: ["Lutar pelos rebeldes", "Lutar pelo governo"],
+    INDEPENDENCIA: ["Lutar pela independência", "Lutar pelo Estado"],
+  };
+  return labels[war.kind][side === "ATAQUE" ? 0 : 1];
+}
+
 function title(war: WarView): string {
+  if (war.kind === "INDEPENDENCIA") {
+    return `Independência de ${war.targetProvince.name} (${war.defender.name})`;
+  }
   return war.kind === "REVOLTA"
     ? `Revolta em ${war.attacker.name}`
     : `${war.attackerProvince.name} (${war.attacker.name}) contra ${war.targetProvince.name} (${war.defender.name})`;
@@ -106,6 +119,9 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
     }
     if (war.kind === "REVOLTA") {
       return wars.country?.id === war.attacker.id ? null : "Na revolta só luta quem é cidadão do país.";
+    }
+    if (war.kind === "INDEPENDENCIA") {
+      return null;
     }
     if (me.travel) {
       return "Em viagem não se luta.";
@@ -221,7 +237,7 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
                   const reason = reasonFor(war, side);
                   const zone = side === "ATAQUE" ? war.attackerProvince : war.targetProvince;
                   const away =
-                    war.kind !== "REVOLTA" &&
+                    war.kind === "CONQUISTA" &&
                     wars.location.id !== zone.id &&
                     !me.travel &&
                     !(war.mySide && war.mySide !== side);
@@ -233,13 +249,7 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
                         disabled={busy || reason != null}
                         onClick={() => void hit(war, side)}
                       >
-                        {war.kind === "REVOLTA"
-                          ? side === "ATAQUE"
-                            ? "Lutar pelos rebeldes"
-                            : "Lutar pelo governo"
-                          : side === "ATAQUE"
-                            ? "Atacar"
-                            : "Defender"}
+                        {sideLabel(war, side)}
                       </button>
                       <button
                         type="button"

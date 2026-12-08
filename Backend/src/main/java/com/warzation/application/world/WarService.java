@@ -140,6 +140,7 @@ public class WarService {
     private final GameRules rules;
     private final Clock clock;
     private final Happiness happiness;
+    private final IndependenceWar independenceWar;
     private final BillResolver billResolver;
 
     public WarService(WarRepository wars, WarParticipantRepository participants, WorldProvinceRepository provinces,
@@ -148,7 +149,9 @@ public class WarService {
             ArmyService army, ArmyUnitRepository units, IndexService indices, PartyPerks partyPerks, Offices offices,
             ProvinceTransfers transfers, ScenarioCatalog scenarios, PlayerService playerService,
             WorldCommandRepository commands, WorldEventLog eventLog, GameRules rules, Clock clock,
-            Happiness happiness, BillResolver billResolver) {
+            Happiness happiness, BillResolver billResolver,
+            @org.springframework.context.annotation.Lazy IndependenceWar independenceWar) {
+        this.independenceWar = independenceWar;
         this.happiness = happiness;
         this.billResolver = billResolver;
         this.wars = wars;
@@ -343,7 +346,8 @@ public class WarService {
         }
         return new WarsView(open.stream().filter(w -> w.getKind() != War.Kind.OPERACAO).map(toView).toList(),
                 wars.findTop10ByWorldIdAndKindInAndClosedAtIsNotNullOrderByClosedAtDesc(worldId,
-                        List.of(War.Kind.CONQUISTA, War.Kind.REVOLTA)).stream().map(toView).toList(),
+                        List.of(War.Kind.CONQUISTA, War.Kind.REVOLTA, War.Kind.INDEPENDENCIA)).stream().map(toView)
+                        .toList(),
                 freeAttackReadyAt(me, now), rules.military().attackHpCost(), place(worldId, location), auto,
                 operation, me.getPills(), mood);
     }
@@ -421,6 +425,10 @@ public class WarService {
      * na revolta, só o cidadão do país, de qualquer lugar (Docs/01, seção 9.5).
      */
     private void requirePlace(WorldPlayer me, War war, War.Side side, OffsetDateTime now) {
+        if (war.getKind() == War.Kind.INDEPENDENCIA) {
+            // Qualquer jogador luta, de qualquer lugar; a distância tira dano.
+            return;
+        }
         if (war.getKind() == War.Kind.REVOLTA) {
             if (!war.getAttackerCountryId().equals(me.getCitizenshipCountryId())) {
                 throw new WorldRuleException(WorldRuleException.Reason.NOT_CITIZEN,
@@ -572,9 +580,10 @@ public class WarService {
             }
             playerService.settleAt(me, at);
             long raw = army.power(war.getWorldId(), me.getAccountId());
-            boolean placed = war.getKind() == War.Kind.REVOLTA
-                    ? war.getAttackerCountryId().equals(me.getCitizenshipCountryId())
-                    : !me.isTravelingAt(at) && zone.equals(me.getLocationProvinceId());
+            boolean placed = war.getKind() == War.Kind.INDEPENDENCIA
+                    || (war.getKind() == War.Kind.REVOLTA
+                            ? war.getAttackerCountryId().equals(me.getCitizenshipCountryId())
+                            : !me.isTravelingAt(at) && zone.equals(me.getLocationProvinceId()));
             if (!placed || raw <= 0) {
                 me.stopAuto();
                 return;
@@ -652,7 +661,50 @@ public class WarService {
         long partyBp = partyPerks.damageBp(me, now);
         long damage = raw * (10_000 + additive) / 10_000;
         damage = damage * (10_000 + armyBp) / 10_000;
-        return damage * (10_000 + partyBp) / 10_000;
+        damage = damage * (10_000 + partyBp) / 10_000;
+        if (war.getKind() == War.Kind.INDEPENDENCIA) {
+            damage = damage * (10_000 - distanceBp(war, me, now)) / 10_000;
+        }
+        return damage;
+    }
+
+    /**
+     * Penalidade da distância na guerra de independência (Docs/01, seção
+     * 9.6): da cidade principal de onde o jogador está à da província em
+     * guerra, em linha reta; em viagem, a maior.
+     */
+    long distanceBp(War war, WorldPlayer me, OffsetDateTime at) {
+        GameRulesFile.Military military = rules.military();
+        List<Integer> bands = military.independenceDistanceKm();
+        List<Integer> penalties = military.independenceDistanceBp();
+        int worst = penalties.get(penalties.size() - 1);
+        if (me.isTravelingAt(at)) {
+            return worst;
+        }
+        if (me.getLocationProvinceId().equals(war.getTargetProvinceId())) {
+            return 0;
+        }
+        var scenario = scenarios.get(playerService.require(war.getWorldId()).getScenarioId());
+        var from = scenario.province(me.getLocationProvinceId()).map(p -> p.mainCity()).orElse(null);
+        var to = scenario.province(war.getTargetProvinceId()).map(p -> p.mainCity()).orElse(null);
+        if (from == null || to == null) {
+            return worst;
+        }
+        double km = kilometres(from.lat(), from.lon(), to.lat(), to.lon());
+        for (int i = 0; i < bands.size(); i++) {
+            if (km <= bands.get(i)) {
+                return penalties.get(i);
+            }
+        }
+        return worst;
+    }
+
+    private static double kilometres(double lat1, double lon1, double lat2, double lon2) {
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLon = Math.toRadians(lon2 - lon1);
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(Math.toRadians(lat1))
+                * Math.cos(Math.toRadians(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     /** 9% de chance de perder 1% do exército principal (mínimo 1), sorteado pelo peso de cada tipo; a reserva repõe. */
@@ -838,6 +890,8 @@ public class WarService {
         eventLog.record(worldId, WorldEvent.WAR_ENDED, null, null, at, data);
         if (result == War.Result.ATAQUE && war.getKind() == War.Kind.REVOLTA) {
             revolutionWon(world, war, at);
+        } else if (result == War.Result.ATAQUE && war.getKind() == War.Kind.INDEPENDENCIA) {
+            independenceWar.won(world, war, at);
         } else if (result == War.Result.ATAQUE) {
             conquer(world, war, target, attacker, defender, at);
         }
@@ -914,7 +968,7 @@ public class WarService {
     }
 
     /** O país perdeu a última província: os cidadãos passam ao vencedor e as outras guerras dele acabam. */
-    private void extinguish(String worldId, WorldCountry loser, String winner, War war, OffsetDateTime at) {
+    void extinguish(String worldId, WorldCountry loser, String winner, War war, OffsetDateTime at) {
         loser.extinguish(at);
         cabinet.deleteAll(cabinet.findByWorldIdAndCountryId(worldId, loser.getId()));
         cabinet.flush();

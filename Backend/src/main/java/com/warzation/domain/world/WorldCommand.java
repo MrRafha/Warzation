@@ -68,6 +68,7 @@ public class WorldCommand {
     public static final String WAR_AUTO_STOP = "WAR_AUTO_STOP";
     public static final String OPERATION_JOIN = "OPERATION_JOIN";
     public static final String REVOLT_START = "REVOLT_START";
+    public static final String INDEPENDENCE_SIGN = "INDEPENDENCE_SIGN";
     public static final String APPOINT_MINISTER = "APPOINT_MINISTER";
     public static final String RESIGN_MINISTER = "RESIGN_MINISTER";
     public static final String TRANSFER_HEAD = "TRANSFER_HEAD";
