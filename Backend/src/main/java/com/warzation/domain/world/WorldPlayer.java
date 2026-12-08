@@ -33,6 +33,10 @@ public class WorldPlayer {
     @Column(name = "xp", nullable = false)
     private long xp;
 
+    /** Reputação (İtibar): soma da pontuação dos artigos pessoais (Docs/01, seção 10). */
+    @Column(name = "reputation", nullable = false)
+    private long reputation;
+
     @Column(name = "hp", nullable = false)
     private int hp;
 
@@ -544,6 +548,14 @@ public class WorldPlayer {
 
     public int getLevel() {
         return level;
+    }
+
+    public long getReputation() {
+        return reputation;
+    }
+
+    public void addReputation(long points) {
+        this.reputation += points;
     }
 
     public long getXp() {

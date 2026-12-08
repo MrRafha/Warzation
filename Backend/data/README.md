@@ -293,3 +293,17 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 
 Para testar sem esperar dias, suba o Backend com `GAME_SPEED` (ex.:
 `GAME_SPEED=1440`): o dia do mundo dura 1 minuto e a temporada, 45 minutos.
+
+### Imprensa (`press`)
+
+| Campo | O que é |
+|---|---|
+| `press.articleCooldownMinutes` / `articleMinCooldownMinutes` | Espera entre artigos: 60 minutos menos a passiva Propaganda, até 30 (wiki, página Basın ve Gazeteler). |
+| `press.titleMin` / `titleMax` / `bodyMin` / `bodyMax` | Título de 3 a 80 caracteres e texto de 10 a 5.000 (wiki). |
+| `press.languages` | Os 17 idiomas do seletor do jogo, passados pelo usuário em 07/12/2026: turco, inglês, azeri, espanhol, árabe, indonésio, russo, português (BR), francês, italiano, alemão, coreano, híndi, japonês, malaio, romeno e polonês. |
+| `press.prizeLanguages` | Os 9 que concorrem ao prêmio diário (wiki): turco, português, espanhol, árabe, indonésio, italiano, azeri, inglês e malaio. |
+| `press.voteHours` | Horas em que o artigo recebe votos (wiki: 48). |
+| `press.voteLevels` / `voteWeights` | Peso do voto pelo nível de quem vota (wiki: 1–4 → 1, 5–9 → 2, 10–14 → 3, 15–19 → 4, 20–29 → 5, 30–39 → 6, 40–49 → 8, 50+ → 10). |
+| `press.commentMax` | Caracteres do comentário (wiki: 500). |
+| `press.prizeMinChars` / `prizeDiamonds` / `prizeTopDiamonds` | Prêmio diário: 100 caracteres ou mais; 250 diamantes por idioma, 500 para o primeiro de todos (wiki). |
+| `press.pageSize` | Artigos por página na lista (provisório: 20). |

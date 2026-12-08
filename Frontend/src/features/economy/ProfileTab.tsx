@@ -20,6 +20,8 @@ export function ProfileTab({ me }: { me: PlayerView }) {
         <dd>{money.format(me.money)}</dd>
         <dt>Diamantes</dt>
         <dd>{number.format(me.diamonds)}</dd>
+        <dt>Reputação</dt>
+        <dd>{number.format(me.reputation)}</dd>
         <dt>Carreira acadêmica</dt>
         <dd>
           {me.skills.academic
