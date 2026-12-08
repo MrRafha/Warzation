@@ -53,7 +53,9 @@ public class PressService {
             String preview, long score, int likes, int dislikes, int comments, OffsetDateTime createdAt,
             OffsetDateTime editedAt, Integer prize,
             /** Meu voto: true gostei, false não gostei, nulo se não votei. */
-            Boolean myVote) {
+            Boolean myVote,
+            /** Jornal em nome do qual saiu; nulos no artigo pessoal. */
+            String newspaperId, String newspaperName) {
     }
 
     public record Comment(String id, String authorId, String authorName, String parentId, String body, int likes,
@@ -83,6 +85,7 @@ public class PressService {
     private final ArticleVoteRepository votes;
     private final ArticleCommentRepository comments;
     private final CommentLikeRepository likes;
+    private final com.warzation.domain.press.NewspaperRepository newspapers;
     private final WorldPlayerRepository players;
     private final AccountRepository accounts;
     private final WorldCommandRepository commands;
@@ -94,7 +97,8 @@ public class PressService {
     public PressService(ArticleRepository articles, ArticleVoteRepository votes, ArticleCommentRepository comments,
             CommentLikeRepository likes, WorldPlayerRepository players, AccountRepository accounts,
             WorldCommandRepository commands, WorldEventLog eventLog, PlayerService playerService, GameRules rules,
-            Clock clock) {
+            Clock clock, com.warzation.domain.press.NewspaperRepository newspapers) {
+        this.newspapers = newspapers;
         this.articles = articles;
         this.votes = votes;
         this.comments = comments;
@@ -153,7 +157,8 @@ public class PressService {
             throw new InvalidCommandException("Comando inválido", fields);
         }
         Optional<PressResult> replay = replay(player, commandId, WorldCommand.ARTICLE, worldId, lang + ":" + head,
-                () -> articles.findFirstByWorldIdAndAuthorAccountIdOrderByCreatedAtDesc(worldId, player.id())
+                () -> articles.findFirstByWorldIdAndAuthorAccountIdAndNewspaperIdIsNullOrderByCreatedAtDesc(worldId,
+                        player.id())
                         .map(Article::getId).orElse(null));
         if (replay.isPresent()) {
             return replay.get();
@@ -222,8 +227,11 @@ public class PressService {
         int weight = weight(me.getLevel());
         votes.save(new ArticleVote(articleId, player.id(), up, weight, now));
         article.vote(up, weight);
-        players.findByIdForUpdate(worldId, article.getAuthorAccountId())
-                .ifPresent(author -> author.addReputation(up ? weight : -weight));
+        // Só o artigo pessoal mexe na reputação do autor.
+        if (article.isPersonal()) {
+            players.findByIdForUpdate(worldId, article.getAuthorAccountId())
+                    .ifPresent(author -> author.addReputation(up ? weight : -weight));
+        }
         save(commandId, player.id(), WorldCommand.ARTICLE_VOTE, worldId, argument, articleId, now);
         votes.flush();
         return new PressResult(WorldCommandResult.Status.APPLIED, view(article, me, now));
@@ -303,7 +311,8 @@ public class PressService {
         GameRulesFile.Press press = rules.press();
         long minutes = Math.max(press.articleMinCooldownMinutes(), press.articleCooldownMinutes()
                 - (long) me.passive(Passive.PROPAGANDA) * rules.skills().propagandaMinutesPerPoint());
-        return articles.findFirstByWorldIdAndAuthorAccountIdOrderByCreatedAtDesc(me.getWorldId(), me.getAccountId())
+        return articles.findFirstByWorldIdAndAuthorAccountIdAndNewspaperIdIsNullOrderByCreatedAtDesc(me.getWorldId(),
+                me.getAccountId())
                 .map(last -> last.getCreatedAt().plus(rules.gameMinutes(minutes)))
                 .filter(now::isBefore).orElse(null);
     }
@@ -325,7 +334,7 @@ public class PressService {
         return null;
     }
 
-    private ArticleView view(Article article, WorldPlayer me, OffsetDateTime now) {
+    ArticleView view(Article article, WorldPlayer me, OffsetDateTime now) {
         List<ArticleComment> list = comments.findByArticleIdOrderByCreatedAt(article.getId());
         Set<String> ids = new HashSet<>();
         ids.add(article.getAuthorAccountId());
@@ -342,15 +351,20 @@ public class PressService {
                         c.getCreatedAt(), liked.contains(c.getId()))).toList());
     }
 
-    private List<Summary> summaries(List<Article> list, String viewerId) {
+    List<Summary> summaries(List<Article> list, String viewerId) {
         Map<String, String> names = names(list.stream().map(Article::getAuthorAccountId).collect(Collectors.toSet()));
+        Map<String, String> papers = newspapers.findAllById(list.stream().map(Article::getNewspaperId)
+                .filter(java.util.Objects::nonNull).collect(Collectors.toSet())).stream()
+                .collect(Collectors.toMap(com.warzation.domain.press.Newspaper::getId,
+                        com.warzation.domain.press.Newspaper::getName));
         Map<String, Boolean> mine = votes.findByAccountIdAndArticleIdIn(viewerId,
                 list.stream().map(Article::getId).toList()).stream()
                 .collect(Collectors.toMap(ArticleVote::getArticleId, ArticleVote::isUp));
         return list.stream().map(a -> new Summary(a.getId(), a.getAuthorAccountId(),
                 names.get(a.getAuthorAccountId()), a.getLanguage(), a.getTitle(), preview(a.getBody()), a.getScore(),
                 a.getLikes(), a.getDislikes(), a.getComments(), a.getCreatedAt(), a.getEditedAt(), a.getPrize(),
-                mine.get(a.getId()))).toList();
+                mine.get(a.getId()), a.getNewspaperId(),
+                a.getNewspaperId() == null ? null : papers.get(a.getNewspaperId()))).toList();
     }
 
     private Map<String, String> names(Set<String> ids) {
@@ -361,7 +375,7 @@ public class PressService {
         return body.length() <= PREVIEW ? body : body.substring(0, PREVIEW).stripTrailing() + "…";
     }
 
-    private void checkText(String title, String body, Map<String, String> fields) {
+    void checkText(String title, String body, Map<String, String> fields) {
         GameRulesFile.Press press = rules.press();
         if (title.length() < press.titleMin() || title.length() > press.titleMax()) {
             fields.put("title", "de " + press.titleMin() + " a " + press.titleMax() + " caracteres");
@@ -371,7 +385,7 @@ public class PressService {
         }
     }
 
-    private static String clean(String title) {
+    static String clean(String title) {
         return title == null ? "" : title.strip().replaceAll("\\s+", " ");
     }
 

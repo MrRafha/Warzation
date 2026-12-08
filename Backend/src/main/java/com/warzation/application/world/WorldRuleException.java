@@ -176,7 +176,9 @@ public class WorldRuleException extends RuntimeException {
         /** Transferência: nível, valor, destino ou dinheiro. */
         TRANSFER_NOT_ALLOWED,
         /** Imprensa: espera entre artigos, voto repetido, fora do prazo, no próprio artigo ou artigo alheio. */
-        PRESS_NOT_ALLOWED;
+        PRESS_NOT_ALLOWED,
+        /** Jornal: nível, dinheiro, vaga, cargo, convite, cota do dia ou jornal fechado. */
+        NEWSPAPER_NOT_ALLOWED;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED

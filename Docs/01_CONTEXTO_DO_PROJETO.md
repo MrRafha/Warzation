@@ -690,6 +690,14 @@ Regras da página Basın ve Gazeteler, lida em 07/12/2026.
   - **Prêmio:** sai na virada do dia do mundo, não à meia-noite da Turquia. Vale a pontuação daquele momento, para os artigos publicados no dia que acabou.
   - **Votos e comentários:** não se vota no próprio artigo nem se curte o próprio comentário.
   - **"Em alta":** os mais pontuados entre os que ainda recebem votos.
+- **Decisões do Warzation na parte 4d1 (provisórias):**
+  - **Equipe:** um jogador fica na equipe de um jornal por vez, e o dono também conta como membro.
+  - **Cargos:** só o dono escolhe e tira o editor-chefe. O dono não sai do jornal; ele o fecha.
+  - **Cota de textos:** "1 texto por dia" volta na virada do dia do mundo.
+  - **Textos do jornal:** concorrem ao prêmio diário, mas não mexem na reputação.
+  - **Retirar texto:** apaga o texto, com os votos e os comentários.
+  - **O jornal fechado:** some da lista, mas os textos ficam com os autores.
+  - **Ainda não:** o aviso de edição nova para os assinantes (não há notificações; o sistema está anotado para a Fase B, Docs/02 §3.1) e as estatísticas e marcos de tiragem.
   - **Ficam para depois:**
     - foto no artigo e no comentário;
     - enquete;

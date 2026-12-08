@@ -49,6 +49,10 @@ public class Article {
     @Column(name = "edited_at")
     private OffsetDateTime editedAt;
 
+    /** Jornal em nome do qual foi publicado; nulo no artigo pessoal. */
+    @Column(name = "newspaper_id", length = 36)
+    private String newspaperId;
+
     /** Diamantes do prêmio diário; nulo se não ganhou. */
     @Column(name = "prize")
     private Integer prize;
@@ -65,6 +69,19 @@ public class Article {
         this.title = title;
         this.body = body;
         this.createdAt = at;
+    }
+
+    public Article inNewspaper(String newspaperId) {
+        this.newspaperId = newspaperId;
+        return this;
+    }
+
+    public String getNewspaperId() {
+        return newspaperId;
+    }
+
+    public boolean isPersonal() {
+        return newspaperId == null;
     }
 
     public void edit(String title, String body, OffsetDateTime at) {

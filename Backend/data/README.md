@@ -307,3 +307,9 @@ Para testar sem esperar dias, suba o Backend com `GAME_SPEED` (ex.:
 | `press.commentMax` | Caracteres do comentário (wiki: 500). |
 | `press.prizeMinChars` / `prizeDiamonds` / `prizeTopDiamonds` | Prêmio diário: 100 caracteres ou mais; 250 diamantes por idioma, 500 para o primeiro de todos (wiki). |
 | `press.pageSize` | Artigos por página na lista (provisório: 20). |
+| `press.newspaperMinLevel` / `newspaperCost` | Criar jornal: nível 10 e R$ 100.000 (wiki). |
+| `press.newspaperNameMin` / `newspaperNameMax` / `newspaperSloganMax` | Nome de 3 a 40 caracteres e lema de até 100 (wiki). |
+| `press.newspaperInviteDays` | Dias que vale o convite para a equipe (wiki: 3). |
+| `press.newspaperSubscribeMinLevel` | Nível para assinar um jornal (wiki: 10). |
+| `press.newspaperDailyPosts` | Textos por membro da equipe a cada dia (wiki: 1). |
+| `press.newspaperChiefSlots` / `EditorSlots` / `ColumnistSlots` / `ReporterSlots` | Vagas: 1 editor-chefe, 2 editores, 2 colunistas e 2 repórteres (wiki). |

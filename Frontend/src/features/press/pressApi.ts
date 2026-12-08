@@ -18,6 +18,8 @@ export type ArticleSummary = {
   editedAt: string | null;
   prize: number | null;
   myVote: boolean | null;
+  newspaperId: string | null;
+  newspaperName: string | null;
 };
 
 export type ArticleComment = {
@@ -97,3 +99,99 @@ export const LANGUAGE_NAMES: Record<string, string> = {
   RO: "Română",
   PL: "Polski",
 };
+
+// ------------------------------------------------------------------ jornais
+
+export type NewspaperRole = "DONO" | "EDITOR_CHEFE" | "EDITOR" | "COLUNISTA" | "REPORTER";
+
+export const ROLE_NAMES: Record<NewspaperRole, string> = {
+  DONO: "Dono",
+  EDITOR_CHEFE: "Editor-chefe",
+  EDITOR: "Editor",
+  COLUNISTA: "Colunista",
+  REPORTER: "Repórter",
+};
+
+export type NewspaperCard = {
+  id: string;
+  name: string;
+  slogan: string | null;
+  language: string;
+  provinceId: string;
+  provinceName: string;
+  ownerId: string;
+  ownerName: string | null;
+  subscribers: number;
+  articles: number;
+};
+
+export type NewspaperInvite = {
+  newspaperId: string;
+  newspaperName: string;
+  accountId: string;
+  name: string | null;
+  role: NewspaperRole;
+  expiresAt: string;
+};
+
+export type NewspaperList = {
+  newspapers: NewspaperCard[];
+  mine: { newspaperId: string; newspaperName: string; role: NewspaperRole } | null;
+  invites: NewspaperInvite[];
+  createProblem: string | null;
+  cost: number;
+  minLevel: number;
+  nameMin: number;
+  nameMax: number;
+  sloganMax: number;
+  languages: string[];
+};
+
+export type NewspaperView = {
+  newspaper: NewspaperCard;
+  treasury: number;
+  staff: { accountId: string; name: string | null; role: NewspaperRole; joinedAt: string; postedToday: boolean }[];
+  invites: NewspaperInvite[];
+  openSlots: Partial<Record<NewspaperRole, number>>;
+  myRole: NewspaperRole | null;
+  subscribed: boolean;
+  subscribeProblem: string | null;
+  publishProblem: string | null;
+  headline: ArticleSummary | null;
+  articles: ArticleSummary[];
+  open: boolean;
+};
+
+export type NewspaperResult = { status: "APPLIED" | "DUPLICATE"; newspaper: NewspaperView };
+
+const papers = (w: string) => `${base(w)}/newspapers`;
+const paper = (w: string, id: string) => `${papers(w)}/${encodeURIComponent(id)}`;
+
+export const listNewspapers = (api: ApiClient, w: string) => api.get<NewspaperList>(papers(w));
+export const getNewspaper = (api: ApiClient, w: string, id: string) => api.get<NewspaperView>(paper(w, id));
+export const createNewspaper = (api: ApiClient, w: string, name: string, slogan: string, language: string) =>
+  api.post<NewspaperResult>(papers(w), { commandId: newId(), name, slogan, language });
+export const inviteToNewspaper = (api: ApiClient, w: string, id: string, accountId: string, role: NewspaperRole) =>
+  api.post<NewspaperResult>(`${paper(w, id)}/invites`, { commandId: newId(), accountId, role });
+export const answerInvite = (api: ApiClient, w: string, id: string, accept: boolean) =>
+  api.post<NewspaperResult>(`${paper(w, id)}/invites/answer`, { commandId: newId(), accept });
+export const removeFromStaff = (api: ApiClient, w: string, id: string, accountId: string) =>
+  api.post<NewspaperResult>(`${paper(w, id)}/staff/${encodeURIComponent(accountId)}/remove`, { commandId: newId() });
+export const publishInNewspaper = (
+  api: ApiClient,
+  w: string,
+  id: string,
+  language: string,
+  title: string,
+  body: string,
+) => api.post<PressResult>(`${paper(w, id)}/articles`, { commandId: newId(), language, title, body });
+export const setHeadline = (api: ApiClient, w: string, id: string, articleId: string | null) =>
+  api.post<NewspaperResult>(`${paper(w, id)}/headline`, { commandId: newId(), articleId });
+export const withdrawArticle = (api: ApiClient, w: string, id: string, articleId: string) =>
+  api.post<NewspaperResult>(`${paper(w, id)}/articles/${encodeURIComponent(articleId)}/withdraw`, {
+    commandId: newId(),
+  });
+export const subscribeNewspaper = (api: ApiClient, w: string, id: string, subscribe: boolean) =>
+  api.post<NewspaperResult>(`${paper(w, id)}/subscribe`, { commandId: newId(), subscribe });
+export const closeNewspaper = (api: ApiClient, w: string, id: string) =>
+  api.post<NewspaperResult>(`${paper(w, id)}/close`, { commandId: newId() });

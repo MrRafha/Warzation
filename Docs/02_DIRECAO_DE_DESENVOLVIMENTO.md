@@ -93,7 +93,9 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
   1. **4a** (migration `V38`): mercado de recursos com compra parcial, cancelamento e histórico a cada 2 horas.
   2. **4b** (migration `V39`): embargo na aba de diplomacia do país e transferência de dinheiro entre jogadores.
   3. **4c** (migration `V40`): artigos pessoais com voto ponderado, reputação, comentários, enquete e prêmio diário.
-  4. **4d:** jornais com equipe, assinantes, anúncios, salários, censura e jornal oficial; imprensa do partido.
+  4. **4d:** jornais, em duas partes:
+     - **4d1** (migration `V41`): criar, equipe por convite, um texto por membro a cada dia, manchete, assinantes, retirar texto e fechar.
+     - **4d2:** anúncios, caixa e salários, mudança de sede, censura por lei, jornal oficial e imprensa do partido.
   5. **4e:** leilão de diamantes (lote de 500 a cada hora) e leilão de fábricas de nível 100+ por diamantes (2 por dia às 15:00 UTC, 24 horas, lances de nível 60+, taxa de 5%). Bancos e bolsa de diamantes ficam a levantar (a wiki não tem as páginas).
 - **Portão:** o artigo do dia é pago sozinho e uma oferta é comprada em partes sem vender mais do que existe. A segunda metade fica atendida na 4a (`MarketTests`); a primeira, na 4c (`PressTests`).
 
@@ -141,6 +143,15 @@ A tabela de problemas, evidências, melhorias e métricas fica na análise, seç
 - **Defesa:** só defendem a província atacada os jogadores que se alistarem na defesa do país. Quem se alista escolhe quantas e quais tropas manda, como na coalizão; se não está na província atacada, as tropas vão andando até lá (com o tempo de movimento). Tropas da defesa não se movem depois: só defendem a província atacada. No fim do cerco, as que sobraram voltam andando ao jogador, como as da coalizão.
 - **Visto de fugitivo de guerra:** o jogador pede, e o ministro responsável (Relações Exteriores) aprova.
 - Copiar a mecânica, não nome, textos, artes ou visual do outro jogo.
+
+**Sistema de notificações** (pedido do usuário em 08/12/2026; o usuário confirmou que o Diplomacia original não tem notificações, então fica fora da Fase A). Hoje o jogador só vê o que mudou quando abre a tela certa; a ideia é avisar no sino (já previsto no topo, Docs/05) e por toast quando algo acontece com ele:
+
+- **Imprensa:** edição nova de um jornal que assino, convite para equipe de jornal, prêmio do artigo do dia.
+- **Política:** eleição aberta no meu país, lei votada, nomeação para cargo, pedido de carreira respondido.
+- **Guerra:** guerra declarada contra meu país, ataque à minha província, proposta de cessar-fogo.
+- **Economia:** oferta minha vendida no mercado, transferência recebida, embargo novo.
+- Cada aviso fica guardado (tabela `notification` do Docs/03: jogador, tipo, dados, lida), chega em tempo real pelo WebSocket e pode ser marcado como lido.
+- **Métricas:** retorno diário dos jogadores e tempo entre o evento e a reação (votar na eleição, defender a província), com e sem notificações.
 
 ## 4. Fase C — Apresentação
 
