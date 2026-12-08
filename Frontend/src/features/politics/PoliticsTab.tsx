@@ -7,6 +7,7 @@ import { ElectionScreen } from "./ElectionScreen";
 import { ParliamentScreen } from "./ParliamentScreen";
 import { PartyScreen } from "./PartyScreen";
 import { getPolitics } from "./politicsApi";
+import { markExplored } from "../tasks/tasksApi";
 import type { PoliticsView } from "./types";
 import "../../styles/politics.css";
 
@@ -36,6 +37,14 @@ export function PoliticsTab({ api, worldId, me, rules, onPlayer }: Props) {
   const [section, setSection] = useState<PoliticsSection>("pais");
   const [politics, setPolitics] = useState<PoliticsView | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (section === "parlamento") {
+      markExplored(api, worldId, "PARLAMENTO");
+    } else if (section === "eleicao") {
+      markExplored(api, worldId, "ELEICOES");
+    }
+  }, [api, worldId, section]);
   const countryId = me.citizenship.id;
 
   const reload = useCallback(async () => {

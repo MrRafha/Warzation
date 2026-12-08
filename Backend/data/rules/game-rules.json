@@ -15,7 +15,23 @@
   "player": {
     "xpPerLevel": 50,
     "hpTickMinutes": 6,
-    "pillCooldownMinutes": 10
+    "pillCooldownMinutes": 10,
+    "xpHistoryHours": 24,
+    "dailyTasks": [
+      { "key": "TRABALHAR_1", "kind": "TRABALHO", "goal": 1, "money": 5000, "xp": 50, "diamonds": 20, "minLevel": 1 },
+      { "key": "TRABALHAR_3", "kind": "TRABALHO", "goal": 3, "money": 20000, "xp": 150, "diamonds": 20, "minLevel": 1 },
+      { "key": "TRABALHAR_5", "kind": "TRABALHO", "goal": 5, "money": 50000, "xp": 400, "diamonds": 20, "minLevel": 1 },
+      { "key": "GUERRA", "kind": "GUERRA", "goal": 1, "money": 15000, "xp": 120, "diamonds": 20, "minLevel": 1 },
+      { "key": "LEITOR", "kind": "IMPRENSA", "goal": 5, "money": 0, "xp": 0, "diamonds": 40, "minLevel": 10 }
+    ],
+    "starterTasks": [
+      { "key": "TRABALHAR", "money": 100000, "diamonds": 150 },
+      { "key": "OPERACAO", "money": 100000, "diamonds": 150 },
+      { "key": "PARTIDO", "money": 50000, "diamonds": 150 },
+      { "key": "EXPLORAR", "money": 50000, "diamonds": 150 },
+      { "key": "ARTIGO", "money": 50000, "diamonds": 150 },
+      { "key": "HABILIDADE", "money": 100000, "diamonds": 500 }
+    ]
   },
   "travel": {
     "costPerHop": 200,

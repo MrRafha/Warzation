@@ -197,6 +197,29 @@ public final class GameRulesValidator {
         atLeast("player.xpPerLevel", player.xpPerLevel(), 1, problems);
         atLeast("player.hpTickMinutes", player.hpTickMinutes(), 1, problems);
         atLeast("player.pillCooldownMinutes", player.pillCooldownMinutes(), 0, problems);
+        atLeast("player.xpHistoryHours", player.xpHistoryHours(), 1, problems);
+        java.util.Set<String> kinds = java.util.Set.of("TRABALHO", "GUERRA", "IMPRENSA");
+        if (player.dailyTasks() == null || player.dailyTasks().isEmpty()) {
+            problems.add("player.dailyTasks: a lista de missões diárias é obrigatória");
+        } else {
+            java.util.Set<String> keys = new java.util.HashSet<>();
+            for (GameRulesFile.DailyTask task : player.dailyTasks()) {
+                if (task.key() == null || !keys.add(task.key()) || !kinds.contains(task.kind())
+                        || task.goal() == null || task.goal() < 1 || task.money() == null || task.money() < 0
+                        || task.xp() == null || task.xp() < 0 || task.diamonds() == null || task.diamonds() < 0
+                        || task.minLevel() == null || task.minLevel() < 1) {
+                    problems.add("player.dailyTasks: missão inválida " + task.key());
+                }
+            }
+        }
+        java.util.List<String> steps = java.util.List.of("TRABALHAR", "OPERACAO", "PARTIDO", "EXPLORAR", "ARTIGO",
+                "HABILIDADE");
+        if (player.starterTasks() == null
+                || !player.starterTasks().stream().map(GameRulesFile.StarterTask::key).toList().equals(steps)
+                || player.starterTasks().stream().anyMatch(t -> t.money() == null || t.money() < 0
+                        || t.diamonds() == null || t.diamonds() < 0)) {
+            problems.add("player.starterTasks: as 6 tarefas de início, nesta ordem: " + steps);
+        }
     }
 
     private static void validateTravel(GameRulesFile.Travel travel, List<String> problems) {

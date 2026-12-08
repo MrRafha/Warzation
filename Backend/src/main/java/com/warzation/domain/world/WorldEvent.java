@@ -95,6 +95,8 @@ public class WorldEvent {
     public static final String NEWSPAPER_SALARY = "NEWSPAPER_SALARY";
     public static final String NEWSPAPER_AD = "NEWSPAPER_AD";
     public static final String DIAMOND_LOT_WON = "DIAMOND_LOT_WON";
+    public static final String DAILY_TASK_CLAIMED = "DAILY_TASK_CLAIMED";
+    public static final String STARTER_TASK_DONE = "STARTER_TASK_DONE";
     public static final String FACTORY_AUCTION_LISTED = "FACTORY_AUCTION_LISTED";
     public static final String FACTORY_AUCTION_OPENED = "FACTORY_AUCTION_OPENED";
     public static final String FACTORY_AUCTION_ENDED = "FACTORY_AUCTION_ENDED";

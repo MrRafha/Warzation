@@ -440,6 +440,43 @@ public class WorldPlayer {
         this.freeAttackAt = at;
     }
 
+    /** Tarefas de início já feitas (0 a 6). */
+    @Column(name = "starter_step", nullable = false)
+    private int starterStep;
+
+    /** Quando a tarefa de início atual abriu; nulo na primeira. */
+    @Column(name = "starter_step_at")
+    private OffsetDateTime starterStepAt;
+
+    /** Telas já vistas na tarefa de explorar, separadas por vírgula. */
+    @Column(name = "starter_explored", length = 100)
+    private String starterExplored;
+
+    public int getStarterStep() {
+        return starterStep;
+    }
+
+    public OffsetDateTime getStarterStepAt() {
+        return starterStepAt;
+    }
+
+    public java.util.Set<String> getStarterExplored() {
+        return starterExplored == null || starterExplored.isEmpty() ? java.util.Set.of()
+                : java.util.Set.of(starterExplored.split(","));
+    }
+
+    public void explored(String page) {
+        java.util.Set<String> pages = new java.util.TreeSet<>(getStarterExplored());
+        pages.add(page);
+        this.starterExplored = String.join(",", pages);
+    }
+
+    public void starterDone(OffsetDateTime at) {
+        this.starterStep++;
+        this.starterStepAt = at;
+        this.starterExplored = null;
+    }
+
     /** Guerra automática ou operação militar em curso (só uma por vez). */
     @Column(name = "auto_war_id", length = 36)
     private String autoWarId;

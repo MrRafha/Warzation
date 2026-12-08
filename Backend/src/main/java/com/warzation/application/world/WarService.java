@@ -122,6 +122,9 @@ public class WarService {
     public record Front(PlayerView.Place province, List<Target> targets) {
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private XpLog xpLog;
+
     private final WarRepository wars;
     private final WarParticipantRepository participants;
     private final WorldProvinceRepository provinces;
@@ -466,7 +469,7 @@ public class WarService {
                 .orElseGet(() -> participants.save(new WarParticipant(war.getId(), me.getAccountId(), side)));
         participant.hit(damage, at);
         long xp = Math.max(military.xpMin(), damage / military.xpDamageDivisor());
-        me.gainXp(xp, rules.player().xpPerLevel());
+        xpLog.gain(me, "GUERRA", xp, at);
         Map<String, Long> losses = casualties(worldId, me.getAccountId(),
                 new Random(Objects.hash(war.getId(), me.getAccountId(), participant.getHits())));
         return new Hit(damage, xp, free, losses);
