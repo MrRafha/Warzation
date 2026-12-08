@@ -30,10 +30,12 @@ public class Monarchy {
     private final BillResolver billResolver;
     private final PrimeMinisters primeMinisters;
     private final WorldEventLog eventLog;
+    private final Happiness happiness;
     private final GameRules rules;
 
     public Monarchy(WorldPlayerRepository players, NobleTitleRepository titles, BillResolver billResolver,
-            PrimeMinisters primeMinisters, WorldEventLog eventLog, GameRules rules) {
+            PrimeMinisters primeMinisters, WorldEventLog eventLog, GameRules rules, Happiness happiness) {
+        this.happiness = happiness;
         this.players = players;
         this.titles = titles;
         this.billResolver = billResolver;
@@ -109,7 +111,17 @@ public class Monarchy {
         boolean voted = country.getMonarchActiveAt() != null
                 && country.getMonarchActiveAt().isAfter(at.minus(rules.gameMinutes(24L * 60)));
         int before = country.getDynastyPrestige();
-        country.addPrestige(voted ? politics.prestigeVotedPoints() : -politics.prestigeIdlePenalty());
+        int delta = voted ? politics.prestigeVotedPoints() : -politics.prestigeIdlePenalty();
+        // O povo também conta: feliz soma, infeliz tira (Docs/01, seção 8.3).
+        var military = rules.military();
+        int mood = happiness.of(country);
+        if (mood >= military.prestigeHappyAt()) {
+            delta += military.prestigeHappyPoints();
+        } else if (mood < military.prestigeUnhappyBelow()) {
+            delta -= military.prestigeUnhappyPenalty();
+        }
+        country.addPrestige(delta);
+
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("countryId", country.getId());
         data.put("voted", voted);

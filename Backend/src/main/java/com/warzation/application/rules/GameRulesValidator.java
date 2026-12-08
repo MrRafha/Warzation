@@ -59,6 +59,21 @@ public final class GameRulesValidator {
         atLeast("military.autoFocusMinutes", military.autoFocusMinutes(), 1, problems);
         atLeast("military.operationDays", military.operationDays(), 1, problems);
         atLeast("military.operationHitMinutes", military.operationHitMinutes(), 1, problems);
+        atLeast("military.happinessTaxPercent", military.happinessTaxPercent(), 0, problems);
+        atLeast("military.happinessAttackPenalty", military.happinessAttackPenalty(), 0, problems);
+        atLeast("military.happinessDefensePenalty", military.happinessDefensePenalty(), 0, problems);
+        atLeast("military.happinessPrestigeDivisor", military.happinessPrestigeDivisor(), 1, problems);
+        atLeast("military.happinessPrestigeMax", military.happinessPrestigeMax(), 0, problems);
+        atLeast("military.happinessMajorityBonus", military.happinessMajorityBonus(), 0, problems);
+        atLeast("military.revoltBelow", military.revoltBelow(), 0, problems);
+        atLeast("military.revoltPreparationMinutes", military.revoltPreparationMinutes(), 0, problems);
+        atLeast("military.revoltCooldownDays", military.revoltCooldownDays(), 0, problems);
+        atLeast("military.revoltWarBlockHours", military.revoltWarBlockHours(), 0, problems);
+        atLeast("military.revoltMonarchyPrestige", military.revoltMonarchyPrestige(), 0, problems);
+        atLeast("military.prestigeHappyAt", military.prestigeHappyAt(), 0, problems);
+        atLeast("military.prestigeHappyPoints", military.prestigeHappyPoints(), 0, problems);
+        atLeast("military.prestigeUnhappyBelow", military.prestigeUnhappyBelow(), 0, problems);
+        atLeast("military.prestigeUnhappyPenalty", military.prestigeUnhappyPenalty(), 0, problems);
         if (military.units() == null || military.startingUnits() == null) {
             problems.add("military.units e military.startingUnits são obrigatórios");
             return;

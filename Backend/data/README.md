@@ -260,6 +260,16 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `military.autoFocusMinutes` | Intervalo do automático FOCO TOTAL, que completa o HP com pílulas (Diplomacia: cerca de 10 min, até 7 golpes por hora com o grátis). |
 | `military.operationDays` | Duração de cada operação militar da província; ao acabar, abre outra (Diplomacia: 7 dias). |
 | `military.operationHitMinutes` | Um golpe por hora na operação, com o ataque grátis; se o grátis foi usado à mão, o golpe espera o próximo (Diplomacia). |
+| `military.happinessTaxPercent` | Felicidade do povo (HALK HUZURU) = 100 − soma dos impostos do país × 0,2 (Diplomacia). |
+| `military.happinessAttackPenalty` / `happinessDefensePenalty` | −20 por guerra em que o país ataca e −10 por guerra em que defende, contando a preparação; a revolta conta as duas (Diplomacia). |
+| `military.happinessPrestigeDivisor` / `happinessPrestigeMax` | Monarquia: +1 de felicidade por 10 de prestígio da dinastia, até +10 (Diplomacia). |
+| `military.happinessMajorityBonus` | Parlamentarismo: +5 quando o partido do primeiro-ministro tem mais da metade das cadeiras (Diplomacia). |
+| `military.revoltBelow` | Abaixo de 50 de felicidade, qualquer cidadão abre revolta (Diplomacia). |
+| `military.revoltPreparationMinutes` | Preparação da revolta (Diplomacia: 5 min; a luta dura `warHours`). |
+| `military.revoltCooldownDays` | Dias sem nova revolta depois do fim de uma (Diplomacia: 3). |
+| `military.revoltWarBlockHours` | Horas sem declarar guerra de conquista depois de revolta vencida (Diplomacia: 48). |
+| `military.revoltMonarchyPrestige` | Revolta vencida na monarquia: com prestígio abaixo de 50 a monarquia cai e vira república (Diplomacia). |
+| `military.prestigeHappyAt` / `prestigeHappyPoints` / `prestigeUnhappyBelow` / `prestigeUnhappyPenalty` | Prestígio da dinastia à noite pela felicidade: 60 ou mais dá +1; abaixo de 40 tira 2 (Diplomacia). |
 | `military.startingUnits` | Exército de quem entra no mundo: 200 infantarias e 100 caças (Diplomacia). |
 | `politics.announcementMax` | Tamanho do anúncio do país (Diplomacia: 500 caracteres). |
 | `politics.stateSalaryPrimeMinisterPercent` / `stateSalaryPresidentPercent` | Parte do salário do Estado do primeiro-ministro e do presidente no parlamentarismo (Diplomacia: 25% e 10%, no lugar dos 35% do chefe de Estado). |

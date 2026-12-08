@@ -175,7 +175,10 @@ class MonarchyTests {
         // O herdeiro deixa a cadeira.
         bills(P2).andExpect(jsonPath("$.legislator", equalTo(false)));
 
-        // Prestígio: +2 com voto do monarca nas últimas 24 horas, −3 sem, nunca abaixo de 0.
+        // Prestígio: +2 com voto do monarca nas últimas 24 horas, −3 sem, nunca abaixo de 0. Com a felicidade em 50
+        // (impostos somando 250%), o povo não mexe no prestígio.
+        jdbc.update("update world_countries set tax_couro = 50, tax_trm = 50, tax_petroleo = 50, tax_ouro = 50,"
+                + " tax_diamante = 50 where world_id = ? and id = 'PI'", worldId);
         assertThat(prestigeAfterNight()).isEqualTo(0);
         clock.advance(Duration.ofHours(1));
         transactions.executeWithoutResult(status -> {

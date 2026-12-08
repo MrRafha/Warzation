@@ -39,7 +39,9 @@ public record PoliticsView(
         /** Monarquia: prestígio, herdeiros, regente e títulos; nulo nas outras formas. */
         MonarchyView monarchy,
         /** Fronteiras fechadas: estrangeiros só entram com visto. */
-        boolean bordersClosed) {
+        boolean bordersClosed,
+        /** Felicidade do povo, de 0 a 100; abaixo de 50 abre revolta. */
+        Happiness.View happiness) {
 
     /**
      * {@code monarchActiveAt}: último voto do monarca (ou a coroação); sem

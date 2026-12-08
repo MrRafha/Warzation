@@ -75,6 +75,8 @@ public class WorldEvent {
     public static final String WAR_ENDED = "WAR_ENDED";
     public static final String PROVINCE_CONQUERED = "PROVINCE_CONQUERED";
     public static final String COUNTRY_EXTINCT = "COUNTRY_EXTINCT";
+    public static final String REVOLT_STARTED = "REVOLT_STARTED";
+    public static final String REVOLT_WON = "REVOLT_WON";
     public static final String BORDERS_FEE_PAID = "BORDERS_FEE_PAID";
     public static final String BORDERS_OPENED_UNPAID = "BORDERS_OPENED_UNPAID";
     public static final String FOUNDING_POSTPONED = "FOUNDING_POSTPONED";

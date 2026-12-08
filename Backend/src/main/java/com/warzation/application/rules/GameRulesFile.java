@@ -54,7 +54,22 @@ public record GameRulesFile(
             Integer autoNormalMinutes,
             Integer autoFocusMinutes,
             Integer operationDays,
-            Integer operationHitMinutes) {
+            Integer operationHitMinutes,
+            Integer happinessTaxPercent,
+            Integer happinessAttackPenalty,
+            Integer happinessDefensePenalty,
+            Integer happinessPrestigeDivisor,
+            Integer happinessPrestigeMax,
+            Integer happinessMajorityBonus,
+            Integer revoltBelow,
+            Integer revoltPreparationMinutes,
+            Integer revoltCooldownDays,
+            Integer revoltWarBlockHours,
+            Integer revoltMonarchyPrestige,
+            Integer prestigeHappyAt,
+            Integer prestigeHappyPoints,
+            Integer prestigeUnhappyBelow,
+            Integer prestigeUnhappyPenalty) {
     }
 
     public record UnitRule(Integer power, Integer money,

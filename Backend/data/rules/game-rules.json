@@ -194,6 +194,21 @@
     "autoNormalMinutes": 30,
     "autoFocusMinutes": 10,
     "operationDays": 7,
-    "operationHitMinutes": 60
+    "operationHitMinutes": 60,
+    "happinessTaxPercent": 20,
+    "happinessAttackPenalty": 20,
+    "happinessDefensePenalty": 10,
+    "happinessPrestigeDivisor": 10,
+    "happinessPrestigeMax": 10,
+    "happinessMajorityBonus": 5,
+    "revoltBelow": 50,
+    "revoltPreparationMinutes": 5,
+    "revoltCooldownDays": 3,
+    "revoltWarBlockHours": 48,
+    "revoltMonarchyPrestige": 50,
+    "prestigeHappyAt": 60,
+    "prestigeHappyPoints": 1,
+    "prestigeUnhappyBelow": 40,
+    "prestigeUnhappyPenalty": 2
   }
 }
