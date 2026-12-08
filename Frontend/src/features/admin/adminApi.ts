@@ -20,6 +20,8 @@ export type AdminPlayer = {
   lastSeenAt: string | null;
   /** Preenchido quando o jogador saiu do mundo. */
   leftAt: string | null;
+  /** Conta banida pelo admin: não entra em mundo nenhum. */
+  banned: boolean;
 };
 
 export type EventWarInput = {
@@ -135,3 +137,66 @@ export function saveMetrics(api: ApiClient, token: string, worldId: string): Pro
 
 /** Executa uma chamada do admin com o token da aba (o painel trata o 401). */
 export type AdminCall = <T>(run: (token: string) => Promise<T>) => Promise<T>;
+
+export type Ban = { accountId: string; name: string; bannedAt: string; reason: string | null };
+
+export type ChatLine = {
+  id: string;
+  countryId: string;
+  authorId: string;
+  authorName: string;
+  body: string;
+  postedAt: string;
+  reports: number;
+};
+
+export type ArticleLine = {
+  id: string;
+  authorId: string;
+  authorName: string;
+  language: string;
+  title: string;
+  excerpt: string;
+  createdAt: string;
+  inNewspaper: boolean;
+  comments: number;
+};
+
+const account = (accountId: string) => `${ADMIN}/accounts/${encodeURIComponent(accountId)}`;
+
+/** Expulsa do mundo (pode voltar); devolve a lista de jogadores. */
+export function kickPlayer(api: ApiClient, token: string, worldId: string, accountId: string) {
+  return api.post<AdminPlayer[]>(`${world(worldId)}/players/${encodeURIComponent(accountId)}/kick`, {}, auth(token));
+}
+
+export function banAccount(api: ApiClient, token: string, accountId: string, reason: string): Promise<Ban> {
+  return api.post<Ban>(`${account(accountId)}/ban`, { reason: reason.trim() || undefined }, auth(token));
+}
+
+export function unbanAccount(api: ApiClient, token: string, accountId: string): Promise<Ban[]> {
+  return api.post<Ban[]>(`${account(accountId)}/unban`, {}, auth(token));
+}
+
+export function listBans(api: ApiClient, token: string): Promise<Ban[]> {
+  return api.get<Ban[]>(`${ADMIN}/bans`, auth(token));
+}
+
+export function listChat(api: ApiClient, token: string, worldId: string): Promise<ChatLine[]> {
+  return api.get<ChatLine[]>(`${world(worldId)}/chat`, auth(token));
+}
+
+export function removeChat(api: ApiClient, token: string, worldId: string, messageId: string) {
+  return api.post<ChatLine[]>(`${world(worldId)}/chat/${encodeURIComponent(messageId)}/remove`, {}, auth(token));
+}
+
+export function listArticles(api: ApiClient, token: string, worldId: string): Promise<ArticleLine[]> {
+  return api.get<ArticleLine[]>(`${world(worldId)}/articles`, auth(token));
+}
+
+export function deleteArticle(api: ApiClient, token: string, worldId: string, articleId: string) {
+  return api.post<ArticleLine[]>(
+    `${world(worldId)}/articles/${encodeURIComponent(articleId)}/delete`,
+    {},
+    auth(token),
+  );
+}

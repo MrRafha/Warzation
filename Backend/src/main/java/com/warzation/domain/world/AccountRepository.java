@@ -13,4 +13,6 @@ public interface AccountRepository extends JpaRepository<Account, String> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from Account a where a.id = :id")
     Optional<Account> findByIdForUpdate(@Param("id") String id);
+
+    java.util.List<Account> findByBannedAtIsNotNullOrderByBannedAtDesc();
 }

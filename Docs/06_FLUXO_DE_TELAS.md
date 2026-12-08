@@ -354,7 +354,7 @@ Pedido do dono do projeto em 08/12/2026, para rodar o teste de 2 semanas sem cha
 
 1. ~~**Mundos e eventos:** abrir mundo, guerra de evento, listar mundos e jogadores, encerrar mundo.~~ Feita (seção 5).
 2. ~~**Métricas do portão:** os números da linha de base da Etapa A5 (Docs/02).~~ Feita (seção 8.1).
-3. **Moderação:** expulsar ou banir jogador, apagar artigo e mensagem.
+3. ~~**Moderação:** expulsar ou banir jogador, apagar artigo e mensagem.~~ Feita (seção 8.2).
 4. **Ajustes e avisos:** dar ou tirar dinheiro, aviso para todos.
 
 O site ainda não tem hospedagem configurada. Quando tiver, a hospedagem precisa devolver o `index.html` em `/admin` (o Vite em modo dev já faz isso).
@@ -377,3 +377,14 @@ Aba **Métricas** do painel. São os números da tabela "Pontos fracos e melhori
 - **Fotos diárias** (tabela `metric_snapshots`, migration `V50`): o tique do relógio guarda a primeira foto de cada mundo aberto em cada dia UTC; o botão **Guardar foto agora** substitui a de hoje. A aba lista as fotos e baixa um CSV com uma linha por dia.
 - **Ainda não medido:** "revoltas por quem não era do governo" conta só as revoltas vencidas, sem olhar o cargo do rebelde nos 7 dias antes; diamantes gastos e satisfação com compras ficam fora (premium e baús fora do servidor de teste); contas sinalizadas dependem de um sistema de multiconta que não existe; o tempo entre evento e reação é métrica das notificações (Fase B).
 - Rotas: `GET /api/v1/admin/worlds/{id}/metrics`, `GET .../metrics/history` e `POST .../metrics/snapshot`.
+
+### 8.2 Moderação (parte 3)
+
+- **Expulsar** (lista de jogadores, aba Mundos e jogadores): tira o jogador do mundo, com o personagem guardado; ele pode voltar pelo **Entrar no jogo**. Grava `PLAYER_KICKED`.
+- **Banir** (mesma lista, com motivo opcional de até 200 caracteres): a conta sai do mundo em que está e não entra em mundo nenhum até ser liberada; ao tentar entrar, recebe `403 BANNED` com o motivo. Grava `PLAYER_BANNED`. Fica na conta (`accounts.banned_at` e `ban_reason`, migration `V51`), não no mundo.
+- **Aba Moderação:**
+  - **Chat dos países:** as últimas 100 mensagens de todos os países do mundo, as denunciadas primeiro com o número de denúncias (as denúncias já existiam no chat, parte 7a da A2). Apagar marca a mensagem como removida por `admin` e atualiza o chat de quem está nele.
+  - **Artigos:** os últimos 100, em todos os idiomas. Apagar leva junto votos e comentários e tira a manchete do jornal, como a retirada de texto do jornal. Grava `ARTICLE_REMOVED` sem o título.
+  - **Contas banidas:** lista com motivo e **Liberar**.
+- **Fora:** mensagens privadas não aparecem no painel, porque não há denúncia de mensagem privada e o admin não deve ler conversa privada sem ela. Fica anotado para quando existir "reportar ao admin" (Docs/06, seção 2, Conta).
+- Rotas: `POST /api/v1/admin/worlds/{id}/players/{conta}/kick`, `POST /api/v1/admin/accounts/{conta}/ban` e `/unban`, `GET /api/v1/admin/bans`, `GET /api/v1/admin/worlds/{id}/chat` e `POST .../chat/{mensagem}/remove`, `GET /api/v1/admin/worlds/{id}/articles` e `POST .../articles/{artigo}/delete`.

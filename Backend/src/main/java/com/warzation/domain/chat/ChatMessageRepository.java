@@ -17,4 +17,7 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, String
 
     Optional<ChatMessage> findFirstByWorldIdAndCountryIdAndAuthorAccountIdOrderByPostedAtDesc(String worldId,
             String countryId, String authorAccountId);
+
+    /** As mais recentes do mundo todo, sem as apagadas (moderação do admin). */
+    List<ChatMessage> findByWorldIdAndRemovedAtIsNullOrderByPostedAtDesc(String worldId, Pageable page);
 }

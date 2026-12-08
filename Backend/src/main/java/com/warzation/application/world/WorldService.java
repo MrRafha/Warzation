@@ -171,6 +171,7 @@ public class WorldService {
                     view(require(previous.get().getWorldId()), OffsetDateTime.now(clock)));
         }
         Account account = lockAccount(player);
+        requireNotBanned(account);
         if (account.getActiveWorldId() != null) {
             throw new WorldRuleException(WorldRuleException.Reason.ALREADY_JOINED, "Você já está num mundo");
         }
@@ -205,6 +206,7 @@ public class WorldService {
         }
 
         Account account = lockAccount(player);
+        requireNotBanned(account);
         World world = worlds.findByIdForUpdate(worldId)
                 .orElseThrow(() -> new ResourceNotFoundException("Mundo não encontrado: " + worldId));
         Optional<WorldPlayer> returning = players.findById(new WorldPlayerKey(worldId, player.id()));
@@ -371,6 +373,13 @@ public class WorldService {
         }
         Account created = accounts.saveAndFlush(new Account(player.id(), player.name(), OffsetDateTime.now(clock)));
         return accounts.findByIdForUpdate(created.getId()).orElseThrow();
+    }
+
+    private static void requireNotBanned(Account account) {
+        if (account.isBanned()) {
+            throw new WorldRuleException(WorldRuleException.Reason.BANNED, account.getBanReason() == null
+                    ? "Sua conta foi banida pelo admin" : "Sua conta foi banida pelo admin: " + account.getBanReason());
+        }
     }
 
     private WorldPlayer requireActive(Player player, String worldId) {

@@ -33,6 +33,36 @@ public class Account {
         this.createdAt = createdAt;
     }
 
+    /** Banida pelo admin: não entra em mundo nenhum até ser liberada. */
+    @Column(name = "banned_at")
+    private OffsetDateTime bannedAt;
+
+    @Column(name = "ban_reason", length = 200)
+    private String banReason;
+
+    public void ban(String reason, OffsetDateTime at) {
+        this.bannedAt = at;
+        this.banReason = reason;
+        this.activeWorldId = null;
+    }
+
+    public void unban() {
+        this.bannedAt = null;
+        this.banReason = null;
+    }
+
+    public boolean isBanned() {
+        return bannedAt != null;
+    }
+
+    public OffsetDateTime getBannedAt() {
+        return bannedAt;
+    }
+
+    public String getBanReason() {
+        return banReason;
+    }
+
     public void enterWorld(String worldId) {
         this.activeWorldId = worldId;
     }

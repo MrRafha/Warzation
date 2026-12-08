@@ -37,6 +37,7 @@ const players: AdminPlayer[] = [
     joinedAt: "2026-12-08T10:00:00Z",
     lastSeenAt: "2026-12-08T11:00:00Z",
     leftAt: null,
+    banned: false,
   },
   {
     accountId: "jogador-2",
@@ -49,6 +50,7 @@ const players: AdminPlayer[] = [
     joinedAt: "2026-12-08T10:30:00Z",
     lastSeenAt: null,
     leftAt: "2026-12-08T12:00:00Z",
+    banned: false,
   },
 ];
 
@@ -61,6 +63,39 @@ function fakeApi({ get, post }: { get?: ReturnType<typeof vi.fn>; post?: ReturnT
       }
       if (path.endsWith("/players")) {
         return Promise.resolve(players);
+      }
+      if (path.endsWith("/chat")) {
+        return Promise.resolve([
+          {
+            id: "m1",
+            countryId: "PI",
+            authorId: "jogador-2",
+            authorName: "Bia",
+            body: "mensagem ofensiva",
+            postedAt: "2026-12-08T10:00:00Z",
+            reports: 2,
+          },
+        ]);
+      }
+      if (path.endsWith("/articles")) {
+        return Promise.resolve([
+          {
+            id: "a1",
+            authorId: "jogador-2",
+            authorName: "Bia",
+            language: "PT",
+            title: "Texto ruim",
+            excerpt: "Um texto",
+            createdAt: "2026-12-08T10:00:00Z",
+            inNewspaper: false,
+            comments: 0,
+          },
+        ]);
+      }
+      if (path.endsWith("/bans")) {
+        return Promise.resolve([
+          { accountId: "jogador-3", name: "Caio", bannedAt: "2026-12-08T09:00:00Z", reason: "spam" },
+        ]);
       }
       if (path.endsWith("/metrics")) {
         return Promise.resolve(metrics);
@@ -82,7 +117,7 @@ async function signIn() {
 
 afterEach(() => sessionStorage.clear());
 
-describe("AdminPanel (Docs/06, seção 8, partes 1 e 2)", () => {
+describe("AdminPanel (Docs/06, seção 8, partes 1 a 3)", () => {
   it("só responde na rota /admin", () => {
     expect(isAdminPath("/admin")).toBe(true);
     expect(isAdminPath("/admin/")).toBe(true);
@@ -199,5 +234,60 @@ describe("AdminPanel (Docs/06, seção 8, partes 1 e 2)", () => {
     const csv = toCsv([{ takenOn: "2026-12-08", takenAt: metrics.takenAt, data: metrics }]).split("\n");
     expect(csv[0]).toMatch(/^dia,entraram,no_mundo,/);
     expect(csv[1]).toMatch(/^2026-12-08,3,3,2,2,33\.3,66\.7,,33\.3,1000,100,10,/);
+  });
+
+  it("expulsa e bane da lista de jogadores, só depois de confirmar", async () => {
+    const post = vi.fn((path: string) =>
+      Promise.resolve(path.endsWith("/kick") ? players : { accountId: "jogador-1", name: "Ana", bannedAt: "x", reason: "spam" }),
+    );
+    const { api } = fakeApi({ post });
+    render(<AdminPanel api={api} />);
+    await signIn();
+    fireEvent.click(screen.getByRole("button", { name: `Ver jogadores de ${worldView().name}` }));
+    await screen.findByRole("table", { name: `Jogadores de ${worldView().name}` });
+    // Quem já saiu não tem Expulsar.
+    expect(screen.queryByRole("button", { name: "Expulsar Bia" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Expulsar Ana" }));
+    expect(post).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar expulsão" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`/api/v1/admin/worlds/${worldView().id}/players/jogador-1/kick`, {}, TOKEN),
+    );
+    expect(await screen.findByRole("status")).toHaveTextContent("Ana foi expulso");
+
+    fireEvent.click(screen.getByRole("button", { name: "Banir Ana" }));
+    fireEvent.change(screen.getByLabelText(/Motivo/), { target: { value: "spam" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar banimento" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith("/api/v1/admin/accounts/jogador-1/ban", { reason: "spam" }, TOKEN),
+    );
+  });
+
+  it("apaga mensagem do chat e artigo e libera conta banida", async () => {
+    const post = vi.fn().mockResolvedValue([]);
+    const { api } = fakeApi({ post });
+    render(<AdminPanel api={api} />);
+    await signIn();
+    fireEvent.click(screen.getByRole("tab", { name: "Moderação" }));
+    expect(await screen.findByText("mensagem ofensiva")).toBeInTheDocument();
+    expect(screen.getByText("2 denúncias")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Apagar mensagem de Bia" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`/api/v1/admin/worlds/${worldView().id}/chat/m1/remove`, {}, TOKEN),
+    );
+    expect(await screen.findByText("Nenhuma mensagem.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Apagar artigo Texto ruim" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(`/api/v1/admin/worlds/${worldView().id}/articles/a1/delete`, {}, TOKEN),
+    );
+    expect(await screen.findByText("Nenhum artigo.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Liberar Caio" }));
+    await vi.waitFor(() => expect(post).toHaveBeenCalledWith("/api/v1/admin/accounts/jogador-3/unban", {}, TOKEN));
   });
 });

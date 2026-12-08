@@ -16,6 +16,8 @@ public class WorldRuleException extends RuntimeException {
         CITIZENSHIP_LOCKED,
         /** Ação ou leitura reservada a jogadores ativos do mundo (403). */
         NOT_IN_WORLD,
+        /** Conta banida pelo admin (403). */
+        BANNED,
         /** Pílulas insuficientes para a quantidade pedida. */
         NOT_ENOUGH_PILLS,
         /** Ainda na espera entre usos de pílulas. */
@@ -193,7 +195,7 @@ public class WorldRuleException extends RuntimeException {
         TASK_NOT_ALLOWED;
 
         public boolean isForbidden() {
-            return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED
+            return this == NOT_IN_WORLD || this == BANNED || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED
                     || this == NOT_A_LEGISLATOR || this == NOT_HEAD_OF_STATE || this == NOT_PROPOSER
                     || this == NOT_IN_CABINET || this == NOT_A_BUILDER || this == NOT_COUNTRY_MEMBER
                     || this == NOT_MODERATOR || this == NOT_IN_PROVINCE
