@@ -5,7 +5,14 @@ import com.warzation.application.InvalidCommandException;
 import com.warzation.application.player.Player;
 import com.warzation.application.rules.GameRules;
 import com.warzation.application.rules.GameRulesFile;
+import com.warzation.domain.economy.Factory;
+import com.warzation.domain.economy.FactoryRepository;
+import com.warzation.domain.politics.Party;
+import com.warzation.domain.politics.PartyRepository;
+import com.warzation.domain.press.AdLink;
 import com.warzation.domain.press.Article;
+import com.warzation.domain.press.NewspaperAd;
+import com.warzation.domain.press.NewspaperAdRepository;
 import com.warzation.domain.press.ArticleCommentRepository;
 import com.warzation.domain.press.ArticleRepository;
 import com.warzation.domain.press.ArticleVoteRepository;
@@ -83,7 +90,26 @@ public class NewspaperService {
             String subscribeProblem,
             /** Por que eu não posso publicar hoje; nulo se posso. */
             String publishProblem, PressService.Summary headline, List<PressService.Summary> articles,
-            boolean open) {
+            boolean open,
+            /** Anúncios ativos, preço por 24 horas, durações e se o dono pausou. */
+            List<Ad> ads, long adPrice, List<Integer> adHours, boolean adsPaused,
+            /** Por que eu não posso anunciar; nulo se posso. */
+            String adProblem,
+            /** Para onde eu posso apontar um anúncio. */
+            List<Link> adLinks,
+            /** Salário diário por cargo; só para a equipe. */
+            Map<NewspaperRole, Long> salaries,
+            /** Mudar a sede: custo e por que não dá; só para o dono. */
+            long moveCost, String moveProblem,
+            /** Por que o dono não pode fechar; nulo se pode. */
+            String closeProblem) {
+    }
+
+    public record Ad(String id, String buyerId, String buyerName, String text, AdLink linkType, String linkId,
+            String linkName, OffsetDateTime endsAt) {
+    }
+
+    public record Link(AdLink type, String id, String name) {
     }
 
     public record NewspaperResult(WorldCommandResult.Status status, NewspaperView newspaper) {
@@ -107,13 +133,20 @@ public class NewspaperService {
     private final ProvinceTransfers transfers;
     private final GameRules rules;
     private final Clock clock;
+    private final NewspaperAdRepository ads;
+    private final PartyRepository parties;
+    private final FactoryRepository factories;
 
-    public NewspaperService(NewspaperRepository newspapers, NewspaperStaffRepository staff,
+    public NewspaperService(NewspaperAdRepository ads, PartyRepository parties, FactoryRepository factories,
+            NewspaperRepository newspapers, NewspaperStaffRepository staff,
             NewspaperInviteRepository invites, NewspaperSubscriptionRepository subscriptions,
             ArticleRepository articles, ArticleVoteRepository votes, ArticleCommentRepository comments,
             WorldPlayerRepository players, AccountRepository accounts, WorldCommandRepository commands,
             WorldEventLog eventLog, PlayerService playerService, PressService press, ProvinceTransfers transfers,
             GameRules rules, Clock clock) {
+        this.ads = ads;
+        this.parties = parties;
+        this.factories = factories;
         this.newspapers = newspapers;
         this.staff = staff;
         this.invites = invites;
@@ -436,6 +469,10 @@ public class NewspaperService {
         if (!paper.getOwnerAccountId().equals(player.id())) {
             throw refused("Só o dono fecha o jornal");
         }
+        String closing = closeProblem(paper, now);
+        if (closing != null) {
+            throw refused(closing);
+        }
         WorldPlayer me = lock(worldId, player.id(), now);
         me.earn(paper.empty());
         paper.headline(null);
@@ -482,10 +519,261 @@ public class NewspaperService {
         long subscribers = subscriptions.countByNewspaperId(paper.getId());
         boolean subscribed = subscriptions.existsById(new NewspaperSubscription.Key(paper.getId(),
                 me.getAccountId()));
-        return new NewspaperView(card(paper, subscribers),
-                myRole == NewspaperRole.DONO ? paper.getTreasury() : 0, team, invited, openSlots(paper), myRole,
-                subscribed, subscribed ? null : subscribeProblem(me, paper), publishProblem, headline,
-                press.summaries(latest, me.getAccountId()), paper.isOpen());
+        boolean owner = myRole == NewspaperRole.DONO;
+        Map<NewspaperRole, Long> salaries = new LinkedHashMap<>();
+        if (myRole != null) {
+            for (NewspaperRole role : PAY_ORDER) {
+                salaries.put(role, paper.salaryOf(role));
+            }
+        }
+        GameRulesFile.Press rule = rules.press();
+        return new NewspaperView(card(paper, subscribers), owner ? paper.getTreasury() : 0, team, invited,
+                openSlots(paper), myRole, subscribed, subscribed ? null : subscribeProblem(me, paper),
+                publishProblem, headline, press.summaries(latest, me.getAccountId()), paper.isOpen(),
+                activeAds(paper, now), paper.getAdPrice(), rule.newspaperAdHours(), paper.isAdsPaused(),
+                adProblem(paper, me, now), links(me), salaries, owner ? rule.newspaperMoveCost() : 0,
+                owner ? moveProblem(paper, me, now) : null, owner ? closeProblem(paper, now) : null);
+    }
+
+    // ------------------------------------------------------- anúncios e caixa
+
+    private static final List<NewspaperRole> PAY_ORDER = List.of(NewspaperRole.EDITOR_CHEFE, NewspaperRole.EDITOR,
+            NewspaperRole.COLUNISTA, NewspaperRole.REPORTER, NewspaperRole.DONO);
+
+    /** Compra um anúncio: o preço vai para o caixa do jornal; não se cancela. */
+    @Transactional
+    public NewspaperResult advertise(Player player, UUID commandId, String worldId, String newspaperId, String text,
+            AdLink linkType, String linkId, int hours) {
+        GameRulesFile.Press rule = rules.press();
+        String clean = text == null ? "" : PressService.clean(text);
+        Map<String, String> fields = new LinkedHashMap<>();
+        if (clean.isEmpty() || clean.length() > rule.newspaperAdTextMax()) {
+            fields.put("text", "de 1 a " + rule.newspaperAdTextMax() + " caracteres");
+        }
+        if (!rule.newspaperAdHours().contains(hours)) {
+            fields.put("hours", "uma destas durações: " + rule.newspaperAdHours());
+        }
+        if (linkId == null || linkId.isBlank()) {
+            fields.put("linkId", "escolha para onde o anúncio leva");
+        }
+        if (!fields.isEmpty()) {
+            throw new InvalidCommandException("Comando inválido", fields);
+        }
+        String argument = "anunciar:" + newspaperId + ":" + linkType + ":" + linkId + ":" + hours;
+        Optional<NewspaperResult> replay = replay(player, commandId, worldId, argument, () -> newspaperId);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        Newspaper paper = lockOpen(worldId, newspaperId);
+        WorldPlayer me = lock(worldId, player.id(), now);
+        long price = paper.getAdPrice() * (hours / 24L == 0 ? 1 : hours / 24L);
+        String problem = adProblem(paper, me, now);
+        if (problem == null && me.getMoney() < price) {
+            problem = "faltam R$ " + (price - me.getMoney());
+        }
+        if (problem != null) {
+            throw refused(problem);
+        }
+        if (linkName(worldId, linkType, linkId) == null) {
+            throw refused("O destino do anúncio não existe");
+        }
+        me.pay(price);
+        paper.deposit(price);
+        NewspaperAd ad = ads.save(new NewspaperAd(UUID.randomUUID().toString(), newspaperId, worldId, player.id(),
+                clean, linkType, linkId, price, now, now.plus(rules.gameMinutes(hours * 60L))));
+        eventLog.record(worldId, WorldEvent.NEWSPAPER_AD, player.id(), commandId, now,
+                Map.of("newspaperId", newspaperId, "adId", ad.getId(), "price", price));
+        return done(commandId, player, worldId, argument, world, paper, me, now);
+    }
+
+    /** O dono fixa o preço do anúncio por 24 horas e pausa ou retoma a venda. */
+    @Transactional
+    public NewspaperResult adPolicy(Player player, UUID commandId, String worldId, String newspaperId, long price,
+            boolean paused) {
+        GameRulesFile.Press rule = rules.press();
+        if (price < rule.newspaperAdMinPrice() || price > rule.newspaperAdMaxPrice()) {
+            throw new InvalidCommandException("Comando inválido", Map.of("price",
+                    "de " + rule.newspaperAdMinPrice() + " a " + rule.newspaperAdMaxPrice()));
+        }
+        String argument = "precoAnuncio:" + newspaperId + ":" + price + ":" + paused;
+        Optional<NewspaperResult> replay = replay(player, commandId, worldId, argument, () -> newspaperId);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        Newspaper paper = lockOpen(worldId, newspaperId);
+        WorldPlayer me = owner(paper, player);
+        paper.adPolicy(price, paused);
+        return done(commandId, player, worldId, argument, world, paper, me, now);
+    }
+
+    /** O dono fixa o salário diário de cada cargo. */
+    @Transactional
+    public NewspaperResult salaries(Player player, UUID commandId, String worldId, String newspaperId,
+            Map<NewspaperRole, Long> salaries) {
+        long max = rules.press().newspaperSalaryMax();
+        Map<String, String> fields = new LinkedHashMap<>();
+        if (salaries == null || salaries.isEmpty()) {
+            fields.put("salaries", "informe ao menos um cargo");
+        } else {
+            salaries.forEach((role, amount) -> {
+                if (role == null || amount == null || amount < 0 || amount > max) {
+                    fields.put("salaries." + role, "de 0 a " + max);
+                }
+            });
+        }
+        if (!fields.isEmpty()) {
+            throw new InvalidCommandException("Comando inválido", fields);
+        }
+        String argument = "salarios:" + newspaperId + ":" + new java.util.TreeMap<>(salaries);
+        Optional<NewspaperResult> replay = replay(player, commandId, worldId, argument, () -> newspaperId);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        Newspaper paper = lockOpen(worldId, newspaperId);
+        WorldPlayer me = owner(paper, player);
+        salaries.forEach(paper::salary);
+        return done(commandId, player, worldId, argument, world, paper, me, now);
+    }
+
+    /** O dono saca do caixa do jornal. */
+    @Transactional
+    public NewspaperResult withdrawCash(Player player, UUID commandId, String worldId, String newspaperId,
+            long amount) {
+        if (amount < 1) {
+            throw new InvalidCommandException("Comando inválido", Map.of("amount", "1 ou mais"));
+        }
+        String argument = "sacar:" + newspaperId + ":" + amount;
+        Optional<NewspaperResult> replay = replay(player, commandId, worldId, argument, () -> newspaperId);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        Newspaper paper = lockOpen(worldId, newspaperId);
+        owner(paper, player);
+        WorldPlayer me = lock(worldId, player.id(), now);
+        if (!paper.withdraw(amount)) {
+            throw refused("O caixa tem só R$ " + paper.getTreasury());
+        }
+        me.earn(amount);
+        return done(commandId, player, worldId, argument, world, paper, me, now);
+    }
+
+    /** O dono leva a sede para a província onde está; custa e só a cada alguns dias. */
+    @Transactional
+    public NewspaperResult move(Player player, UUID commandId, String worldId, String newspaperId) {
+        String argument = "mudar:" + newspaperId;
+        Optional<NewspaperResult> replay = replay(player, commandId, worldId, argument, () -> newspaperId);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        Newspaper paper = lockOpen(worldId, newspaperId);
+        owner(paper, player);
+        WorldPlayer me = lock(worldId, player.id(), now);
+        String problem = moveProblem(paper, me, now);
+        if (problem != null) {
+            throw refused(problem);
+        }
+        me.pay(rules.press().newspaperMoveCost());
+        paper.moveTo(me.getLocationProvinceId(), now);
+        return done(commandId, player, worldId, argument, world, paper, me, now);
+    }
+
+    private WorldPlayer owner(Newspaper paper, Player player) {
+        if (!paper.getOwnerAccountId().equals(player.id())) {
+            throw refused("Só o dono cuida do caixa, dos anúncios e da sede");
+        }
+        return active(paper.getWorldId(), player.id());
+    }
+
+    private List<Ad> activeAds(Newspaper paper, OffsetDateTime now) {
+        List<NewspaperAd> list = ads.findByNewspaperIdAndEndsAtAfterOrderByCreatedAt(paper.getId(), now);
+        Map<String, String> buyers = names(list.stream().map(NewspaperAd::getBuyerAccountId)
+                .collect(Collectors.toSet()));
+        return list.stream().map(a -> new Ad(a.getId(), a.getBuyerAccountId(), buyers.get(a.getBuyerAccountId()),
+                a.getText(), a.getLinkType(), a.getLinkId(), linkName(paper.getWorldId(), a.getLinkType(),
+                        a.getLinkId()), a.getEndsAt())).toList();
+    }
+
+    private String adProblem(Newspaper paper, WorldPlayer me, OffsetDateTime now) {
+        if (!paper.isOpen()) {
+            return "o jornal fechou";
+        }
+        if (paper.isAdsPaused()) {
+            return "o dono pausou os anúncios";
+        }
+        int max = rules.press().newspaperAdMaxActive();
+        if (ads.countByNewspaperIdAndEndsAtAfter(paper.getId(), now) >= max) {
+            return "o jornal já tem " + max + " anúncios ativos";
+        }
+        return me.getMoney() < paper.getAdPrice() ? "faltam R$ " + (paper.getAdPrice() - me.getMoney()) : null;
+    }
+
+    private String moveProblem(Newspaper paper, WorldPlayer me, OffsetDateTime now) {
+        GameRulesFile.Press rule = rules.press();
+        if (paper.getMovedAt() != null) {
+            OffsetDateTime next = paper.getMovedAt().plus(rules.gameMinutes(rule.newspaperMoveDays() * 24L * 60));
+            if (now.isBefore(next)) {
+                return "a sede só muda de novo em " + next;
+            }
+        }
+        if (me.isTravelingAt(now)) {
+            return "não se muda a sede em viagem";
+        }
+        if (me.getLocationProvinceId().equals(paper.getProvinceId())) {
+            return "a sede já é a província onde você está";
+        }
+        return me.getMoney() < rule.newspaperMoveCost() ? "faltam R$ " + (rule.newspaperMoveCost() - me.getMoney())
+                : null;
+    }
+
+    private String closeProblem(Newspaper paper, OffsetDateTime now) {
+        return ads.countByNewspaperIdAndEndsAtAfter(paper.getId(), now) > 0
+                ? "não se fecha o jornal com anúncio ativo" : null;
+    }
+
+    /** Destinos que eu posso anunciar: meu perfil, meu partido, meu jornal e minhas fábricas. */
+    private List<Link> links(WorldPlayer me) {
+        String worldId = me.getWorldId();
+        List<Link> list = new java.util.ArrayList<>();
+        list.add(new Link(AdLink.PERFIL, me.getAccountId(), linkName(worldId, AdLink.PERFIL, me.getAccountId())));
+        if (me.getPartyId() != null) {
+            parties.findByWorldIdAndId(worldId, me.getPartyId()).filter(p -> !p.isDissolved())
+                    .ifPresent(p -> list.add(new Link(AdLink.PARTIDO, p.getId(), p.getName())));
+        }
+        newspapers.findFirstByWorldIdAndOwnerAccountIdAndClosedAtIsNull(worldId, me.getAccountId())
+                .ifPresent(n -> list.add(new Link(AdLink.JORNAL, n.getId(), n.getName())));
+        for (Factory factory : factories.findByWorldIdAndOwnerAccountIdOrderByCreatedAt(worldId,
+                me.getAccountId())) {
+            list.add(new Link(AdLink.FABRICA, factory.getId(), factoryName(factory)));
+        }
+        return list;
+    }
+
+    private String linkName(String worldId, AdLink type, String id) {
+        return switch (type) {
+            case PERFIL -> players.findById(new WorldPlayerKey(worldId, id)).filter(WorldPlayer::isActive)
+                    .flatMap(p -> accounts.findById(id)).map(Account::getName).orElse(null);
+            case PARTIDO -> parties.findByWorldIdAndId(worldId, id).filter(p -> !p.isDissolved())
+                    .map(Party::getName).orElse(null);
+            case JORNAL -> newspapers.findById(id).filter(n -> n.getWorldId().equals(worldId))
+                    .filter(Newspaper::isOpen).map(Newspaper::getName).orElse(null);
+            case FABRICA -> factories.findById(id).filter(f -> f.getWorldId().equals(worldId))
+                    .map(this::factoryName).orElse(null);
+        };
+    }
+
+    private String factoryName(Factory factory) {
+        return "Fábrica de " + factory.getType().name().toLowerCase(Locale.ROOT) + " nível " + factory.getLevel()
+                + " em " + transfers.provinceNameOf(factory.getWorldId(), factory.getProvinceId());
     }
 
     private Card card(Newspaper paper, long subscribers) {

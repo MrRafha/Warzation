@@ -262,6 +262,15 @@
     "newspaperChiefSlots": 1,
     "newspaperEditorSlots": 2,
     "newspaperColumnistSlots": 2,
-    "newspaperReporterSlots": 2
+    "newspaperReporterSlots": 2,
+    "newspaperAdMinPrice": 10000,
+    "newspaperAdMaxPrice": 1000000000,
+    "newspaperAdTextMax": 200,
+    "newspaperAdMaxActive": 3,
+    "newspaperAdHours": [24, 72],
+    "newspaperSalaryMax": 1000000000,
+    "newspaperMoveCost": 5000000,
+    "newspaperMoveSealedCost": 1000000,
+    "newspaperMoveDays": 5
   }
 }

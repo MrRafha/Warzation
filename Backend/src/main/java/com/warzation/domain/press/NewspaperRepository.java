@@ -12,6 +12,10 @@ public interface NewspaperRepository extends JpaRepository<Newspaper, String> {
 
     List<Newspaper> findByWorldIdAndClosedAtIsNull(String worldId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select n from Newspaper n where n.worldId = :worldId and n.closedAt is null order by n.createdAt, n.id")
+    List<Newspaper> findOpenForUpdate(@Param("worldId") String worldId);
+
     Optional<Newspaper> findFirstByWorldIdAndOwnerAccountIdAndClosedAtIsNull(String worldId, String ownerAccountId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

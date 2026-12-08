@@ -313,3 +313,8 @@ Para testar sem esperar dias, suba o Backend com `GAME_SPEED` (ex.:
 | `press.newspaperSubscribeMinLevel` | Nível para assinar um jornal (wiki: 10). |
 | `press.newspaperDailyPosts` | Textos por membro da equipe a cada dia (wiki: 1). |
 | `press.newspaperChiefSlots` / `EditorSlots` / `ColumnistSlots` / `ReporterSlots` | Vagas: 1 editor-chefe, 2 editores, 2 colunistas e 2 repórteres (wiki). |
+| `press.newspaperAdMinPrice` / `newspaperAdMaxPrice` | Preço do anúncio por 24 horas, fixado pelo dono: mínimo R$ 10.000 (wiki); o teto é provisório. |
+| `press.newspaperAdTextMax` / `newspaperAdMaxActive` | Texto do anúncio até 200 caracteres e no máximo 3 ativos por jornal (wiki). |
+| `press.newspaperAdHours` | Durações do anúncio: 24 horas ou 3 dias (wiki). O de 3 dias custa 3 vezes o preço (provisório). |
+| `press.newspaperSalaryMax` | Teto do salário diário de um cargo (provisório). |
+| `press.newspaperMoveCost` / `newspaperMoveSealedCost` / `newspaperMoveDays` | Mudar a sede: R$ 5.000.000, ou R$ 1.000.000 com o jornal selado, a cada 5 dias (wiki). |

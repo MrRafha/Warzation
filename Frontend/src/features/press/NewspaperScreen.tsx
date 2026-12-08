@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { getInbox } from "../chat/chatApi";
+import { NewspaperAds } from "./NewspaperAds";
+import { NewspaperOwnerPanel } from "./NewspaperOwnerPanel";
 import { money, number } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import {
@@ -127,6 +129,8 @@ export function NewspaperScreen({ api, worldId, newspaperId, myId, onBack, onOpe
         </p>
       )}
       <ErrorLine message={error} />
+
+      <NewspaperAds api={api} worldId={worldId} view={view} busy={busy} apply={apply} />
 
       {view.headline && (
         <div className="card" aria-label="Manchete">
@@ -331,6 +335,10 @@ export function NewspaperScreen({ api, worldId, newspaperId, myId, onBack, onOpe
       )}
 
       {view.myRole === "DONO" && view.open && (
+        <NewspaperOwnerPanel api={api} worldId={worldId} view={view} busy={busy} apply={apply} />
+      )}
+
+      {view.myRole === "DONO" && view.open && (
         <div className="card" aria-label="Fechar jornal">
           {confirmClose ? (
             <>
@@ -350,6 +358,8 @@ export function NewspaperScreen({ api, worldId, newspaperId, myId, onBack, onOpe
                 Não fechar
               </button>
             </>
+          ) : view.closeProblem ? (
+            <p className="muted small">Fechar o jornal: {view.closeProblem}.</p>
           ) : (
             <button type="button" className="link-button" onClick={() => setConfirmClose(true)}>
               Fechar o jornal

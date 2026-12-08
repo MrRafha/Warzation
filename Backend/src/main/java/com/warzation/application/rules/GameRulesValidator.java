@@ -65,6 +65,18 @@ public final class GameRulesValidator {
         atLeast("press.newspaperEditorSlots", press.newspaperEditorSlots(), 0, problems);
         atLeast("press.newspaperColumnistSlots", press.newspaperColumnistSlots(), 0, problems);
         atLeast("press.newspaperReporterSlots", press.newspaperReporterSlots(), 0, problems);
+        atLeast("press.newspaperAdMinPrice", press.newspaperAdMinPrice(), 1, problems);
+        atLeast("press.newspaperAdMaxPrice", press.newspaperAdMaxPrice(), 1, problems);
+        atLeast("press.newspaperAdTextMax", press.newspaperAdTextMax(), 1, problems);
+        atLeast("press.newspaperAdMaxActive", press.newspaperAdMaxActive(), 1, problems);
+        if (press.newspaperAdHours() == null || press.newspaperAdHours().isEmpty()
+                || press.newspaperAdHours().stream().anyMatch(h -> h == null || h < 1)) {
+            problems.add("press.newspaperAdHours: uma lista de horas, cada uma 1 ou mais");
+        }
+        atLeast("press.newspaperSalaryMax", press.newspaperSalaryMax(), 0, problems);
+        atLeast("press.newspaperMoveCost", press.newspaperMoveCost(), 0, problems);
+        atLeast("press.newspaperMoveSealedCost", press.newspaperMoveSealedCost(), 0, problems);
+        atLeast("press.newspaperMoveDays", press.newspaperMoveDays(), 0, problems);
         if (press.languages() == null || press.languages().isEmpty()) {
             problems.add("press.languages precisa de ao menos um idioma");
         } else if (press.prizeLanguages() == null || !press.languages().containsAll(press.prizeLanguages())) {

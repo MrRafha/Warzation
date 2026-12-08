@@ -17,6 +17,11 @@ public enum NewspaperRole {
         return this == DONO || this == EDITOR_CHEFE;
     }
 
+    /** Ordem do pagamento dos salários: o dono por último. */
+    public int payOrder() {
+        return this == DONO ? 99 : ordinal();
+    }
+
     public boolean choosesHeadline() {
         return this == DONO || this == EDITOR_CHEFE || this == EDITOR;
     }

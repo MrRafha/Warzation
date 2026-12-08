@@ -49,6 +49,31 @@ public class Newspaper {
     @Column(name = "closed_at")
     private OffsetDateTime closedAt;
 
+    /** Preço do anúncio por 24 horas, fixado pelo dono. */
+    @Column(name = "ad_price", nullable = false)
+    private long adPrice;
+
+    @Column(name = "ads_paused", nullable = false)
+    private boolean adsPaused;
+
+    @Column(name = "moved_at")
+    private OffsetDateTime movedAt;
+
+    @Column(name = "salary_chief", nullable = false)
+    private long salaryChief;
+
+    @Column(name = "salary_editor", nullable = false)
+    private long salaryEditor;
+
+    @Column(name = "salary_columnist", nullable = false)
+    private long salaryColumnist;
+
+    @Column(name = "salary_reporter", nullable = false)
+    private long salaryReporter;
+
+    @Column(name = "salary_owner", nullable = false)
+    private long salaryOwner;
+
     protected Newspaper() {
     }
 
@@ -62,6 +87,62 @@ public class Newspaper {
         this.language = language;
         this.provinceId = provinceId;
         this.createdAt = at;
+        this.adPrice = 10_000;
+    }
+
+    public void adPolicy(long price, boolean paused) {
+        this.adPrice = price;
+        this.adsPaused = paused;
+    }
+
+    public void deposit(long amount) {
+        this.treasury += amount;
+    }
+
+    /** Tira do caixa; devolve false se não há o bastante. */
+    public boolean withdraw(long amount) {
+        if (amount > treasury) {
+            return false;
+        }
+        treasury -= amount;
+        return true;
+    }
+
+    public void moveTo(String provinceId, OffsetDateTime at) {
+        this.provinceId = provinceId;
+        this.movedAt = at;
+    }
+
+    public long salaryOf(NewspaperRole role) {
+        return switch (role) {
+            case EDITOR_CHEFE -> salaryChief;
+            case EDITOR -> salaryEditor;
+            case COLUNISTA -> salaryColumnist;
+            case REPORTER -> salaryReporter;
+            case DONO -> salaryOwner;
+        };
+    }
+
+    public void salary(NewspaperRole role, long amount) {
+        switch (role) {
+            case EDITOR_CHEFE -> salaryChief = amount;
+            case EDITOR -> salaryEditor = amount;
+            case COLUNISTA -> salaryColumnist = amount;
+            case REPORTER -> salaryReporter = amount;
+            case DONO -> salaryOwner = amount;
+        }
+    }
+
+    public long getAdPrice() {
+        return adPrice;
+    }
+
+    public boolean isAdsPaused() {
+        return adsPaused;
+    }
+
+    public OffsetDateTime getMovedAt() {
+        return movedAt;
     }
 
     public void headline(String articleId) {
