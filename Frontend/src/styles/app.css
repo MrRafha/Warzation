@@ -732,3 +732,15 @@ h1 {
   align-items: center;
   flex-wrap: wrap;
 }
+
+/* Nome de jogador que abre o perfil: parece texto, com sublinhado ao passar. */
+.player-link {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.player-link:hover,
+.player-link:focus-visible {
+  text-decoration: underline;
+}

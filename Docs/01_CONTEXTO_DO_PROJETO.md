@@ -800,6 +800,40 @@ Regras da página Basın ve Gazeteler, lida em 07/12/2026.
 - **Perfil:** cartão de insígnias com o total e a divisão por categoria; também aparece no perfil de outros jogadores. Os jornais têm conquistas próprias (página Basın ve Gazeteler).
 - **Decisões do Warzation na parte 5c2 (provisórias):** a operação militar conta como a guerra de treino (não dá vitória); no Warzation o país se escolhe ao entrar, então Primeiro Passo e Cidadão saem juntas; Chefe de Estado é o chefe de Estado do país (não o primeiro-ministro); o perfil de outros jogadores ainda não existe, então só o próprio mostra as insígnias; a insígnia não vira evento do mundo (a data fica na tabela `player_badges`); as conquistas dos jornais ficam a levantar.
 
+### 13.3 Perfil de jogador (wiki)
+
+- Página Oyuncu Profili, lida em 08/12/2026. O perfil de outro jogador mostra:
+  - **Cabeçalho:** avatar com a moldura da classe, nome, estrela do Premium, coroa do rei, posição no ranking mundial (pelo XP total), cidadania e região onde está.
+  - **Nível e XP:** barra de nível e XP, com o histórico de XP num botão.
+  - **Biografia** escrita pelo jogador.
+  - **Política:** cargo de gabinete, cadeira de deputado ou governador; o partido, com o líder marcado.
+  - **Habilidades:** as 4 principais e as passivas, mais a escola militar e a carreira acadêmica.
+  - **Inventário militar:** itens equipados.
+  - **Histórico:** eventos da Crônica Mundial em que o jogador aparece.
+  - **Informações detalhadas:** XP total, fábricas, reputação, jornais publicados, histórico de partidos e de doações, dano recebido nos últimos 7 dias, classe, nação e data de registro.
+  - **Guerra:** vitórias, derrotas, taxa, participação e histórico de guerras (a vitória segue a regra da seção 13.2).
+  - **Insígnias:** o cartão de insígnias.
+- **Só o próprio jogador vê** o saldo e os diamantes.
+- **Ações no perfil de outro:** mensagem privada; enviar dinheiro (valor, continuar e confirmar; regras da seção 5.5); Telegram; bloquear (quem é bloqueado não manda mensagem); ver os históricos.
+- **Como se chega ao perfil:** rankings, lista de contribuição de guerra, autores de artigos, lista do parlamento e a busca por nome (Oyuncu Ara) no próprio perfil.
+- **Configuração:** mostrar a sigla do partido antes do nome.
+- **No Warzation:**
+  - O perfil público fica em `GET /worlds/{id}/players/{accountId}` e a busca em `GET /worlds/{id}/players?name=`.
+  - Nomes que abrem o perfil: parlamento, autores de artigos e de comentários, jornais e chat do país.
+  - O perfil mostra cabeçalho (classe, ranking, cidadania, onde está), nível e XP, política e partido, habilidades e passivas, carreira acadêmica, informações (XP total, fábricas, reputação, registro), guerra (vitórias, derrotas, taxa, participação) e insígnias.
+  - Ações: mensagem e envio de dinheiro com confirmação.
+- **Decisões do Warzation (provisórias):**
+  - A sigla do partido aparece sempre antes do nome, sem a configuração.
+  - O ranking conta só os jogadores ativos do mundo.
+  - "Participação" é o número de guerras de verdade em que o jogador golpeou.
+  - A lista de contribuição de guerra ainda não aparece na tela de guerras, então não há link por ela.
+- **Fica para depois:**
+  - Biografia, Telegram, bloquear e a configuração da sigla.
+  - Os históricos: XP de outro jogador, partidos, doações, dano recebido e guerras.
+  - Jornais publicados, a Crônica Mundial e o inventário (os itens estão fora do servidor de teste).
+  - Coroa do rei e estilos de nome (parte 5d).
+  - Rankings (Fase B).
+
 ---
 
 ## 14. Regras de integridade

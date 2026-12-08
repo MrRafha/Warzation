@@ -5,8 +5,8 @@ import { badgeCategoryLabel, badgeLabel, number } from "./format";
 const CATEGORIES: BadgeCategory[] = ["SOCIAL", "ECONOMIA", "POLITICA", "GUERRA"];
 
 /** Cartão de insígnias do perfil: total, divisão por categoria e a lista (Docs/05, 4.17). */
-export function BadgesCard({ me }: { me: PlayerView }) {
-  const earned = me.honors.badges;
+export function BadgesCard({ honors }: { honors: PlayerView["honors"] }) {
+  const earned = honors.badges;
   return (
     <div className="card" aria-label="Insígnias">
       <h3>Insígnias · {earned.length}</h3>
@@ -15,7 +15,7 @@ export function BadgesCard({ me }: { me: PlayerView }) {
           const count = earned.filter((b) => b.category === category).length;
           return `${badgeCategoryLabel[category]} ${count}`;
         }).join(" · ")}
-        {` · Vitórias ${number.format(me.honors.warWins)}`}
+        {` · Vitórias ${number.format(honors.warWins)}`}
       </p>
       {earned.length === 0 ? (
         <p className="muted">Nenhuma ainda.</p>

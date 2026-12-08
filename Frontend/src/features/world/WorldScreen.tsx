@@ -15,6 +15,9 @@ import { getRules } from "../economy/economyApi";
 import { FactoriesTab } from "../economy/FactoriesTab";
 import { NewBadgeNotice } from "../economy/Badges";
 import { PlayerStatus } from "../economy/PlayerStatus";
+import { PlayerProfile } from "../profile/PlayerProfile";
+import { ProfileOpener } from "../profile/PlayerLink";
+import { PlayerSearch } from "../profile/PlayerSearch";
 import { TasksCard } from "../tasks/TasksCard";
 import { markExplored } from "../tasks/tasksApi";
 import { ProfileTab } from "../economy/ProfileTab";
@@ -90,6 +93,8 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   const [inboxSignal, setInboxSignal] = useState(0);
   const [unread, setUnread] = useState(0);
   const [tab, setTab] = useState<Tab>("inicio");
+  /** Perfil de jogador aberto por cima da aba; nulo mostra a aba. */
+  const [profileId, setProfileId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState<ConnectionState | null>(null);
@@ -217,7 +222,10 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
           key={item.id}
           type="button"
           aria-current={tab === item.id ? "page" : undefined}
-          onClick={() => setTab(item.id)}
+          onClick={() => {
+            setTab(item.id);
+            setProfileId(null);
+          }}
         >
           {item.id === "mensagens" && unread > 0 ? `${item.label} (${unread})` : item.label}
         </button>
@@ -247,6 +255,11 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
           )
         }
       />
+    );
+  } else if (me && profileId) {
+    content = (
+      <PlayerProfile api={api} worldId={worldId} accountId={profileId} onClose={() => setProfileId(null)}
+        onPlayer={setMe} />
     );
   } else if (me) {
     const props = { api, worldId, me, rules, onPlayer: setMe };
@@ -279,6 +292,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       content = (
         <>
           <ProfileTab me={me} />
+          <PlayerSearch api={api} worldId={worldId} />
           <TransferCard api={api} worldId={worldId} onPlayer={setMe} />
         </>
       );
@@ -324,10 +338,12 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   }
 
   return (
-    <div className="world-screen">
-      {header}
-      {nav}
-      {content}
-    </div>
+    <ProfileOpener.Provider value={setProfileId}>
+      <div className="world-screen">
+        {header}
+        {nav}
+        {content}
+      </div>
+    </ProfileOpener.Provider>
   );
 }

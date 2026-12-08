@@ -46,6 +46,10 @@ public class ParliamentSeat {
         this.accountId = accountId;
     }
 
+    public String getCountryId() {
+        return countryId;
+    }
+
     public int getSeatNo() {
         return seatNo;
     }

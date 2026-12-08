@@ -29,5 +29,23 @@ public interface WarParticipantRepository extends JpaRepository<WarParticipant, 
     long countWins(@org.springframework.data.repository.query.Param("worldId") String worldId,
             @org.springframework.data.repository.query.Param("accountId") String accountId);
 
+    /** Guerras perdidas: o jogador lutou e o outro lado causou mais dano (mesma regra da vitória). */
+    @org.springframework.data.jpa.repository.Query("select count(p) from WarParticipant p, War w"
+            + " where w.id = p.warId and w.worldId = :worldId and p.accountId = :accountId"
+            + " and w.kind <> com.warzation.domain.military.War.Kind.OPERACAO"
+            + " and ((w.result = com.warzation.domain.military.War.Result.ATAQUE"
+            + " and p.side = com.warzation.domain.military.War.Side.DEFESA)"
+            + " or (w.result = com.warzation.domain.military.War.Result.DEFESA"
+            + " and p.side = com.warzation.domain.military.War.Side.ATAQUE))")
+    long countLosses(@org.springframework.data.repository.query.Param("worldId") String worldId,
+            @org.springframework.data.repository.query.Param("accountId") String accountId);
+
+    /** Guerras de verdade em que o jogador golpeou, em curso ou não (fora a operação militar). */
+    @org.springframework.data.jpa.repository.Query("select count(p) from WarParticipant p, War w"
+            + " where w.id = p.warId and w.worldId = :worldId and p.accountId = :accountId"
+            + " and w.kind <> com.warzation.domain.military.War.Kind.OPERACAO")
+    long countWars(@org.springframework.data.repository.query.Param("worldId") String worldId,
+            @org.springframework.data.repository.query.Param("accountId") String accountId);
+
     List<WarParticipant> findByAccountIdAndWarIdIn(String accountId, java.util.Collection<String> warIds);
 }

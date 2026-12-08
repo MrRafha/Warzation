@@ -22,6 +22,7 @@ import {
   type NewspaperRole,
   type NewspaperView,
 } from "./pressApi";
+import { PlayerLink } from "../profile/PlayerLink";
 
 type Props = {
   api: ApiClient;
@@ -195,7 +196,8 @@ export function NewspaperScreen({ api, worldId, newspaperId, myId, onBack, onOpe
                 {article.title}
               </button>{" "}
               <span className="muted small">
-                {article.authorName ?? article.authorId} · {article.score} pontos
+                <PlayerLink accountId={article.authorId}>{article.authorName ?? article.authorId}</PlayerLink> ·{" "}
+                {article.score} pontos
               </span>
               {choosesHeadline && view.headline?.id !== article.id && (
                 <>

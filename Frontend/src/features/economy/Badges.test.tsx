@@ -13,7 +13,7 @@ describe("Insígnias", () => {
       ],
       warWins: 3,
     };
-    render(<BadgesCard me={me} />);
+    render(<BadgesCard honors={me.honors} />);
     const card = within(screen.getByLabelText("Insígnias"));
     expect(card.getByRole("heading", { name: "Insígnias · 2" })).toBeInTheDocument();
     expect(card.getByText(/Social 1 · Economia 1 · Política 0 · Guerra 0 · Vitórias 3/)).toBeInTheDocument();

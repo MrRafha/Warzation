@@ -9,6 +9,7 @@ import { announce, getChat, postChat, removeChat, reportChat } from "./chatApi";
 import type { ChatResult, ChatView } from "./types";
 import "../../styles/politics.css";
 import "../../styles/chat.css";
+import { PlayerLink } from "../profile/PlayerLink";
 
 type Props = {
   api: ApiClient;
@@ -139,7 +140,13 @@ export function CountryChat({ api, worldId, me, rules, signal = 0 }: Props) {
               <li key={message.id}>
                 <div className="pol-grow">
                   <p className="chat-meta">
-                    <strong>{mine ? `${message.author.name} (você)` : message.author.name}</strong>{" "}
+                    <strong>
+                      {mine ? (
+                        `${message.author.name} (você)`
+                      ) : (
+                        <PlayerLink accountId={message.author.accountId}>{message.author.name}</PlayerLink>
+                      )}
+                    </strong>{" "}
                     <span className="pol-muted pol-small">{shortTime(message.postedAt)}</span>
                     {message.reports ? (
                       <span className="pol-chip warn">
