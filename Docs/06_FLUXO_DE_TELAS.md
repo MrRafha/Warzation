@@ -336,10 +336,12 @@ Token do jogador de teste
   - **Saíram das abas:** Habilidades, Mercado, Política (agora País, Parlamento, Eleições e Partido pelo menu) e Mensagens (pelo ✉). As missões foram do Início para o menu (L8). O cartão do jogador ficou no Início, porque o original não tem HUD fixo.
   - **Ficam fora do menu:** Loja, Premium, Rankings, Roda do destino, Inventário, Baús, Banco e Impérios caídos (fora do servidor de teste ou Fase B). Diplomacia e Passaporte ficam para o L4, quando a página do país ganhar os atalhos.
 
+- **M4 (chat flutuante):** botão redondo no canto de baixo, à direita, acima das abas, em todas as telas, com o total de não lidas (mensagens privadas não lidas + mensagens novas no chat do país desde a última vez que a sala foi aberta). Abre um painel por cima da tela com as salas **País** e **Mensagens**; fecha com ✕, Esc ou o próprio botão. O chat do país continua também no Início, como no original. Salas por idioma e grupos não existem no Warzation.
+
 ## 6. Ordem sugerida
 
 1. ~~**Entrada** (E1–E3)~~: feita (seção 5).
-2. **Moldura** (M1–M5): ~~6 abas, menu lateral, barra de cima por tela~~ (feitos, seção 5); faltam o chat flutuante (M4) e a busca global (M5).
+2. **Moldura** (M1–M5): ~~6 abas, menu lateral, barra de cima por tela~~ (feitos, seção 5); ~~chat flutuante (M4)~~ feito; falta a busca global (M5).
 3. **Lugares** (L1–L8): mover as telas para onde o original põe.
 4. **Telas** (T1–T6), começando pelo Início.
 
