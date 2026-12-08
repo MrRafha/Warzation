@@ -180,6 +180,28 @@ public class AdminController {
         return moderation.articles(worldId);
     }
 
+    public record MoneyRequest(long amount, @Size(max = 200) String reason) {
+    }
+
+    /** Dá (positivo) ou tira (negativo) dinheiro do jogador, com motivo. */
+    @PostMapping("/worlds/{worldId}/players/{accountId}/money")
+    public AdminService.PlayerRow adjustMoney(@RequestHeader(name = "X-Admin-Token", required = false) String given,
+            @PathVariable String worldId, @PathVariable String accountId, @Valid @RequestBody MoneyRequest request) {
+        requireAdmin(given);
+        return admin.adjustMoney(worldId, accountId, request.amount(), request.reason());
+    }
+
+    public record NoticeRequest(@Size(max = 500) String text) {
+    }
+
+    /** Aviso para todos os jogadores do mundo; texto vazio tira o aviso. */
+    @PostMapping("/worlds/{worldId}/notice")
+    public WorldView notice(@RequestHeader(name = "X-Admin-Token", required = false) String given,
+            @PathVariable String worldId, @Valid @RequestBody NoticeRequest request) {
+        requireAdmin(given);
+        return admin.notice(worldId, request.text());
+    }
+
     /** Abre um mundo (Docs/06, E1): os jogadores entram nele pela entrada automática. */
     @PostMapping("/worlds")
     public ResponseEntity<WorldCommandResult> createWorld(

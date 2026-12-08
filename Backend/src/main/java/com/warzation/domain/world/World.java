@@ -124,6 +124,26 @@ public class World {
     }
 
     /** Para testes e para o calendário futuro da temporada. */
+    /** Aviso do admin para todos os jogadores do mundo; nulo = sem aviso. */
+    @Column(name = "admin_notice", length = 500)
+    private String adminNotice;
+
+    @Column(name = "admin_notice_at")
+    private OffsetDateTime adminNoticeAt;
+
+    public void notice(String text, OffsetDateTime at) {
+        this.adminNotice = text;
+        this.adminNoticeAt = text == null ? null : at;
+    }
+
+    public String getAdminNotice() {
+        return adminNotice;
+    }
+
+    public OffsetDateTime getAdminNoticeAt() {
+        return adminNoticeAt;
+    }
+
     public void changeStatus(WorldStatus status) {
         this.status = status;
     }

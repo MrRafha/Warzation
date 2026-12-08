@@ -31,8 +31,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * Moderação do painel do admin (Docs/06, seção 8.2): expulsar, banir e
- * liberar conta, apagar mensagem do chat do país e apagar artigo.
+ * Moderação e ajustes do painel do admin (Docs/06, seções 8.2 e 8.3):
+ * expulsar, banir e liberar conta, apagar mensagem do chat do país e artigo,
+ * dar ou tirar dinheiro e aviso para todos.
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:adminmoderation;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
@@ -149,6 +150,49 @@ class AdminModerationTests {
                 .andExpect(status().is4xxClientError());
         admin(post("/api/v1/admin/worlds/{id}/articles/{a}/delete", worldId, articleId), ADMIN)
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void adminAdjustsMoneyAndPostsANoticeForEveryone() throws Exception {
+        adminJson(post("/api/v1/admin/worlds/{id}/players/{acc}/money", worldId, "jogador-1"), "errado",
+                Map.of("amount", 500, "reason", "x")).andExpect(status().isUnauthorized());
+        adminJson(post("/api/v1/admin/worlds/{id}/players/{acc}/money", worldId, "jogador-1"), ADMIN,
+                Map.of("amount", 2500, "reason", "compensação do bug do mercado"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.money", equalTo(102500)));
+        adminJson(post("/api/v1/admin/worlds/{id}/players/{acc}/money", worldId, "jogador-1"), ADMIN,
+                Map.of("amount", -2500, "reason", "estorno"))
+                .andExpect(jsonPath("$.money", equalTo(100000)));
+        // Não deixa o saldo negativo; motivo e valor são obrigatórios.
+        adminJson(post("/api/v1/admin/worlds/{id}/players/{acc}/money", worldId, "jogador-1"), ADMIN,
+                Map.of("amount", -100001, "reason", "demais"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_MONEY")));
+        adminJson(post("/api/v1/admin/worlds/{id}/players/{acc}/money", worldId, "jogador-1"), ADMIN,
+                Map.of("amount", 10, "reason", " ")).andExpect(status().isBadRequest());
+        adminJson(post("/api/v1/admin/worlds/{id}/players/{acc}/money", worldId, "jogador-1"), ADMIN,
+                Map.of("amount", 0, "reason", "nada")).andExpect(status().isBadRequest());
+        adminJson(post("/api/v1/admin/worlds/{id}/players/{acc}/money", worldId, "ninguem"), ADMIN,
+                Map.of("amount", 10, "reason", "x")).andExpect(status().isNotFound());
+
+        adminJson(post("/api/v1/admin/worlds/{id}/notice", worldId), ADMIN,
+                Map.of("text", "  Manutenção hoje às 22h  "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.notice.text", equalTo("Manutenção hoje às 22h")));
+        mockMvc.perform(get("/api/v1/worlds/{id}", worldId))
+                .andExpect(jsonPath("$.notice.text", equalTo("Manutenção hoje às 22h")))
+                .andExpect(jsonPath("$.notice.at").exists());
+        adminJson(post("/api/v1/admin/worlds/{id}/notice", worldId), ADMIN, Map.of("text", ""))
+                .andExpect(jsonPath("$.notice").value(org.hamcrest.Matchers.nullValue()));
+        mockMvc.perform(get("/api/v1/worlds/{id}/events", worldId))
+                .andExpect(jsonPath("$[*].type", hasItem("ADMIN_MONEY")))
+                .andExpect(jsonPath("$[*].type", hasItem("ADMIN_NOTICE")));
+    }
+
+    private ResultActions adminJson(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request,
+            String token, Map<String, Object> body) throws Exception {
+        return mockMvc.perform(request.header("X-Admin-Token", token).contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)));
     }
 
     private ResultActions admin(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request,

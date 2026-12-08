@@ -19,6 +19,8 @@ export type WorldView = {
   endsAt: string | null;
   createdBy: string;
   countries: Array<{ id: string; name: string; players: number; provinces: number }>;
+  /** Aviso do admin para todos os jogadores do mundo (painel, Docs/06, seção 8.3). */
+  notice?: { text: string; at: string } | null;
 };
 
 export type WorldCommandResult = {

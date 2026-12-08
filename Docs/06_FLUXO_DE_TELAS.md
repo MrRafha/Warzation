@@ -355,7 +355,7 @@ Pedido do dono do projeto em 08/12/2026, para rodar o teste de 2 semanas sem cha
 1. ~~**Mundos e eventos:** abrir mundo, guerra de evento, listar mundos e jogadores, encerrar mundo.~~ Feita (seção 5).
 2. ~~**Métricas do portão:** os números da linha de base da Etapa A5 (Docs/02).~~ Feita (seção 8.1).
 3. ~~**Moderação:** expulsar ou banir jogador, apagar artigo e mensagem.~~ Feita (seção 8.2).
-4. **Ajustes e avisos:** dar ou tirar dinheiro, aviso para todos.
+4. ~~**Ajustes e avisos:** dar ou tirar dinheiro, aviso para todos.~~ Feita (seção 8.3). Com ela, o painel fica completo.
 
 O site ainda não tem hospedagem configurada. Quando tiver, a hospedagem precisa devolver o `index.html` em `/admin` (o Vite em modo dev já faz isso).
 
@@ -388,3 +388,9 @@ Aba **Métricas** do painel. São os números da tabela "Pontos fracos e melhori
   - **Contas banidas:** lista com motivo e **Liberar**.
 - **Fora:** mensagens privadas não aparecem no painel, porque não há denúncia de mensagem privada e o admin não deve ler conversa privada sem ela. Fica anotado para quando existir "reportar ao admin" (Docs/06, seção 2, Conta).
 - Rotas: `POST /api/v1/admin/worlds/{id}/players/{conta}/kick`, `POST /api/v1/admin/accounts/{conta}/ban` e `/unban`, `GET /api/v1/admin/bans`, `GET /api/v1/admin/worlds/{id}/chat` e `POST .../chat/{mensagem}/remove`, `GET /api/v1/admin/worlds/{id}/articles` e `POST .../articles/{artigo}/delete`.
+
+### 8.3 Ajustes e avisos (parte 4)
+
+- **Dinheiro** (lista de jogadores): dá (valor positivo) ou tira (negativo) dinheiro do jogador, com motivo obrigatório de até 200 caracteres. Não deixa o saldo negativo (`409 NOT_ENOUGH_MONEY`). Grava `ADMIN_MONEY` com valor e motivo no histórico público do mundo, para ficar transparente.
+- **Aba Aviso:** um texto de até 500 caracteres numa faixa no topo da tela do mundo, para todos os jogadores, até o admin tirar. Chega na hora pelo canal em tempo real (vai no `WorldView`, campo `notice`). Publicar de novo troca o aviso. Grava `ADMIN_NOTICE`. Fica no mundo (`worlds.admin_notice`, migration `V52`).
+- Rotas: `POST /api/v1/admin/worlds/{id}/players/{conta}/money` (`amount`, `reason`) e `POST /api/v1/admin/worlds/{id}/notice` (`text`; vazio tira).

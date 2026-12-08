@@ -24,7 +24,12 @@ public record WorldView(
         OffsetDateTime endsAt,
         String createdBy,
         List<Country> countries,
-        Clock clock) {
+        Clock clock,
+        /** Aviso do admin para todos (painel, Docs/06, seção 8.3); nulo sem aviso. */
+        Notice notice) {
+
+    public record Notice(String text, OffsetDateTime at) {
+    }
 
     /** Viradas do dia aplicadas, descartadas após o servidor ficar desligado, e a próxima. */
     public record Clock(long daysProcessed, long daysSkipped, OffsetDateTime nextDayAt) {
