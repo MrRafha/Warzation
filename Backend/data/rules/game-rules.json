@@ -100,7 +100,20 @@
     "transferMinLevel": 20,
     "transferMin": 100,
     "transferMax": 1000000000,
-    "transferHistoryHours": 48
+    "transferHistoryHours": 48,
+    "diamondLotSize": 500,
+    "diamondLotMinLevel": 30,
+    "diamondLotMinBid": 1000000,
+    "factoryAuctionMinFactoryLevel": 100,
+    "factoryAuctionBidLevel": 60,
+    "factoryAuctionHourUtc": 15,
+    "factoryAuctionPerDay": 2,
+    "factoryAuctionHours": 24,
+    "factoryAuctionExtendMinutes": 5,
+    "factoryAuctionRaisePercent": 10,
+    "factoryAuctionFeePercent": 5,
+    "factoryAuctionResaleDays": 30,
+    "factoryAuctionMinBidPerLevel": 10
   },
   "politics": {
     "partyFoundLevel": 20,

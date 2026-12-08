@@ -214,6 +214,16 @@ Regras da página Pazar, lida em 07/12/2026.
   - **Superar:** cada lance precisa ser pelo menos 10% maior que o lance atual.
   - **Sem lance:** a fábrica volta ao dono.
   - **Lance mínimo:** nível da fábrica × 10 diamantes (provisório; ex.: nível 100 começa em 1.000).
+- **Decisões do Warzation na parte 4e (provisórias):**
+  - **Horários:** os leilões seguem o relógio (hora cheia e 15:00 UTC), sem a velocidade do mundo. Eles fecham no tique do servidor, a cada minuto, e também antes de cada leitura ou lance.
+  - **Lote de diamantes:**
+    - Superar é dar mais que o lance atual; a regra dos 10% vale só para fábricas.
+    - Quem já tem o maior lance pode subir o próprio lance: o anterior volta e o novo fica preso.
+  - **Fila de fábricas:**
+    - Entra na abertura do dia só a fábrica anunciada antes das 15:00.
+    - Se o servidor ficar parado vários dias, abre 2 fábricas uma vez só.
+  - **Taxa do vendedor:** 5% arredondados para baixo.
+  - **Fábrica na fila ou em leilão:** o dono ainda mexe no salário e no cofre. A trava fica para depois.
 - **Transferência de dinheiro** (página Bağış & Para Transferi): de jogador a jogador, pelo perfil; nível 20+; de R$ 100 a R$ 1.000.000.000 por vez; na hora e sem volta; só dinheiro. O histórico mostra as últimas 48 horas. No Warzation (parte 4b), o envio fica na aba Perfil, com a lista de jogadores das mensagens, e só vai para quem está ativo no mundo. Doações ao tesouro do país ou da província (dinheiro e recursos) já existem (seção 7).
 - Leilão de premium, bancos de jogadores e bolsa de diamantes (1.000 diamantes ≈ R$ 10,45 milhões; nível 30, conta com 30 dias): a wiki não tem página. A levantar.
 

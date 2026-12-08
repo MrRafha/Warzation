@@ -94,6 +94,10 @@ public class WorldEvent {
     public static final String NEWSPAPER_CLOSED = "NEWSPAPER_CLOSED";
     public static final String NEWSPAPER_SALARY = "NEWSPAPER_SALARY";
     public static final String NEWSPAPER_AD = "NEWSPAPER_AD";
+    public static final String DIAMOND_LOT_WON = "DIAMOND_LOT_WON";
+    public static final String FACTORY_AUCTION_LISTED = "FACTORY_AUCTION_LISTED";
+    public static final String FACTORY_AUCTION_OPENED = "FACTORY_AUCTION_OPENED";
+    public static final String FACTORY_AUCTION_ENDED = "FACTORY_AUCTION_ENDED";
     public static final String BORDERS_FEE_PAID = "BORDERS_FEE_PAID";
     public static final String BORDERS_OPENED_UNPAID = "BORDERS_OPENED_UNPAID";
     public static final String FOUNDING_POSTPONED = "FOUNDING_POSTPONED";

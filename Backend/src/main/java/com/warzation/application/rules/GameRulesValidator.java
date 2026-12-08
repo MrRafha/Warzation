@@ -463,6 +463,22 @@ public final class GameRulesValidator {
         atLeast("economy.transferMinLevel", economy.transferMinLevel(), 1, problems);
         atLeast("economy.transferMin", economy.transferMin(), 1, problems);
         atLeast("economy.transferHistoryHours", economy.transferHistoryHours(), 1, problems);
+        atLeast("economy.diamondLotSize", economy.diamondLotSize(), 1, problems);
+        atLeast("economy.diamondLotMinLevel", economy.diamondLotMinLevel(), 1, problems);
+        atLeast("economy.diamondLotMinBid", economy.diamondLotMinBid(), 1, problems);
+        atLeast("economy.factoryAuctionMinFactoryLevel", economy.factoryAuctionMinFactoryLevel(), 1, problems);
+        atLeast("economy.factoryAuctionBidLevel", economy.factoryAuctionBidLevel(), 1, problems);
+        atLeast("economy.factoryAuctionHourUtc", economy.factoryAuctionHourUtc(), 0, problems);
+        if (economy.factoryAuctionHourUtc() != null && economy.factoryAuctionHourUtc() > 23) {
+            problems.add("economy.factoryAuctionHourUtc: de 0 a 23");
+        }
+        atLeast("economy.factoryAuctionPerDay", economy.factoryAuctionPerDay(), 1, problems);
+        atLeast("economy.factoryAuctionHours", economy.factoryAuctionHours(), 1, problems);
+        atLeast("economy.factoryAuctionExtendMinutes", economy.factoryAuctionExtendMinutes(), 0, problems);
+        atLeast("economy.factoryAuctionRaisePercent", economy.factoryAuctionRaisePercent(), 1, problems);
+        atLeast("economy.factoryAuctionFeePercent", economy.factoryAuctionFeePercent(), 0, problems);
+        atLeast("economy.factoryAuctionResaleDays", economy.factoryAuctionResaleDays(), 0, problems);
+        atLeast("economy.factoryAuctionMinBidPerLevel", economy.factoryAuctionMinBidPerLevel(), 1, problems);
         if (economy.transferMax() == null) {
             problems.add("economy.transferMax é obrigatório");
         } else if (economy.transferMin() != null && economy.transferMax() < economy.transferMin()) {
