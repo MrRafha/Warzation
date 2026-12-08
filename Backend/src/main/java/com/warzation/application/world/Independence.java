@@ -83,12 +83,16 @@ public class Independence {
     private final Clock clock;
     private final ElectionService electionService;
 
+    private final IndependenceWar independenceWar;
+
     public Independence(WorldCountryRepository countries, WorldProvinceRepository provinces,
             WorldPlayerRepository players, PartyRepository parties, AccountRepository accounts,
             FoundingElectionRepository elections, FoundingVoteRepository votes,
             ProvinceGovernorRepository governors, CabinetMemberRepository cabinet, ProvinceTransfers transfers,
             WorldCommandRepository commands, PlayerService playerService, WorldEventLog eventLog, GameRules rules,
-            Clock clock, @org.springframework.context.annotation.Lazy ElectionService electionService) {
+            Clock clock, @org.springframework.context.annotation.Lazy ElectionService electionService,
+            @org.springframework.context.annotation.Lazy IndependenceWar independenceWar) {
+        this.independenceWar = independenceWar;
         this.electionService = electionService;
         this.countries = countries;
         this.provinces = provinces;
@@ -133,6 +137,20 @@ public class Independence {
         if (problem(worldId, country, provinceId, bill.getId()).isPresent()) {
             return false;
         }
+        String id = secede(worldId, country, provinceId, at);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("provinceId", provinceId);
+        data.put("from", country.getId());
+        data.put("countryId", id);
+        eventLog.record(worldId, WorldEvent.PROVINCE_INDEPENDENT, null, null, at, data);
+        return true;
+    }
+
+    /**
+     * A província sai do país e vira um país sem governo, em paz por 5 dias;
+     * a eleição de fundação abre 72 horas depois. Devolve o id do país novo.
+     */
+    public String secede(String worldId, WorldCountry country, String provinceId, OffsetDateTime at) {
         String id = newCountryId(worldId);
         String provinceName = transfers.provinceNameOf(worldId, provinceId);
         countries.save(WorldCountry.independent(worldId, id, provinceName + " (Independente)", provinceId, at));
@@ -146,13 +164,7 @@ public class Independence {
         OffsetDateTime starts = at.plus(rules.gameMinutes(politics.foundingDelayHours() * 60L));
         elections.save(new FoundingElection(UUID.randomUUID().toString(), worldId, id, provinceId, starts,
                 starts.plus(rules.gameMinutes(politics.foundingVotingHours() * 60L))));
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("provinceId", provinceId);
-        data.put("from", country.getId());
-        data.put("countryId", id);
-        data.put("votingStartsAt", starts.toString());
-        eventLog.record(worldId, WorldEvent.PROVINCE_INDEPENDENT, null, null, at, data);
-        return true;
+        return id;
     }
 
     /** Fecha a eleição de fundação vencida: funda o país ou adia. */
@@ -317,6 +329,7 @@ public class Independence {
         }
         String provinceName = transfers.provinceNameOf(worldId, election.getProvinceId());
         country.found(provinceName + " (Provisório)", winner, rules.politics().independentParliamentSize(), at);
+        independenceWar.awardFounders(worldId, country.getId());
         election.close(winner, at);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("countryId", country.getId());
@@ -326,7 +339,7 @@ public class Independence {
     }
 
     /** Quem troca de país deixa chefia, ministério, governo de província e a linha do trono do país antigo. */
-    private void leaveOffices(String worldId, String accountId) {
+    void leaveOffices(String worldId, String accountId) {
         cabinet.findByWorldIdAndAccountId(worldId, accountId).ifPresent(member -> {
             cabinet.delete(member);
             cabinet.flush();

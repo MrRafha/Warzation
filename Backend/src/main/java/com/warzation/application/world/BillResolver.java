@@ -412,6 +412,14 @@ public class BillResolver {
      * títulos caem. Na volta à república, o primeiro-ministro vira o chefe de
      * Estado até a próxima eleição (decisão do Warzation, provisória).
      */
+    /** A ditadura cai (guerra de independência perdida): volta a república e a eleição começa na hora. */
+    public void endDictatorship(String worldId, WorldCountry country, OffsetDateTime at) {
+        country.changeForm(GovernmentForm.REPUBLICA, at);
+        formChanged(worldId, country, GovernmentForm.DITADURA, at);
+        cancelOpenElection(worldId, country);
+        openElectionNow(worldId, country, at);
+    }
+
     /** A eleição começa na hora: candidaturas já, votação depois do prazo de candidatura. */
     private void openElectionNow(String worldId, WorldCountry country, OffsetDateTime at) {
         var politics = rules.politics();

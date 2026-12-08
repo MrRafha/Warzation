@@ -209,6 +209,18 @@
     "prestigeHappyAt": 60,
     "prestigeHappyPoints": 1,
     "prestigeUnhappyBelow": 40,
-    "prestigeUnhappyPenalty": 2
+    "prestigeUnhappyPenalty": 2,
+    "independenceIndexBelow": 15,
+    "independenceSignatures": 3,
+    "independenceMinLevel": 20,
+    "independenceAccountDays": 14,
+    "independenceDiamonds": 250,
+    "independenceOpenHours": 48,
+    "independencePreparationMinutes": 5,
+    "independenceCooldownDays": 3,
+    "independencePrize": 1000,
+    "independenceMottoMax": 100,
+    "independenceDistanceKm": [1000, 3000, 6000, 10000],
+    "independenceDistanceBp": [1000, 2500, 4000, 5500, 7000]
   }
 }

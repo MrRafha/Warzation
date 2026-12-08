@@ -32,7 +32,7 @@ type Place = { id: string; name: string };
 
 export type WarView = {
   id: string;
-  kind: "CONQUISTA" | "OPERACAO" | "REVOLTA";
+  kind: "CONQUISTA" | "OPERACAO" | "REVOLTA" | "INDEPENDENCIA";
   attacker: { id: string; name: string };
   defender: { id: string; name: string };
   attackerProvince: Place;
