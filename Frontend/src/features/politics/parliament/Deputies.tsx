@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { cabinetLabel } from "../labels";
 import type { Bench, CabinetRole, PoliticsView } from "../types";
+import { PlayerLink } from "../../profile/PlayerLink";
 
 type Props = {
   benches: Bench[];
@@ -58,7 +59,9 @@ export function Deputies({ benches, colors, myAccountId, myPartyId, politics }: 
               }
               return (
                 <li key={person.accountId}>
-                  <span className="pol-parl-ellipsis">{person.name}</span>
+                  <span className="pol-parl-ellipsis">
+                    <PlayerLink accountId={person.accountId}>{person.name}</PlayerLink>
+                  </span>
                   {chips.map((chip) => (
                     <span key={chip.text} className={chip.accent ? "pol-chip accent" : "pol-chip"}>
                       {chip.text}

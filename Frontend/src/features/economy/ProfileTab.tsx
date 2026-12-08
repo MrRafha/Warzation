@@ -32,7 +32,7 @@ export function ProfileTab({ me }: { me: PlayerView }) {
             : "Nenhuma"}
         </dd>
       </dl>
-      <BadgesCard me={me} />
+      <BadgesCard honors={me.honors} />
       <h3>Habilidades</h3>
       <ul className="player-card" aria-label="Níveis das habilidades">
         {me.skills.levels.map((level) => (

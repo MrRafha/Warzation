@@ -12,6 +12,7 @@ import {
   type ArticleView,
   type PressResult,
 } from "./pressApi";
+import { PlayerLink } from "../profile/PlayerLink";
 
 type Props = { api: ApiClient; worldId: string; articleId: string; onBack: () => void };
 
@@ -63,7 +64,8 @@ export function ArticleScreen({ api, worldId, articleId, onBack }: Props) {
       </button>
       <h2>{article.title}</h2>
       <p className="muted small">
-        {article.authorName ?? article.authorId} · {LANGUAGE_NAMES[article.language] ?? article.language} ·{" "}
+        <PlayerLink accountId={article.authorId}>{article.authorName ?? article.authorId}</PlayerLink> ·{" "}
+        {LANGUAGE_NAMES[article.language] ?? article.language} ·{" "}
         {new Date(article.createdAt).toLocaleString("pt-BR")}
         {article.editedAt && " · editado"}
         {article.prize != null && ` · ganhou ${article.prize} diamantes`}
@@ -152,7 +154,9 @@ export function ArticleScreen({ api, worldId, articleId, onBack }: Props) {
       <ul className="rows" aria-label="Comentários">
         {view.comments.map((item) => (
           <li key={item.id} className="small">
-            <strong>{item.authorName ?? item.authorId}</strong>
+            <strong>
+              <PlayerLink accountId={item.authorId}>{item.authorName ?? item.authorId}</PlayerLink>
+            </strong>
             {item.parentId && byId.get(item.parentId) && (
               <span className="muted"> respondendo a {byId.get(item.parentId)?.authorName ?? "alguém"}</span>
             )}

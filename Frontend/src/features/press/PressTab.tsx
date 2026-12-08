@@ -8,6 +8,7 @@ import { NewspaperScreen } from "./NewspaperScreen";
 import { PartyPressCard } from "./PartyPressCard";
 import { NewspapersSection } from "./NewspapersSection";
 import { getFeed, LANGUAGE_NAMES, publishArticle, type ArticleSort, type FeedView } from "./pressApi";
+import { PlayerLink } from "../profile/PlayerLink";
 
 type Props = { api: ApiClient; worldId: string; myId?: string };
 
@@ -205,9 +206,9 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
                 {article.title}
               </button>{" "}
               <span className="muted small">
-                {article.newspaperName || article.partyName
-                  ? `${article.newspaperName ?? article.partyName} (${article.authorName ?? article.authorId})`
-                  : (article.authorName ?? article.authorId)}{" "}
+                {(article.newspaperName || article.partyName) && `${article.newspaperName ?? article.partyName} (`}
+                <PlayerLink accountId={article.authorId}>{article.authorName ?? article.authorId}</PlayerLink>
+                {(article.newspaperName || article.partyName) && ")"}{" "}
                 · {LANGUAGE_NAMES[article.language] ?? article.language} · {article.score} pontos · {article.comments}{" "}
                 comentários
                 {article.prize != null && ` · ganhou ${article.prize} diamantes`}
