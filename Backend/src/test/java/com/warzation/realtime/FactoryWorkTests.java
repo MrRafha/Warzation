@@ -359,6 +359,38 @@ class FactoryWorkTests {
     }
 
     @Test
+    void theMoneyHistoryKeepsEachMoveWithItsReasonForFortyEightHours() throws Exception {
+        String factoryId = diamondFactory();
+        command(WORKER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isCreated());
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isCreated());
+        command(OWNER, "/factories/" + factoryId + "/deposit", Map.of("amount", 1_000)).andExpect(status().isCreated());
+
+        history(WORKER).andExpect(jsonPath("$.balance", equalTo(6_425)))
+                .andExpect(jsonPath("$.totalIn", equalTo(1_425)))
+                .andExpect(jsonPath("$.totalOut", equalTo(0)))
+                .andExpect(jsonPath("$.moves[0].reason", equalTo("TRABALHO")))
+                .andExpect(jsonPath("$.moves[0].amount", equalTo(1_425)))
+                .andExpect(jsonPath("$.moves[0].balance", equalTo(6_425)));
+        long ownerMoney = objectMapper.readTree(me(OWNER).andReturn().getResponse().getContentAsString())
+                .path("money").asLong();
+        // Mais novo primeiro: o depósito no caixa, depois a construção da fábrica.
+        history(OWNER).andExpect(jsonPath("$.moves[*].reason", equalTo(List.of("FABRICA", "FABRICA"))))
+                .andExpect(jsonPath("$.moves[0].amount", equalTo(-1_000)))
+                .andExpect(jsonPath("$.moves[0].balance", equalTo((int) ownerMoney)))
+                .andExpect(jsonPath("$.moves[1].balance", equalTo((int) ownerMoney + 1_000)));
+
+        // Depois de 48 horas some da tela.
+        clock.advance(Duration.ofHours(49));
+        history(WORKER).andExpect(jsonPath("$.moves", hasSize(0)));
+    }
+
+    private ResultActions history(Player player) throws Exception {
+        return mockMvc.perform(get("/api/v1/worlds/" + worldId + "/me/money-history")
+                        .header("Authorization", TOKENS.get(player.id())))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void workRequiresBeingAtTheFactoryProvince() throws Exception {
         String factoryId = diamondFactory();
         command(WORKER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isCreated());

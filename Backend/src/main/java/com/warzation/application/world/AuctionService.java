@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.domain.world.MoneyMove;
 import com.warzation.application.CommandConflictException;
 import com.warzation.application.player.Player;
 import com.warzation.application.rules.GameRules;
@@ -232,12 +233,12 @@ public class AuctionService {
             throw refused("Dá lance quem tem nível " + rule.diamondLotMinLevel() + " ou mais");
         }
         if (lot.getTopAccountId() != null) {
-            locked.get(lot.getTopAccountId()).earn(lot.getTopBid());
+            locked.get(lot.getTopAccountId()).earn(lot.getTopBid(), MoneyMove.LEILAO);
         }
         if (me.getMoney() < amount) {
             throw refused("Faltam R$ " + (amount - me.getMoney()));
         }
-        me.pay(amount);
+        me.pay(amount, MoneyMove.LEILAO);
         lot.bid(player.id(), amount);
         return done(commandId, player, worldId, argument, me, now);
     }

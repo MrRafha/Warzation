@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.domain.world.MoneyMove;
 import com.warzation.application.CommandConflictException;
 import com.warzation.application.InvalidCommandException;
 import com.warzation.application.ResourceNotFoundException;
@@ -156,7 +157,7 @@ public class FactoryService {
             throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_MONEY,
                     "A fábrica custa R$ " + rule.buildCost() + " e você tem R$ " + me.getMoney());
         }
-        me.pay(rule.buildCost());
+        me.pay(rule.buildCost(), MoneyMove.FABRICA);
         Factory factory = factories.save(new Factory(commandId.toString(), worldId, player.id(),
                 me.getLocationProvinceId(), type, wageMode, wageValue, now));
 
@@ -528,8 +529,8 @@ public class FactoryService {
             workerShare = mine + Production.classBonus(mine, classBp);
         }
         long income = fixed ? ownerShare : workerShare + ownerShare;
-        me.earn(workerShare);
-        owner.earn(ownerShare);
+        me.earn(workerShare, MoneyMove.TRABALHO);
+        owner.earn(ownerShare, MoneyMove.FABRICA);
 
         // Os diamantes vão sempre para quem trabalha, até a cota diária da província.
         long day = world.getDaysProcessed();
@@ -585,7 +586,7 @@ public class FactoryService {
         if (fixed) {
             wagePaid = factory.getWageValue();
             factory.withdraw(wagePaid);
-            me.earn(wagePaid);
+            me.earn(wagePaid, MoneyMove.TRABALHO);
         }
         me.store(resource, workerShare);
         owner.store(resource, ownerKept);
@@ -624,7 +625,7 @@ public class FactoryService {
                 throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_MONEY,
                         "Você tem R$ " + me.getMoney());
             }
-            me.pay(amount);
+            me.pay(amount, MoneyMove.FABRICA);
             factory.deposit(amount);
         } else {
             if (factory.getCash() < amount) {
@@ -632,7 +633,7 @@ public class FactoryService {
                         "O caixa da fábrica tem R$ " + factory.getCash());
             }
             factory.withdraw(amount);
-            me.earn(amount);
+            me.earn(amount, MoneyMove.FABRICA);
         }
         commands.save(WorldCommand.action(commandId, player.id(), type, worldId, argument, now));
         eventLog.record(worldId, WorldEvent.FACTORY_CASH, player.id(), commandId, now,

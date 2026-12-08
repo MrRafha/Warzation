@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.domain.world.MoneyMove;
 import com.warzation.application.CommandConflictException;
 import com.warzation.application.InvalidCommandException;
 import com.warzation.application.ResourceNotFoundException;
@@ -136,7 +137,7 @@ public class ProvinceService {
                         "Você tem " + me.stock(entry.getKey()) + " de " + entry.getKey() + " no armazém");
             }
         }
-        me.pay(money);
+        me.pay(money, MoneyMove.PROVINCIA);
         resources.forEach(me::take);
         province.changeTreasury(money, resources);
 

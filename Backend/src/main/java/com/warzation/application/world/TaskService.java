@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.domain.world.MoneyMove;
 import com.warzation.application.CommandConflictException;
 import com.warzation.application.InvalidCommandException;
 import com.warzation.application.player.Player;
@@ -145,7 +146,7 @@ public class TaskService {
             throw refused(daily.problem());
         }
         claims.save(new DailyTaskClaim(worldId, player.id(), day, key, now));
-        me.earn(task.money());
+        me.earn(task.money(), MoneyMove.MISSAO);
         me.addDiamonds(task.diamonds());
         xpLog.gain(me, "MISSAO", task.xp(), now);
         eventLog.record(worldId, WorldEvent.DAILY_TASK_CLAIMED, player.id(), commandId, now,
@@ -221,7 +222,7 @@ public class TaskService {
         List<String> done = new ArrayList<>();
         GameRulesFile.StarterTask task;
         while ((task = currentStarter(me)) != null && starterDone(me, task.key(), now)) {
-            me.earn(task.money());
+            me.earn(task.money(), MoneyMove.MISSAO);
             me.addDiamonds(task.diamonds());
             eventLog.record(me.getWorldId(), WorldEvent.STARTER_TASK_DONE, me.getAccountId(), null, now,
                     Map.of("task", task.key(), "money", task.money(), "diamonds", task.diamonds()));

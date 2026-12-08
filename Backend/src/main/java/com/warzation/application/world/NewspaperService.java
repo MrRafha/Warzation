@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.domain.world.MoneyMove;
 import com.warzation.application.CommandConflictException;
 import com.warzation.application.InvalidCommandException;
 import com.warzation.application.player.Player;
@@ -249,7 +250,7 @@ public class NewspaperService {
         if (problem != null) {
             throw refused(problem);
         }
-        me.pay(rule.newspaperCost());
+        me.pay(rule.newspaperCost(), MoneyMove.JORNAL);
         Newspaper paper = newspapers.save(new Newspaper(UUID.randomUUID().toString(), worldId, player.id(), title,
                 motto.isEmpty() ? null : motto, lang, me.getLocationProvinceId(), now));
         staff.save(new NewspaperStaff(paper.getId(), player.id(), worldId, NewspaperRole.DONO, now));
@@ -499,7 +500,7 @@ public class NewspaperService {
             throw refused(closing);
         }
         WorldPlayer me = lock(worldId, player.id(), now);
-        me.earn(paper.empty());
+        me.earn(paper.empty(), MoneyMove.JORNAL);
         paper.headline(null);
         WorldCountry home = countryOf(paper);
         if (home != null) {
@@ -617,7 +618,7 @@ public class NewspaperService {
         if (linkName(worldId, linkType, linkId) == null) {
             throw refused("O destino do anúncio não existe");
         }
-        me.pay(price);
+        me.pay(price, MoneyMove.JORNAL);
         paper.deposit(price);
         NewspaperAd ad = ads.save(new NewspaperAd(UUID.randomUUID().toString(), newspaperId, worldId, player.id(),
                 clean, linkType, linkId, price, now, now.plus(rules.gameMinutes(hours * 60L))));
@@ -699,7 +700,7 @@ public class NewspaperService {
         if (!paper.withdraw(amount)) {
             throw refused("O caixa tem só R$ " + paper.getTreasury());
         }
-        me.earn(amount);
+        me.earn(amount, MoneyMove.JORNAL);
         return done(commandId, player, worldId, argument, world, paper, me, now);
     }
 
@@ -722,7 +723,7 @@ public class NewspaperService {
         }
         long cost = moveCost(paper);
         WorldCountry before = countryOf(paper);
-        me.pay(cost);
+        me.pay(cost, MoneyMove.JORNAL);
         paper.moveTo(me.getLocationProvinceId(), now);
         WorldCountry after = countryOf(paper);
         if (before != null && (after == null || !after.getId().equals(before.getId()))) {

@@ -151,7 +151,8 @@
   cursor: pointer;
 }
 
-.frame-subtabs button[aria-current="page"] {
+.frame-subtabs button[aria-current="page"],
+.frame-subtabs button[aria-pressed="true"] {
   border-bottom-color: var(--frame-accent);
   color: var(--frame-ink);
   font-weight: 600;
@@ -846,4 +847,59 @@
 .frame-levelup-levels strong {
   color: var(--frame-accent);
   font-size: 44px;
+}
+
+/* Histórico econômico (Docs/06, T4). */
+.money-summary p {
+  margin: 0;
+}
+
+.money-in {
+  color: #4caf7a;
+}
+
+.money-out {
+  color: #e57373;
+}
+
+.money-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.money-filters select {
+  min-height: 36px;
+  border: 1px solid var(--frame-rule);
+  border-radius: 6px;
+  background: var(--frame-bg);
+  color: var(--frame-ink);
+  font: inherit;
+}
+
+.money-moves {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.money-moves li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--frame-rule);
+}
+
+.money-moves li strong {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.money-moves li > small {
+  grid-column: 2;
+  text-align: right;
 }

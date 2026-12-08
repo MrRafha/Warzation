@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.domain.world.MoneyMove;
 import com.warzation.application.CommandConflictException;
 import com.warzation.application.InvalidCommandException;
 import com.warzation.application.player.Player;
@@ -122,7 +123,7 @@ public class ArmyService {
                                 + me.stock(cost.getKey()) + ")");
             }
         }
-        me.pay(money);
+        me.pay(money, MoneyMove.EXERCITO);
         resources.forEach(me::take);
         ArmyUnit unit = army.get(type);
         unit.add(target == Target.MAIN ? amount : 0, target == Target.RESERVE ? amount : 0);

@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.domain.world.MoneyMove;
 import com.warzation.application.CommandConflictException;
 import com.warzation.application.InvalidCommandException;
 import com.warzation.application.player.Player;
@@ -243,9 +244,9 @@ public class MarketService {
         if (me.getMoney() < total) {
             throw refused("Faltam R$ " + (total - me.getMoney()) + " para esta compra");
         }
-        me.pay(total);
+        me.pay(total, MoneyMove.MERCADO);
         me.store(resource, units);
-        seller.earn(total);
+        seller.earn(total, MoneyMove.MERCADO);
         offer.sell(units, now);
         sales.save(new MarketSale(UUID.randomUUID().toString(), offer, player.id(), units, now));
         Map<String, Object> data = new LinkedHashMap<>();

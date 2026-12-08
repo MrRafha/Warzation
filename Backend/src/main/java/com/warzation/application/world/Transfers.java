@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.domain.world.MoneyMove;
 import com.warzation.application.CommandConflictException;
 import com.warzation.application.InvalidCommandException;
 import com.warzation.application.player.Player;
@@ -116,8 +117,8 @@ public class Transfers {
         if (me.getMoney() < amount) {
             throw refused("Você tem só R$ " + me.getMoney());
         }
-        me.pay(amount);
-        to.earn(amount);
+        me.pay(amount, MoneyMove.TRANSFERENCIA);
+        to.earn(amount, MoneyMove.TRANSFERENCIA);
         transfers.save(new MoneyTransfer(UUID.randomUUID().toString(), worldId, player.id(), toAccountId, amount,
                 now));
         eventLog.record(worldId, WorldEvent.MONEY_SENT, player.id(), commandId, now,

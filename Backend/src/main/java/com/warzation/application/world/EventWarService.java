@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.domain.world.MoneyMove;
 import com.warzation.application.InvalidCommandException;
 import com.warzation.application.rules.GameRules;
 import com.warzation.application.rules.GameRulesFile;
@@ -149,7 +150,7 @@ public class EventWarService {
         shares.merge(paid.get(0).getAccountId(), prize - given, Long::sum);
         shares.forEach((accountId, amount) -> {
             if (amount > 0) {
-                players.findByIdForUpdate(war.getWorldId(), accountId).ifPresent(p -> p.earn(amount));
+                players.findByIdForUpdate(war.getWorldId(), accountId).ifPresent(p -> p.earn(amount, MoneyMove.GUERRA));
             }
         });
     }

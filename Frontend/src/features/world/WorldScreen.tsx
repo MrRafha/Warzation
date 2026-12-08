@@ -3,6 +3,7 @@ import { FoundingCard } from "../founding/FoundingCard";
 import { IndependenceCard } from "../independence/IndependenceCard";
 import { MarketTab } from "../market/MarketTab";
 import { AuctionsSection } from "../market/AuctionsSection";
+import { MoneyHistory } from "../economy/MoneyHistory";
 import { PressTab } from "../press/PressTab";
 import { TransferCard } from "../diplomacy/TransferCard";
 import { ArmyTab } from "../military/ArmyTab";
@@ -294,6 +295,8 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       content = <ArmyTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
     } else if (inner === "mercado") {
       content = <MarketTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
+    } else if (inner === "historico") {
+      content = <MoneyHistory api={api} worldId={worldId} />;
     } else if (inner === "leiloes") {
       content = <AuctionsSection api={api} worldId={worldId} />;
     } else if (inner === "mensagens") {
@@ -346,9 +349,14 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
     if (tab === "negocios") {
       top = (
         <TopBar title="Negócios">
-          <span className="frame-wallet">
+          <button
+            type="button"
+            className="frame-wallet link-button"
+            aria-label={`Saldo ${money.format(me.money)}: abrir o histórico econômico`}
+            onClick={() => open("historico")}
+          >
             {money.format(me.money)} · {number.format(me.diamonds)} diamantes
-          </span>
+          </button>
         </TopBar>
       );
       const { warehouse } = me;
@@ -439,7 +447,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       );
       content = (
         <section className="tab-panel" aria-label="Início">
-          <PlayerStatus me={me} onCountry={() => open("pais")} />
+          <PlayerStatus me={me} onCountry={() => open("pais")} onMoney={() => open("historico")} />
           {me.job ? (
             <p className="card">
               Você trabalha numa fábrica em {me.job.province.name}.{" "}

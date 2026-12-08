@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.domain.world.MoneyMove;
 import com.warzation.application.CommandConflictException;
 import com.warzation.application.InvalidCommandException;
 import com.warzation.application.ResourceNotFoundException;
@@ -659,7 +660,7 @@ public class PartyService {
             throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_MONEY,
                     "Você tem R$ " + me.getMoney() + " e quer doar R$ " + amount);
         }
-        me.pay(amount);
+        me.pay(amount, MoneyMove.PARTIDO);
         party.deposit(amount);
         ledger.save(new PartyLedgerEntry(partyId, player.id(), PartyLedgerEntry.DONATION, amount, now));
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.PARTY_DONATE, worldId, argument, now));
@@ -693,7 +694,7 @@ public class PartyService {
                     "O caixa tem R$ " + party.getTreasury());
         }
         party.withdraw(amount);
-        me.earn(amount);
+        me.earn(amount, MoneyMove.PARTIDO);
         ledger.save(new PartyLedgerEntry(partyId, player.id(), PartyLedgerEntry.WITHDRAWAL, amount, now));
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.PARTY_WITHDRAW, worldId, argument,
                 now));
@@ -751,7 +752,7 @@ public class PartyService {
         long share = heirs.isEmpty() ? 0 : treasury / heirs.size();
         if (share > 0) {
             for (WorldPlayer heir : heirs) {
-                heir.earn(share);
+                heir.earn(share, MoneyMove.PARTIDO);
                 ledger.save(new PartyLedgerEntry(partyId, heir.getAccountId(), PartyLedgerEntry.DISSOLUTION, share,
                         now));
             }

@@ -1,5 +1,6 @@
 package com.warzation.application.world;
 
+import com.warzation.domain.world.MoneyMove;
 import com.warzation.application.clock.DayStep;
 import com.warzation.application.rules.GameRules;
 import com.warzation.domain.politics.Party;
@@ -134,7 +135,7 @@ public class PartyDay implements DayStep {
                 long salary = party.salary(member.getPartyRole());
                 long amount = due <= treasury ? salary : proportion(salary, treasury, due);
                 if (amount > 0) {
-                    member.earn(amount);
+                    member.earn(amount, MoneyMove.PARTIDO);
                     ledger.save(new PartyLedgerEntry(party.getId(), member.getAccountId(), PartyLedgerEntry.SALARY,
                             amount, at));
                     paid += amount;
