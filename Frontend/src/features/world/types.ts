@@ -76,6 +76,8 @@ export type PlayerView = {
   /** Partido a que o jogador pediu entrada e ainda espera resposta. */
   partyRequestId: string | null;
   joinedAt: string;
+  /** Reputação: soma da pontuação dos artigos pessoais. */
+  reputation: number;
 };
 
 export type AccountView = { id: string; name: string; activeWorldId: string | null };

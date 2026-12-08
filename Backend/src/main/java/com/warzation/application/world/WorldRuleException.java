@@ -174,7 +174,9 @@ public class WorldRuleException extends RuntimeException {
         /** Embargo: alvo inválido, já embargado ou sem embargo para tirar. */
         EMBARGO_NOT_ALLOWED,
         /** Transferência: nível, valor, destino ou dinheiro. */
-        TRANSFER_NOT_ALLOWED;
+        TRANSFER_NOT_ALLOWED,
+        /** Imprensa: espera entre artigos, voto repetido, fora do prazo, no próprio artigo ou artigo alheio. */
+        PRESS_NOT_ALLOWED;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED

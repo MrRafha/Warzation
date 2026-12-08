@@ -32,7 +32,9 @@ public record PlayerView(
         Party party,
         /** Partido a que o jogador pediu entrada e ainda espera resposta; nulo se não houver. */
         String partyRequestId,
-        OffsetDateTime joinedAt) {
+        OffsetDateTime joinedAt,
+        /** Reputação: soma da pontuação dos artigos pessoais. */
+        long reputation) {
 
     public record Party(String id, com.warzation.domain.politics.PartyRole role) {
     }

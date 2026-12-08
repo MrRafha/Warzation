@@ -32,7 +32,36 @@ public final class GameRulesValidator {
         validateEconomy(file.economy(), file.world(), problems);
         validatePolitics(file.politics(), problems);
         validateMilitary(file.military(), problems);
+        validatePress(file.press(), problems);
         return problems;
+    }
+
+    private static void validatePress(GameRulesFile.Press press, List<String> problems) {
+        if (press == null) {
+            problems.add("press é obrigatório");
+            return;
+        }
+        atLeast("press.articleCooldownMinutes", press.articleCooldownMinutes(), 0, problems);
+        atLeast("press.articleMinCooldownMinutes", press.articleMinCooldownMinutes(), 0, problems);
+        atLeast("press.titleMin", press.titleMin(), 1, problems);
+        atLeast("press.titleMax", press.titleMax(), 1, problems);
+        atLeast("press.bodyMin", press.bodyMin(), 1, problems);
+        atLeast("press.bodyMax", press.bodyMax(), 1, problems);
+        atLeast("press.voteHours", press.voteHours(), 1, problems);
+        atLeast("press.commentMax", press.commentMax(), 1, problems);
+        atLeast("press.prizeMinChars", press.prizeMinChars(), 0, problems);
+        atLeast("press.prizeDiamonds", press.prizeDiamonds(), 0, problems);
+        atLeast("press.prizeTopDiamonds", press.prizeTopDiamonds(), 0, problems);
+        atLeast("press.pageSize", press.pageSize(), 1, problems);
+        if (press.languages() == null || press.languages().isEmpty()) {
+            problems.add("press.languages precisa de ao menos um idioma");
+        }
+        if (press.voteLevels() == null || press.voteWeights() == null || press.voteLevels().isEmpty()
+                || press.voteLevels().size() != press.voteWeights().size()) {
+            problems.add("press.voteLevels e press.voteWeights precisam ter o mesmo tamanho, maior que zero");
+        } else if (press.voteLevels().get(0) != 1) {
+            problems.add("press.voteLevels precisa começar no nível 1");
+        }
     }
 
     private static void validateMilitary(GameRulesFile.Military military, List<String> problems) {

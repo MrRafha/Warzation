@@ -233,5 +233,22 @@
     "independenceMottoMax": 100,
     "independenceDistanceKm": [1000, 3000, 6000, 10000],
     "independenceDistanceBp": [1000, 2500, 4000, 5500, 7000]
+  },
+  "press": {
+    "articleCooldownMinutes": 60,
+    "articleMinCooldownMinutes": 30,
+    "titleMin": 3,
+    "titleMax": 80,
+    "bodyMin": 10,
+    "bodyMax": 5000,
+    "languages": ["PT", "TR", "ES", "AR", "ID", "IT", "AZ", "EN", "MS"],
+    "voteHours": 48,
+    "voteLevels": [1, 5, 10, 15, 20, 30, 40, 50],
+    "voteWeights": [1, 2, 3, 4, 5, 6, 8, 10],
+    "commentMax": 500,
+    "prizeMinChars": 100,
+    "prizeDiamonds": 250,
+    "prizeTopDiamonds": 500,
+    "pageSize": 20
   }
 }

@@ -686,6 +686,17 @@ Regras da página Basın ve Gazeteler, lida em 07/12/2026.
 - **Imprensa do partido:** o porta-voz publica em nome do partido, com o prédio Assessoria de Imprensa. A cota vai de 1 a 5 por dia conforme o nível do prédio. O porta-voz precisa de 3 dias de filiação, e o prédio tem de estar com a manutenção em dia. Não usa a espera pessoal nem mexe na reputação.
 - **Tarefa diária "Leitor de imprensa":** curtir 5 jornais diferentes (nível 10+).
 - **A wiki não diz:** a lista dos 16 idiomas, se o voto negativo vale o peso cheio (no Warzation vale), se o autor apaga o próprio artigo, e o custo do anúncio além do mínimo.
+- **Decisões do Warzation na parte 4c (provisórias):**
+  - **Idiomas:** só os 9 que concorrem ao prêmio.
+  - **Prêmio:** sai na virada do dia do mundo, não à meia-noite da Turquia. Vale a pontuação daquele momento, para os artigos publicados no dia que acabou.
+  - **Votos e comentários:** não se vota no próprio artigo nem se curte o próprio comentário.
+  - **"Em alta":** os mais pontuados entre os que ainda recebem votos.
+  - **Ficam para depois:**
+    - foto no artigo e no comentário;
+    - enquete;
+    - denúncia;
+    - tarefa diária;
+    - artigos de partido, que entram com os jornais na 4d.
 
 ---
 

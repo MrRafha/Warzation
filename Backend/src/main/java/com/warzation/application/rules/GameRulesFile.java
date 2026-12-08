@@ -24,7 +24,32 @@ public record GameRulesFile(
         Buildings buildings,
         Economy economy,
         Politics politics,
-        Military military) {
+        Military military,
+        Press press) {
+
+    /**
+     * Imprensa (Docs/01, seção 10, página Basın ve Gazeteler): artigos,
+     * votos com peso pelo nível, comentários e prêmio diário.
+     */
+    public record Press(
+            Integer articleCooldownMinutes,
+            Integer articleMinCooldownMinutes,
+            Integer titleMin,
+            Integer titleMax,
+            Integer bodyMin,
+            Integer bodyMax,
+            /** Idiomas aceitos; todos concorrem ao prêmio. */
+            List<String> languages,
+            Integer voteHours,
+            /** Peso do voto: quem tem nível a partir de voteLevels[i] vota com voteWeights[i]. */
+            List<Integer> voteLevels,
+            List<Integer> voteWeights,
+            Integer commentMax,
+            Integer prizeMinChars,
+            Integer prizeDiamonds,
+            Integer prizeTopDiamonds,
+            Integer pageSize) {
+    }
 
     /**
      * Exército (Docs/01, seção 9.1, páginas Birimler & Silahlar e Kışla da

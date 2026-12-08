@@ -126,6 +126,10 @@ public class GameRules implements InitializingBean {
         return file.politics();
     }
 
+    public GameRulesFile.Press press() {
+        return file.press();
+    }
+
     public GameRulesFile.Military military() {
         return file.military();
     }

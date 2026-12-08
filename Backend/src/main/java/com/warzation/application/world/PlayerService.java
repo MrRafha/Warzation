@@ -367,7 +367,8 @@ public class PlayerService {
                 skillsView(scenario, me, now),
                 me.getPartyId() == null ? null : new PlayerView.Party(me.getPartyId(), me.getPartyRole()),
                 me.getPartyRequestId(),
-                me.getJoinedAt());
+                me.getJoinedAt(),
+                me.getReputation());
     }
 
     static PlayerView.Place place(LoadedScenario scenario, String provinceId) {
