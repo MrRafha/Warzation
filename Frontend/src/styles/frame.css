@@ -805,3 +805,45 @@
 .auto-work p {
   margin: 0 0 4px;
 }
+
+/* Subiu de nível (Docs/06, T6). */
+.frame-center {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.frame-levelup {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  width: min(360px, 100%);
+  padding: 24px 20px;
+  border: 1px solid var(--frame-accent);
+  border-radius: 12px;
+  background: var(--frame-raised);
+  color: var(--frame-ink);
+  text-align: center;
+}
+
+.frame-levelup h2,
+.frame-levelup p {
+  margin: 0;
+}
+
+.frame-levelup-levels {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.frame-levelup-levels span:first-child {
+  color: var(--frame-muted);
+}
+
+.frame-levelup-levels strong {
+  color: var(--frame-accent);
+  font-size: 44px;
+}

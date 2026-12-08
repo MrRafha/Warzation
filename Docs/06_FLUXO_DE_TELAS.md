@@ -354,6 +354,8 @@ Token do jogador de teste
 
 - **T3 (modo automático de fábrica):** entra no servidor de teste. No cartão do emprego (Negócios › Fábricas da região), **Ligar o automático**: por 24 horas do jogo, um turno a cada 10 minutos do jogo, rodado pelo tique do relógio do servidor (a cada minuto). Precisa de emprego e estar na província da fábrica para ligar; falta de HP não impede. Sem HP o turno é pulado e tenta no próximo. O automático para sozinho, e mostra o motivo, se o jogador fica sem emprego, sai da província, viaja, sai do mundo ou se o caixa não cobre o salário fixo. Turnos perdidos com o servidor parado não são repostos. Rotas: `GET/POST /me/work/auto` e `POST /me/work/auto/stop` (V54).
 
+- **T6 (Subiu de nível):** quando o nível do jogador sobe (trabalho, guerra, missão, qualquer XP), abre por cima a janela **Subiu de nível!** com nível antigo → novo, uma frase de parabéns e **Continuar** (Esc ou tocar fora também fecham). Se subir dois níveis antes de fechar, mostra do primeiro ao último. A primeira carga da tela não abre a janela. Só frontend: compara o nível de cada atualização do jogador.
+
 ## 6. Ordem sugerida
 
 1. ~~**Entrada** (E1–E3)~~: feita (seção 5).
