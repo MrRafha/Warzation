@@ -53,6 +53,14 @@ public class WarParticipant {
         lastHitAt = at;
     }
 
+    public String getWarId() {
+        return warId;
+    }
+
+    public OffsetDateTime getLastHitAt() {
+        return lastHitAt;
+    }
+
     public String getAccountId() {
         return accountId;
     }

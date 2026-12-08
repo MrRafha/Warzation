@@ -26,7 +26,23 @@ public record GameRulesFile(
         Politics politics,
         Military military,
         Press press,
-        Classes classes) {
+        Classes classes,
+        Profile profile) {
+
+    /**
+     * Perfil de jogador (Docs/01, seção 13.3). A wiki não dá esses números:
+     * todos são provisórios.
+     */
+    public record Profile(
+            /** Caracteres da biografia. */
+            Integer bioMax,
+            /** Linhas dos históricos de partido, doações, artigos e fábricas. */
+            Integer historyLimit,
+            /** Guerras no histórico de guerras. */
+            Integer warHistoryLimit,
+            /** Dias do "dano recente". */
+            Integer recentDamageDays) {
+    }
 
     /**
      * Classes do jogador (Docs/01, seção 5.6, página Sınıf Sistemi). Bônus em

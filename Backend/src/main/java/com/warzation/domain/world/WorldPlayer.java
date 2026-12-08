@@ -528,6 +528,36 @@ public class WorldPlayer {
         }
     }
 
+    /** Biografia escrita pelo jogador (perfil). */
+    @Column(name = "bio", length = 500)
+    private String bio;
+
+    /** Nome no Telegram, sem o @; nulo se não cadastrou. */
+    @Column(name = "telegram", length = 32)
+    private String telegram;
+
+    /** Mostra a sigla do partido antes do nome ([SIGLA] Nome). */
+    @Column(name = "show_party_prefix", nullable = false)
+    private boolean showPartyPrefix;
+
+    public String getBio() {
+        return bio;
+    }
+
+    public String getTelegram() {
+        return telegram;
+    }
+
+    public boolean isShowPartyPrefix() {
+        return showPartyPrefix;
+    }
+
+    public void profileSettings(String bio, String telegram, boolean showPartyPrefix) {
+        this.bio = bio;
+        this.telegram = telegram;
+        this.showPartyPrefix = showPartyPrefix;
+    }
+
     /** Guerra automática ou operação militar em curso (só uma por vez). */
     @Column(name = "auto_war_id", length = 36)
     private String autoWarId;

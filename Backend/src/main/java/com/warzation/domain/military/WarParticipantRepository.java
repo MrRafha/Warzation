@@ -47,5 +47,12 @@ public interface WarParticipantRepository extends JpaRepository<WarParticipant, 
     long countWars(@org.springframework.data.repository.query.Param("worldId") String worldId,
             @org.springframework.data.repository.query.Param("accountId") String accountId);
 
+    /** Participações do jogador em guerras de verdade, da mais recente à mais antiga (perfil). */
+    @org.springframework.data.jpa.repository.Query("select p from WarParticipant p, War w"
+            + " where w.id = p.warId and w.worldId = :worldId and p.accountId = :accountId"
+            + " and w.kind <> com.warzation.domain.military.War.Kind.OPERACAO order by p.lastHitAt desc")
+    List<WarParticipant> findRealWars(@org.springframework.data.repository.query.Param("worldId") String worldId,
+            @org.springframework.data.repository.query.Param("accountId") String accountId);
+
     List<WarParticipant> findByAccountIdAndWarIdIn(String accountId, java.util.Collection<String> warIds);
 }

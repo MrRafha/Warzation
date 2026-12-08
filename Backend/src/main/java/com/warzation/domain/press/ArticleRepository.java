@@ -23,6 +23,9 @@ public interface ArticleRepository extends JpaRepository<Article, String> {
     List<Article> top(@Param("worldId") String worldId, @Param("language") String language,
             @Param("since") OffsetDateTime since, Pageable page);
 
+    /** Artigos publicados pelo jogador (perfil). */
+    long countByWorldIdAndAuthorAccountId(String worldId, String authorAccountId);
+
     List<Article> findByWorldIdAndAuthorAccountIdOrderByCreatedAtDesc(String worldId, String authorAccountId,
             Pageable page);
 

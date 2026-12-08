@@ -74,11 +74,12 @@ public class MessageService {
     private final GameRules rules;
     private final Clock clock;
     private final ApplicationEventPublisher events;
+    private final com.warzation.domain.world.PlayerBlockRepository blocks;
 
     public MessageService(PrivateMessageRepository messages, WorldPlayerRepository players,
             WorldCountryRepository countries, AccountRepository accounts, WorldCommandRepository commands,
             PlayerService playerService, Offices offices, GameRules rules, Clock clock,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, com.warzation.domain.world.PlayerBlockRepository blocks) {
         this.messages = messages;
         this.players = players;
         this.countries = countries;
@@ -89,6 +90,7 @@ public class MessageService {
         this.rules = rules;
         this.clock = clock;
         this.events = events;
+        this.blocks = blocks;
     }
 
     @Transactional(readOnly = true)
@@ -116,6 +118,11 @@ public class MessageService {
         if (text.isEmpty() || text.length() > politics.privateMessageMax()) {
             throw new InvalidCommandException("Comando inválido",
                     Map.of("body", "de 1 a " + politics.privateMessageMax() + " caracteres"));
+        }
+        // Quem foi bloqueado não manda mensagem a quem bloqueou (Oyuncu Profili).
+        if (blocks.existsById(new com.warzation.domain.world.PlayerBlock.Key(worldId, toAccountId, player.id()))) {
+            throw new WorldRuleException(WorldRuleException.Reason.BLOCKED,
+                    "Este jogador não recebe mensagens suas");
         }
         OffsetDateTime now = OffsetDateTime.now(clock);
         if (nextSendAt(worldId, player.id(), now) != null) {

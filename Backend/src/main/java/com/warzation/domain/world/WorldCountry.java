@@ -295,11 +295,22 @@ public class WorldCountry {
 
     /** Põe o monarca no trono; a dinastia nova começa com prestígio 0. */
     public void crown(String accountId, java.time.OffsetDateTime at, boolean newDynasty) {
+        if (!accountId.equals(headAccountId) || crownedAt == null) {
+            this.crownedAt = at;
+        }
         this.headAccountId = accountId;
         this.monarchActiveAt = at;
         if (newDynasty) {
             this.dynastyPrestige = 0;
         }
+    }
+
+    /** Quando o monarca atual foi coroado (coroa do rei no perfil); nulo nas coroações antigas. */
+    @jakarta.persistence.Column(name = "crowned_at")
+    private java.time.OffsetDateTime crownedAt;
+
+    public java.time.OffsetDateTime getCrownedAt() {
+        return crownedAt;
     }
 
     public void setHeirs(String first, String second) {

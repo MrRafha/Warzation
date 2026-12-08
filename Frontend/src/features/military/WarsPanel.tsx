@@ -6,8 +6,28 @@ import { number } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import type { PlayerView } from "../world/types";
 import { getMe } from "../world/worldApi";
+import { PlayerLink } from "../profile/PlayerLink";
 import { attackWar, ceasefire, getWars, joinOperation, startAuto, startRevolt, stopAuto } from "./armyApi";
 import type { AutoMode, CeasefireAction, WarResult, WarSide, WarView, WarsView } from "./types";
+
+/** Contribuição: quem mais causou dano, com link para o perfil (Oyuncu Profili). */
+function Contribution({ top }: { top: WarView["top"] }) {
+  if (top.length === 0) return null;
+  return (
+    <details className="small">
+      <summary>Contribuição ({top.length})</summary>
+      <ol aria-label="Contribuição">
+        {top.map((fighter) => (
+          <li key={fighter.accountId}>
+            <PlayerLink accountId={fighter.accountId}>{fighter.name ?? fighter.accountId}</PlayerLink>
+            {" "}({fighter.side === "ATAQUE" ? "ataque" : "defesa"}): {number.format(fighter.damage)} de dano em{" "}
+            {fighter.hits} golpes
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
 
 type Props = { api: ApiClient; worldId: string; me: PlayerView; onPlayer: (player: PlayerView) => void };
 
@@ -259,6 +279,7 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
                       dano.
                     </p>
                   )}
+                  <Contribution top={war.top} />
                   {war.kind === "CONQUISTA" && war.ceasefireBy && (
                     <p className="small" role="status">
                       {war.ceasefireBy === war.attacker.id ? war.attacker.name : war.defender.name} propôs cessar-fogo.
@@ -346,6 +367,7 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
             Dano da operação: {number.format(wars.operation.damage)}; o seu: {number.format(wars.operation.myDamage)}.
           </p>
         )}
+        {wars.operation && <Contribution top={wars.operation.top} />}
         {wars.auto?.kind !== "OPERACAO" && (
           <button
             type="button"

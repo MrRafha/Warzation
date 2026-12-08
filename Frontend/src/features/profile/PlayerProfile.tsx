@@ -10,7 +10,8 @@ import { cabinetLabel } from "../politics/labels";
 import type { CabinetRole } from "../politics/types";
 import type { PassiveName, PlayerView, SkillName } from "../world/types";
 import { getMe } from "../world/worldApi";
-import { getProfile } from "./profileApi";
+import { ProfileHistory } from "./ProfileHistory";
+import { askTelegram, blockPlayer, getProfile } from "./profileApi";
 import type { PlayerProfileView, ProfileOffice } from "./types";
 
 type Props = {
@@ -69,13 +70,25 @@ export function PlayerProfile({ api, worldId, accountId, onClose, onPlayer }: Pr
       {back}
       <div className="card">
         <h2 id="player-profile-title">
-          {profile.party && profile.party.acronym ? `[${profile.party.acronym}] ` : ""}
+          {profile.partyPrefix ? `[${profile.partyPrefix}] ` : ""}
           {profile.name}
+          {profile.king && (
+            <span className="king-crown" title={`Rei de ${profile.king.country.name}`}>
+              {" "}♛
+            </span>
+          )}
         </h2>
+        {profile.king && (
+          <p className="small">
+            ♛ Rei de {profile.king.country.name}
+            {profile.king.days != null && ` há ${profile.king.days} ${profile.king.days === 1 ? "dia" : "dias"}`}
+          </p>
+        )}
         <p className="muted">
           {profile.playerClass ? classLabel[profile.playerClass] : "Sem classe"} · {number.format(profile.rank)}º no
           ranking · {profile.citizenship.name} · em {profile.location.name}
         </p>
+        {profile.bio && <p className="profile-bio">{profile.bio}</p>}
         <ProgressBar label={`Nível ${profile.level}`} value={profile.xp} max={profile.xpToNextLevel}
           text={`${number.format(profile.xp)}/${number.format(profile.xpToNextLevel)} XP`} />
       </div>
@@ -125,6 +138,12 @@ export function PlayerProfile({ api, worldId, accountId, onClose, onPlayer }: Pr
         <dd>{number.format(profile.factories)}</dd>
         <dt>Reputação</dt>
         <dd>{number.format(profile.reputation)}</dd>
+        <dt>Artigos publicados</dt>
+        <dd>{number.format(profile.articles)}</dd>
+        <dt>Doações</dt>
+        <dd>{money.format(profile.donated)}</dd>
+        <dt>Dano recente (7 dias)</dt>
+        <dd>{number.format(profile.recentDamage)}</dd>
         <dt>No mundo desde</dt>
         <dd>{new Date(profile.joinedAt).toLocaleDateString("pt-BR")}</dd>
         <dt>Guerra</dt>
@@ -136,8 +155,10 @@ export function PlayerProfile({ api, worldId, accountId, onClose, onPlayer }: Pr
 
       <BadgesCard honors={{ badges: profile.badges, warWins: profile.war.wins }} />
 
+      <ProfileHistory api={api} worldId={worldId} accountId={profile.accountId} />
+
       {!profile.self && (
-        <ProfileActions api={api} worldId={worldId} profile={profile} onPlayer={onPlayer} />
+        <ProfileActions api={api} worldId={worldId} profile={profile} onPlayer={onPlayer} onProfile={setProfile} />
       )}
     </section>
   );
@@ -148,10 +169,11 @@ type ActionsProps = {
   worldId: string;
   profile: PlayerProfileView;
   onPlayer: (player: PlayerView) => void;
+  onProfile: (profile: PlayerProfileView) => void;
 };
 
 /** Mensagem e envio de dinheiro a partir do perfil (Bağış & Para Transferi: valor, continuar e confirmar). */
-function ProfileActions({ api, worldId, profile, onPlayer }: ActionsProps) {
+function ProfileActions({ api, worldId, profile, onPlayer, onProfile }: ActionsProps) {
   const [text, setText] = useState("");
   const [amount, setAmount] = useState("");
   const [confirming, setConfirming] = useState(false);
@@ -193,8 +215,40 @@ function ProfileActions({ api, worldId, profile, onPlayer }: ActionsProps) {
     }
   };
 
+  const telegram = async () => {
+    setNotice(null);
+    if (await run(() => askTelegram(api, worldId, profile.accountId))) {
+      setNotice(`Pedimos o Telegram a ${profile.name} por mensagem.`);
+    }
+  };
+  const toggleBlock = async () => {
+    setNotice(null);
+    const result = await run(() => blockPlayer(api, worldId, profile.accountId, !profile.blockedByMe));
+    if (result) {
+      onProfile(result.profile);
+      setNotice(result.profile.blockedByMe
+        ? `${profile.name} não pode mais mandar mensagens a você.`
+        : `${profile.name} pode mandar mensagens de novo.`);
+    }
+  };
+
   return (
     <div className="card" aria-label="Ações">
+      <div className="history-kinds">
+        {profile.telegram ? (
+          <a className="link-button" href={`https://t.me/${encodeURIComponent(profile.telegram)}`} target="_blank"
+            rel="noreferrer">
+            Telegram (@{profile.telegram})
+          </a>
+        ) : (
+          <button type="button" className="link-button" disabled={busy} onClick={() => void telegram()}>
+            Pedir Telegram
+          </button>
+        )}
+        <button type="button" className="link-button" disabled={busy} onClick={() => void toggleBlock()}>
+          {profile.blockedByMe ? "Desbloquear" : "Bloquear"}
+        </button>
+      </div>
       <h3>Mensagem</h3>
       <label htmlFor="perfil-mensagem" className="muted small">
         Para {profile.name}

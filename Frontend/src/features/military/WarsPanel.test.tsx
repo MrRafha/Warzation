@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ApiClient } from "../../lib/apiClient";
 import { playerView } from "../../test/worldFixtures";
 import type { AutoView, WarView, WarsView } from "./types";
+import { ProfileOpener } from "../profile/PlayerLink";
 import { WarsPanel } from "./WarsPanel";
 
 const WARS = "/api/v1/worlds/w1/wars";
@@ -64,6 +65,22 @@ describe("WarsPanel", () => {
     expect(post).toHaveBeenCalledWith(`${WARS}/g1/attack`, expect.objectContaining({ side: "ATAQUE" }));
     expect(screen.getByText("Você já luta do outro lado.")).toBeTruthy();
     expect(onPlayer).toHaveBeenCalledWith(me);
+  });
+
+  it("lista a contribuição com link para o perfil", async () => {
+    const me = playerView();
+    const top: WarView["top"] = [{ accountId: "jogador-9", name: "Jogador 9", side: "DEFESA", damage: 1200, hits: 3 }];
+    const get = vi.fn((path: string) => Promise.resolve(path === WARS ? wars({ active: [war({ top })] }) : me));
+    const open = vi.fn();
+    render(
+      <ProfileOpener.Provider value={open}>
+        <WarsPanel api={{ get } as unknown as ApiClient} worldId="w1" me={me} onPlayer={vi.fn()} />
+      </ProfileOpener.Provider>,
+    );
+    expect(await screen.findByText("Contribuição (1)")).toBeTruthy();
+    expect(screen.getByText(/\(defesa\): 1\.200 de dano em 3 golpes/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Jogador 9" }));
+    expect(open).toHaveBeenCalledWith("jogador-9");
   });
 
   it("mostra a preparação e o resultado das últimas guerras", async () => {

@@ -134,6 +134,8 @@ public class WorldRuleException extends RuntimeException {
         COUNTRY_TOO_YOUNG,
         /** Espera entre mensagens do chat. */
         CHAT_COOLDOWN,
+        /** O destinatário bloqueou quem manda a mensagem. */
+        BLOCKED,
         /** Só cidadãos do país leem e escrevem no chat dele (403). */
         NOT_COUNTRY_MEMBER,
         /** Apagar mensagem e escrever o anúncio pedem cargo (403). */
