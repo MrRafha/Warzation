@@ -36,6 +36,7 @@ import {
   type TabId,
 } from "./frame/Frame";
 import { GlobalSearch } from "./frame/GlobalSearch";
+import { HomeFeed } from "../home/HomeFeed";
 import { money, number } from "../economy/format";
 import { ProfileTab } from "../economy/ProfileTab";
 import { ProvinceActions } from "../economy/ProvinceActions";
@@ -452,20 +453,10 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
               </button>
             </p>
           )}
-          {world && (
-            <ul className="country-slots card" aria-label="Países">
-              {world.countries.map((country) => (
-                <li key={country.id}>
-                  <span>{country.name}</span>
-                  <span className="muted">
-                    {country.players} {country.players === 1 ? "jogador" : "jogadores"} · {country.provinces} prov.
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
           <FoundingCard api={api} worldId={worldId} me={me} />
-          <CountryChat api={api} worldId={worldId} me={me} rules={rules?.politics ?? null} signal={chatSignal} />
+          <HomeFeed api={api} worldId={worldId} onCountry={() => open("pais")}>
+            <CountryChat api={api} worldId={worldId} me={me} rules={rules?.politics ?? null} signal={chatSignal} />
+          </HomeFeed>
           <button type="button" className="link-button" onClick={onBack}>
             Voltar à tela de entrada
           </button>

@@ -9,9 +9,24 @@ import { provinceView, rulesView } from "../../test/economyFixtures";
 import { playerView, playerWithClass, worldMap, worldView } from "../../test/worldFixtures";
 import { WorldScreen } from "./WorldScreen";
 
+const homeView = {
+  rank: { countryId: "PI", countryName: "Piauí", position: 2, of: 5 },
+  stats: { wars: 1, provinces: 9, countries: 9, parties: 3, players: 20, factories: 7, activeToday: 4 },
+  news: Array.from({ length: 10 }, (_, i) => ({
+    seq: 20 - i,
+    kind: i === 0 ? "GUERRA" : "PARTIDO",
+    at: new Date().toISOString(),
+    text: i === 0 ? "Piauí declarou guerra a Ceará por Fortaleza." : `Fundado o partido P${i}.`,
+  })),
+};
+
 function fakeApi() {
   const get = vi.fn(async (path: string) =>
-    path.endsWith("/rules")
+    path.endsWith("/home")
+      ? homeView
+      : path.includes("/news?")
+        ? [...homeView.news, { seq: 1, kind: "ELEICAO", at: new Date().toISOString(), text: "Notícia antiga." }]
+        : path.endsWith("/rules")
       ? rulesView()
       : path.endsWith("/map")
         ? worldMap()
@@ -237,6 +252,24 @@ describe("WorldScreen", () => {
     // O país da cidadania abre a página do país.
     fireEvent.click(tabs.getByRole("button", { name: "Início" }));
     fireEvent.click(within(screen.getByRole("list", { name: "Seu jogador" })).getByRole("button", { name: "Piauí" }));
+    expect(screen.getByText("Meu país", { selector: ".frame-title" })).toBeInTheDocument();
+  });
+
+  it("Início: posição no país, situação mundial e notícias com mais notícias", async () => {
+    const { get } = await renderScreen();
+    const rank = within(await screen.findByRole("region", { name: "Posição no país" }));
+    expect(rank.getByText("Nº 2")).toBeInTheDocument();
+    const stats = within(screen.getByRole("list", { name: "Números do mundo" }));
+    expect(stats.getByText("Ativos hoje").previousSibling).toHaveTextContent("4");
+
+    const news = within(screen.getByRole("region", { name: "Últimas notícias mundiais" }));
+    expect(news.getByText("Piauí declarou guerra a Ceará por Fortaleza.")).toBeInTheDocument();
+    fireEvent.click(news.getByRole("button", { name: "Mais notícias" }));
+    expect(await news.findByText("Notícia antiga.")).toBeInTheDocument();
+    expect(get).toHaveBeenCalledWith("/api/v1/worlds/w1/news?limit=50");
+    expect(news.queryByRole("button", { name: "Mais notícias" })).not.toBeInTheDocument();
+
+    fireEvent.click(rank.getByRole("button", { name: "Piauí" }));
     expect(screen.getByText("Meu país", { selector: ".frame-title" })).toBeInTheDocument();
   });
 });
