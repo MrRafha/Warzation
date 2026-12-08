@@ -215,6 +215,10 @@ Diplomacia; os ainda não levantados ficam com valor provisório, marcado em
 | `economy.resourceUnitsPerFactoryLevel` | Produção da fábrica de recurso por nível (provisório 10). |
 | `economy.provinceDailyQuota` / `warehouseBaseCapacity` | Cota diária por recurso e província e armazém base (provisórios: 1.700 e 90.000). |
 | `economy.upgradeDiamondsPerLevel` / `workerSlotsBase` | Upgrade do nível n custa este valor × n diamantes; vagas = base + nível (provisórios: 10 e 3). |
+| `economy.marketCooldownMinutes` | Espera entre anúncios do mesmo recurso no mercado (wiki, página Pazar: 10). |
+| `economy.marketMinPrice` / `marketMaxPrice` / `marketMaxUnits` | Preço unitário de 1 a 1.000.000 e até 40.000 unidades por anúncio (wiki). |
+| `economy.marketChartMinutes` / `marketChartTop` | Gráfico: um ponto a cada 120 minutos, com a média ponderada dos 10 anúncios mais baratos (wiki). |
+| `economy.marketChartDays` | Dias de gráfico guardados e recuperados (wiki mostra 1 dia e 1 semana: 7). |
 | `economy.factories` | Custo de construção e Cientista exigido de cada fábrica (Diplomacia). |
 | `travel.costPerHop` / `travel.minutesPerHop` | Custo e tempo por fronteira cruzada numa viagem (provisório: R$ 200 e 10 min; a levantar). |
 | `politics.partySalaryMax` | Salário diário máximo por pessoa que o líder define para um cargo do partido (Diplomacia: R$ 2.500.000). |

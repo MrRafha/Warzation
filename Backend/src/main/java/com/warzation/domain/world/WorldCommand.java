@@ -70,6 +70,9 @@ public class WorldCommand {
     public static final String REVOLT_START = "REVOLT_START";
     public static final String INDEPENDENCE_SIGN = "INDEPENDENCE_SIGN";
     public static final String CEASEFIRE = "CEASEFIRE";
+    public static final String MARKET_SELL = "MARKET_SELL";
+    public static final String MARKET_BUY = "MARKET_BUY";
+    public static final String MARKET_CANCEL = "MARKET_CANCEL";
     public static final String APPOINT_MINISTER = "APPOINT_MINISTER";
     public static final String RESIGN_MINISTER = "RESIGN_MINISTER";
     public static final String TRANSFER_HEAD = "TRANSFER_HEAD";

@@ -396,6 +396,17 @@ public final class GameRulesValidator {
         atLeast("economy.warehouseBaseCapacity", economy.warehouseBaseCapacity(), 1, problems);
         atLeast("economy.upgradeDiamondsPerLevel", economy.upgradeDiamondsPerLevel(), 0, problems);
         atLeast("economy.workerSlotsBase", economy.workerSlotsBase(), 0, problems);
+        atLeast("economy.marketCooldownMinutes", economy.marketCooldownMinutes(), 0, problems);
+        atLeast("economy.marketMinPrice", economy.marketMinPrice(), 1, problems);
+        atLeast("economy.marketMaxPrice", economy.marketMaxPrice(), 1, problems);
+        atLeast("economy.marketMaxUnits", economy.marketMaxUnits(), 1, problems);
+        atLeast("economy.marketChartMinutes", economy.marketChartMinutes(), 1, problems);
+        atLeast("economy.marketChartTop", economy.marketChartTop(), 1, problems);
+        atLeast("economy.marketChartDays", economy.marketChartDays(), 1, problems);
+        if (economy.marketMinPrice() != null && economy.marketMaxPrice() != null
+                && economy.marketMaxPrice() < economy.marketMinPrice()) {
+            problems.add("economy.marketMaxPrice deve ser maior ou igual a marketMinPrice");
+        }
         if (economy.factories() == null) {
             problems.add("economy.factories é obrigatório");
             return;

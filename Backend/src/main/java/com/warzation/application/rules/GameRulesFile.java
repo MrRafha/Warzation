@@ -223,7 +223,17 @@ public record GameRulesFile(
             Integer warehouseBaseCapacity,
             Integer upgradeDiamondsPerLevel,
             Integer workerSlotsBase,
-            Map<FactoryType, FactoryRule> factories) {
+            Map<FactoryType, FactoryRule> factories,
+            /** Mercado (Docs/01, seção 5.4): espera entre anúncios do mesmo recurso. */
+            Integer marketCooldownMinutes,
+            Integer marketMinPrice,
+            Integer marketMaxPrice,
+            Integer marketMaxUnits,
+            /** Gráfico: um ponto a cada tantos minutos, com a média dos N anúncios mais baratos. */
+            Integer marketChartMinutes,
+            Integer marketChartTop,
+            /** Quantos dias de gráfico se guardam e se recuperam. */
+            Integer marketChartDays) {
     }
 
     /**

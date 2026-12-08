@@ -89,7 +89,14 @@
       "TRM": { "buildCost": 25000, "scientistRequired": 100 },
       "PETROLEO": { "buildCost": 30000, "scientistRequired": 100 },
       "OURO": { "buildCost": 45000, "scientistRequired": 100 }
-    }
+    },
+    "marketCooldownMinutes": 10,
+    "marketMinPrice": 1,
+    "marketMaxPrice": 1000000,
+    "marketMaxUnits": 40000,
+    "marketChartMinutes": 120,
+    "marketChartTop": 10,
+    "marketChartDays": 7
   },
   "politics": {
     "partyFoundLevel": 20,
