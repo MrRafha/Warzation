@@ -230,7 +230,7 @@ describe("WarsPanel", () => {
       hours: [{ hour: "2026-12-07T11:00:00Z", attack: 900, defense: 500 }],
       chat: { open: true, nextPostAt: null, messages: [] },
     };
-    const get = vi.fn((path: string) =>
+    const get = vi.fn((path: string): Promise<unknown> =>
       Promise.resolve(path === WARS ? wars({ active: [war({ attackDamage: 900, defenseDamage: 500 })] })
         : path === `${WARS}/g1/room` ? room : me),
     );
