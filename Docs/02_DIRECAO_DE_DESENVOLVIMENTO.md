@@ -144,7 +144,7 @@ A tabela de problemas, evidências, melhorias e métricas fica na análise, seç
 - **Visto de fugitivo de guerra:** o jogador pede, e o ministro responsável (Relações Exteriores) aprova.
 - Copiar a mecânica, não nome, textos, artes ou visual do outro jogo.
 
-**Sistema de notificações** (pedido do usuário em 08/12/2026). Hoje o jogador só vê o que mudou quando abre a tela certa; a ideia é avisar no sino (já previsto no topo, Docs/05) e por toast quando algo acontece com ele:
+**Sistema de notificações** (pedido do usuário em 08/12/2026; o usuário confirmou que o Diplomacia original não tem notificações, então fica fora da Fase A). Hoje o jogador só vê o que mudou quando abre a tela certa; a ideia é avisar no sino (já previsto no topo, Docs/05) e por toast quando algo acontece com ele:
 
 - **Imprensa:** edição nova de um jornal que assino, convite para equipe de jornal, prêmio do artigo do dia.
 - **Política:** eleição aberta no meu país, lei votada, nomeação para cargo, pedido de carreira respondido.

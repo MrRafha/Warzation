@@ -63,7 +63,7 @@ Tabelas **globais** (sem `world_id`): `account`, `world`, `account_title`, `seas
 | **Military** | Quartel, unidades, vagas, guerras, ataques, rebelião, independência |
 | **Press** | Artigos, votos, jornais, comentários, prêmio diário |
 | **Market** | Ofertas, compras, embargo, histórico, transferências |
-| **Social** | Chats, mensagens, notificações, moderação |
+| **Social** | Chats, mensagens, moderação; notificações só na Fase B |
 | **Scheduler** | Prazos vencidos, virada do dia, recuperação após desligamento |
 | **Realtime** | WebSocket, canais por mundo, país, partido e jogador |
 | **Admin** | Log, fila de antiabuso, sanções |
@@ -100,7 +100,7 @@ Todas as tabelas abaixo, exceto as globais, têm `world_id`.
 | `market_listing`, `market_trade` | vendedor, recurso, preço, quantidade; comprador | Uma oferta ativa por recurso por jogador |
 | `embargo` | país, país_alvo | |
 | `chat_message`, `private_message` | canal, autor, texto | Guardado 30 dias |
-| `notification` | player_id, tipo, dados, lida | |
+| `notification` | player_id, tipo, dados, lida | Fase B (o original não tem notificações) |
 | `world_event` | seq, tipo, dados, criado_em | Log de eventos (hoje `match_events`) |
 | `processed_command` | command_id, player_id, tipo, resultado | Idempotência |
 

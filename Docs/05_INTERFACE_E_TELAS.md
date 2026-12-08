@@ -43,13 +43,13 @@ O Warzation segue a mesma ideia de cartões e barra inferior, com outra identida
 
 ### 3.1 Cabeçalho fixo
 
-Nome, nível e barra de XP, HP com contador, dinheiro, sino de notificações e avatar (abre o Perfil). Mostra também o mundo e o dia ("Mundo 1 · dia 12"; com temporada, na Fase B, "dia 12/45").
+Nome, nível e barra de XP, HP com contador, dinheiro e avatar (abre o Perfil); o sino de notificações só entra na Fase B, porque o original não tem notificações (Docs/02 §3.1). Mostra também o mundo e o dia ("Mundo 1 · dia 12"; com temporada, na Fase B, "dia 12/45").
 
 ### 3.2 Barra inferior
 
 | Aba | Telas dentro |
 |---|---|
-| **Início** | Painel, notificações, missões diárias |
+| **Início** | Painel, missões diárias (notificações só na Fase B) |
 | **Economia** | Trabalho, fábricas, habilidades, mercado, inventário |
 | **Mapa** | Mapa SVG, província, viagem |
 | **Política** | País, governo, parlamento, eleições, partido, gabinete |
@@ -193,7 +193,7 @@ Cada tela lista o conteúdo, as ações (comandos) e a etapa em que nasce.
 | Botão de ação com custo | Mostra HP, dinheiro e recursos gastos; desabilita com motivo quando não dá |
 | Lista com filtro | Fábricas, ofertas, artigos, jogadores |
 | Confirmação | Ações caras ou irreversíveis (abrir fábrica, declarar guerra, trocar cidadania) |
-| Toast | Resultado de comando e notificação nova |
+| Toast | Resultado de comando (e notificação nova, na Fase B) |
 
 ---
 
