@@ -8,6 +8,8 @@ import type {
   AutoMode,
   CeasefireAction,
   UnitType,
+  WarRoomResult,
+  WarRoomView,
   WarSide,
   WarsView,
 } from "./types";
@@ -16,6 +18,10 @@ const army = (w: string) => `/api/v1/worlds/${encodeURIComponent(w)}/me/army`;
 const wars = (w: string) => `/api/v1/worlds/${encodeURIComponent(w)}/wars`;
 
 export const getWars = (api: ApiClient, w: string) => api.get<WarsView>(wars(w));
+export const getWarRoom = (api: ApiClient, w: string, warId: string) =>
+  api.get<WarRoomView>(`${wars(w)}/${encodeURIComponent(warId)}/room`);
+export const postWarChat = (api: ApiClient, w: string, warId: string, body: string) =>
+  api.post<WarRoomResult>(`${wars(w)}/${encodeURIComponent(warId)}/chat`, { commandId: newId(), body });
 export const attackWar = (api: ApiClient, w: string, warId: string, side: WarSide) =>
   api.post<AttackResult>(`${wars(w)}/${encodeURIComponent(warId)}/attack`, { commandId: newId(), side });
 export const startAuto = (api: ApiClient, w: string, warId: string, side: WarSide, mode: AutoMode) =>

@@ -8,6 +8,7 @@ import type { PlayerView } from "../world/types";
 import { getMe } from "../world/worldApi";
 import { PlayerLink } from "../profile/PlayerLink";
 import { attackWar, ceasefire, getWars, joinOperation, startAuto, startRevolt, stopAuto } from "./armyApi";
+import { WarRoom } from "./WarRoom";
 import type { AutoMode, CeasefireAction, EventWarView, WarResult, WarSide, WarView, WarsView } from "./types";
 
 /** Contribuição: quem mais causou dano, com link para o perfil (Oyuncu Profili). */
@@ -168,6 +169,8 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
   const [wars, setWars] = useState<WarsView | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [mode, setMode] = useState<AutoMode>("NORMAL");
+  /** Guerra aberta na sala (Docs/06, T2); nula mostra a lista. */
+  const [roomId, setRoomId] = useState<string | null>(null);
   const { busy, error, run } = useCommand();
   const now = useNow();
 
@@ -269,6 +272,15 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
     return null;
   };
 
+  const roomWar = roomId ? [...wars.active, ...wars.recent].find((war) => war.id === roomId) : undefined;
+  if (roomWar) {
+    return (
+      <div className="card">
+        <WarRoom api={api} worldId={worldId} war={roomWar} title={title(roomWar)} onBack={() => setRoomId(null)} />
+      </div>
+    );
+  }
+
   return (
     <div className="card" aria-label="Guerras">
       <h3>Guerras</h3>
@@ -355,6 +367,9 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
                     </p>
                   )}
                   <Contribution top={war.top} />
+                  <button type="button" className="link-button" onClick={() => setRoomId(war.id)}>
+                    Abrir a guerra
+                  </button>
                   {war.kind === "CONQUISTA" && war.ceasefireBy && (
                     <p className="small" role="status">
                       {war.ceasefireBy === war.attacker.id ? war.attacker.name : war.defender.name} propôs cessar-fogo.
@@ -478,7 +493,10 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
             {wars.recent.map((war) => (
               <li key={war.id} className="small">
                 {title(war)}: {war.result ? resultLabel[war.result] : ""} ({number.format(war.attackDamage)} ×{" "}
-                {number.format(war.defenseDamage)})
+                {number.format(war.defenseDamage)}){" "}
+                <button type="button" className="link-button" onClick={() => setRoomId(war.id)}>
+                  Abrir
+                </button>
               </li>
             ))}
           </ul>

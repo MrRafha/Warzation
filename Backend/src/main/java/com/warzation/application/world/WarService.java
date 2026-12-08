@@ -160,6 +160,7 @@ public class WarService {
     private final IndependenceWar independenceWar;
     private final com.warzation.domain.politics.EmbargoRepository embargoes;
     private final BillResolver billResolver;
+    private final WarRoomService warRoom;
 
     public WarService(WarRepository wars, WarParticipantRepository participants, WorldProvinceRepository provinces,
             WorldCountryRepository countries, WorldPlayerRepository players, AccountRepository accounts,
@@ -170,7 +171,8 @@ public class WarService {
             WorldCommandRepository commands, WorldEventLog eventLog, GameRules rules, Clock clock,
             Happiness happiness, BillResolver billResolver,
             @org.springframework.context.annotation.Lazy IndependenceWar independenceWar,
-            com.warzation.domain.politics.EmbargoRepository embargoes) {
+            com.warzation.domain.politics.EmbargoRepository embargoes, WarRoomService warRoom) {
+        this.warRoom = warRoom;
         this.embargoes = embargoes;
         this.independenceWar = independenceWar;
         this.happiness = happiness;
@@ -489,6 +491,7 @@ public class WarService {
         String worldId = war.getWorldId();
         long damage = damage(worldId, war, me, side, Math.max(raw, military.minRawPower()), zoneOf(war, side), at);
         war.hit(side, damage);
+        warRoom.recordDamage(war.getId(), side, damage, at);
         WarParticipant participant = participants.findById(new WarParticipant.Key(war.getId(), me.getAccountId()))
                 .orElseGet(() -> participants.save(new WarParticipant(war.getId(), me.getAccountId(), side)));
         participant.hit(damage, at);

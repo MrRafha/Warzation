@@ -112,7 +112,7 @@ describe("Parlamento", () => {
   it("Declarar guerra abre direto na proposta de autorização de guerra", async () => {
     renderScreen({ proposeKind: "AUTORIZACAO_DE_GUERRA" });
     expect(await screen.findByRole("tab", { name: "Propor" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("radio", { name: "Autorização de guerra" })).toBeChecked();
+    expect(await screen.findByRole("radio", { name: "Autorização de guerra" })).toBeChecked();
   });
 
   it("propõe lei de imposto e troca os campos conforme o tipo", async () => {
