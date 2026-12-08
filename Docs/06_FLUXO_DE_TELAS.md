@@ -358,12 +358,19 @@ Token do jogador de teste
 
 - **T4 (histórico econômico):** tocar no saldo (cartão do jogador no Início ou barra de cima de Negócios) abre **Histórico econômico**: saldo, quanto entrou e saiu nas últimas 48 horas e a lista de movimentos (motivo, hora, valor e saldo depois), com filtro **Todos · Entradas · Saídas** e por motivo. Motivos: trabalho, fábrica (construção, caixa e a parte do dono), mercado, leilão, exército, guerra (prêmio de evento), viagem, missão, transferência, partido, jornal, província (doação), habilidade e ajuste do admin. Todo `earn`/`pay` do jogador agora pede o motivo; um listener do JPA grava os movimentos na mesma transação (`money_moves`, V56). O tique do relógio apaga os de mais de 3 dias. Só conta dali em diante: o que aconteceu antes deste PR não aparece.
 
+- **T5 (páginas de província, país e partido):**
+  - **Província** (painel do mapa): **Ir para o país**, governador e os contadores **jogadores** (quem está nela, com sigla do partido e nível) e **partidos** (com sede nela), que abrem as listas. As fábricas já vinham logo abaixo, com a contagem. Rota nova: `GET /provinces/{id}/people`.
+  - **País de outro jogador:** página só de leitura com forma de governo, felicidade, chefe de Estado, primeiro-ministro, gabinete, parlamento, partidos e governadores. O próprio país continua abrindo a página com as ações.
+  - **Partido de outro jogador:** página só de leitura com sigla, ideologia, sede, fundação, tipo de entrada, manifesto e membros com cargo. O próprio partido continua abrindo a tela do partido.
+  - A busca global agora abre a página do país (antes ia ao mapa) e a de qualquer partido.
+  - **Não feito:** os outros blocos da província do original (história, receita de impostos, valor de recurso), que o Warzation não tem.
+
 ## 6. Ordem sugerida
 
 1. ~~**Entrada** (E1–E3)~~: feita (seção 5).
 2. ~~**Moldura** (M1–M5)~~: feita (seção 5).
 3. ~~**Lugares** (L1–L8)~~: feitos (seção 5).
-4. **Telas** (T1–T6), começando pelo Início.
+4. ~~**Telas** (T1–T6)~~: feitas (seção 5). T7 fica fora do servidor de teste.
 
 ---
 
