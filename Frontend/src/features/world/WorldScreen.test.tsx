@@ -169,9 +169,9 @@ describe("WorldScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     const menu = within(screen.getByRole("dialog", { name: "Menu" }));
     expect(menu.getByText("Gestão")).toBeInTheDocument();
-    fireEvent.click(menu.getByRole("button", { name: /Habilidades/ }));
+    fireEvent.click(menu.getByRole("button", { name: /Mercado/ }));
     expect(screen.queryByRole("dialog", { name: "Menu" })).not.toBeInTheDocument();
-    expect(screen.getByText("Habilidades", { selector: ".frame-title" })).toBeInTheDocument();
+    expect(screen.getByText("Mercado", { selector: ".frame-title" })).toBeInTheDocument();
     expect(tabs.getByRole("button", { name: "Início" })).not.toHaveAttribute("aria-current");
     fireEvent.click(screen.getByRole("button", { name: "‹ Voltar" }));
     expect(screen.getByRole("heading", { name: /Mundo de teste/ })).toBeInTheDocument();
@@ -213,5 +213,30 @@ describe("WorldScreen", () => {
     expect(screen.queryByRole("dialog", { name: "Busca" })).not.toBeInTheDocument();
     expect(await screen.findByRole("complementary", { name: "Província selecionada" })).toBeInTheDocument();
     expect(panel().getByText("Piauí", { selector: "dd" })).toBeInTheDocument();
+  });
+
+  it("lugares: habilidades no perfil, atalhos em Negócios e Declarar guerra", async () => {
+    await renderScreen();
+    const tabs = within(screen.getByRole("navigation", { name: "Telas do mundo" }));
+
+    fireEvent.click(tabs.getByRole("button", { name: "Perfil" }));
+    expect(await screen.findByText("Habilidades", { selector: "h2" })).toBeInTheDocument();
+
+    fireEvent.click(tabs.getByRole("button", { name: "Negócios" }));
+    expect(screen.getByRole("button", { name: "Fábricas da região" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(screen.getByRole("button", { name: "Leilões" }));
+    expect(screen.getByText("Leilões", { selector: ".frame-title" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "‹ Voltar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ir ao mercado" }));
+    expect(screen.getByText("Mercado", { selector: ".frame-title" })).toBeInTheDocument();
+
+    fireEvent.click(tabs.getByRole("button", { name: "Guerras" }));
+    fireEvent.click(screen.getByRole("button", { name: "Declarar guerra" }));
+    expect(screen.getByText("Declarar guerra", { selector: ".frame-title" })).toBeInTheDocument();
+
+    // O país da cidadania abre a página do país.
+    fireEvent.click(tabs.getByRole("button", { name: "Início" }));
+    fireEvent.click(within(screen.getByRole("list", { name: "Seu jogador" })).getByRole("button", { name: "Piauí" }));
+    expect(screen.getByText("Meu país", { selector: ".frame-title" })).toBeInTheDocument();
   });
 });

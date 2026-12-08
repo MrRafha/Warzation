@@ -4,7 +4,7 @@ import { money, number } from "./format";
 import { ProgressBar } from "./ProgressBar";
 
 /** Cabeçalho do jogador: nível e XP, HP com o contador da regeneração, dinheiro e localização (Docs/05, 3.1). */
-export function PlayerStatus({ me }: { me: PlayerView }) {
+export function PlayerStatus({ me, onCountry }: { me: PlayerView; onCountry?: () => void }) {
   const now = useNow();
   const nextHp = me.hp < me.maxHp ? secondsUntil(me.regen.nextAt, now) : null;
   const arrives = me.travel ? secondsUntil(me.travel.arrivesAt, now) : null;
@@ -27,7 +27,14 @@ export function PlayerStatus({ me }: { me: PlayerView }) {
           <span>Pílulas</span> {number.format(me.pills)}
         </li>
         <li>
-          <span>Cidadania</span> {me.citizenship.name}
+          <span>Cidadania</span>{" "}
+          {onCountry ? (
+            <button type="button" className="link-button" onClick={onCountry}>
+              {me.citizenship.name}
+            </button>
+          ) : (
+            me.citizenship.name
+          )}
         </li>
         <li>
           <span>Local</span> {me.location.name}

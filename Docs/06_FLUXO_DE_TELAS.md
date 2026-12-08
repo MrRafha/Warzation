@@ -340,11 +340,19 @@ Token do jogador de teste
 
 - **M5 (busca global):** o 🔍 do Início abre a busca por cima da tela, com resultados agrupados em Países, Províncias, Jogadores e Partidos; a busca ignora acento e maiúscula. País e província abrem o mapa com a província selecionada (o país abre na capital); jogador abre o perfil; partido mostra líder e membros, e o seu abre a tela do partido (página de outros partidos fica para o L4). **Fábricas ficam fora:** no Warzation fábrica não tem nome. Países, províncias e partidos são filtrados na tela; jogadores usam a busca por nome do servidor.
 
+- **L1 a L8 (lugares):**
+  - **L1, L3 e L7 (Negócios):** em cima, o armazém (uso, capacidade e os 4 recursos) com **Ir ao mercado** e **Leilões**; embaixo, as abas **Fábricas da região** e **Minhas fábricas**. Os leilões saíram do Mercado e viraram tela própria, aberta por Negócios e pelo menu. O Mercado continua no menu.
+  - **L2:** Habilidades foram para o Perfil, logo abaixo do resumo do jogador, e saíram do menu.
+  - **L4 (país como centro):** o nome do país no cartão do Início abre a página do país. A página ganhou a grade de atalhos **Parlamento · Diplomacia · Eleições · Partidos**. **Diplomacia** é uma seção nova da política, com os embargos (saíram da página do país); alianças e blocos não existem no Warzation. No menu, Gestão tem Parlamento, Diplomacia, Eleições e Partidos. O pedido de visto continua na página do país; a página de outros países fica para o T5.
+  - **L5:** **Declarar guerra** (barra de cima de Guerras) abre o parlamento já em **Propor**, com **Autorização de guerra** escolhida.
+  - **L6:** a tela Guerras mostra o cartão do **Quartel** em cima (poder, capacidade e **Abrir o quartel**) e as guerras embaixo, com a operação militar dentro delas; o Quartel virou tela própria (treinar, mover e dispensar), aberta pelo cartão e pelo menu.
+  - **L8:** missões no menu com contador (feito na moldura).
+
 ## 6. Ordem sugerida
 
 1. ~~**Entrada** (E1–E3)~~: feita (seção 5).
 2. ~~**Moldura** (M1–M5)~~: feita (seção 5).
-3. **Lugares** (L1–L8): mover as telas para onde o original põe.
+3. ~~**Lugares** (L1–L8)~~: feitos (seção 5).
 4. **Telas** (T1–T6), começando pelo Início.
 
 ---

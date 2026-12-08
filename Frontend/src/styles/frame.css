@@ -522,3 +522,19 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Topo de Negócios: armazém e atalhos (Docs/06, L1, L3 e L7). */
+.frame-business p {
+  margin: 0;
+}
+
+.frame-business {
+  display: grid;
+  gap: 6px;
+}
+
+.frame-business-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}

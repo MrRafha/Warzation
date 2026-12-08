@@ -16,7 +16,19 @@ export const unitLabel: Record<UnitType, string> = {
   MISSIL: "Míssil balístico",
 };
 
-type Props = { api: ApiClient; worldId: string; me: PlayerView; onPlayer: (player: PlayerView) => void };
+type Props = {
+  api: ApiClient;
+  worldId: string;
+  me: PlayerView;
+  onPlayer: (player: PlayerView) => void;
+  /**
+   * "guerras": a tela Guerras, com o cartão do Quartel em cima e as guerras
+   * embaixo (Docs/06, L6). "quartel": a tela do Quartel, sem as guerras.
+   */
+  mode?: "guerras" | "quartel";
+  /** Abre a tela do Quartel (no modo "guerras"). */
+  onOpenQuartel?: () => void;
+};
 
 type Move = "RESERVE" | "MAIN" | "DISMISS";
 
@@ -33,7 +45,7 @@ function cost(unit: UnitView, amount: number): string {
  * baixas. Treinar é na hora, com dinheiro e recursos do armazém; dispensar
  * não devolve nada.
  */
-export function ArmyTab({ api, worldId, me, onPlayer }: Props) {
+export function ArmyTab({ api, worldId, me, onPlayer, mode = "quartel", onOpenQuartel }: Props) {
   const [army, setArmy] = useState<ArmyView | null>(null);
   const [unit, setUnit] = useState<UnitType>("INFANTARIA");
   const [amount, setAmount] = useState("1");
@@ -54,10 +66,19 @@ export function ArmyTab({ api, worldId, me, onPlayer }: Props) {
     load();
   }, [load]);
 
+  if (!army && mode === "guerras") {
+    return (
+      <section className="tab-panel" aria-label="Guerras">
+        <p className="card muted">Carregando o exército...</p>
+        <WarsPanel api={api} worldId={worldId} me={me} onPlayer={onPlayer} />
+      </section>
+    );
+  }
+
   if (!army) {
     return (
       <section className="tab-panel" aria-labelledby="army-title">
-        <h2 id="army-title">Quartel</h2>
+        <h2 id="army-title" className="screen-title">Quartel</h2>
         <p className="muted">Carregando o exército...</p>
       </section>
     );
@@ -117,9 +138,7 @@ export function ArmyTab({ api, worldId, me, onPlayer }: Props) {
     moveBlocked = "O exército principal está cheio.";
   }
 
-  return (
-    <section className="tab-panel" aria-labelledby="army-title">
-      <h2 id="army-title">Quartel</h2>
+  const summary = (
       <div className="card" aria-label="Resumo do exército">
         <p>
           <strong>Poder militar {number.format(army.power)}</strong> · Quartel nível {army.quartelLevel}
@@ -133,9 +152,27 @@ export function ArmyTab({ api, worldId, me, onPlayer }: Props) {
           Só o exército principal luta. A reserva repõe as baixas do mesmo tipo. Cada nível de Quartel dá +1 de
           capacidade.
         </p>
+        {mode === "guerras" && onOpenQuartel && (
+          <button type="button" className="link-button" onClick={onOpenQuartel}>
+            Abrir o quartel
+          </button>
+        )}
       </div>
+  );
 
-      <WarsPanel api={api} worldId={worldId} me={me} onPlayer={onPlayer} />
+  if (mode === "guerras") {
+    return (
+      <section className="tab-panel" aria-label="Guerras">
+        {summary}
+        <WarsPanel api={api} worldId={worldId} me={me} onPlayer={onPlayer} />
+      </section>
+    );
+  }
+
+  return (
+    <section className="tab-panel" aria-labelledby="army-title">
+      <h2 id="army-title" className="screen-title">Quartel</h2>
+      {summary}
 
       <ul className="rows" aria-label="Unidades">
         {army.units.map((item) => (

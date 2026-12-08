@@ -29,6 +29,8 @@ type Props = {
   rules: PoliticsRules | null;
   politics: PoliticsView;
   onPolitics: (politics: PoliticsView) => void;
+  /** Abre direto em "propor", com este tipo de lei escolhido (Docs/06, L5). */
+  proposeKind?: BillKind;
 };
 
 /** Leis cujo efeito muda a política do país quando aprovadas. */
@@ -66,9 +68,16 @@ function ElectionWhen({ election }: { election: ElectionView | null }) {
  * Parlamento do país (Docs/01, seção 8.5): composição em hemiciclo,
  * deputados, projetos em votação, propor lei e as leis recentes.
  */
-export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics }: Props) {
+export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics, proposeKind }: Props) {
   const wide = useIsDesktop();
-  const [tab, setTab] = useState<Tab>("votacao");
+  const [tab, setTab] = useState<Tab>(proposeKind ? "propor" : "votacao");
+  const proposeRef = useRef<HTMLDivElement>(null);
+  // No desktop a proposta fica na coluna da direita: rola até ela.
+  useEffect(() => {
+    if (proposeKind && typeof proposeRef.current?.scrollIntoView === "function") {
+      proposeRef.current.scrollIntoView({ block: "start" });
+    }
+  }, [proposeKind]);
   const [bills, setBills] = useState<BillsView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const billsRef = useRef<BillsView | null>(null);
@@ -356,15 +365,18 @@ export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics
   );
 
   const propose = (
-    <ProposeForm
-      api={api}
-      worldId={worldId}
-      myAccountId={me.accountId}
-      rules={rules}
-      politics={politics}
-      bills={bills}
-      onResult={(result) => onBillResult(result)}
-    />
+    <div ref={proposeRef}>
+      <ProposeForm
+        api={api}
+        worldId={worldId}
+        myAccountId={me.accountId}
+        rules={rules}
+        politics={politics}
+        bills={bills}
+        onResult={(result) => onBillResult(result)}
+        initialKind={proposeKind}
+      />
+    </div>
   );
 
   const recent = bills ? <RecentBills bills={bills.recent} partyOf={partyOf} nameOf={nameOf} /> : null;

@@ -24,12 +24,15 @@ export type TabId = (typeof TABS)[number]["id"];
 /** Telas abertas pelo menu ou pela barra de cima, com "Voltar". */
 export const INNER = {
   missoes: "Missões",
-  habilidades: "Habilidades",
+  quartel: "Quartel",
+  declarar: "Declarar guerra",
   mercado: "Mercado",
+  leiloes: "Leilões",
   pais: "Meu país",
   parlamento: "Parlamento",
+  diplomacia: "Diplomacia",
   eleicoes: "Eleições",
-  partido: "Partido",
+  partido: "Partidos",
   mensagens: "Mensagens",
 } as const;
 
@@ -182,16 +185,17 @@ export function SideMenu({
       title: "Gestão",
       items: [
         { id: "parlamento", label: "Parlamento", hint: "Leis e votações" },
+        { id: "diplomacia", label: "Diplomacia", hint: "Embargos" },
         { id: "eleicoes", label: "Eleições" },
-        { id: "partido", label: "Partido" },
+        { id: "partido", label: "Partidos" },
       ],
     },
     {
       title: "Jogo",
       items: [
-        { id: "guerras", label: "Quartel", hint: "Exército e guerras" },
+        { id: "quartel", label: "Quartel", hint: "Treinar e mover o exército" },
         { id: "mercado", label: "Mercado", hint: "Comprar e vender recursos" },
-        { id: "habilidades", label: "Habilidades", hint: "Subir e passivas" },
+        { id: "leiloes", label: "Leilões", hint: "Diamantes e fábricas" },
         { id: "mensagens", label: "Mensagens" },
       ],
     },

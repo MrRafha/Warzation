@@ -2,6 +2,7 @@ import { CountryChat } from "../chat/CountryChat";
 import { FoundingCard } from "../founding/FoundingCard";
 import { IndependenceCard } from "../independence/IndependenceCard";
 import { MarketTab } from "../market/MarketTab";
+import { AuctionsSection } from "../market/AuctionsSection";
 import { PressTab } from "../press/PressTab";
 import { TransferCard } from "../diplomacy/TransferCard";
 import { ArmyTab } from "../military/ArmyTab";
@@ -286,10 +287,12 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
     const props = { api, worldId, me, rules, onPlayer: setMe };
     if (inner === "missoes") {
       content = <TasksCard api={api} worldId={worldId} onChanged={() => { void reloadMe(); reloadMissions(); }} />;
-    } else if (inner === "habilidades") {
-      content = <SkillsTab {...props} />;
+    } else if (inner === "quartel") {
+      content = <ArmyTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
     } else if (inner === "mercado") {
       content = <MarketTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
+    } else if (inner === "leiloes") {
+      content = <AuctionsSection api={api} worldId={worldId} />;
     } else if (inner === "mensagens") {
       content = (
         <MessagesTab
@@ -301,9 +304,14 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
           onUnread={setUnread}
         />
       );
+    } else if (inner === "declarar") {
+      // Declarar guerra abre a proposta de autorização de guerra no parlamento (Docs/06, L5).
+      content = (
+        <PoliticsTab key="declarar" {...props} initialSection="parlamento" proposeKind="AUTORIZACAO_DE_GUERRA" />
+      );
     } else {
       const section = inner === "parlamento" ? "parlamento" : inner === "eleicoes" ? "eleicao"
-        : inner === "partido" ? "partido" : "pais";
+        : inner === "partido" ? "partido" : inner === "diplomacia" ? "diplomacia" : "pais";
       content = <PoliticsTab key={section} {...props} initialSection={section} />;
     }
   } else if (tab === "mapa") {
@@ -340,12 +348,33 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
           </span>
         </TopBar>
       );
+      const { warehouse } = me;
       content = (
         <>
+          <section className="card frame-business" aria-label="Recursos">
+            <p>
+              <strong>Armazém</strong>{" "}
+              <span className="muted">
+                {number.format(warehouse.used)} de {number.format(warehouse.capacity)}
+              </span>
+            </p>
+            <p className="muted">
+              {number.format(warehouse.ouro)} ouro · {number.format(warehouse.petroleo)} petróleo ·{" "}
+              {number.format(warehouse.couro)} couro · {number.format(warehouse.trm)} TRM
+            </p>
+            <div className="frame-business-actions">
+              <button type="button" className="link-button" onClick={() => open("mercado")}>
+                Ir ao mercado
+              </button>
+              <button type="button" className="link-button" onClick={() => open("leiloes")}>
+                Leilões
+              </button>
+            </div>
+          </section>
           <nav className="frame-subtabs" aria-label="Seções de Negócios">
             <button type="button" aria-current={business === "trabalho" ? "page" : undefined}
               onClick={() => setBusiness("trabalho")}>
-              Trabalho
+              Fábricas da região
             </button>
             <button type="button" aria-current={business === "fabricas" ? "page" : undefined}
               onClick={() => setBusiness("fabricas")}>
@@ -361,17 +390,21 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
     } else if (tab === "guerras") {
       top = (
         <TopBar title="Guerras">
-          <button type="button" className="frame-action" onClick={() => open("parlamento")}>
+          <button type="button" className="frame-action" onClick={() => open("declarar")}>
             Declarar guerra
           </button>
         </TopBar>
       );
-      content = <ArmyTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
+      content = (
+        <ArmyTab api={api} worldId={worldId} me={me} onPlayer={setMe} mode="guerras"
+          onOpenQuartel={() => open("quartel")} />
+      );
     } else if (tab === "perfil") {
       top = <TopBar title="Perfil" />;
       content = (
         <>
           <ProfileTab me={me} />
+          <SkillsTab {...props} />
           <ProfileSettings api={api} worldId={worldId} accountId={me.accountId} />
           <TransferCard api={api} worldId={worldId} onPlayer={setMe} />
         </>
@@ -403,7 +436,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       );
       content = (
         <section className="tab-panel" aria-label="Início">
-          <PlayerStatus me={me} />
+          <PlayerStatus me={me} onCountry={() => open("pais")} />
           {me.job ? (
             <p className="card">
               Você trabalha numa fábrica em {me.job.province.name}.{" "}
