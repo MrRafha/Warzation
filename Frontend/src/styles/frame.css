@@ -790,3 +790,7 @@
   color: var(--frame-ink);
   font: inherit;
 }
+
+.war-chat-report {
+  float: right;
+}

@@ -276,7 +276,8 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
   if (roomWar) {
     return (
       <div className="card">
-        <WarRoom api={api} worldId={worldId} war={roomWar} title={title(roomWar)} onBack={() => setRoomId(null)} />
+        <WarRoom api={api} worldId={worldId} war={roomWar} title={title(roomWar)}
+          myAccountId={me.accountId} onBack={() => setRoomId(null)} />
       </div>
     );
   }

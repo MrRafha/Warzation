@@ -3,7 +3,7 @@ import type { ApiClient } from "../../lib/apiClient";
 import { number } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import { PlayerLink } from "../profile/PlayerLink";
-import { getWarRoom, postWarChat } from "./armyApi";
+import { getWarRoom, postWarChat, reportWarChat } from "./armyApi";
 import type { WarRoomView, WarSide, WarView } from "./types";
 
 /** Cores dos lados, validadas no fundo escuro (#17222a): laranja ataque, azul defesa. */
@@ -17,6 +17,8 @@ type Props = {
   worldId: string;
   war: WarView;
   title: string;
+  /** Conta do jogador: a própria mensagem não tem ⚑. */
+  myAccountId: string;
   onBack: () => void;
 };
 
@@ -28,7 +30,7 @@ function hourLabel(iso: string): string {
  * Sala da guerra (Docs/06, T2): placar com barra, pódio, danos por jogador e
  * por partido, gráfico de dano por hora e o chat da guerra.
  */
-export function WarRoom({ api, worldId, war, title, onBack }: Props) {
+export function WarRoom({ api, worldId, war, title, myAccountId, onBack }: Props) {
   const [room, setRoom] = useState<WarRoomView | null>(null);
   const [view, setView] = useState<"jogadores" | "partidos">("jogadores");
   const [text, setText] = useState("");
@@ -136,7 +138,17 @@ export function WarRoom({ api, worldId, war, title, onBack }: Props) {
             </ol>
           )}
           <HourChart room={room} sideName={sideName} />
-          <WarChat room={room} text={text} busy={busy} onText={setText} onSend={send} />
+          <WarChat
+            room={room}
+            text={text}
+            busy={busy}
+            myAccountId={myAccountId}
+            onText={setText}
+            onSend={send}
+            onReport={(messageId) =>
+              void run(() => reportWarChat(api, worldId, war.id, messageId)).then((found) => found && setRoom(found))
+            }
+          />
           <ErrorLine message={error} />
         </>
       )}
@@ -254,12 +266,16 @@ type ChatProps = {
   room: WarRoomView;
   text: string;
   busy: boolean;
+  myAccountId: string;
   onText: (text: string) => void;
   onSend: (event: FormEvent) => void;
+  onReport: (messageId: string) => void;
 };
 
-function WarChat({ room, text, busy, onText, onSend }: ChatProps) {
+function WarChat({ room, text, busy, myAccountId, onText, onSend, onReport }: ChatProps) {
   const { chat } = room;
+  // Denunciar pede confirmação (Docs/06, seção 1.5): o primeiro toque marca, o segundo envia.
+  const [confirming, setConfirming] = useState<string | null>(null);
   return (
     <section className="war-chat" aria-labelledby="war-chat-title">
       <h4 id="war-chat-title">Chat da guerra</h4>
@@ -270,6 +286,36 @@ function WarChat({ room, text, busy, onText, onSend }: ChatProps) {
               {message.author.name ?? message.author.accountId}
             </PlayerLink>
             <span className="muted small"> {hourLabel(message.postedAt)}</span>
+            {message.author.accountId !== myAccountId &&
+              (message.reportedByMe ? (
+                <span className="muted small war-chat-report"> ⚑ denunciada</span>
+              ) : confirming === message.id ? (
+                <span className="war-chat-report">
+                  <button
+                    type="button"
+                    className="link-button"
+                    disabled={busy}
+                    onClick={() => {
+                      setConfirming(null);
+                      onReport(message.id);
+                    }}
+                  >
+                    Confirmar denúncia
+                  </button>{" "}
+                  <button type="button" className="link-button" onClick={() => setConfirming(null)}>
+                    Cancelar
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className="link-button war-chat-report"
+                  aria-label={`Denunciar mensagem de ${message.author.name ?? message.author.accountId}`}
+                  onClick={() => setConfirming(message.id)}
+                >
+                  ⚑
+                </button>
+              ))}
             <p>{message.body}</p>
           </li>
         ))}

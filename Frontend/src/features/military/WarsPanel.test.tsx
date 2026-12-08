@@ -241,7 +241,7 @@ describe("WarsPanel", () => {
         ...room,
         chat: {
           ...room.chat,
-          messages: [{ id: "m1", author: { accountId: "jogador-1", name: "Jogador 1" }, body: "Avante!", postedAt: "2026-12-07T11:05:00Z" }],
+          messages: [{ id: "m1", author: { accountId: me.accountId, name: "Jogador 1" }, body: "Avante!", postedAt: "2026-12-07T11:05:00Z", reportedByMe: false }],
         },
       },
     });
@@ -260,6 +260,31 @@ describe("WarsPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
     expect(await screen.findByText("Avante!")).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith(`${WARS}/g1/chat`, { commandId: expect.any(String), body: "Avante!" });
+
+    // A própria mensagem não tem ⚑; a de outro pede confirmação antes de denunciar.
+    expect(screen.queryByRole("button", { name: /Denunciar mensagem de Jogador 1/ })).not.toBeInTheDocument();
+    post.mockResolvedValueOnce({
+      ...room,
+      chat: {
+        ...room.chat,
+        messages: [{ id: "m2", author: { accountId: "b", name: "Beto" }, body: "Fujam", postedAt: "2026-12-07T11:06:00Z", reportedByMe: true }],
+      },
+    });
+    get.mockImplementation((path: string) =>
+      Promise.resolve(path === `${WARS}/g1/room` ? {
+        ...room,
+        chat: {
+          ...room.chat,
+          messages: [{ id: "m2", author: { accountId: "b", name: "Beto" }, body: "Fujam", postedAt: "2026-12-07T11:06:00Z", reportedByMe: false }],
+        },
+      } : path === WARS ? wars({ active: [war({ attackDamage: 900, defenseDamage: 500 })] }) : me),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "‹ Voltar às guerras" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Abrir a guerra" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Denunciar mensagem de Beto" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar denúncia" }));
+    expect(await screen.findByText(/⚑ denunciada/)).toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith(`${WARS}/g1/chat/m2/report`, { commandId: expect.any(String) });
 
     fireEvent.click(screen.getByRole("button", { name: "‹ Voltar às guerras" }));
     expect(screen.getByRole("button", { name: "Abrir a guerra" })).toBeInTheDocument();

@@ -186,6 +186,27 @@ class ConquestTests {
                 .andExpect(jsonPath("$.chat.messages[0].body", equalTo("Segurem Sobral!")))
                 .andExpect(jsonPath("$.chat.messages[0].author.name", equalTo("Jogador 2")));
 
+        // Denúncia (⚑): a própria mensagem não; a denunciada vai para o painel do admin, que apaga.
+        String messageId = objectMapper.readTree(mockMvc.perform(get("/api/v1/worlds/{w}/wars/{id}/room", worldId,
+                        warId).header("Authorization", TOKENS.get(P2.id()))).andReturn().getResponse()
+                .getContentAsString()).at("/chat/messages/0/id").asText();
+        command(P2, "/wars/" + warId + "/chat/" + messageId + "/report", Map.of())
+                .andExpect(status().isBadRequest());
+        command(P3, "/wars/" + warId + "/chat/" + messageId + "/report", Map.of()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.chat.messages[0].reportedByMe", equalTo(true)));
+        command(P3, "/wars/" + warId + "/chat/" + messageId + "/report", Map.of()).andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/admin/worlds/{w}/chat", worldId).header("X-Admin-Token", "token-de-teste-admin"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id", equalTo(messageId)))
+                .andExpect(jsonPath("$[0].warId", equalTo(warId)))
+                .andExpect(jsonPath("$[0].reports", equalTo(1)));
+        mockMvc.perform(post("/api/v1/admin/worlds/{w}/chat/{m}/remove", worldId, messageId)
+                        .header("X-Admin-Token", "token-de-teste-admin"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/worlds/{w}/wars/{id}/room", worldId, warId)
+                        .header("Authorization", TOKENS.get(P2.id())))
+                .andExpect(jsonPath("$.chat.messages", hasSize(0)));
+
         // Fim: 1200 contra 720. Sobral passa ao Piauí com metade dos prédios e 30% de saque em Parnaíba.
         long before = treasury("pi-parnaiba");
         clock.advance(Duration.ofHours(24));

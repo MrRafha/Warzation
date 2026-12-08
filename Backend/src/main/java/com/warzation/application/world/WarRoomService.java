@@ -63,7 +63,13 @@ public class WarRoomService {
     public record Hour(OffsetDateTime hour, long attack, long defense) {
     }
 
-    public record Message(String id, PoliticsView.Person author, String body, OffsetDateTime postedAt) {
+    public record Message(String id, PoliticsView.Person author, String body, OffsetDateTime postedAt,
+            boolean reportedByMe) {
+    }
+
+    /** Mensagem do chat de guerra na moderação do admin. */
+    public record ModerationLine(String id, String warId, String authorId, String authorName, String body,
+            OffsetDateTime postedAt, int reports) {
     }
 
     public record Chat(boolean open, OffsetDateTime nextPostAt, List<Message> messages) {
@@ -178,14 +184,70 @@ public class WarRoomService {
                 .map(e -> new Hour(e.getKey(), e.getValue()[0], e.getValue()[1])).toList();
 
         List<Message> messages = new ArrayList<>(jdbc.query("SELECT m.id, m.author_account_id, a.name, m.body,"
-                + " m.posted_at FROM war_chat_messages m LEFT JOIN accounts a ON a.id = m.author_account_id"
-                + " WHERE m.war_id = ? ORDER BY m.posted_at DESC, m.id LIMIT " + CHAT_HISTORY,
+                + " m.posted_at, r.reporter_account_id FROM war_chat_messages m"
+                + " LEFT JOIN accounts a ON a.id = m.author_account_id"
+                + " LEFT JOIN war_chat_reports r ON r.message_id = m.id AND r.reporter_account_id = ?"
+                + " WHERE m.war_id = ? AND m.removed_at IS NULL ORDER BY m.posted_at DESC, m.id LIMIT "
+                + CHAT_HISTORY,
                 (rs, i) -> new Message(rs.getString(1), new PoliticsView.Person(rs.getString(2), rs.getString(3)),
-                        rs.getString(4), rs.getObject(5, OffsetDateTime.class)),
-                warId));
+                        rs.getString(4), rs.getObject(5, OffsetDateTime.class), rs.getString(6) != null),
+                viewerId, warId));
         Collections.reverse(messages);
         return new Room(warId, fighters, parties, hours,
                 new Chat(open, open ? nextPostAt(warId, viewerId, now) : null, messages));
+    }
+
+    /**
+     * Denuncia uma mensagem do chat da guerra (⚑). Cada jogador conta uma vez;
+     * a própria mensagem não pode. As denunciadas vão para o painel do admin.
+     */
+    @Transactional
+    public Room report(Player player, String worldId, String warId, String messageId) {
+        requireActive(worldId, player.id());
+        boolean open = requireWar(worldId, warId);
+        List<String> authors = jdbc.query("SELECT author_account_id FROM war_chat_messages"
+                + " WHERE id = ? AND war_id = ? AND removed_at IS NULL", (rs, i) -> rs.getString(1), messageId, warId);
+        if (authors.isEmpty()) {
+            throw new ResourceNotFoundException("Mensagem " + messageId + " não encontrada");
+        }
+        if (authors.get(0).equals(player.id())) {
+            throw new InvalidCommandException("Comando inválido",
+                    Map.of("messageId", "não dá para denunciar a própria mensagem"));
+        }
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        Integer already = jdbc.queryForObject("SELECT COUNT(*) FROM war_chat_reports"
+                + " WHERE message_id = ? AND reporter_account_id = ?", Integer.class, messageId, player.id());
+        if (already == null || already == 0) {
+            jdbc.update("INSERT INTO war_chat_reports (message_id, reporter_account_id, reported_at) VALUES (?, ?, ?)",
+                    messageId, player.id(), now);
+        }
+        return view(worldId, warId, open, player.id(), now);
+    }
+
+    /** Mensagens recentes dos chats de guerra do mundo, com o número de denúncias (painel do admin). */
+    @Transactional(readOnly = true)
+    public List<ModerationLine> moderation(String worldId, int limit) {
+        return jdbc.query("SELECT m.id, m.war_id, m.author_account_id, a.name, m.body, m.posted_at,"
+                + " (SELECT COUNT(*) FROM war_chat_reports r WHERE r.message_id = m.id)"
+                + " FROM war_chat_messages m LEFT JOIN accounts a ON a.id = m.author_account_id"
+                + " WHERE m.world_id = ? AND m.removed_at IS NULL ORDER BY m.posted_at DESC, m.id LIMIT " + limit,
+                (rs, i) -> new ModerationLine(rs.getString(1), rs.getString(2), rs.getString(3),
+                        rs.getString(4) == null ? rs.getString(3) : rs.getString(4), rs.getString(5),
+                        rs.getObject(6, OffsetDateTime.class), rs.getInt(7)),
+                worldId);
+    }
+
+    /** Apaga uma mensagem do chat de guerra (admin); falso se ela não é de um chat de guerra deste mundo. */
+    @Transactional
+    public boolean remove(String worldId, String messageId, String by) {
+        List<String> found = jdbc.query("SELECT id FROM war_chat_messages WHERE id = ? AND world_id = ?",
+                (rs, i) -> rs.getString(1), messageId, worldId);
+        if (found.isEmpty()) {
+            return false;
+        }
+        jdbc.update("UPDATE war_chat_messages SET removed_at = ?, removed_by = ? WHERE id = ? AND removed_at IS NULL",
+                OffsetDateTime.now(clock), by, messageId);
+        return true;
     }
 
     private OffsetDateTime nextPostAt(String warId, String accountId, OffsetDateTime now) {

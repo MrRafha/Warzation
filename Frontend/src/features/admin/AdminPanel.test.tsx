@@ -75,6 +75,16 @@ function fakeApi({ get, post }: { get?: ReturnType<typeof vi.fn>; post?: ReturnT
             postedAt: "2026-12-08T10:00:00Z",
             reports: 2,
           },
+          {
+            id: "m2",
+            countryId: null,
+            warId: "g1",
+            authorId: "jogador-3",
+            authorName: "Caio",
+            body: "provocação na guerra",
+            postedAt: "2026-12-08T09:00:00Z",
+            reports: 1,
+          },
         ]);
       }
       if (path.endsWith("/articles")) {
@@ -272,6 +282,7 @@ describe("AdminPanel (Docs/06, seção 8, partes 1 a 4)", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Moderação" }));
     expect(await screen.findByText("mensagem ofensiva")).toBeInTheDocument();
     expect(screen.getByText("2 denúncias")).toBeInTheDocument();
+    expect(screen.getByText("provocação na guerra").closest("li")).toHaveTextContent("chat da guerra");
 
     fireEvent.click(screen.getByRole("button", { name: "Apagar mensagem de Bia" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
