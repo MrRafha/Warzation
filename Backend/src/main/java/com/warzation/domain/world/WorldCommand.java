@@ -64,6 +64,9 @@ public class WorldCommand {
     public static final String VISA = "VISA";
     public static final String ARMY = "ARMY";
     public static final String WAR_ATTACK = "WAR_ATTACK";
+    public static final String WAR_AUTO = "WAR_AUTO";
+    public static final String WAR_AUTO_STOP = "WAR_AUTO_STOP";
+    public static final String OPERATION_JOIN = "OPERATION_JOIN";
     public static final String APPOINT_MINISTER = "APPOINT_MINISTER";
     public static final String RESIGN_MINISTER = "RESIGN_MINISTER";
     public static final String TRANSFER_HEAD = "TRANSFER_HEAD";

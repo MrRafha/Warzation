@@ -82,7 +82,22 @@ public class WarService {
             /** Quando o próximo ataque grátis fica pronto; nulo se já está. */
             OffsetDateTime freeAttackReadyAt, int attackHpCost,
             /** Onde o jogador está (ou para onde viaja). */
-            PlayerView.Place location) {
+            PlayerView.Place location,
+            /** Guerra automática ou operação em curso; nulo se nenhuma. */
+            AutoView auto,
+            /** Operação militar aberta na província onde o jogador está; nula se ninguém abriu. */
+            OperationView operation, int pills) {
+    }
+
+    /** Modo da guerra automática (Docs/01, seção 9.4). */
+    public enum AutoMode { NORMAL, FOCO_TOTAL }
+
+    public record AutoView(String warId, War.Kind kind, War.Side side, String mode, PlayerView.Place province,
+            OffsetDateTime nextAt, OffsetDateTime until) {
+    }
+
+    public record OperationView(String id, PlayerView.Place province, OffsetDateTime endsAt, long damage,
+            long myDamage, List<Fighter> top) {
     }
 
     public record Hit(long damage, long xp, boolean free, Map<String, Long> casualties) {
@@ -259,9 +274,10 @@ public class WarService {
     public WarsView view(Player player, String worldId) {
         World world = playerService.require(worldId);
         OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldPlayer me = players.findByIdForUpdate(worldId, player.id()).filter(WorldPlayer::isActive)
+                .orElseThrow(PlayerService::notInWorld);
+        playerService.settle(me, now);
         settleDue(world, now);
-        WorldPlayer me = players.findById(new WorldPlayerKey(worldId, player.id()))
-                .filter(WorldPlayer::isActive).orElseThrow(PlayerService::notInWorld);
         return view(world, me, now);
     }
 
@@ -286,9 +302,37 @@ public class WarService {
                     top.stream().map(f -> new Fighter(f.getAccountId(), names.get(f.getAccountId()), f.getSide(),
                             f.getDamage(), f.getHits())).toList());
         };
-        return new WarsView(wars.findByWorldIdAndClosedAtIsNullOrderByEndsAt(worldId).stream().map(toView).toList(),
-                wars.findTop10ByWorldIdAndClosedAtIsNotNullOrderByClosedAtDesc(worldId).stream().map(toView).toList(),
-                freeAttackReadyAt(me, now), rules.military().attackHpCost(), place(worldId, me.locationAt(now)));
+        List<War> open = wars.findByWorldIdAndClosedAtIsNullOrderByEndsAt(worldId);
+        String location = me.locationAt(now);
+        OperationView operation = openOperation(open, location, now).map(op -> {
+            WarView v = toView.apply(op);
+            return new OperationView(op.getId(), v.targetProvince(), op.getEndsAt(), op.getAttackDamage(),
+                    v.myDamage(), v.top());
+        }).orElse(null);
+        AutoView auto = null;
+        if (me.getAutoWarId() != null) {
+            War war = wars.findById(me.getAutoWarId()).orElse(null);
+            if (war != null) {
+                War.Side side = War.Side.valueOf(me.getAutoSide());
+                auto = new AutoView(war.getId(), war.getKind(), side, me.getAutoMode(),
+                        place(worldId, zoneOf(war, side)), me.getAutoNextAt(), me.getAutoUntil());
+            }
+        }
+        return new WarsView(open.stream().filter(w -> w.getKind() == War.Kind.CONQUISTA).map(toView).toList(),
+                wars.findTop10ByWorldIdAndKindAndClosedAtIsNotNullOrderByClosedAtDesc(worldId, War.Kind.CONQUISTA)
+                        .stream().map(toView).toList(),
+                freeAttackReadyAt(me, now), rules.military().attackHpCost(), place(worldId, location), auto,
+                operation, me.getPills());
+    }
+
+    private static Optional<War> openOperation(List<War> open, String provinceId, OffsetDateTime now) {
+        return open.stream().filter(w -> w.getKind() == War.Kind.OPERACAO)
+                .filter(w -> w.getTargetProvinceId().equals(provinceId) && now.isBefore(w.getEndsAt()))
+                .findFirst();
+    }
+
+    private static String zoneOf(War war, War.Side side) {
+        return side == War.Side.ATAQUE ? war.getAttackerProvinceId() : war.getTargetProvinceId();
     }
 
     // ----------------------------------------------------------------- golpe
@@ -313,11 +357,8 @@ public class WarService {
         WorldPlayer me = players.findByIdForUpdate(worldId, player.id()).filter(WorldPlayer::isActive)
                 .orElseThrow(PlayerService::notInWorld);
         playerService.settle(me, now);
-        War war = wars.findByIdForUpdate(warId).filter(w -> w.getWorldId().equals(worldId))
-                .orElseThrow(() -> new ResourceNotFoundException("Guerra não encontrada: " + warId));
-        if (war.getClosedAt() == null && !now.isBefore(war.getEndsAt())) {
-            resolve(world, war);
-        }
+        settleDue(world, now);
+        War war = lockConquest(worldId, warId);
         if (!war.isActiveAt(now)) {
             throw new WorldRuleException(WorldRuleException.Reason.WAR_NOT_ACTIVE,
                     war.getClosedAt() != null ? "A guerra acabou"
@@ -341,28 +382,212 @@ public class WarService {
         }
         GameRulesFile.Military military = rules.military();
         boolean free = freeAttackReadyAt(me, now) == null;
+        if (!free && me.getHp() < military.attackHpCost()) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_HP,
+                    "O golpe custa " + military.attackHpCost() + " HP e você tem " + me.getHp());
+        }
+        Hit hit = strike(war, me, side, raw, free, now);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.WAR_ATTACK, worldId, argument, now));
+        return new AttackResult(commandId, WorldCommandResult.Status.APPLIED, hit, view(world, me, now));
+    }
+
+    private War lockConquest(String worldId, String warId) {
+        return wars.findByIdForUpdate(warId)
+                .filter(w -> w.getWorldId().equals(worldId) && w.getKind() == War.Kind.CONQUISTA)
+                .orElseThrow(() -> new ResourceNotFoundException("Guerra não encontrada: " + warId));
+    }
+
+    /** Um golpe já autorizado: paga com o ataque grátis ou com HP, soma o dano, dá XP e sorteia as baixas. */
+    private Hit strike(War war, WorldPlayer me, War.Side side, long raw, boolean free, OffsetDateTime at) {
+        GameRulesFile.Military military = rules.military();
         if (free) {
-            me.useFreeAttack(now);
+            me.useFreeAttack(at);
         } else {
-            if (me.getHp() < military.attackHpCost()) {
-                throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_HP,
-                        "O golpe custa " + military.attackHpCost() + " HP e você tem " + me.getHp());
-            }
             me.spendHp(military.attackHpCost());
         }
-        long damage = damage(worldId, war, me, Math.max(raw, military.minRawPower()), zone, now);
+        String worldId = war.getWorldId();
+        long damage = damage(worldId, war, me, Math.max(raw, military.minRawPower()), zoneOf(war, side), at);
         war.hit(side, damage);
-        if (participant == null) {
-            participant = participants.save(new WarParticipant(warId, player.id(), side));
-        }
-        participant.hit(damage, now);
+        WarParticipant participant = participants.findById(new WarParticipant.Key(war.getId(), me.getAccountId()))
+                .orElseGet(() -> participants.save(new WarParticipant(war.getId(), me.getAccountId(), side)));
+        participant.hit(damage, at);
         long xp = Math.max(military.xpMin(), damage / military.xpDamageDivisor());
         me.gainXp(xp, rules.player().xpPerLevel());
-        Map<String, Long> losses = casualties(worldId, player.id(),
-                new Random(Objects.hash(warId, player.id(), participant.getHits())));
-        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.WAR_ATTACK, worldId, argument, now));
-        return new AttackResult(commandId, WorldCommandResult.Status.APPLIED, new Hit(damage, xp, free, losses),
-                view(world, me, now));
+        Map<String, Long> losses = casualties(worldId, me.getAccountId(),
+                new Random(Objects.hash(war.getId(), me.getAccountId(), participant.getHits())));
+        return new Hit(damage, xp, free, losses);
+    }
+
+    // ------------------------------------------------- automático e operação
+
+    /**
+     * Liga a guerra automática (Docs/01, seção 9.4): 24 horas de golpes
+     * sozinhos, na zona de guerra do lado escolhido. NORMAL usa o grátis da
+     * hora e mais um com HP; FOCO_TOTAL completa o HP com pílulas a cada 10
+     * minutos. Substitui o automático ou a operação que estiver em curso.
+     */
+    @Transactional
+    public WarsView startAuto(Player player, UUID commandId, String worldId, String warId, War.Side side,
+            AutoMode mode) {
+        String argument = warId + ":" + side + ":" + mode;
+        if (duplicate(player, commandId, WorldCommand.WAR_AUTO, worldId, argument)) {
+            return view(player, worldId);
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldPlayer me = lockMe(worldId, player);
+        settleDue(world, now);
+        War war = lockConquest(worldId, warId);
+        if (war.getClosedAt() != null || !now.isBefore(war.getEndsAt())) {
+            throw new WorldRuleException(WorldRuleException.Reason.WAR_NOT_ACTIVE, "A guerra acabou");
+        }
+        participants.findById(new WarParticipant.Key(warId, player.id())).filter(p -> p.getSide() != side)
+                .ifPresent(p -> {
+                    throw new WorldRuleException(WorldRuleException.Reason.WAR_SIDE_LOCKED,
+                            "Você já luta do lado " + p.getSide());
+                });
+        requireZone(me, zoneOf(war, side), now);
+        requireArmy(worldId, player);
+        OffsetDateTime first = now.isBefore(war.getStartsAt()) ? war.getStartsAt() : now;
+        me.startAuto(warId, side.name(), mode.name(), first,
+                now.plus(rules.gameMinutes(rules.military().autoHours() * 60L)));
+        catchUp(me, now);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.WAR_AUTO, worldId, argument, now));
+        return view(world, me, now);
+    }
+
+    /**
+     * Entra na operação militar da província onde está (Docs/01, seção 9.4):
+     * por 24 horas, um golpe por hora com o ataque grátis; só XP, sem efeito
+     * no mapa. A operação dura 7 dias; vencida, a próxima entrada abre outra.
+     */
+    @Transactional
+    public WarsView joinOperation(Player player, UUID commandId, String worldId) {
+        if (duplicate(player, commandId, WorldCommand.OPERATION_JOIN, worldId, "")) {
+            return view(player, worldId);
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldPlayer me = lockMe(worldId, player);
+        settleDue(world, now);
+        if (me.getCitizenshipCountryId() == null) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_CITIZEN,
+                    "Só cidadão de um país entra em operação militar");
+        }
+        String provinceId = me.getLocationProvinceId();
+        requireZone(me, provinceId, now);
+        requireArmy(worldId, player);
+        War operation = openOperation(wars.findByWorldIdAndClosedAtIsNullOrderByEndsAt(worldId), provinceId, now)
+                .orElseGet(() -> {
+                    String owner = provinces.findById(new WorldKey(worldId, provinceId)).orElseThrow()
+                            .getCountryId();
+                    return wars.save(new War(UUID.randomUUID().toString(), worldId, War.Kind.OPERACAO, owner, owner,
+                            provinceId, provinceId, now, now,
+                            now.plus(rules.gameMinutes(rules.military().operationDays() * 24L * 60))));
+                });
+        me.startAuto(operation.getId(), War.Side.ATAQUE.name(), War.Kind.OPERACAO.name(), now,
+                now.plus(rules.gameMinutes(rules.military().autoHours() * 60L)));
+        catchUp(me, now);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.OPERATION_JOIN, worldId, "", now));
+        return view(world, me, now);
+    }
+
+    /** Desliga a guerra automática ou sai da operação. */
+    @Transactional
+    public WarsView stopAuto(Player player, UUID commandId, String worldId) {
+        if (duplicate(player, commandId, WorldCommand.WAR_AUTO_STOP, worldId, "")) {
+            return view(player, worldId);
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldPlayer me = lockMe(worldId, player);
+        me.stopAuto();
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.WAR_AUTO_STOP, worldId, "", now));
+        return view(world, me, now);
+    }
+
+    /**
+     * Dá os golpes automáticos que venceram até {@code until}, na ordem,
+     * com o HP e as pílulas de cada instante. Para sozinho no fim das 24
+     * horas, no fim da guerra, se o jogador sai da zona ou fica sem exército.
+     * Chamado com o jogador bloqueado, antes de aplicar o tempo até agora.
+     */
+    void catchUp(WorldPlayer me, OffsetDateTime until) {
+        if (me.getAutoWarId() == null) {
+            return;
+        }
+        War war = wars.findByIdForUpdate(me.getAutoWarId()).orElse(null);
+        if (war == null) {
+            me.stopAuto();
+            return;
+        }
+        GameRulesFile.Military military = rules.military();
+        boolean operation = war.getKind() == War.Kind.OPERACAO;
+        boolean focus = AutoMode.FOCO_TOTAL.name().equals(me.getAutoMode());
+        War.Side side = War.Side.valueOf(me.getAutoSide());
+        String zone = zoneOf(war, side);
+        int maxHp = rules.world().maxHp();
+        OffsetDateTime at = me.getAutoNextAt();
+        while (at != null && !at.isAfter(until)) {
+            if (!at.isBefore(me.getAutoUntil()) || war.getClosedAt() != null || !at.isBefore(war.getEndsAt())) {
+                me.stopAuto();
+                return;
+            }
+            playerService.settleAt(me, at);
+            long raw = army.power(war.getWorldId(), me.getAccountId());
+            if (me.isTravelingAt(at) || !zone.equals(me.getLocationProvinceId()) || raw <= 0) {
+                me.stopAuto();
+                return;
+            }
+            OffsetDateTime freeReady = freeAttackReadyAt(me, at);
+            if (freeReady == null) {
+                strike(war, me, side, raw, true, at);
+            } else if (!operation) {
+                int cost = military.attackHpCost();
+                if (focus && me.getHp() < cost && me.getPills() >= cost - me.getHp()) {
+                    me.usePills(cost - me.getHp(), maxHp, at);
+                }
+                if (me.getHp() >= cost) {
+                    strike(war, me, side, raw, false, at);
+                }
+            }
+            if (operation) {
+                // Na operação só o grátis golpeia; usado à mão, o golpe espera o próximo.
+                at = freeReady == null ? at.plus(rules.gameMinutes(military.operationHitMinutes())) : freeReady;
+            } else {
+                at = at.plus(rules.gameMinutes(focus ? military.autoFocusMinutes() : military.autoNormalMinutes()));
+            }
+            me.scheduleAuto(at);
+        }
+    }
+
+    private boolean duplicate(Player player, UUID commandId, String type, String worldId, String argument) {
+        Optional<WorldCommand> previous = commands.findById(commandId);
+        if (previous.isPresent() && !previous.get().sameAction(player.id(), type, worldId, argument)) {
+            throw new CommandConflictException("O commandId " + commandId + " já foi usado por outro comando");
+        }
+        return previous.isPresent();
+    }
+
+    private WorldPlayer lockMe(String worldId, Player player) {
+        WorldPlayer me = players.findByIdForUpdate(worldId, player.id()).filter(WorldPlayer::isActive)
+                .orElseThrow(PlayerService::notInWorld);
+        playerService.settle(me, OffsetDateTime.now(clock));
+        return me;
+    }
+
+    private void requireZone(WorldPlayer me, String zone, OffsetDateTime now) {
+        if (me.isTravelingAt(now) || !zone.equals(me.getLocationProvinceId())) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_IN_WAR_ZONE,
+                    "Para lutar aqui, esteja em " + transfers.provinceNameOf(me.getWorldId(), zone));
+        }
+    }
+
+    private void requireArmy(String worldId, Player player) {
+        if (army.power(worldId, player.id()) <= 0) {
+            throw new WorldRuleException(WorldRuleException.Reason.NO_ARMY,
+                    "Sem soldado no exército principal não há golpe");
+        }
     }
 
     /**
@@ -379,7 +604,7 @@ public class WarService {
                 + (long) me.skillAt(Skill.TECNICAS_DE_GUERRA, now) * skills.tecnicasDamageBp();
         boolean defenseMinister = offices.ministryOf(worldId, me.getAccountId())
                 .filter(m -> m.role() == CabinetRole.DEFESA)
-                .filter(m -> war.sideOf(m.countryId()) != null).isPresent();
+                .filter(m -> war.getKind() == War.Kind.CONQUISTA && war.sideOf(m.countryId()) != null).isPresent();
         if (defenseMinister) {
             additive += military.defenseMinisterBp();
         }
@@ -441,6 +666,11 @@ public class WarService {
             if (now.isBefore(due.getEndsAt())) {
                 break;
             }
+            // Os golpes automáticos que venceram antes do fim contam: dá-se primeiro, na ordem jogador → guerra.
+            for (WorldPlayer fighter : players.findByWorldIdAndAutoWarIdOrderByAccountId(world.getId(), due.getId())) {
+                players.findByIdForUpdate(world.getId(), fighter.getAccountId())
+                        .ifPresent(locked -> catchUp(locked, due.getEndsAt()));
+            }
             War war = wars.findByIdForUpdate(due.getId()).orElseThrow();
             if (war.getClosedAt() == null) {
                 resolve(world, war);
@@ -457,7 +687,7 @@ public class WarService {
                 .map(WorldProvince::getCountryId).orElse(war.getAttackerCountryId());
         String defender = target.getCountryId();
         War.Result result;
-        if (attacker.equals(defender)) {
+        if (war.getKind() == War.Kind.OPERACAO || attacker.equals(defender)) {
             result = War.Result.SEM_EFEITO;
         } else if (war.getAttackDamage() > war.getDefenseDamage()) {
             result = War.Result.ATAQUE;
@@ -467,6 +697,9 @@ public class WarService {
             result = War.Result.DEFESA;
         }
         war.close(result, at);
+        if (war.getKind() == War.Kind.OPERACAO) {
+            return;
+        }
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("warId", war.getId());
         data.put("result", result.name());

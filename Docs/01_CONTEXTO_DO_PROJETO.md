@@ -545,8 +545,12 @@ dano = poder bruto × (1 + aditivos) × (1 + índice do exército da região) ×
 
 ### 9.4 Formas de lutar
 
-- **Guerra automática:** contribuição automática periódica numa guerra ativa, que dá XP (ex.: +597 XP a cada ~10 min).
-- **Operações militares:** o jogador entra e causa dano automático a cada hora por 24 horas.
+- **Guerra automática** (página Savaş Mekaniği, lida em 07/12/2026): liga-se na tela da guerra, dura 24 horas, é grátis e não exige Premium; um automático por vez (ligar outro desliga o anterior). Dois modos:
+  - **Normal:** usa o ataque grátis da hora e, com 100 HP ou mais, mais um golpe com HP por hora (no máximo 2 por hora); não usa pílulas; sem HP, espera.
+  - **Foco total:** sem HP, completa com pílulas e golpeia, cerca de um golpe a cada 10 minutos (até 7 por hora com o grátis); sem pílulas, espera.
+  - Na conquista, só se liga na província do lado escolhido e desliga ao sair dela; em viagem não há golpe. Fecha no fim das 24 h ou da guerra. Cada golpe dá XP (dano ÷ 10, mínimo 5) e sorteia baixas como o golpe à mão.
+- **Operação militar:** sempre aberta em cada província, dura 7 dias e abre outra ao acabar; sem efeito no mapa, serve para ganhar XP. Entra quem é cidadão de um país e está na província, fora de viagem; por 24 horas, um golpe por hora com o ataque grátis, sem HP nem pílulas (sem golpe à mão nem foco total). Usar o grátis à mão em outra guerra adia o golpe da operação para o próximo grátis. Ligar automático em outra guerra ou sair da província tira da operação. Premium dá +50% de dano só aqui.
+- **Decisões do Warzation na parte 3c (provisórias):** o automático normal confere a cada 30 minutos (o grátis numa vez, o de HP na outra), o foco total a cada 10; os golpes vencidos são dados quando o jogador age ou abre as guerras e, antes do fim da guerra, para todos que estavam no automático; o foco total completa o HP com as pílulas que faltam para 100 HP, sem a espera entre pílulas; a wiki não diz o nível mínimo nem se o +50% do Premium vale no automático.
 - **Guerras de evento:** temáticas, com XP multiplicado e prêmio (ex.: 3x XP).
 
 ### 9.5 Rebelião

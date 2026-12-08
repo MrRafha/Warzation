@@ -14,6 +14,8 @@ public interface WarRepository extends JpaRepository<War, String> {
 
     List<War> findTop10ByWorldIdAndClosedAtIsNotNullOrderByClosedAtDesc(String worldId);
 
+    List<War> findTop10ByWorldIdAndKindAndClosedAtIsNotNullOrderByClosedAtDesc(String worldId, War.Kind kind);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select w from War w where w.id = :id")
     Optional<War> findByIdForUpdate(@Param("id") String id);

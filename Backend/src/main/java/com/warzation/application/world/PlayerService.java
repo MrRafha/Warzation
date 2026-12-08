@@ -59,6 +59,7 @@ public class PlayerService {
     private final IndexService indices;
     private final PartyPerks partyPerks;
     private final Clock clock;
+    private final WarService wars;
     private final Borders borders;
 
     public PlayerService(
@@ -73,7 +74,9 @@ public class PlayerService {
             IndexService indices,
             PartyPerks partyPerks,
             Clock clock,
-            Borders borders) {
+            Borders borders,
+            @org.springframework.context.annotation.Lazy WarService wars) {
+        this.wars = wars;
         this.borders = borders;
         this.worlds = worlds;
         this.countries = countries;
@@ -303,8 +306,15 @@ public class PlayerService {
                 rules.skills().suprimentoXpBp(), partyPerks.xpBp(me, now));
     }
 
+    /** Aplica o tempo até agora, com os golpes automáticos que venceram no caminho. */
     void settle(WorldPlayer me, OffsetDateTime now) {
-        me.settle(now, rules.world().maxHp(), regenPerTick(me, now), tick());
+        wars.catchUp(me, now);
+        settleAt(me, now);
+    }
+
+    /** Só o tempo (HP, viagem, habilidade), sem os golpes automáticos. */
+    void settleAt(WorldPlayer me, OffsetDateTime at) {
+        me.settle(at, rules.world().maxHp(), regenPerTick(me, at), tick());
     }
 
     private Duration tick() {
