@@ -580,7 +580,15 @@ Regras da página Savaş Mekaniği, lida em 07/12/2026.
 
 ### 9.7 Paz e cessar-fogo
 
-- Por lei. Detalhes a levantar.
+Regras da página Ateşkes, lida em 07/12/2026.
+
+- **Cessar-fogo:** ação direta, não lei; não há lei no parlamento que encerre guerra, e ela não acaba por um lado só.
+- **Onde:** só na guerra de conquista entre dois Estados, em luta (não na preparação). Não há cessar-fogo em revolta, independência ou operação militar.
+- **Quem:** o chefe de Estado ou o Ministro das Relações Exteriores de um lado propõe; o do outro lado aceita ou recusa; quem propôs pode retirar. Uma proposta pendente por guerra; depois de recusa ou retirada, pode-se propor de novo. A proposta espera até a resposta, a retirada ou o fim da guerra. Se a província muda de dono e quem propôs deixa de ser parte, a proposta cai.
+- **Aceito:** a guerra acaba na hora, sem vencedor ("cessar-fogo assinado"); a província fica com o dono, sem saque; os automáticos da guerra desligam. Nas estatísticas conta como empate. Guerra que termina com forças iguais também acaba em cessar-fogo.
+- **Paz de região:** não se declara guerra contra ou a partir de região em paz, nem se abre independência nela. A região que conquista a independência tem 5 dias de paz.
+- **A wiki não diz:** custo, intervalo entre propostas, se o cessar-fogo impede nova guerra entre os mesmos países, regras de aliança, mensagem diplomática e da tela de diplomacia. O embargo está na seção 5.4 (passado pelo usuário).
+- **Decisões do Warzation na parte 3e (provisórias):** "chefe de Estado" é quem exerce os poderes dele (o primeiro-ministro no parlamentarismo e na monarquia); o cessar-fogo não bloqueia nova autorização de guerra; o chat da guerra (uma mensagem a cada 30 segundos, até 200 caracteres) fica para depois.
 
 ---
 

@@ -27,7 +27,8 @@ export type ArmyView = {
 export type ArmyResult = { commandId: string; status: string; army: ArmyView };
 
 export type WarSide = "ATAQUE" | "DEFESA";
-export type WarResult = "ATAQUE" | "DEFESA" | "EMPATE" | "SEM_EFEITO";
+export type WarResult = "ATAQUE" | "DEFESA" | "EMPATE" | "SEM_EFEITO" | "CESSAR_FOGO";
+export type CeasefireAction = "PROPOR" | "ACEITAR" | "RECUSAR" | "RETIRAR";
 type Place = { id: string; name: string };
 
 export type WarView = {
@@ -46,6 +47,10 @@ export type WarView = {
   mySide: WarSide | null;
   myDamage: number;
   top: { accountId: string; name: string | null; side: WarSide; damage: number; hits: number }[];
+  /** País que propôs cessar-fogo, pendente; nulo se não há proposta. */
+  ceasefireBy?: string | null;
+  /** País que o jogador representa nesta guerra (chefe de Estado ou Relações Exteriores); nulo se nenhum. */
+  negotiatorFor?: string | null;
 };
 
 /** Guerras do mundo (GET /worlds/{id}/wars). */

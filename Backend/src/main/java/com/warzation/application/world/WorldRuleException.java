@@ -164,14 +164,18 @@ public class WorldRuleException extends RuntimeException {
         /** Revolta só com felicidade abaixo de 50, sem outra aberta e fora da espera de 3 dias. */
         REVOLT_NOT_ALLOWED,
         /** Declaração de independência: província, assinante ou momento não servem. */
-        INDEPENDENCE_NOT_ALLOWED;
+        INDEPENDENCE_NOT_ALLOWED,
+        /** Cessar-fogo: guerra que não é de conquista, fora da luta, sem proposta ou com proposta pendente. */
+        CEASEFIRE_NOT_ALLOWED,
+        /** Cessar-fogo é do chefe de Estado ou do Ministro das Relações Exteriores de um dos lados. */
+        NOT_A_NEGOTIATOR;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED
                     || this == NOT_A_LEGISLATOR || this == NOT_HEAD_OF_STATE || this == NOT_PROPOSER
                     || this == NOT_IN_CABINET || this == NOT_A_BUILDER || this == NOT_COUNTRY_MEMBER
                     || this == NOT_MODERATOR || this == NOT_IN_PROVINCE
-                    || this == NOT_FOREIGN_MINISTER;
+                    || this == NOT_FOREIGN_MINISTER || this == NOT_A_NEGOTIATOR;
         }
     }
 

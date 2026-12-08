@@ -62,6 +62,18 @@ public class WarController {
         return wars.stopAuto(player, UUID.fromString(request.commandId()), worldId);
     }
 
+    public record CeasefireRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            @NotNull WarService.CeasefireAction action) {
+    }
+
+    /** Propõe, aceita, recusa ou retira o cessar-fogo de uma guerra de conquista. */
+    @PostMapping("/{warId}/ceasefire")
+    public WarService.WarsView ceasefire(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String warId, @Valid @RequestBody CeasefireRequest request) {
+        return wars.ceasefire(player, UUID.fromString(request.commandId()), worldId, warId, request.action());
+    }
+
     /** Abre a revolta contra o governo do próprio país. */
     @PostMapping("/revolt")
     public WarService.WarsView revolt(@CurrentPlayer Player player, @PathVariable String worldId,

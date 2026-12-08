@@ -3,6 +3,7 @@ package com.warzation.realtime;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -198,6 +199,43 @@ class ConquestTests {
         command(P1, "/countries/PI/bills/" + law + "/vote", Map.of("approve", false)).andExpect(status().isCreated());
         bills(P1).andExpect(jsonPath("$.recent[0].status", equalTo("REJEITADO")));
         wars(P1).andExpect(jsonPath("$.active", hasSize(0)));
+    }
+
+    @Test
+    void bothSidesSignACeasefireAndTheProvinceStays() throws Exception {
+        String law = open(propose(war("pi-parnaiba", "ce-sobral")).andExpect(status().isCreated()));
+        command(P1, "/countries/PI/bills/" + law + "/vote", Map.of("approve", true)).andExpect(status().isCreated());
+        String warId = objectMapper.readTree(wars(P1).andReturn().getResponse().getContentAsString())
+                .at("/active/0/id").asText();
+        ceasefire(P1, warId, "PROPOR").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("CEASEFIRE_NOT_ALLOWED")));
+        clock.advance(Duration.ofMinutes(30));
+        // O governador não negocia; só chefe de Estado ou Relações Exteriores.
+        ceasefire(P3, warId, "PROPOR").andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code", equalTo("NOT_A_NEGOTIATOR")));
+        ceasefire(P1, warId, "PROPOR").andExpect(status().isOk())
+                .andExpect(jsonPath("$.active[0].ceasefireBy", equalTo("PI")))
+                .andExpect(jsonPath("$.active[0].negotiatorFor", equalTo("PI")));
+        ceasefire(P1, warId, "PROPOR").andExpect(status().isConflict());
+        ceasefire(P1, warId, "ACEITAR").andExpect(status().isConflict());
+        ceasefire(P2, warId, "RECUSAR").andExpect(status().isOk())
+                .andExpect(jsonPath("$.active[0].ceasefireBy", nullValue()));
+        ceasefire(P2, warId, "PROPOR").andExpect(status().isOk());
+        ceasefire(P2, warId, "RETIRAR").andExpect(status().isOk());
+        ceasefire(P2, warId, "PROPOR").andExpect(status().isOk());
+
+        moveTo(P1, "pi-parnaiba");
+        command(P1, "/wars/" + warId + "/auto", Map.of("side", "ATAQUE", "mode", "NORMAL"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.auto.warId", equalTo(warId)));
+        ceasefire(P1, warId, "ACEITAR").andExpect(status().isOk())
+                .andExpect(jsonPath("$.active", hasSize(0)))
+                .andExpect(jsonPath("$.recent[0].result", equalTo("CESSAR_FOGO")))
+                .andExpect(jsonPath("$.auto", nullValue()));
+        assertThat(owner("ce-sobral")).isEqualTo("CE");
+    }
+
+    private ResultActions ceasefire(Player player, String warId, String action) throws Exception {
+        return command(player, "/wars/" + warId + "/ceasefire", Map.of("action", action));
     }
 
     private static Map<String, Object> war(String from, String target) {

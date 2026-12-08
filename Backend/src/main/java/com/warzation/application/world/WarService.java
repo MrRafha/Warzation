@@ -75,7 +75,11 @@ public class WarService {
             PlayerView.Place attackerProvince, PlayerView.Place targetProvince, OffsetDateTime declaredAt,
             OffsetDateTime startsAt, OffsetDateTime endsAt, long attackDamage, long defenseDamage, War.Result result,
             /** Lado do jogador, fixo depois do primeiro golpe; nulo se ainda não lutou. */
-            War.Side mySide, long myDamage, List<Fighter> top) {
+            War.Side mySide, long myDamage, List<Fighter> top,
+            /** País que propôs cessar-fogo, pendente; nulo se não há proposta. */
+            String ceasefireBy,
+            /** País que o jogador representa nesta guerra (chefe de Estado ou Relações Exteriores); nulo se nenhum. */
+            String negotiatorFor) {
     }
 
     public record WarsView(List<WarView> active, List<WarView> recent,
@@ -318,7 +322,9 @@ public class WarService {
                     war.getDefenseDamage(), war.getResult(), my == null ? null : my.getSide(),
                     my == null ? 0 : my.getDamage(),
                     top.stream().map(f -> new Fighter(f.getAccountId(), names.get(f.getAccountId()), f.getSide(),
-                            f.getDamage(), f.getHits())).toList());
+                            f.getDamage(), f.getHits())).toList(),
+                    war.getClosedAt() == null ? war.getCeasefireCountryId() : null,
+                    war.getClosedAt() == null ? negotiatorFor(war, me.getAccountId()).orElse(null) : null);
         };
         List<War> open = wars.findByWorldIdAndClosedAtIsNullOrderByEndsAt(worldId);
         String location = me.locationAt(now);
@@ -836,6 +842,110 @@ public class WarService {
         data.put("leader", leader);
         data.put("form", country.getGovernmentForm().name());
         eventLog.record(worldId, WorldEvent.REVOLT_WON, leader, null, at, data);
+    }
+
+    // ------------------------------------------------------------ cessar-fogo
+
+    public enum CeasefireAction { PROPOR, ACEITAR, RECUSAR, RETIRAR }
+
+    /**
+     * Cessar-fogo (Docs/01, seção 9.7, página Ateşkes): só na guerra de
+     * conquista em luta, pelo chefe de Estado ou pelo Ministro das Relações
+     * Exteriores de um lado; o outro lado aceita ou recusa, e quem propôs
+     * pode retirar. Uma proposta por vez. Aceito, a guerra acaba na hora sem
+     * vencedor, a província fica e os automáticos dela desligam.
+     */
+    @Transactional
+    public WarsView ceasefire(Player player, UUID commandId, String worldId, String warId, CeasefireAction action) {
+        String argument = warId + ":" + action;
+        if (duplicate(player, commandId, WorldCommand.CEASEFIRE, worldId, argument)) {
+            return view(player, worldId);
+        }
+        World world = playerService.require(worldId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        WorldPlayer me = lockMe(worldId, player);
+        settleDue(world, now);
+        War war = lockFightable(worldId, warId);
+        if (war.getKind() != War.Kind.CONQUISTA) {
+            throw new WorldRuleException(WorldRuleException.Reason.CEASEFIRE_NOT_ALLOWED,
+                    "Cessar-fogo só na guerra de conquista entre dois Estados");
+        }
+        if (!war.isActiveAt(now)) {
+            throw new WorldRuleException(WorldRuleException.Reason.CEASEFIRE_NOT_ALLOWED,
+                    war.getClosedAt() != null ? "A guerra acabou" : "Na preparação não há cessar-fogo");
+        }
+        String mine = negotiatorFor(war, player.id()).orElseThrow(() -> new WorldRuleException(
+                WorldRuleException.Reason.NOT_A_NEGOTIATOR,
+                "Cessar-fogo é do chefe de Estado ou do Ministro das Relações Exteriores de um dos lados"));
+        String pending = pendingCeasefire(war);
+        switch (action) {
+            case PROPOR -> {
+                if (pending != null) {
+                    throw new WorldRuleException(WorldRuleException.Reason.CEASEFIRE_NOT_ALLOWED,
+                            "Já há uma proposta de cessar-fogo nesta guerra");
+                }
+                war.proposeCeasefire(mine, player.id(), now);
+                eventLog.record(worldId, WorldEvent.CEASEFIRE_PROPOSED, player.id(), commandId, now,
+                        Map.of("warId", warId, "countryId", mine));
+            }
+            case RETIRAR -> {
+                if (!mine.equals(pending)) {
+                    throw new WorldRuleException(WorldRuleException.Reason.CEASEFIRE_NOT_ALLOWED,
+                            "Não há proposta do seu país para retirar");
+                }
+                war.clearCeasefire();
+            }
+            case RECUSAR, ACEITAR -> {
+                if (pending == null || mine.equals(pending)) {
+                    throw new WorldRuleException(WorldRuleException.Reason.CEASEFIRE_NOT_ALLOWED,
+                            "Não há proposta do outro lado para responder");
+                }
+                war.clearCeasefire();
+                if (action == CeasefireAction.ACEITAR) {
+                    war.close(War.Result.CESSAR_FOGO, now);
+                    for (WorldPlayer fighter : players.findByWorldIdAndAutoWarIdOrderByAccountId(worldId, warId)) {
+                        players.findByIdForUpdate(worldId, fighter.getAccountId()).ifPresent(WorldPlayer::stopAuto);
+                    }
+                    Map<String, Object> data = new LinkedHashMap<>();
+                    data.put("warId", warId);
+                    data.put("proposedBy", pending);
+                    data.put("acceptedBy", mine);
+                    eventLog.record(worldId, WorldEvent.CEASEFIRE_SIGNED, player.id(), commandId, now, data);
+                }
+            }
+            default -> throw new IllegalStateException();
+        }
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.CEASEFIRE, worldId, argument, now));
+        return view(world, me, now);
+    }
+
+    /** Os países da guerra agora: os donos atuais das duas províncias (a guerra segue a troca de dono). */
+    private List<String> partiesOf(War war) {
+        String attacker = provinces.findById(new WorldKey(war.getWorldId(), war.getAttackerProvinceId()))
+                .map(WorldProvince::getCountryId).orElse(war.getAttackerCountryId());
+        String defender = provinces.findById(new WorldKey(war.getWorldId(), war.getTargetProvinceId()))
+                .map(WorldProvince::getCountryId).orElse(war.getDefenderCountryId());
+        return List.of(attacker, defender);
+    }
+
+    /** O país que o jogador representa na guerra: chefe de Estado ou Relações Exteriores de um dos lados. */
+    private Optional<String> negotiatorFor(War war, String accountId) {
+        if (war.getKind() != War.Kind.CONQUISTA) {
+            return Optional.empty();
+        }
+        return partiesOf(war).stream().distinct()
+                .filter(country -> offices.headOr(war.getWorldId(), country, accountId, CabinetRole.RELACOES_EXTERIORES))
+                .findFirst();
+    }
+
+    /** A proposta pendente, se quem propôs ainda é parte da guerra; a de quem deixou de ser cai. */
+    private String pendingCeasefire(War war) {
+        String by = war.getCeasefireCountryId();
+        if (by != null && !partiesOf(war).contains(by)) {
+            war.clearCeasefire();
+            return null;
+        }
+        return by;
     }
 
     // -------------------------------------------------------------- resultado
