@@ -49,6 +49,9 @@ public class FactoryService {
 
     private static final String MONEY = "MONEY";
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private XpLog xpLog;
+
     private final FactoryRepository factories;
     private final WorldPlayerRepository players;
     private final WorldProvinceRepository provinces;
@@ -334,7 +337,7 @@ public class FactoryService {
                 : workForResource(world, me, owner, factory, fixed, economy, xp, now);
 
         me.spendHp(economy.workHpCost());
-        me.gainXp(xp, rules.player().xpPerLevel());
+        xpLog.gain(me, "TRABALHO", xp, now);
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.WORK, worldId, null, now));
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("factoryId", factory.getId());

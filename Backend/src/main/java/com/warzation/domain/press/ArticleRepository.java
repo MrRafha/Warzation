@@ -38,6 +38,9 @@ public interface ArticleRepository extends JpaRepository<Article, String> {
 
     long countByNewspaperId(String newspaperId);
 
+    boolean existsByWorldIdAndAuthorAccountIdAndCreatedAtGreaterThanEqual(String worldId, String authorAccountId,
+            java.time.OffsetDateTime since);
+
     /** Os do dia que acabou, para o prêmio. */
     List<Article> findByWorldIdAndCreatedAtGreaterThanEqualAndCreatedAtLessThanAndPrizeIsNull(String worldId,
             OffsetDateTime from, OffsetDateTime to);

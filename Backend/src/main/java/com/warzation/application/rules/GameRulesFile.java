@@ -253,7 +253,26 @@ public record GameRulesFile(
     public record Player(
             Integer xpPerLevel,
             Integer hpTickMinutes,
-            Integer pillCooldownMinutes) {
+            Integer pillCooldownMinutes,
+            /** Missões diárias (página Günlük Rutinler); zeram às 00:00 UTC. */
+            List<DailyTask> dailyTasks,
+            /** Tarefas de início, em ordem (página Başlangıç Görevleri). */
+            List<StarterTask> starterTasks,
+            /** Horas do histórico de XP mostrado no perfil. */
+            Integer xpHistoryHours) {
+    }
+
+    /**
+     * Missão diária. {@code kind}: TRABALHO (turnos de trabalho no dia),
+     * GUERRA (golpe numa guerra de verdade, fora da operação militar) ou
+     * IMPRENSA (curtir artigos de autores diferentes).
+     */
+    public record DailyTask(String key, String kind, Integer goal, Long money, Integer xp, Integer diamonds,
+            Integer minLevel) {
+    }
+
+    /** Tarefa de início: TRABALHAR, OPERACAO, PARTIDO, EXPLORAR, ARTIGO ou HABILIDADE. */
+    public record StarterTask(String key, Long money, Integer diamonds) {
     }
 
     /**

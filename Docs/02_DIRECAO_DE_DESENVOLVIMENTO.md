@@ -102,7 +102,12 @@ Cada etapa termina num **portão**: um teste que prova que ela funciona. Não se
 
 ### Etapa A5 — Retenção e linha de base
 
-- Missões, premium, baús e itens temporários, guerras de evento.
+- Missões, premium, baús e itens temporários, guerras de evento. Em partes:
+  - **5a:** missões diárias com resgate e virada às 00:00 UTC, as 6 tarefas de início e o histórico de XP das últimas 24 horas (Docs/01, seção 13.1).
+  - **5b:** curva de nível, fontes de XP e bônus por nível iguais aos da wiki.
+  - **5c:** classes (Askeriye, Kalemiye, İlmiye, İsyancı) e insígnias.
+  - **5d:** estilos de nome e reis.
+  - **5e:** premium, loja de diamantes, baús, itens, editais e guerras de evento (a levantar).
 - Rodar o clone com jogadores de teste por pelo menos 2 semanas e **guardar as métricas de linha de base**.
 - **Portão:** métricas do clone coletadas e comparadas com o comportamento observado no Diplomacia.
 

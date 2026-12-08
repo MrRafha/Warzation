@@ -14,6 +14,8 @@ import { useDeadline } from "../../lib/time";
 import { getRules } from "../economy/economyApi";
 import { FactoriesTab } from "../economy/FactoriesTab";
 import { PlayerStatus } from "../economy/PlayerStatus";
+import { TasksCard } from "../tasks/TasksCard";
+import { markExplored } from "../tasks/tasksApi";
 import { ProfileTab } from "../economy/ProfileTab";
 import { ProvinceActions } from "../economy/ProvinceActions";
 import { SkillsTab } from "../economy/SkillsTab";
@@ -106,6 +108,12 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       setError(caught instanceof ApiError ? caught.message : "Erro ao carregar o mundo");
     }
   }, [api, worldId]);
+
+  useEffect(() => {
+    if (tab === "mapa") {
+      markExplored(api, worldId, "MAPA");
+    }
+  }, [api, worldId, tab]);
 
   const reloadMe = useCallback(async () => {
     try {
@@ -275,6 +283,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
     } else {
       content = (
         <section className="tab-panel" aria-label="Início">
+          <TasksCard api={api} worldId={worldId} onChanged={() => void reloadMe()} />
           {me.job ? (
             <p className="card">
               Você trabalha numa fábrica em {me.job.province.name}.{" "}

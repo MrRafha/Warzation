@@ -325,3 +325,6 @@ Para testar sem esperar dias, suba o Backend com `GAME_SPEED` (ex.:
 | `economy.factoryAuctionExtendMinutes` | Lance nos últimos 5 minutos estende o leilão em 5 minutos (usuário). |
 | `economy.factoryAuctionRaisePercent` / `factoryAuctionFeePercent` | Lance novo ao menos 10% acima do atual; taxa de 5% do vendedor (usuário). |
 | `economy.factoryAuctionResaleDays` / `factoryAuctionMinBidPerLevel` | A vendida volta a leilão depois de 30 dias; lance mínimo = nível × 10 diamantes (usuário; o mínimo é provisório). |
+| `player.dailyTasks` | Missões diárias da página Günlük Rutinler: trabalhar 1, 3 e 5 vezes, entrar numa guerra e curtir 5 autores (nível 10+), com dinheiro, XP e diamantes; zeram às 00:00 UTC e o prêmio se resgata no mesmo dia. |
+| `player.starterTasks` | As 6 tarefas de início da página Başlangıç Görevleri, em ordem, com dinheiro e diamantes (sem XP). |
+| `player.xpHistoryHours` | Horas do histórico de XP do perfil (wiki: 24). |

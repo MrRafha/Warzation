@@ -180,7 +180,9 @@ public class WorldRuleException extends RuntimeException {
         /** Jornal: nível, dinheiro, vaga, cargo, convite, cota do dia ou jornal fechado. */
         NEWSPAPER_NOT_ALLOWED,
         /** Leilão: nível, lance baixo, dinheiro ou diamantes, fábrica fora das regras ou leilão fechado. */
-        AUCTION_NOT_ALLOWED;
+        AUCTION_NOT_ALLOWED,
+        /** Missão diária: não concluída, já resgatada ou nível baixo. */
+        TASK_NOT_ALLOWED;
 
         public boolean isForbidden() {
             return this == NOT_IN_WORLD || this == NOT_FACTORY_OWNER || this == PARTY_ROLE_REQUIRED
