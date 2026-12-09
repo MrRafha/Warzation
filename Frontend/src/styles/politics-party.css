@@ -119,7 +119,7 @@
   margin: 0;
 }
 
-@media (min-width: 1024px) {
+@container (min-width: 760px) {
   .pol-party-aside {
     position: sticky;
     top: 88px;
@@ -214,7 +214,7 @@
   align-items: start;
 }
 
-@media (min-width: 1024px) {
+@container (min-width: 760px) {
   .pol-party-split {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: 32px;
@@ -316,7 +316,7 @@
   border-top: 1px solid var(--pol-rule);
 }
 
-@media (min-width: 1024px) {
+@container (min-width: 760px) {
   .pol-rules-well {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
     gap: 24px;

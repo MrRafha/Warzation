@@ -12,6 +12,7 @@ import { MembersTab } from "./MembersTab";
 import { useIsDesktop } from "../ui";
 import { eliteCount, handlesRequests, type PartyContext } from "./shared";
 import { TreasuryPanel, TreasuryTab } from "./TreasuryTab";
+import { SpokesArticles } from "./SpokesArticles";
 
 type Props = {
   api: ApiClient;
@@ -129,7 +130,14 @@ export function PartyHome({ api, worldId, me, rules, partyId, role, onPlayer }: 
           <dt>Entrada</dt>
           <dd>{party.openAccess ? "Aberta" : "Por aprovação"}</dd>
         </dl>
-        {party.manifesto && <p className="pol-ink-2 pol-small pol-party-manifesto">{party.manifesto}</p>}
+        {party.manifesto && (
+          <section className="pol-manifesto" aria-label="Manifesto">
+            <p className="lbl">Manifesto</p>
+            <p className="pol-ink-2 pol-small pol-party-manifesto">{party.manifesto}</p>
+          </section>
+        )}
+        <SpokesArticles api={api} worldId={worldId} partyId={party.id}
+          spokesName={party.members.find((m) => m.role === "PORTA_VOZ")?.name ?? null} />
         {desktop && <TreasuryPanel ctx={ctx} />}
       </aside>
 
