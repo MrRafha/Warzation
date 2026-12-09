@@ -1,3 +1,4 @@
+import "../../styles/market.css";
 import { useCallback, useEffect, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { formatDuration, secondsUntil, useNow } from "../../lib/time";
@@ -55,7 +56,7 @@ export function AuctionsSection({ api, worldId }: Props) {
   const auctionRow = (item: FactoryLot) => {
     const left = item.endsAt ? secondsUntil(item.endsAt, now) : null;
     return (
-      <li key={item.id} className="small">
+      <li key={item.id} className="sm">
         <strong>{item.factoryName ?? item.factoryId}</strong> de {item.sellerName ?? item.sellerId} · cofre{" "}
         {money.format(item.cash)}
         {item.status === "ABERTO" ? (
@@ -65,10 +66,10 @@ export function AuctionsSection({ api, worldId }: Props) {
             {item.topBid > 0
               ? `lance de ${number.format(item.topBid)} diamantes (${item.topName ?? item.topId})`
               : "sem lance"}
-            {left != null && left > 0 && <span className="muted"> · fecha em {formatDuration(left)}</span>}
+            {left != null && left > 0 && <span className="mut"> · fecha em {formatDuration(left)}</span>}
             {item.mine && <span> · o maior lance é seu</span>}
             {!view.factoryBidProblem && !item.mine && (
-              <span className="pol-field">
+              <span className="auc-field">
                 <label htmlFor={`lance-${item.id}`}>Lance em diamantes</label>
                 <input
                   id={`lance-${item.id}`}
@@ -79,7 +80,7 @@ export function AuctionsSection({ api, worldId }: Props) {
                 />
                 <button
                   type="button"
-                  className="pol-button"
+                  className="btn"
                   disabled={busy || !(Number(bids[item.id] ?? item.nextBid) > 0)}
                   onClick={() =>
                     void apply(() => bidFactory(api, worldId, item.id, Number(bids[item.id] || item.nextBid)))
@@ -91,16 +92,17 @@ export function AuctionsSection({ api, worldId }: Props) {
             )}
           </>
         ) : (
-          <span className="muted"> · na fila, lance mínimo {number.format(item.minBid)} diamantes</span>
+          <span className="mut"> · na fila, lance mínimo {number.format(item.minBid)} diamantes</span>
         )}
       </li>
     );
   };
 
   return (
-    <div aria-label="Leilões">
-      <h3>Leilão de diamantes</h3>
-      <p className="small">
+    <div className="auc" aria-label="Leilões">
+      <section className="card auc-lot" aria-label="Leilão de diamantes">
+      <h3 className="lbl">Leilão de diamantes</h3>
+      <p className="sm">
         Lote de {number.format(lot.diamonds)} diamantes desta hora
         {lotLeft != null && lotLeft > 0 && `, fecha em ${formatDuration(lotLeft)}`}.{" "}
         {lot.topBid > 0
@@ -108,14 +110,14 @@ export function AuctionsSection({ api, worldId }: Props) {
           : "Ainda sem lance."}
       </p>
       {view.last && (
-        <p className="muted small">
+        <p className="sm mut">
           Último lote: {view.last.winnerName ?? view.last.winnerId} levou por {money.format(view.last.price)}.
         </p>
       )}
       {view.lotProblem ? (
-        <p className="muted small">Lance: {view.lotProblem}.</p>
+        <p className="sm mut">Lance: {view.lotProblem}.</p>
       ) : (
-        <div className="pol-field">
+        <div className="auc-field">
           <label htmlFor="lance-diamantes">Lance em reais</label>
           <input
             id="lance-diamantes"
@@ -126,7 +128,7 @@ export function AuctionsSection({ api, worldId }: Props) {
           />
           <button
             type="button"
-            className="pol-button"
+            className="btn"
             disabled={busy}
             onClick={() =>
               void apply(() => bidDiamondLot(api, worldId, Number(lotBid || lot.nextBid))).then(() => setLotBid(""))
@@ -134,39 +136,41 @@ export function AuctionsSection({ api, worldId }: Props) {
           >
             Dar lance ({money.format(Number(lotBid || lot.nextBid))})
           </button>
-          <span className="pol-help">
+          <span className="sm mut">
             O dinheiro do lance fica preso; se alguém der mais, ele volta na hora. O lance vencedor sai do jogo.
           </span>
         </div>
       )}
 
-      <h3>Leilão de fábricas</h3>
-      <p className="muted small">
+      </section>
+
+      <h3 className="lbl">Leilão de fábricas</h3>
+      <p className="sm mut">
         Todo dia às 15:00 UTC, as {view.perDay} primeiras da fila vão a leilão por 24 horas. Lances em diamantes, de
         nível {view.factoryBidLevel}+, ao menos {view.raisePercent}% acima do atual; um lance nos últimos{" "}
         {view.extendMinutes} minutos estende o leilão em {view.extendMinutes}. O vendedor recebe o lance menos{" "}
         {view.feePercent}%, e a fábrica vai com o cofre e os trabalhadores. Sem lance, ela volta ao dono.
       </p>
-      {view.factoryBidProblem && <p className="muted small">Lance: {view.factoryBidProblem}.</p>}
+      {view.factoryBidProblem && <p className="sm mut">Lance: {view.factoryBidProblem}.</p>}
       {view.open.length > 0 ? (
-        <ul className="rows" aria-label="Fábricas em leilão">
+        <ul className="card auc-list" aria-label="Fábricas em leilão">
           {view.open.map(auctionRow)}
         </ul>
       ) : (
-        <p className="muted small">Nenhuma fábrica em leilão agora.</p>
+        <p className="sm mut">Nenhuma fábrica em leilão agora.</p>
       )}
       {view.queue.length > 0 && (
         <>
-          <h4>Fila</h4>
-          <ul className="rows" aria-label="Fila do leilão">
+          <h3 className="lbl">Fila</h3>
+          <ul className="card auc-list" aria-label="Fila do leilão">
             {view.queue.map(auctionRow)}
           </ul>
         </>
       )}
 
       {view.listable.length > 0 && (
-        <div className="card" aria-label="Anunciar fábrica">
-          <div className="pol-field">
+        <div className="card auc-lot" aria-label="Anunciar fábrica">
+          <div className="auc-field">
             <label htmlFor="leilao-fabrica">Anunciar uma fábrica (nível {view.factoryMinLevel}+)</label>
             <select
               id="leilao-fabrica"
@@ -187,14 +191,14 @@ export function AuctionsSection({ api, worldId }: Props) {
           {factory &&
             (confirming ? (
               <>
-                <p className="small">
+                <p className="sm">
                   Anunciar é <strong>irreversível</strong>: a fábrica entra na fila e não sai mais, nem o leilão se
                   cancela. Se ninguém der lance, ela volta para você; se vender, só volta a leilão depois de{" "}
                   {view.resaleDays} dias.
                 </p>
                 <button
                   type="button"
-                  className="pol-button"
+                  className="btn"
                   disabled={busy}
                   onClick={() =>
                     void apply(() => listFactory(api, worldId, factory.factoryId)).then((result) => {
@@ -207,12 +211,12 @@ export function AuctionsSection({ api, worldId }: Props) {
                 >
                   Anunciar sem volta
                 </button>{" "}
-                <button type="button" className="link-button" onClick={() => setConfirming(false)}>
+                <button type="button" className="btn2" onClick={() => setConfirming(false)}>
                   Não anunciar
                 </button>
               </>
             ) : (
-              <button type="button" className="pol-button" onClick={() => setConfirming(true)}>
+              <button type="button" className="btn" onClick={() => setConfirming(true)}>
                 Anunciar no leilão
               </button>
             ))}

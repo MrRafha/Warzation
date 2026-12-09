@@ -5,9 +5,10 @@ import type { PlayerView } from "../world/types";
 import { factoriesIn, getFactory, leaveJob, takeJob, usePills, work } from "./economyApi";
 import { factoryLabel, money, number, resourceName, wageLabel } from "./format";
 import { AutoWorkCard } from "./AutoWorkCard";
-import { ProgressBar } from "./ProgressBar";
+import { FactoryIcon } from "./FactoryIcon";
 import type { FactoryView, RulesView, WorkView } from "./types";
 import { ErrorLine, useCommand } from "./useCommand";
+import "../../styles/business.css";
 
 type Props = {
   api: ApiClient;
@@ -97,71 +98,89 @@ export function WorkTab({ api, worldId, me, rules, onPlayer }: Props) {
     }
   }
 
-  const w = me.warehouse;
   return (
-    <section className="tab-panel" aria-labelledby="work-title">
-      <h2 id="work-title">Trabalho</h2>
+    <section className="tab-panel biz" aria-labelledby="work-title">
+      <h2 id="work-title" className="screen-title">
+        Trabalho
+      </h2>
       {me.job && factory ? (
-        <div className="card">
-          <h3>
-            Fábrica de {factoryLabel[factory.type] ?? factory.type} · nível {factory.level}
-          </h3>
-          <dl className="facts">
-            <dt>Dono</dt>
-            <dd>{factory.owner.name}</dd>
-            <dt>Província</dt>
-            <dd>{factory.province.name}</dd>
-            <dt>Salário</dt>
-            <dd>{wageLabel(factory.wage)}</dd>
-            <dt>Caixa</dt>
-            <dd>{money.format(factory.cash)}</dd>
-            <dt>Custo do turno</dt>
-            <dd>{hpCost} HP</dd>
-          </dl>
-          <div className="actions">
-            <button type="button" className="primary-button" onClick={() => void doWork()} disabled={busy || !!blocked}>
+        <section className="biz-job" aria-label="Seu emprego">
+          <div className="biz-job-head">
+            <span className="lbl brand">Seu emprego</span>
+            <span className="sm mut">
+              Caixa <span className="fig ink">{money.format(factory.cash)}</span>
+            </span>
+          </div>
+          <div className="biz-job-row">
+            <FactoryIcon type={factory.type} />
+            <div className="biz-job-info">
+              <p>
+                {factoryLabel[factory.type] ?? factory.type} Nv {factory.level}{" "}
+                <span className="sm mut">· {factory.owner.name}</span>
+              </p>
+              <p className="sm">
+                <span className="fig">{wageLabel(factory.wage)}</span>{" "}
+                <span className="mut">· {factory.province.name}</span>
+              </p>
+            </div>
+            <button type="button" className="btn" onClick={() => void doWork()} disabled={busy || !!blocked}>
               Trabalhar
             </button>
-            <button type="button" className="link-button" onClick={() => void quit()} disabled={busy}>
-              Sair do emprego
-            </button>
           </div>
-          {blocked && <p className="muted small">{blocked}</p>}
+          {blocked && <p className="sm notice">{blocked}</p>}
           <AutoWorkCard api={api} worldId={worldId} blocked={placeBlocked} />
-        </div>
+          <button type="button" className="biz-link sm" onClick={() => void quit()} disabled={busy}>
+            Sair do emprego
+          </button>
+        </section>
       ) : me.job ? (
-        <p className="muted">Carregando a fábrica...</p>
-      ) : (
-        <div className="card">
-          <h3>Fábricas em {me.location.name}</h3>
-          {offers.length === 0 ? (
-            <p className="muted">Nenhuma fábrica nesta província. Abra uma em Fábricas ou viaje pelo Mapa.</p>
-          ) : (
-            <ul className="rows" aria-label="Fábricas com vaga">
-              {offers.map((offer) => (
-                <li key={offer.id}>
-                  <span>
-                    {factoryLabel[offer.type] ?? offer.type} nv. {offer.level} · {offer.owner.name} ·{" "}
-                    {wageLabel(offer.wage)} · {offer.workers}/{offer.slots} vagas
-                  </span>
-                  <button
-                    type="button"
-                    className="primary-button"
-                    onClick={() => void join(offer.id)}
-                    disabled={busy || offer.workers >= offer.slots}
-                  >
-                    Empregar-se
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+        <p className="mut">Carregando a fábrica...</p>
+      ) : null}
+
+      <p className="biz-hp sm">
+        <span className="mut">{me.job ? "Custo do turno" : `Vagas em ${me.location.name}`}</span>
+        <span>
+          Vida <span className="fig">{me.hp}</span>
+          <span className="mut">/{me.maxHp}</span> · <span className="mut">{hpCost} por turno</span>
+        </span>
+      </p>
+
+      {!me.job &&
+        (offers.length === 0 ? (
+          <p className="card biz-empty mut">Nenhuma fábrica nesta província. Abra uma em Fábricas ou viaje pelo Mapa.</p>
+        ) : (
+          <ul className="card biz-offers" aria-label="Fábricas com vaga">
+            {offers.map((offer) => (
+              <li key={offer.id}>
+                <FactoryIcon type={offer.type} />
+                <div className="biz-job-info">
+                  <p>
+                    {factoryLabel[offer.type] ?? offer.type} Nv {offer.level}{" "}
+                    <span className="sm mut">· {offer.owner.name}</span>
+                  </p>
+                  <p className="sm">
+                    <span className="fig">{wageLabel(offer.wage)}</span>{" "}
+                    <span className="mut">
+                      · {offer.workers}/{offer.slots} vagas
+                    </span>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn2"
+                  onClick={() => void join(offer.id)}
+                  disabled={busy || offer.workers >= offer.slots}
+                >
+                  Empregar-se
+                </button>
+              </li>
+            ))}
+          </ul>
+        ))}
 
       {last && (
-        <div className="card" aria-label="Último turno">
-          <h3>Último turno</h3>
+        <section className="card biz-box" aria-label="Último turno">
+          <h3 className="lbl">Último turno</h3>
           <p>
             Produziu {number.format(last.produced)} {resourceName[last.unit] ?? last.unit}; sua parte{" "}
             {number.format(last.workerShare)}
@@ -169,44 +188,31 @@ export function WorkTab({ api, worldId, me, rules, onPlayer }: Props) {
             {last.diamonds > 0 && `, +${last.diamonds} diamantes`}.
           </p>
           {last.quotaLeft != null && (
-            <p className="muted small">
+            <p className="sm mut">
               {last.unit === "MONEY" ? "Diamantes restantes hoje na província" : "Cota restante hoje na província"}:{" "}
               {number.format(last.quotaLeft)}
             </p>
           )}
-        </div>
+        </section>
       )}
 
-      <div className="card">
-        <h3>Pílulas</h3>
-        <p>
-          {me.pills} pílula(s); cada uma devolve 1 HP.
-          {pillWait ? ` Próxima em ${formatDuration(pillWait)}.` : ""}
-        </p>
+      <section className="card biz-box biz-pills" aria-label="Pílulas">
+        <div>
+          <h3 className="lbl">Pílulas</h3>
+          <p className="sm">
+            <span className="fig">{me.pills}</span> <span className="mut">· cada uma devolve 1 HP.</span>
+            {pillWait ? <span className="mut"> Próxima em {formatDuration(pillWait)}.</span> : null}
+          </p>
+        </div>
         <button
           type="button"
-          className="primary-button"
+          className="btn2"
           onClick={() => void pills()}
           disabled={busy || pillAmount <= 0 || !!pillWait}
         >
           Usar {Math.max(0, pillAmount)} pílula(s)
         </button>
-      </div>
-
-      <div className="card">
-        <h3>Armazém</h3>
-        <p className="muted small">Cada recurso cabe até {number.format(w.capacity)} unidades.</p>
-        {(
-          [
-            ["Couro", w.couro],
-            ["TRM", w.trm],
-            ["Petróleo", w.petroleo],
-            ["Ouro", w.ouro],
-          ] as const
-        ).map(([label, value]) => (
-          <ProgressBar key={label} label={label} value={value} max={w.capacity} />
-        ))}
-      </div>
+      </section>
       <ErrorLine message={error} />
     </section>
   );

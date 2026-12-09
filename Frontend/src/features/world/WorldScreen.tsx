@@ -46,6 +46,7 @@ import {
 import { GlobalSearch } from "./frame/GlobalSearch";
 import { LevelUpDialog, useLevelUp } from "./frame/LevelUp";
 import { HomeScreen } from "../home/HomeScreen";
+import { WarehouseCard } from "../economy/WarehouseCard";
 import { money, number } from "../economy/format";
 import { ProfileTab } from "../economy/ProfileTab";
 import { ProvinceActions } from "../economy/ProvinceActions";
@@ -402,7 +403,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
         <TopBar title="Negócios">
           <button
             type="button"
-            className="frame-wallet link-button"
+            className="frame-wallet"
             aria-label={`Saldo ${money.format(me.money)}: abrir o histórico econômico`}
             onClick={() => open("historico")}
           >
@@ -410,29 +411,9 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
           </button>
         </TopBar>
       );
-      const { warehouse } = me;
       content = (
         <>
-          <section className="card frame-business" aria-label="Recursos">
-            <p>
-              <strong>Armazém</strong>{" "}
-              <span className="muted">
-                {number.format(warehouse.used)} de {number.format(warehouse.capacity)}
-              </span>
-            </p>
-            <p className="muted">
-              {number.format(warehouse.ouro)} ouro · {number.format(warehouse.petroleo)} petróleo ·{" "}
-              {number.format(warehouse.couro)} couro · {number.format(warehouse.trm)} TRM
-            </p>
-            <div className="frame-business-actions">
-              <button type="button" className="link-button" onClick={() => open("mercado")}>
-                Ir ao mercado
-              </button>
-              <button type="button" className="link-button" onClick={() => open("leiloes")}>
-                Leilões
-              </button>
-            </div>
-          </section>
+          <WarehouseCard me={me} onMarket={() => open("mercado")} onAuctions={() => open("leiloes")} />
           <nav className="frame-subtabs" aria-label="Seções de Negócios">
             <button type="button" aria-current={business === "trabalho" ? "page" : undefined}
               onClick={() => setBusiness("trabalho")}>
