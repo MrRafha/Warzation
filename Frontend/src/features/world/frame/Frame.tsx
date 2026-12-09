@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { TERMS_PATH } from "../../legal/TermsPage";
 import { useTheme } from "../../../lib/theme";
 import { money, number } from "../../economy/format";
 import { ProgressBar } from "../../economy/ProgressBar";
@@ -288,6 +289,9 @@ export function SideMenu({
               Sair da conta
             </button>
           )}
+          <a className="frame-terms" href={TERMS_PATH} target="_blank" rel="noreferrer">
+            Termos e regras
+          </a>
         </div>
       </aside>
     </div>
@@ -552,6 +556,9 @@ export function SideRail({
               Sair da conta
             </button>
           )}
+          <a className="frame-terms" href={TERMS_PATH} target="_blank" rel="noreferrer">
+            Termos e regras
+          </a>
         </div>
       )}
     </aside>

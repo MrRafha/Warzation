@@ -32,6 +32,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AuthService {
 
+    /** Versão dos Termos e regras (a data em Frontend/src/features/legal/TermsPage.tsx). */
+    public static final String TERMS_VERSION = "2026-12-09";
+
     public static final int MIN_PASSWORD = 8;
     /** BCrypt só considera os primeiros 72 bytes. */
     public static final int MAX_PASSWORD_BYTES = 72;
@@ -77,7 +80,7 @@ public class AuthService {
     }
 
     @Transactional
-    public Session register(String rawName, String rawEmail, String password) {
+    public Session register(String rawName, String rawEmail, String password, boolean acceptTerms) {
         String name = rawName == null ? "" : rawName.strip().replaceAll("\\s+", " ");
         String email = normalizeEmail(rawEmail);
         if (name.length() < MIN_NAME || name.length() > MAX_NAME) {
@@ -85,6 +88,9 @@ public class AuthService {
         }
         requireEmail(email);
         requirePassword(password);
+        if (!acceptTerms) {
+            throw invalid("acceptTerms", "Para criar a conta, aceite os Termos e regras.");
+        }
         if (accounts.existsByEmail(email)) {
             throw new AccountConflictException("EMAIL_TAKEN", "Já existe uma conta com esse e-mail.");
         }
@@ -93,6 +99,7 @@ public class AuthService {
         }
         Account account = new Account(UUID.randomUUID().toString(), name, now());
         account.setCredentials(email, encoder.encode(password));
+        account.acceptTerms(TERMS_VERSION, now());
         accounts.saveAndFlush(account);
         return openSession(account.getId());
     }

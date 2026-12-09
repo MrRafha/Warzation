@@ -12,7 +12,8 @@ export function loginWithPassword(api: ApiClient, email: string, password: strin
 }
 
 export function registerAccount(api: ApiClient, name: string, email: string, password: string): Promise<AuthResult> {
-  return api.post<AuthResult>("/api/v1/auth/register", { name, email, password });
+  // Só chega aqui com a caixa de aceite marcada (LoginScreen).
+  return api.post<AuthResult>("/api/v1/auth/register", { name, email, password, acceptTerms: true });
 }
 
 export function requestPasswordReset(api: ApiClient, email: string): Promise<void> {

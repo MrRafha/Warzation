@@ -1148,3 +1148,15 @@
 .frame-top-note { margin-left: auto; padding-right: var(--space-3); }
 
 .frame-top-buttons { display: inline-flex; gap: var(--space-1); margin-left: auto; }
+
+/* Link para os Termos e regras, no pé do menu */
+.frame-terms {
+  align-self: center;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  text-decoration: underline;
+}
+
+.frame-terms:hover {
+  color: var(--brand);
+}

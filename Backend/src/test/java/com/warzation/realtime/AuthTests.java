@@ -55,7 +55,7 @@ class AuthTests {
     @Test
     void registerLoginAndLogout() throws Exception {
         String token = token(json(post("/api/v1/auth/register"),
-                Map.of("name", "  Maria   Bonita ", "email", " Maria@Exemplo.com ", "password", PASSWORD))
+                Map.of("acceptTerms", true, "name", "  Maria   Bonita ", "email", " Maria@Exemplo.com ", "password", PASSWORD))
                 .andExpect(status().isCreated()));
 
         String accountId = me(token).andExpect(status().isOk())
@@ -63,6 +63,8 @@ class AuthTests {
                 .andReturn().getResponse().getContentAsString();
         assertThat(jdbc.queryForObject("SELECT email FROM accounts WHERE name = 'Maria Bonita'", String.class))
                 .isEqualTo("maria@exemplo.com");
+        assertThat(jdbc.queryForObject("SELECT terms_version FROM accounts WHERE name = 'Maria Bonita'", String.class))
+                .isEqualTo(com.warzation.application.account.AuthService.TERMS_VERSION);
         assertThat(jdbc.queryForObject("SELECT password_hash FROM accounts WHERE name = 'Maria Bonita'", String.class))
                 .startsWith("$2").doesNotContain(PASSWORD);
         assertThat(accountId).doesNotContain(PASSWORD);
@@ -81,24 +83,29 @@ class AuthTests {
 
     @Test
     void rejectsBadInputAndRepeatedAccounts() throws Exception {
-        json(post("/api/v1/auth/register"), Map.of("name", "Zé", "email", "ze@exemplo.com", "password", PASSWORD))
+        json(post("/api/v1/auth/register"), Map.of("acceptTerms", true, "name", "Zé", "email", "ze@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.name").exists());
-        json(post("/api/v1/auth/register"), Map.of("name", "Zé Pequeno", "email", "sem-arroba", "password", PASSWORD))
+        json(post("/api/v1/auth/register"), Map.of("acceptTerms", true, "name", "Zé Pequeno", "email", "sem-arroba", "password", PASSWORD))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.email").exists());
-        json(post("/api/v1/auth/register"), Map.of("name", "Zé Pequeno", "email", "ze@exemplo.com", "password", SHORT))
+        json(post("/api/v1/auth/register"), Map.of("acceptTerms", true, "name", "Zé Pequeno", "email", "ze@exemplo.com", "password", SHORT))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.password").exists());
-
+        // Sem aceitar os Termos e regras, não cria a conta.
         json(post("/api/v1/auth/register"), Map.of("name", "Zé Pequeno", "email", "ze@exemplo.com", "password", PASSWORD))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.acceptTerms").exists());
+        json(post("/api/v1/auth/register"), Map.of("acceptTerms", false, "name", "Zé Pequeno", "email", "ze@exemplo.com",
+                "password", PASSWORD)).andExpect(status().isBadRequest());
+
+        json(post("/api/v1/auth/register"), Map.of("acceptTerms", true, "name", "Zé Pequeno", "email", "ze@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isCreated());
-        json(post("/api/v1/auth/register"), Map.of("name", "Outro Nome", "email", "ZE@exemplo.com", "password", PASSWORD))
+        json(post("/api/v1/auth/register"), Map.of("acceptTerms", true, "name", "Outro Nome", "email", "ZE@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code", equalTo("EMAIL_TAKEN")));
-        json(post("/api/v1/auth/register"), Map.of("name", "zé pequeno", "email", "outro@exemplo.com", "password", PASSWORD))
+        json(post("/api/v1/auth/register"), Map.of("acceptTerms", true, "name", "zé pequeno", "email", "outro@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code", equalTo("NAME_TAKEN")));
     }
 
     @Test
     void wrongPasswordIsUnauthorizedAndLocksAfterFiveTries() throws Exception {
-        json(post("/api/v1/auth/register"), Map.of("name", "Lampião", "email", "lampiao@exemplo.com", "password", PASSWORD))
+        json(post("/api/v1/auth/register"), Map.of("acceptTerms", true, "name", "Lampião", "email", "lampiao@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isCreated());
         json(post("/api/v1/auth/login"), Map.of("email", "ninguem@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isUnauthorized());
@@ -119,7 +126,7 @@ class AuthTests {
     @Test
     void sessionExpiresThirtyDaysAfterLastUse() throws Exception {
         String token = token(json(post("/api/v1/auth/register"),
-                Map.of("name", "Dadá", "email", "dada@exemplo.com", "password", PASSWORD)).andExpect(status().isCreated()));
+                Map.of("acceptTerms", true, "name", "Dadá", "email", "dada@exemplo.com", "password", PASSWORD)).andExpect(status().isCreated()));
         clock.set(clock.instant().plus(Duration.ofDays(20)));
         me(token).andExpect(status().isOk());
         clock.set(clock.instant().plus(Duration.ofDays(20)));
@@ -131,7 +138,7 @@ class AuthTests {
     @Test
     void forgotPasswordGoesToTheAdminWhoSetsATemporaryOne() throws Exception {
         String token = token(json(post("/api/v1/auth/register"),
-                Map.of("name", "Corisco", "email", "corisco@exemplo.com", "password", PASSWORD)).andExpect(status().isCreated()));
+                Map.of("acceptTerms", true, "name", "Corisco", "email", "corisco@exemplo.com", "password", PASSWORD)).andExpect(status().isCreated()));
 
         json(post("/api/v1/auth/forgot-password"), Map.of("email", "corisco@exemplo.com")).andExpect(status().isNoContent());
         json(post("/api/v1/auth/forgot-password"), Map.of("email", "corisco@exemplo.com")).andExpect(status().isNoContent());

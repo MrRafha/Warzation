@@ -68,9 +68,10 @@ expect_eq "$(curl -fsS "$API/api/v1/rules" | jq '.world.seasonDays')" "45" "regr
 expect_eq "$(curl -sS -o /dev/null -w '%{http_code}' "$API/api/v1/rooms/dev")" "404" "sala de teste removida"
 
 # Contas com e-mail e senha: o cadastro devolve o token da sessão.
-expect_eq "$(auth_post /api/v1/auth/register "{\"name\":\"Jogador Um\",\"email\":\"um@smoke.local\",\"password\":\"$PASSWORD\"}")" "201" "conta 1 criada"
+expect_eq "$(auth_post /api/v1/auth/register "{\"name\":\"Sem Aceite\",\"email\":\"sem@smoke.local\",\"password\":\"$PASSWORD\"}")" "400" "cadastro sem aceite dos termos recusado"
+expect_eq "$(auth_post /api/v1/auth/register "{\"name\":\"Jogador Um\",\"email\":\"um@smoke.local\",\"password\":\"$PASSWORD\",\"acceptTerms\":true}")" "201" "conta 1 criada"
 PLAYER_1_TOKEN=$(jq -r .token /tmp/resp.json)
-expect_eq "$(auth_post /api/v1/auth/register "{\"name\":\"Jogador Dois\",\"email\":\"dois@smoke.local\",\"password\":\"$PASSWORD\"}")" "201" "conta 2 criada"
+expect_eq "$(auth_post /api/v1/auth/register "{\"name\":\"Jogador Dois\",\"email\":\"dois@smoke.local\",\"password\":\"$PASSWORD\",\"acceptTerms\":true}")" "201" "conta 2 criada"
 PLAYER_2_TOKEN=$(jq -r .token /tmp/resp.json)
 expect_eq "$(auth_post /api/v1/auth/login "{\"email\":\"um@smoke.local\",\"password\":\"$WRONG_PASSWORD\"}")" "401" "senha errada é recusada"
 
