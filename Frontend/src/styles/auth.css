@@ -14,6 +14,28 @@
 
 .auth-mark {
   display: block;
+  flex: none;
+}
+
+.auth-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.auth-mark-light,
+[data-theme="light"] .auth-mark-dark,
+.light .auth-mark-dark {
+  display: none !important;
+}
+
+[data-theme="light"] .auth-mark-light,
+.light .auth-mark-light {
+  display: block;
+}
+
+.auth-hero-text .auth-mark {
+  margin-bottom: var(--space-4);
 }
 
 /* Celular */
