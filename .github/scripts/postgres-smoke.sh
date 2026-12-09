@@ -56,6 +56,7 @@ auth_post() { # caminho, corpo -> como post_as, sem token
 }
 # Senha aleatória por execução, para as duas contas do smoke.
 PASSWORD=$(openssl rand -hex 12)
+WRONG_PASSWORD=$(openssl rand -hex 12)
 days_processed() { curl -fsS "$API/api/v1/worlds/$WORLD_ID" | jq .clock.daysProcessed; }
 
 start_backend
@@ -71,7 +72,7 @@ expect_eq "$(auth_post /api/v1/auth/register "{\"name\":\"Jogador Um\",\"email\"
 PLAYER_1_TOKEN=$(jq -r .token /tmp/resp.json)
 expect_eq "$(auth_post /api/v1/auth/register "{\"name\":\"Jogador Dois\",\"email\":\"dois@smoke.local\",\"password\":\"$PASSWORD\"}")" "201" "conta 2 criada"
 PLAYER_2_TOKEN=$(jq -r .token /tmp/resp.json)
-expect_eq "$(auth_post /api/v1/auth/login "{\"email\":\"um@smoke.local\",\"password\":\"errada-errada\"}")" "401" "senha errada é recusada"
+expect_eq "$(auth_post /api/v1/auth/login "{\"email\":\"um@smoke.local\",\"password\":\"$WRONG_PASSWORD\"}")" "401" "senha errada é recusada"
 
 # Portão da Etapa 0: um mundo com duas contas em países diferentes.
 # Só o admin abre mundo (Docs/06, E1).

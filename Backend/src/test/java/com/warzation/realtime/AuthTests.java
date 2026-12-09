@@ -16,6 +16,7 @@ import com.warzation.application.clock.ClockTestSupport;
 import com.warzation.application.clock.ClockTestSupport.MutableClock;
 import java.time.Duration;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -34,6 +35,10 @@ import org.springframework.test.web.servlet.ResultActions;
 class AuthTests {
 
     private static final String ADMIN = "token-de-teste-admin";
+    /** Senhas geradas a cada execução: nada fixo no repositório. */
+    private static final String PASSWORD = "p" + UUID.randomUUID();
+    private static final String WRONG = "w" + UUID.randomUUID();
+    private static final String SHORT = PASSWORD.substring(0, 5);
 
     @Autowired
     private MockMvc mockMvc;
@@ -50,7 +55,7 @@ class AuthTests {
     @Test
     void registerLoginAndLogout() throws Exception {
         String token = token(json(post("/api/v1/auth/register"),
-                Map.of("name", "  Maria   Bonita ", "email", " Maria@Exemplo.com ", "password", "senha-forte-1"))
+                Map.of("name", "  Maria   Bonita ", "email", " Maria@Exemplo.com ", "password", PASSWORD))
                 .andExpect(status().isCreated()));
 
         String accountId = me(token).andExpect(status().isOk())
@@ -59,10 +64,10 @@ class AuthTests {
         assertThat(jdbc.queryForObject("SELECT email FROM accounts WHERE name = 'Maria Bonita'", String.class))
                 .isEqualTo("maria@exemplo.com");
         assertThat(jdbc.queryForObject("SELECT password_hash FROM accounts WHERE name = 'Maria Bonita'", String.class))
-                .startsWith("$2").doesNotContain("senha-forte-1");
-        assertThat(accountId).doesNotContain("senha");
+                .startsWith("$2").doesNotContain(PASSWORD);
+        assertThat(accountId).doesNotContain(PASSWORD);
 
-        String again = token(json(post("/api/v1/auth/login"), Map.of("email", "MARIA@exemplo.com", "password", "senha-forte-1"))
+        String again = token(json(post("/api/v1/auth/login"), Map.of("email", "MARIA@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isOk()));
         assertThat(again).isNotEqualTo(token);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM account_sessions WHERE token_hash = ?", Integer.class,
@@ -76,45 +81,45 @@ class AuthTests {
 
     @Test
     void rejectsBadInputAndRepeatedAccounts() throws Exception {
-        json(post("/api/v1/auth/register"), Map.of("name", "Zé", "email", "ze@exemplo.com", "password", "senha-forte-1"))
+        json(post("/api/v1/auth/register"), Map.of("name", "Zé", "email", "ze@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.name").exists());
-        json(post("/api/v1/auth/register"), Map.of("name", "Zé Pequeno", "email", "sem-arroba", "password", "senha-forte-1"))
+        json(post("/api/v1/auth/register"), Map.of("name", "Zé Pequeno", "email", "sem-arroba", "password", PASSWORD))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.email").exists());
-        json(post("/api/v1/auth/register"), Map.of("name", "Zé Pequeno", "email", "ze@exemplo.com", "password", "curta"))
+        json(post("/api/v1/auth/register"), Map.of("name", "Zé Pequeno", "email", "ze@exemplo.com", "password", SHORT))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.password").exists());
 
-        json(post("/api/v1/auth/register"), Map.of("name", "Zé Pequeno", "email", "ze@exemplo.com", "password", "senha-forte-1"))
+        json(post("/api/v1/auth/register"), Map.of("name", "Zé Pequeno", "email", "ze@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isCreated());
-        json(post("/api/v1/auth/register"), Map.of("name", "Outro Nome", "email", "ZE@exemplo.com", "password", "senha-forte-1"))
+        json(post("/api/v1/auth/register"), Map.of("name", "Outro Nome", "email", "ZE@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code", equalTo("EMAIL_TAKEN")));
-        json(post("/api/v1/auth/register"), Map.of("name", "zé pequeno", "email", "outro@exemplo.com", "password", "senha-forte-1"))
+        json(post("/api/v1/auth/register"), Map.of("name", "zé pequeno", "email", "outro@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code", equalTo("NAME_TAKEN")));
     }
 
     @Test
     void wrongPasswordIsUnauthorizedAndLocksAfterFiveTries() throws Exception {
-        json(post("/api/v1/auth/register"), Map.of("name", "Lampião", "email", "lampiao@exemplo.com", "password", "senha-forte-1"))
+        json(post("/api/v1/auth/register"), Map.of("name", "Lampião", "email", "lampiao@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isCreated());
-        json(post("/api/v1/auth/login"), Map.of("email", "ninguem@exemplo.com", "password", "senha-forte-1"))
+        json(post("/api/v1/auth/login"), Map.of("email", "ninguem@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isUnauthorized());
         for (int i = 0; i < 5; i++) {
-            json(post("/api/v1/auth/login"), Map.of("email", "lampiao@exemplo.com", "password", "errada-errada"))
+            json(post("/api/v1/auth/login"), Map.of("email", "lampiao@exemplo.com", "password", WRONG))
                     .andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.message", equalTo("E-mail ou senha incorretos.")));
         }
-        json(post("/api/v1/auth/login"), Map.of("email", "lampiao@exemplo.com", "password", "senha-forte-1"))
+        json(post("/api/v1/auth/login"), Map.of("email", "lampiao@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"));
 
         clock.set(clock.instant().plus(Duration.ofMinutes(16)));
-        json(post("/api/v1/auth/login"), Map.of("email", "lampiao@exemplo.com", "password", "senha-forte-1"))
+        json(post("/api/v1/auth/login"), Map.of("email", "lampiao@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isOk());
     }
 
     @Test
     void sessionExpiresThirtyDaysAfterLastUse() throws Exception {
         String token = token(json(post("/api/v1/auth/register"),
-                Map.of("name", "Dadá", "email", "dada@exemplo.com", "password", "senha-forte-1")).andExpect(status().isCreated()));
+                Map.of("name", "Dadá", "email", "dada@exemplo.com", "password", PASSWORD)).andExpect(status().isCreated()));
         clock.set(clock.instant().plus(Duration.ofDays(20)));
         me(token).andExpect(status().isOk());
         clock.set(clock.instant().plus(Duration.ofDays(20)));
@@ -126,7 +131,7 @@ class AuthTests {
     @Test
     void forgotPasswordGoesToTheAdminWhoSetsATemporaryOne() throws Exception {
         String token = token(json(post("/api/v1/auth/register"),
-                Map.of("name", "Corisco", "email", "corisco@exemplo.com", "password", "senha-forte-1")).andExpect(status().isCreated()));
+                Map.of("name", "Corisco", "email", "corisco@exemplo.com", "password", PASSWORD)).andExpect(status().isCreated()));
 
         json(post("/api/v1/auth/forgot-password"), Map.of("email", "corisco@exemplo.com")).andExpect(status().isNoContent());
         json(post("/api/v1/auth/forgot-password"), Map.of("email", "corisco@exemplo.com")).andExpect(status().isNoContent());
@@ -144,7 +149,7 @@ class AuthTests {
         assertThat(temporary).hasSize(12);
 
         me(token).andExpect(status().isUnauthorized());
-        json(post("/api/v1/auth/login"), Map.of("email", "corisco@exemplo.com", "password", "senha-forte-1"))
+        json(post("/api/v1/auth/login"), Map.of("email", "corisco@exemplo.com", "password", PASSWORD))
                 .andExpect(status().isUnauthorized());
         json(post("/api/v1/auth/login"), Map.of("email", "corisco@exemplo.com", "password", temporary))
                 .andExpect(status().isOk());

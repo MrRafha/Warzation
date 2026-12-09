@@ -5,6 +5,8 @@ import { AccountsView } from "./AdminAccounts";
 import type { AdminCall } from "./adminApi";
 
 const call: AdminCall = (run) => run("token-admin");
+/** Senha provisória gerada a cada execução. */
+const TEMP = crypto.randomUUID().slice(0, 12);
 
 describe("Contas no painel do admin", () => {
   it("atende um pedido de senha e liga e-mail a uma conta antiga", async () => {
@@ -20,13 +22,13 @@ describe("Contas no painel do admin", () => {
       accountId: path.includes("jogador-1") ? "jogador-1" : "c1",
       name: path.includes("jogador-1") ? "Jogador 1" : "Maria",
       email: body.email ?? "maria@exemplo.com",
-      password: "Provisoria23",
+      password: TEMP,
     }));
     render(<AccountsView api={{ get, post } as unknown as ApiClient} call={call} />);
 
     const requests = within(await screen.findByRole("list", { name: "Pedidos de senha" }));
     fireEvent.click(requests.getByRole("button", { name: "Gerar senha" }));
-    expect(await screen.findByText("Provisoria23")).toBeInTheDocument();
+    expect(await screen.findByText(TEMP)).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith(
       "/api/v1/admin/accounts/c1/credentials",
       {},

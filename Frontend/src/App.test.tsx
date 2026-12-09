@@ -29,7 +29,7 @@ function mockFetch(implementation: (url: string, init?: RequestInit) => Promise<
 
 /** Backend no ar: responde o health e o cenário do mapa. */
 const PLAYER_TOKEN = "token-valido-do-jogador-1";
-const PASSWORD = "senha-certa-1";
+const PASSWORD = crypto.randomUUID();
 
 async function onlineBackend(url: string, init?: RequestInit): Promise<Response> {
   if (url.endsWith("/api/v1/auth/login")) {
@@ -206,7 +206,7 @@ it("recusa senha errada e não guarda nada", async () => {
   mockFetch(onlineBackend);
   render(<App />);
 
-  await loginAs("um@exemplo.com", "senha-errada");
+  await loginAs("um@exemplo.com", crypto.randomUUID());
 
   expect(await screen.findByText("E-mail ou senha incorretos.")).toBeInTheDocument();
   expect(screen.queryByText(/Jogando como/)).not.toBeInTheDocument();
