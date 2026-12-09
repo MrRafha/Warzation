@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ErrorState } from "../../states/States";
 import { ApiError, type ApiClient } from "../../../lib/apiClient";
 import { ErrorLine, useCommand } from "../../economy/useCommand";
 import type { PlayerView } from "../../world/types";
@@ -53,11 +54,7 @@ export function NoParty({ api, worldId, me, rules, onPlayer }: Props) {
           {parties && <span className="pol-muted pol-small">{parties.length === 1 ? "1 partido" : `${parties.length} partidos`}</span>}
         </div>
         <p className="pol-ink-2">Você não é membro de nenhum partido. Entre num aberto, peça entrada num fechado ou funde o seu.</p>
-        {loadError && (
-          <p className="pol-error" role="alert">
-            {loadError}
-          </p>
-        )}
+        {loadError && <ErrorState message={loadError} onRetry={() => void reload()} />}
         {parties === null && !loadError && <p className="pol-muted">Carregando os partidos...</p>}
         {parties && parties.length === 0 && <p className="pol-muted">Ainda não há partido neste país.</p>}
         {parties && parties.length > 0 && (

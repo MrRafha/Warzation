@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Scenario } from "./types";
 
 export type ScenarioState =
@@ -8,9 +8,11 @@ export type ScenarioState =
 
 export function useScenario(load: () => Promise<Scenario>) {
   const [state, setState] = useState<ScenarioState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
+    setState({ status: "loading" });
     load()
       .then((scenario) => active && setState({ status: "ready", scenario }))
       .catch((error: unknown) => {
@@ -21,7 +23,8 @@ export function useScenario(load: () => Promise<Scenario>) {
     return () => {
       active = false;
     };
-  }, [load]);
+  }, [load, attempt]);
 
-  return state;
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  return { state, retry };
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { number } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
+import { ErrorState } from "../states/States";
 import { PlayerLink } from "../profile/PlayerLink";
 import { getWarRoom, postWarChat, reportWarChat } from "./armyApi";
 import type { WarRoomView, WarSide, WarView } from "./types";
@@ -34,12 +35,20 @@ export function WarRoom({ api, worldId, war, title, myAccountId, onBack }: Props
   const [room, setRoom] = useState<WarRoomView | null>(null);
   const [view, setView] = useState<"jogadores" | "partidos">("jogadores");
   const [text, setText] = useState("");
+  const [failed, setFailed] = useState(false);
   const { busy, error, run } = useCommand();
 
   const load = useCallback(() => {
     getWarRoom(api, worldId, war.id).then(
-      (found) => setRoom(found && Array.isArray(found.fighters) ? found : null),
-      () => undefined,
+      (found) => {
+        if (found && Array.isArray(found.fighters)) {
+          setRoom(found);
+          setFailed(false);
+        } else {
+          setFailed(true);
+        }
+      },
+      () => setFailed(true),
     );
   }, [api, worldId, war.id]);
 
@@ -94,7 +103,11 @@ export function WarRoom({ api, worldId, war, title, myAccountId, onBack }: Props
       </div>
 
       {!room ? (
-        <p className="muted">Carregando a guerra...</p>
+        failed ? (
+          <ErrorState message="Não deu para carregar a sala da guerra." onRetry={load} />
+        ) : (
+          <p className="muted">Carregando a guerra...</p>
+        )
       ) : (
         <>
           <Podium room={room} />

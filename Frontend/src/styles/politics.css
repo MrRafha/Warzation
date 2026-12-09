@@ -3,30 +3,10 @@
  * mockups v2: fundo calmo, listas direto no fundo separadas por linhas finas,
  * poço só para blocos de outro tipo, um botão principal por vista.
  */
-:root {
-  --pol-bg: var(--bg);
-  --pol-raised: var(--surface-100);
-  --pol-raised-2: var(--surface-200);
-  --pol-rule: var(--line);
-  --pol-edge: var(--line-strong);
-  --pol-ink: var(--ink);
-  --pol-ink-2: var(--ink);
-  --pol-muted: var(--ink-muted);
-  --pol-accent: var(--brand);
-  --pol-accent-hover: var(--brand);
-  --pol-accent-ink: var(--on-brand);
-  --pol-accent-well: var(--highlight-bg);
-  --pol-warn: var(--notice);
-  --pol-warn-well: var(--highlight-bg);
-  --pol-danger: var(--negative);
-  --pol-danger-well: var(--alert-danger-bg);
-  --pol-condensed: var(--font-display);
-}
-
 .pol {
   display: grid;
   gap: 24px;
-  color: var(--pol-ink);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
   font-size: 15px;
   line-height: 1.45;
@@ -36,7 +16,7 @@
 .pol h3,
 .pol h4 {
   margin: 0;
-  font-family: var(--pol-condensed);
+  font-family: var(--font-display);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -58,11 +38,11 @@
 }
 
 .pol-muted {
-  color: var(--pol-muted);
+  color: var(--ink-muted);
 }
 
 .pol-ink-2 {
-  color: var(--pol-ink-2);
+  color: var(--ink);
 }
 
 .pol-small {
@@ -70,7 +50,7 @@
 }
 
 .pol-figure {
-  font-family: var(--pol-condensed);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 36px;
   line-height: 1.1;
@@ -81,13 +61,13 @@
   display: flex;
   align-items: flex-end;
   gap: 24px;
-  border-bottom: 1px solid var(--pol-rule);
+  border-bottom: 1px solid var(--line);
   overflow-x: auto;
 }
 
 .pol-subnav .pol-country {
   padding: 10px 0;
-  font-family: var(--pol-condensed);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 20px;
   white-space: nowrap;
@@ -105,25 +85,25 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  color: var(--pol-muted);
+  color: var(--ink-muted);
   font-size: 15px;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .pol-tabs button:hover {
-  color: var(--pol-ink);
+  color: var(--ink);
 }
 
 .pol-tabs button[aria-selected="true"],
 .pol-tabs button[aria-current="page"] {
-  border-bottom-color: var(--pol-accent);
-  color: var(--pol-ink);
+  border-bottom-color: var(--brand);
+  color: var(--ink);
   font-weight: 600;
 }
 
 .pol-tabs-row {
-  border-bottom: 1px solid var(--pol-rule);
+  border-bottom: 1px solid var(--line);
 }
 
 /* Corpo: uma coluna no celular; resumo à esquerda e trabalho à direita no desktop. */
@@ -174,7 +154,7 @@
   gap: 16px;
   padding: 16px;
   border-radius: var(--radius-md);
-  background: var(--pol-raised);
+  background: var(--surface-100);
 }
 
 @media (min-width: 1024px) {
@@ -184,15 +164,15 @@
 }
 
 .pol-well.warn {
-  background: var(--pol-warn-well);
+  background: var(--highlight-bg);
 }
 
 .pol-well.danger {
-  background: var(--pol-danger-well);
+  background: var(--alert-danger-bg);
 }
 
 .pol-well.accent {
-  background: var(--pol-accent-well);
+  background: var(--highlight-bg);
 }
 
 /* Lista direto no fundo, linhas separadas por traço fino. */
@@ -209,11 +189,11 @@
   align-items: center;
   gap: 8px 16px;
   padding: 12px 0;
-  border-top: 1px solid var(--pol-rule);
+  border-top: 1px solid var(--line);
 }
 
 .pol-list > li:last-child {
-  border-bottom: 1px solid var(--pol-rule);
+  border-bottom: 1px solid var(--line);
 }
 
 .pol-grow {
@@ -232,11 +212,11 @@
   justify-content: space-between;
   gap: 12px;
   padding: 8px 0;
-  border-top: 1px solid var(--pol-rule);
+  border-top: 1px solid var(--line);
 }
 
 .pol-facts dt {
-  color: var(--pol-muted);
+  color: var(--ink-muted);
 }
 
 .pol-facts dd {
@@ -256,16 +236,16 @@
 
 .pol-table th {
   padding: 8px;
-  color: var(--pol-muted);
+  color: var(--ink-muted);
   font-size: 13px;
   font-weight: 400;
   text-align: left;
-  border-bottom: 1px solid var(--pol-rule);
+  border-bottom: 1px solid var(--line);
 }
 
 .pol-table td {
   padding: 10px 8px;
-  border-bottom: 1px solid var(--pol-rule);
+  border-bottom: 1px solid var(--line);
 }
 
 .pol-table th:first-child,
@@ -285,10 +265,10 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid var(--pol-edge);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--pol-ink);
+  color: var(--ink);
   font: inherit;
   font-size: 15px;
   cursor: pointer;
@@ -296,39 +276,39 @@
 }
 
 .pol-button:hover:not(:disabled) {
-  border-color: var(--pol-ink-2);
+  border-color: var(--ink);
 }
 
 .pol-button.primary {
-  border-color: var(--pol-accent);
-  background: var(--pol-accent);
-  color: var(--pol-accent-ink);
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
   font-weight: 600;
 }
 
 .pol-button.primary:hover:not(:disabled) {
-  border-color: var(--pol-accent-hover);
-  background: var(--pol-accent-hover);
+  border-color: var(--brand);
+  background: var(--brand);
 }
 
 .pol-button.accent {
-  border-color: var(--pol-accent);
-  color: var(--pol-accent);
+  border-color: var(--brand);
+  color: var(--brand);
 }
 
 .pol-button.danger {
-  color: var(--pol-danger);
+  color: var(--negative);
 }
 
 .pol-button.ghost {
   border-color: transparent;
-  color: var(--pol-muted);
+  color: var(--ink-muted);
   padding: 0 8px;
 }
 
 .pol-button.ghost:hover:not(:disabled) {
   border-color: transparent;
-  color: var(--pol-ink);
+  color: var(--ink);
   text-decoration: underline;
 }
 
@@ -352,7 +332,7 @@
 }
 
 .pol-field > span:first-child {
-  color: var(--pol-muted);
+  color: var(--ink-muted);
   font-size: 13px;
 }
 
@@ -361,10 +341,10 @@
 .pol-field textarea {
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid var(--pol-edge);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
-  background: var(--pol-bg);
-  color: var(--pol-ink);
+  background: var(--bg);
+  color: var(--ink);
   font: inherit;
   font-size: 16px;
 }
@@ -378,18 +358,18 @@
 .pol-field input:focus-visible,
 .pol-field select:focus-visible,
 .pol-field textarea:focus-visible {
-  outline: 2px solid var(--pol-accent);
+  outline: 2px solid var(--brand);
   outline-offset: -1px;
 }
 
 .pol-help {
-  color: var(--pol-muted);
+  color: var(--ink-muted);
   font-size: 13px;
 }
 
 .pol-error {
   margin: 0;
-  color: var(--pol-danger);
+  color: var(--negative);
   font-size: 14px;
 }
 
@@ -400,14 +380,14 @@
   gap: 12px;
   min-height: 52px;
   padding: 8px 12px;
-  border: 1px solid var(--pol-rule);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   cursor: pointer;
 }
 
 .pol-choice:has(input:checked) {
-  border-color: var(--pol-accent);
-  background: var(--pol-accent-well);
+  border-color: var(--brand);
+  background: var(--highlight-bg);
 }
 
 .pol-choice:has(input:disabled) {
@@ -415,7 +395,7 @@
 }
 
 .pol-choice input {
-  accent-color: var(--pol-accent);
+  accent-color: var(--brand);
   width: 18px;
   height: 18px;
   margin: 0;
@@ -432,7 +412,7 @@
 .pol-choices legend {
   margin-bottom: 8px;
   padding: 0;
-  font-family: var(--pol-condensed);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 18px;
 }
@@ -444,22 +424,22 @@
   gap: 4px;
   padding: 2px 8px;
   border-radius: var(--radius-md);
-  background: var(--pol-raised-2);
-  color: var(--pol-ink-2);
+  background: var(--surface-200);
+  color: var(--ink);
   font-size: 12px;
   white-space: nowrap;
 }
 
 .pol-chip.accent {
-  color: var(--pol-accent);
+  color: var(--brand);
 }
 
 .pol-chip.warn {
-  color: var(--pol-warn);
+  color: var(--notice);
 }
 
 .pol-chip.danger {
-  color: var(--pol-danger);
+  color: var(--negative);
 }
 
 /* Marca de partido: quadradinho antes da sigla. */
@@ -482,12 +462,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--pol-warn);
+  color: var(--notice);
   white-space: nowrap;
 }
 
 .pol-deadline.done {
-  color: var(--pol-muted);
+  color: var(--ink-muted);
 }
 
 /* Barra de progresso e placar. */
@@ -496,7 +476,7 @@
   height: 6px;
   overflow: hidden;
   border-radius: 3px;
-  background: var(--pol-raised-2);
+  background: var(--surface-200);
 }
 
 .pol-track > span {
@@ -519,16 +499,16 @@
   width: 20px;
   height: 8px;
   border-radius: 3px;
-  background: var(--pol-raised-2);
+  background: var(--surface-200);
 }
 
 .pol-segments > span.built {
-  background: var(--pol-accent);
+  background: var(--brand);
 }
 
 .pol-segments > span.building {
   background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--pol-warn);
+  box-shadow: inset 0 0 0 1.5px var(--notice);
 }
 
 /* Hemiciclo. */
@@ -555,7 +535,7 @@
 }
 
 .pol :focus-visible {
-  outline: 2px solid var(--pol-accent);
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 
@@ -564,16 +544,16 @@
   min-height: 44px;
   max-width: 100%;
   padding: 0 12px;
-  border: 1px solid var(--pol-edge);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
-  background: var(--pol-bg);
-  color: var(--pol-ink);
+  background: var(--bg);
+  color: var(--ink);
   font: inherit;
   font-size: 15px;
 }
 
 .pol-appoint-select:focus-visible {
-  outline: 2px solid var(--pol-accent);
+  outline: 2px solid var(--brand);
   outline-offset: -1px;
 }
 

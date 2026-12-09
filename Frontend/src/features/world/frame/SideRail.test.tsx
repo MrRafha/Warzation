@@ -40,4 +40,27 @@ describe("SideRail", () => {
     expect(list.getAllByRole("listitem")).toHaveLength(6);
     expect(list.getByText(/Petróleo/)).toBeInTheDocument();
   });
+
+  it("troca o tema e guarda a escolha", () => {
+    localStorage.removeItem("warzation.theme");
+    document.documentElement.dataset.theme = "dark";
+    render(
+      <SideRail
+        me={playerWithClass()}
+        active="inicio"
+        missionsLeft={0}
+        unread={0}
+        onSelect={vi.fn()}
+        onOpen={vi.fn()}
+        onLeave={vi.fn()}
+        leaving={false}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Tema claro" }));
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(localStorage.getItem("warzation.theme")).toBe("light");
+    fireEvent.click(screen.getByRole("button", { name: "Tema escuro" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(localStorage.getItem("warzation.theme")).toBe("dark");
+  });
 });

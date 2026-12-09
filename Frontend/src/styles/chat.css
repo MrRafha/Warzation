@@ -2,7 +2,7 @@
 .chat {
   padding: 16px;
   border-radius: var(--radius-md);
-  background: var(--pol-bg);
+  background: var(--bg);
 }
 
 .chat-list {

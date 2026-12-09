@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ErrorState } from "../states/States";
 import { ApiError, type ApiClient } from "../../lib/apiClient";
 import { useDeadline } from "../../lib/time";
 import type { PlayerView } from "../world/types";
@@ -332,9 +333,7 @@ export function ParliamentScreen({ api, worldId, me, rules, politics, onPolitics
         </p>
       ) : null}
       {loadError ? (
-        <p className="pol-error" role="alert">
-          {loadError}
-        </p>
+        <ErrorState message={loadError} onRetry={() => void loadBills()} />
       ) : !bills ? (
         <p className="pol-muted">Carregando as leis...</p>
       ) : bills.open.length === 0 ? (

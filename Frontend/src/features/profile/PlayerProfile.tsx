@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { ErrorState } from "../states/States";
 import type { ApiClient } from "../../lib/apiClient";
 import { sendMessage } from "../chat/chatApi";
 import { getTransfers, sendMoney, type TransfersView } from "../diplomacy/diplomacyApi";
@@ -42,12 +43,13 @@ function officeText(office: ProfileOffice): string {
 export function PlayerProfile({ api, worldId, accountId, onClose, onPlayer }: Props) {
   const [profile, setProfile] = useState<PlayerProfileView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     setProfile(null);
     setLoadError(null);
-    getProfile(api, worldId, accountId).then(setProfile, () => setLoadError("Jogador não encontrado."));
-  }, [api, worldId, accountId]);
+    getProfile(api, worldId, accountId).then(setProfile, () => setLoadError("Não deu para abrir este jogador."));
+  }, [api, worldId, accountId, attempt]);
 
   const back = (
     <button type="button" className="link-button" onClick={onClose}>
@@ -58,7 +60,11 @@ export function PlayerProfile({ api, worldId, accountId, onClose, onPlayer }: Pr
     return (
       <section className="tab-panel" aria-label="Perfil do jogador">
         {back}
-        <p className="muted">{loadError ?? "Carregando..."}</p>
+        {loadError ? (
+          <ErrorState message={loadError} onRetry={() => setAttempt((n) => n + 1)} />
+        ) : (
+          <p className="muted">Carregando...</p>
+        )}
       </section>
     );
   }

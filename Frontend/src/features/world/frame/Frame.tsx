@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useTheme } from "../../../lib/theme";
 import { money, number } from "../../economy/format";
 import { ProgressBar } from "../../economy/ProgressBar";
 import type { PlayerView } from "../types";
@@ -276,6 +277,7 @@ export function SideMenu({
           ))}
         </nav>
         <div className="frame-drawer-foot">
+          <ThemeToggle className="frame-theme" />
           <button type="button" className="frame-leave" disabled={leaving} onClick={onLeave}>
             Sair do mundo
           </button>
@@ -532,12 +534,24 @@ export function SideRail({
       )}
       {me && (
         <div className="frame-rail-foot">
+          <ThemeToggle className="frame-rail-theme" />
           <button type="button" className="frame-rail-leave" disabled={leaving} onClick={onLeave}>
             Sair do mundo
           </button>
         </div>
       )}
     </aside>
+  );
+}
+
+/** Troca entre o tema escuro (padrão) e o claro; a escolha fica salva no aparelho. */
+export function ThemeToggle({ className }: { className: string }) {
+  const [theme, toggle] = useTheme();
+  const light = theme === "light";
+  return (
+    <button type="button" className={className} aria-pressed={light} onClick={toggle}>
+      {light ? "Tema escuro" : "Tema claro"}
+    </button>
   );
 }
 

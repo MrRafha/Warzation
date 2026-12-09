@@ -85,6 +85,22 @@ export function EmptyState({
   );
 }
 
+/** Erro ao carregar (faixa de erro de design/telas/escuro/Avisos): frase e Tentar de novo. */
+export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className="states-error" role="alert">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v6M12 16.5v.5" />
+      </svg>
+      <span>{message}</span>
+      <button type="button" onClick={onRetry}>
+        Tentar de novo
+      </button>
+    </div>
+  );
+}
+
 /** Desenhos dos vazios. */
 export const EMPTY_ICONS = {
   peace: (

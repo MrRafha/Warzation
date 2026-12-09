@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { ErrorState } from "../states/States";
 import { ApiError, type ApiClient } from "../../lib/apiClient";
 import type { RulesView } from "../economy/types";
 import type { PlayerView } from "../world/types";
@@ -111,11 +112,7 @@ export function PoliticsTab({ api, worldId, me, rules, onPlayer, initialSection 
           ))}
         </nav>
       </div>
-      {error && (
-        <p className="pol-error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <ErrorState message={error} onRetry={() => void reload()} />}
       {content}
     </section>
   );

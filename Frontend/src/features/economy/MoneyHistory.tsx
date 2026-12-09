@@ -2,6 +2,7 @@ import "../../styles/business.css";
 import { useEffect, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { money } from "./format";
+import { ErrorState } from "../states/States";
 
 export type MoneyMove = { reason: string; amount: number; balance: number; at: string };
 export type MoneyHistoryView = {
@@ -47,16 +48,26 @@ export function MoneyHistory({ api, worldId }: { api: ApiClient; worldId: string
   const [failed, setFailed] = useState(false);
   const [direction, setDirection] = useState<Direction>("todos");
   const [reason, setReason] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     getMoneyHistory(api, worldId).then(
-      (view) => setHistory(view && Array.isArray(view.moves) ? view : null),
+      (view) => {
+        const valid = view && Array.isArray(view.moves);
+        setHistory(valid ? view : null);
+        setFailed(!valid);
+      },
       () => setFailed(true),
     );
-  }, [api, worldId]);
+  }, [api, worldId, attempt]);
+
+  const retry = () => {
+    setFailed(false);
+    setAttempt((n) => n + 1);
+  };
 
   if (failed) {
-    return <p className="muted">Não deu para carregar o histórico.</p>;
+    return <ErrorState message="Não deu para carregar o histórico." onRetry={retry} />;
   }
   if (!history) {
     return <p className="muted">Carregando o histórico...</p>;

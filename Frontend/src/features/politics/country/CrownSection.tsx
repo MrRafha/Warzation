@@ -88,7 +88,7 @@ export function CrownSection({ api, worldId, myAccountId, politics, rules, citiz
         )}
       </dl>
       <div className="pol-track" aria-hidden="true">
-        <span style={{ width: `${monarchy.prestige}%`, background: "var(--pol-accent)" }} />
+        <span style={{ width: `${monarchy.prestige}%`, background: "var(--brand)" }} />
       </div>
       <p className="pol-help">
         Toda noite o prestígio sobe{rules ? ` ${rules.prestigeVotedPoints}` : ""} se o monarca votou nas últimas 24 h e cai

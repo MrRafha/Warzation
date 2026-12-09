@@ -1,4 +1,4 @@
-import { EMPTY_ICONS, EmptyState } from "../states/States";
+import { EMPTY_ICONS, EmptyState, ErrorState } from "../states/States";
 import { useCallback, useEffect, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { formatDuration, secondsUntil, useNow } from "../../lib/time";
@@ -171,6 +171,7 @@ const resultLabel: Record<WarResult, string> = {
  */
 export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
   const [wars, setWars] = useState<WarsView | null>(null);
+  const [failed, setFailed] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [mode, setMode] = useState<AutoMode>("NORMAL");
   /** Guerra aberta na sala (Docs/06, T2); nula mostra a lista. */
@@ -179,9 +180,14 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
   const now = useNow();
 
   const load = useCallback(() => {
+    setFailed(false);
     getWars(api, worldId).then(
-      (view) => setWars(Array.isArray(view?.active) ? view : null),
-      () => setWars(null),
+      (view) => {
+        const valid = Array.isArray(view?.active);
+        setWars(valid ? view : null);
+        setFailed(!valid);
+      },
+      () => setFailed(true),
     );
   }, [api, worldId]);
 
@@ -190,7 +196,7 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
   }, [load]);
 
   if (!wars) {
-    return null;
+    return failed ? <ErrorState message="Não deu para carregar as guerras." onRetry={load} /> : null;
   }
 
   const freeIn = secondsUntil(wars.freeAttackReadyAt, now);

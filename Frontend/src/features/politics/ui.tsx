@@ -97,7 +97,7 @@ export function TimeProgress({ startedAt, endsAt, label }: { startedAt: string; 
         aria-valuemax={100}
         aria-valuenow={percent}
       >
-        <span style={{ width: `${percent}%`, background: "var(--pol-warn)" }} />
+        <span style={{ width: `${percent}%`, background: "var(--notice)" }} />
       </div>
       <span className="pol-small">{percent}%</span>
     </div>

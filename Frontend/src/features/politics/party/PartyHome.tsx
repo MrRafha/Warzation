@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
+import { ErrorState } from "../../states/States";
 import { ApiError, type ApiClient } from "../../../lib/apiClient";
 import { useDeadline } from "../../../lib/time";
 import { money } from "../../economy/format";
@@ -72,9 +73,7 @@ export function PartyHome({ api, worldId, me, rules, partyId, role, onPlayer }: 
 
   if (!party) {
     return error ? (
-      <p className="pol-error" role="alert">
-        {error}
-      </p>
+      <ErrorState message={error} onRetry={() => void reload()} />
     ) : (
       <p className="pol-muted">Carregando o partido...</p>
     );

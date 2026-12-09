@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { getHome, type HomeView } from "./homeApi";
 
@@ -20,13 +20,23 @@ export function ago(iso: string, now = Date.now()): string {
 }
 
 /** Carrega os dados do Início uma vez por abertura da tela. */
-export function useHome(api: ApiClient, worldId: string): HomeView | null {
+export function useHome(api: ApiClient, worldId: string) {
   const [home, setHome] = useState<HomeView | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     getHome(api, worldId).then(
-      (view) => setHome(view && view.rank && view.stats && Array.isArray(view.news) ? view : null),
-      () => setHome(null),
+      (view) => {
+        const valid = view && view.rank && view.stats && Array.isArray(view.news);
+        setHome(valid ? view : null);
+        setFailed(!valid);
+      },
+      () => setFailed(true),
     );
-  }, [api, worldId]);
-  return home;
+  }, [api, worldId, attempt]);
+  const retry = useCallback(() => {
+    setFailed(false);
+    setAttempt((n) => n + 1);
+  }, []);
+  return { home, failed, retry };
 }

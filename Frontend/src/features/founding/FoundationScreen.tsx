@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import type { ApiClient } from "../../lib/apiClient";
+import { ApiError, type ApiClient } from "../../lib/apiClient";
 import { formatDuration, secondsUntil, useNow } from "../../lib/time";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import { Avatar } from "../profile/Avatar";
-import { EmptyState } from "../states/States";
+import { EmptyState, ErrorState } from "../states/States";
 import type { PlayerView } from "../world/types";
 import {
   donateFoundation,
@@ -22,12 +22,19 @@ export function FoundationScreen({ api, worldId, me }: { api: ApiClient; worldId
   const { busy, error, run } = useCommand();
   const now = useNow();
 
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     getFoundationHere(api, worldId).then(
       (found) => setView(found && typeof found === "object" && "id" in found ? found : null),
-      () => setView(null),
+      // Resposta do servidor (404 etc.) quer dizer que não há fundação aqui; só a falta de conexão é erro.
+      (caught) =>
+        caught instanceof ApiError && (caught.kind === "network" || caught.kind === "timeout")
+          ? setFailed(true)
+          : setView(null),
     );
-  }, [api, worldId]);
+  }, [api, worldId, attempt]);
 
   const apply = async (command: () => Promise<FoundationView>) => {
     const result = await run(command);
@@ -37,6 +44,17 @@ export function FoundationScreen({ api, worldId, me }: { api: ApiClient; worldId
   };
 
   if (view === undefined) {
+    if (failed) {
+      return (
+        <ErrorState
+          message="Não deu para carregar a fundação."
+          onRetry={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        />
+      );
+    }
     return <p className="sm mut">Carregando…</p>;
   }
 
