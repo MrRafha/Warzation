@@ -162,15 +162,20 @@ describe("Habilidades", () => {
     me.skills.passives.points = 3;
     render(<SkillsTab api={api} worldId="w1" me={me} rules={rulesView()} onPlayer={vi.fn()} />);
     const passives = within(screen.getByLabelText("Passivas"));
-    const [propaganda, , voo] = passives.getAllByRole("spinbutton");
+    const addVoo = passives.getByRole("button", { name: "Pôr um ponto em Voo Rápido" });
+    const addPropaganda = passives.getByRole("button", { name: "Pôr um ponto em Propaganda" });
 
-    fireEvent.change(voo, { target: { value: "4" } });
-    expect(passives.getByText("Você distribuiu mais pontos do que tem.")).toBeInTheDocument();
-    expect(passives.getByRole("button", { name: "Salvar passivas" })).toBeDisabled();
-
-    fireEvent.change(voo, { target: { value: "2" } });
-    fireEvent.change(propaganda, { target: { value: "1" } });
-    expect(passives.getByText(/−4% no tempo de viagem/)).toBeInTheDocument();
+    // Todo botão diz o bônus de cada ponto, mesmo sem pontos.
+    expect(addVoo).toHaveTextContent("Cada ponto: −2% no tempo de viagem");
+    expect(addVoo).toHaveTextContent("0/25");
+    fireEvent.click(addVoo);
+    fireEvent.click(addVoo);
+    fireEvent.click(addPropaganda);
+    expect(addVoo).toHaveTextContent("Agora: −4% no tempo de viagem");
+    // Os 3 pontos acabaram: nenhum botão de pôr fica ativo.
+    expect(passives.getByRole("button", { name: "Pôr um ponto em Armazém Grande" })).toBeDisabled();
+    fireEvent.click(passives.getByRole("button", { name: "Tirar um ponto de Propaganda" }));
+    fireEvent.click(addPropaganda);
     fireEvent.click(passives.getByRole("button", { name: "Salvar passivas" }));
     await vi.waitFor(() =>
       expect(post).toHaveBeenCalledWith(`${W}/me/passives`, {

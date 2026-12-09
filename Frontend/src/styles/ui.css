@@ -92,3 +92,28 @@ progress.bar.def::-moz-progress-bar { background: var(--defense); }
 .frame-top .btn2.sm {
   min-height: 36px;
 }
+
+/* Barras de rolagem no tema (menu lateral, chat, listas). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted) padding-box;
+}
