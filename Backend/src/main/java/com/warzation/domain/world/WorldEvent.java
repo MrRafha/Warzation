@@ -17,6 +17,7 @@ public class WorldEvent {
     public static final String ADMIN_NOTICE = "ADMIN_NOTICE";
     public static final String ADMIN_MONEY = "ADMIN_MONEY";
     public static final String ADMIN_DIAMONDS = "ADMIN_DIAMONDS";
+    public static final String ADMIN_OFFICE = "ADMIN_OFFICE";
     public static final String PLAYER_JOINED = "PLAYER_JOINED";
     public static final String PLAYER_LEFT = "PLAYER_LEFT";
     public static final String PLAYER_KICKED = "PLAYER_KICKED";

@@ -18,7 +18,15 @@ public record FactoryView(
         int workers,
         int slots,
         int upgradeDiamonds,
-        boolean state) {
+        boolean state,
+        /** Nome dado pelo dono, ou o automático ("Fábrica de couro em Teresina"). */
+        String name,
+        boolean named,
+        /** XP juntada desde o último nível e a que falta para o próximo. */
+        long xp,
+        long upgradeXp,
+        /** Versão do ícone (segundos); nulo sem ícone: a tela usa o do recurso. */
+        Long iconVersion) {
 
     /** {@code mode} FIXED: reais por turno; PERCENT: porcentagem da produção para quem trabalha. */
     public record Wage(String mode, long value) {

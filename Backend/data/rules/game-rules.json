@@ -128,7 +128,7 @@
     "diamondLotSize": 500,
     "diamondLotMinLevel": 30,
     "diamondLotMinBid": 1000000,
-    "factoryAuctionMinFactoryLevel": 100,
+    "factoryAuctionMinFactoryLevel": 50,
     "factoryAuctionBidLevel": 60,
     "factoryAuctionHourUtc": 15,
     "factoryAuctionPerDay": 2,
@@ -337,6 +337,13 @@
     "maxHours": 168,
     "defaultXpMultiplier": 3,
     "maxXpMultiplier": 10
+  },
+  "factoryGrowth": {
+    "xpPercent": 50,
+    "xpPerLevel": 100,
+    "nameMin": 3,
+    "nameMax": 40,
+    "iconMaxBytes": 300000
   },
   "stateFactories": {
     "level": 1,

@@ -42,7 +42,18 @@ public class FactoryController {
             @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
             @NotNull FactoryType type,
             @NotNull WageMode wageMode,
-            @NotNull @Min(0) Long wageValue) {
+            @NotNull @Min(0) Long wageValue,
+            @NotBlank String name) {
+    }
+
+    public record NameRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            @NotBlank String name) {
+    }
+
+    public record IconRequest(
+            @NotBlank @Pattern(regexp = UUID_PATTERN, message = "deve ser um UUID") String commandId,
+            @NotBlank String image) {
     }
 
     public record WageRequest(
@@ -81,7 +92,23 @@ public class FactoryController {
     public ResponseEntity<FactoryCommandResult> build(
             @CurrentPlayer Player player, @PathVariable String worldId, @Valid @RequestBody BuildRequest request) {
         return respond(factoryService.build(player, UUID.fromString(request.commandId()), worldId, request.type(),
-                request.wageMode(), request.wageValue()));
+                request.wageMode(), request.wageValue(), request.name()));
+    }
+
+    /** Troca o nome da fábrica (só o dono). */
+    @PostMapping("/factories/{factoryId}/name")
+    public ResponseEntity<FactoryCommandResult> rename(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String factoryId, @Valid @RequestBody NameRequest request) {
+        return respond(factoryService.rename(player, UUID.fromString(request.commandId()), worldId, factoryId,
+                request.name()));
+    }
+
+    /** Troca o ícone da fábrica (só o dono). */
+    @PostMapping("/factories/{factoryId}/icon")
+    public ResponseEntity<FactoryCommandResult> icon(@CurrentPlayer Player player, @PathVariable String worldId,
+            @PathVariable String factoryId, @Valid @RequestBody IconRequest request) {
+        return respond(factoryService.icon(player, UUID.fromString(request.commandId()), worldId, factoryId,
+                request.image()));
     }
 
     @PostMapping("/factories/{factoryId}/wage")

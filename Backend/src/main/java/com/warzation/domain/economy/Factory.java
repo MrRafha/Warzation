@@ -46,6 +46,18 @@ public class Factory {
     @Column(name = "cash", nullable = false)
     private long cash;
 
+    /** XP juntada desde o último nível; subir de nível gasta. */
+    @Column(name = "xp", nullable = false)
+    private long xp;
+
+    /** Nome dado pelo dono; nulo nas antigas e na do Estado (a tela usa o automático). */
+    @Column(name = "name", length = 40)
+    private String name;
+
+    /** Quando o ícone mudou pela última vez; nulo sem ícone. */
+    @Column(name = "icon_at")
+    private OffsetDateTime iconAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -105,8 +117,37 @@ public class Factory {
         this.ownerAccountId = accountId;
     }
 
-    public void levelUp() {
+    /** Sobe um nível gastando a XP pedida. */
+    public void levelUp(long xpCost) {
+        if (xpCost > xp) {
+            throw new IllegalArgumentException("XP insuficiente");
+        }
+        this.xp -= xpCost;
         this.level++;
+    }
+
+    public void gainXp(long amount) {
+        this.xp += Math.max(0, amount);
+    }
+
+    public void rename(String name) {
+        this.name = name;
+    }
+
+    public void iconChanged(OffsetDateTime at) {
+        this.iconAt = at;
+    }
+
+    public long getXp() {
+        return xp;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public OffsetDateTime getIconAt() {
+        return iconAt;
     }
 
     public String getId() {

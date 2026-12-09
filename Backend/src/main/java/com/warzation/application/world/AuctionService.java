@@ -436,8 +436,12 @@ public class AuctionService {
     }
 
     private String factoryName(Factory factory) {
+        String province = transfers.provinceNameOf(factory.getWorldId(), factory.getProvinceId());
+        if (factory.getName() != null) {
+            return factory.getName() + " (nível " + factory.getLevel() + ", " + province + ")";
+        }
         return "Fábrica de " + factory.getType().name().toLowerCase(Locale.ROOT) + " nível " + factory.getLevel()
-                + " em " + transfers.provinceNameOf(factory.getWorldId(), factory.getProvinceId());
+                + " em " + province;
     }
 
     /** Trava o jogador e o dono do lance atual, na ordem das contas. */

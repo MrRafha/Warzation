@@ -39,6 +39,6 @@ describe("IdentityCard", () => {
     expect(await screen.findByText("Use uma imagem JPG, PNG ou WEBP.")).toBeInTheDocument();
     const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], "a.png", { type: "image/png" });
     fireEvent.change(input, { target: { files: [big] } });
-    expect(await screen.findByText("A foto passa de 5 MB.")).toBeInTheDocument();
+    expect(await screen.findByText("A imagem passa de 5 MB.")).toBeInTheDocument();
   });
 });

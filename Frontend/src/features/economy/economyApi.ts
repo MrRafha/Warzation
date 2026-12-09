@@ -34,8 +34,19 @@ export const getFactory = (api: ApiClient, w: string, factoryId: string) =>
 export const factoriesIn = (api: ApiClient, w: string, provinceId: string) =>
   api.get<FactoryView[]>(`${world(w)}/factories?province=${id(provinceId)}`);
 export const myFactories = (api: ApiClient, w: string) => api.get<FactoryView[]>(`${world(w)}/me/factories`);
-export const buildFactory = (api: ApiClient, w: string, type: string, wageMode: string, wageValue: number) =>
-  api.post<FactoryCommandResult>(`${world(w)}/factories`, command({ type, wageMode, wageValue }));
+export const buildFactory = (
+  api: ApiClient,
+  w: string,
+  type: string,
+  wageMode: string,
+  wageValue: number,
+  name: string,
+) => api.post<FactoryCommandResult>(`${world(w)}/factories`, command({ type, wageMode, wageValue, name }));
+export const renameFactory = (api: ApiClient, w: string, factoryId: string, name: string) =>
+  api.post<FactoryCommandResult>(`${world(w)}/factories/${id(factoryId)}/name`, command({ name }));
+/** Ícone em data URL, já reduzido por shrinkPhoto. */
+export const uploadFactoryIcon = (api: ApiClient, w: string, factoryId: string, image: string) =>
+  api.post<FactoryCommandResult>(`${world(w)}/factories/${id(factoryId)}/icon`, command({ image }));
 export const setWage = (api: ApiClient, w: string, factoryId: string, mode: string, value: number) =>
   api.post<FactoryCommandResult>(`${world(w)}/factories/${id(factoryId)}/wage`, command({ mode, value }));
 export const deposit = (api: ApiClient, w: string, factoryId: string, amount: number) =>
