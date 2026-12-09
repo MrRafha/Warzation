@@ -50,6 +50,25 @@ public final class GameRulesValidator {
                 problems.add("eventWars.defaultXpMultiplier não pode passar de eventWars.maxXpMultiplier");
             }
         }
+        if (file.provinceIncome() == null) {
+            problems.add("provinceIncome é obrigatório");
+        } else {
+            atLeast("provinceIncome.unitsPerBonusPercent", file.provinceIncome().unitsPerBonusPercent(), 0, problems);
+            atLeast("provinceIncome.marketPercent", file.provinceIncome().marketPercent(), 0, problems);
+        }
+        if (file.factoryGrowth() == null) {
+            problems.add("factoryGrowth é obrigatório");
+        } else {
+            GameRulesFile.FactoryGrowth growth = file.factoryGrowth();
+            atLeast("factoryGrowth.xpPercent", growth.xpPercent(), 0, problems);
+            atLeast("factoryGrowth.xpPerLevel", growth.xpPerLevel(), 0, problems);
+            atLeast("factoryGrowth.nameMin", growth.nameMin(), 1, problems);
+            atLeast("factoryGrowth.nameMax", growth.nameMax(), 1, problems);
+            atLeast("factoryGrowth.iconMaxBytes", growth.iconMaxBytes(), 1000, problems);
+            if (growth.nameMax() != null && growth.nameMax() > 40) {
+                problems.add("factoryGrowth.nameMax vai até 40 (tamanho da coluna)");
+            }
+        }
         if (file.stateFactories() == null) {
             problems.add("stateFactories é obrigatório");
         } else {

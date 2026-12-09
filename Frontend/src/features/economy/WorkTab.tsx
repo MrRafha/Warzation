@@ -112,10 +112,10 @@ export function WorkTab({ api, worldId, me, rules, onPlayer }: Props) {
             </span>
           </div>
           <div className="biz-job-row">
-            <FactoryIcon type={factory.type} />
+            <FactoryIcon type={factory.type} custom={factory} />
             <div className="biz-job-info">
               <p>
-                {factoryLabel[factory.type] ?? factory.type} Nv {factory.level}{" "}
+                {factory.name} · Nv {factory.level}{" "}
                 <span className="sm mut">· {ownerLabel(factory)}</span>
               </p>
               <p className="sm">
@@ -158,10 +158,10 @@ export function WorkTab({ api, worldId, me, rules, onPlayer }: Props) {
           <ul className="card biz-offers" aria-label="Fábricas com vaga">
             {offers.map((offer) => (
               <li key={offer.id}>
-                <FactoryIcon type={offer.type} />
+                <FactoryIcon type={offer.type} custom={offer} />
                 <div className="biz-job-info">
                   <p>
-                    {factoryLabel[offer.type] ?? offer.type} Nv {offer.level}{" "}
+                    {offer.name} · {factoryLabel[offer.type] ?? offer.type} Nv {offer.level}{" "}
                     <span className="sm mut">· {ownerLabel(offer)}</span>
                   </p>
                   <p className="sm">

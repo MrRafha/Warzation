@@ -14,6 +14,11 @@ export function factoryView(overrides: Partial<FactoryView> = {}): FactoryView {
     workers: 0,
     slots: 5,
     upgradeDiamonds: 10,
+    name: "Fábrica de diamante em Teresina",
+    named: false,
+    xp: 0,
+    upgradeXp: 100,
+    iconVersion: null,
     state: false,
     ...overrides,
   };
@@ -85,6 +90,7 @@ export function rulesView(): RulesView {
       },
     },
     politics: politicsRules(),
+    provinceIncome: { unitsPerBonusPercent: 10, marketPercent: 10 },
     classes: {
       changeLockDays: 7,
       startSkillPoints: 50,

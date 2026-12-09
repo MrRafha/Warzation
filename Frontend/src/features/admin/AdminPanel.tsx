@@ -22,6 +22,7 @@ import {
 } from "./adminApi";
 import { isLive, messageOf, when } from "./adminFormat";
 import { AccountsView } from "./AdminAccounts";
+import { AdminOffices } from "./AdminOffices";
 import { MetricsView } from "./AdminMetrics";
 import { ModerationView } from "./AdminModeration";
 import { NoticeView } from "./AdminNotice";
@@ -366,7 +367,7 @@ function OpenWorldForm({ api, call, onOpened }: { api: ApiClient; call: Call; on
   );
 }
 
-type Kind = "kick" | "ban" | "money" | "diamonds";
+type Kind = "kick" | "ban" | "money" | "diamonds" | "office";
 
 function WorldPlayers({
   api,
@@ -517,6 +518,16 @@ function WorldPlayers({
                       <button
                         type="button"
                         className="pol-button ghost"
+                        aria-label={`Cargos de ${player.name}`}
+                        onClick={() => setPending({ kind: "office", player })}
+                      >
+                        Cargos
+                      </button>
+                    )}
+                    {!player.leftAt && (
+                      <button
+                        type="button"
+                        className="pol-button ghost"
                         aria-label={`Expulsar ${player.name}`}
                         onClick={() => setPending({ kind: "kick", player })}
                       >
@@ -550,7 +561,20 @@ function WorldPlayers({
         </div>
       )}
       {notice && <p role="status">{notice}</p>}
-      {pending && (
+      {pending?.kind === "office" && (
+        <AdminOffices
+          api={api}
+          call={call}
+          worldId={world.id}
+          player={pending.player}
+          onClose={() => setPending(null)}
+          onDone={(message) => {
+            setNotice(message);
+            void load();
+          }}
+        />
+      )}
+      {pending && pending.kind !== "office" && (
         <div className="pol-well warn" role="group" aria-label="Confirmar moderação">
           <p>
             {pending.kind === "money"

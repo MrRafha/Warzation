@@ -26,6 +26,7 @@ public class WorldRuleException extends RuntimeException {
         PHOTO_COOLDOWN,
         /** Outra conta já usa esse nome. */
         NAME_TAKEN,
+        NOT_ENOUGH_FACTORY_XP,
         /** O HP já está cheio. */
         HP_FULL,
         NOT_ENOUGH_MONEY,

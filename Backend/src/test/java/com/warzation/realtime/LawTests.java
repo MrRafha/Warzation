@@ -176,7 +176,7 @@ class LawTests {
         transactions.executeWithoutResult(status -> ReflectionTestUtils.setField(
                 players.findById(new WorldPlayerKey(worldId, P1.id())).orElseThrow(), "money", 20_000L));
         String factoryId = objectMapper.readTree(command(P1, UUID.randomUUID(), "/factories",
-                        Map.of("type", "DIAMANTE", "wageMode", "PERCENT", "wageValue", 100))
+                        Map.of("type", "DIAMANTE", "wageMode", "PERCENT", "wageValue", 100, "name", "Fábrica do teste"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString())
                 .at("/factory/id").asText();
         command(P3, UUID.randomUUID(), "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isCreated());

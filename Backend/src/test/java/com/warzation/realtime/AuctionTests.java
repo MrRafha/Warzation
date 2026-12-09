@@ -105,7 +105,8 @@ class AuctionTests {
 
     @Test
     void factoriesQueueOpenAtFifteenAndSellForDiamonds() throws Exception {
-        factory("f1", P1, 99);
+        // Abaixo do nível 50 não vai a leilão.
+        factory("f1", P1, 49);
         factory("f2", P1, 100);
         list(P1, "f1").andExpect(status().isConflict());
         jdbc.update("update factories set level = 100 where id = 'f1'");

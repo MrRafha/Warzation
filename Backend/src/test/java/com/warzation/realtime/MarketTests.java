@@ -114,6 +114,10 @@ class MarketTests {
         buy(P2, offer, 300).andExpect(status().isCreated());
         buy(P2, offer, 1).andExpect(status().isConflict());
         assertThat(column(P1, "money")).isEqualTo(5000);
+        // A província onde o vendedor está ganha 10% das vendas (R$ 5.000), em dinheiro novo.
+        assertThat(jdbc.queryForObject("select p.treasury_money from world_provinces p join world_players w"
+                + " on w.world_id = p.world_id and w.location_province_id = p.id"
+                + " where w.world_id = ? and w.account_id = ?", Long.class, worldId, P1.id())).isEqualTo(500L);
         assertThat(column(P2, "stock_couro")).isEqualTo(500);
         assertThat(column(P1, "stock_couro")).isEqualTo(500);
 

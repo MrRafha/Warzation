@@ -211,6 +211,32 @@ class AdminModerationTests {
                 .andExpect(jsonPath("$[*].type", hasItem("ADMIN_DIAMONDS")));
     }
 
+    @Test
+    void adminPutsACitizenAsHeadOfStateOrGovernor() throws Exception {
+        String offices = "/api/v1/admin/worlds/{id}/players/{acc}/offices";
+        admin(get(offices, worldId, "jogador-1"), "errado").andExpect(status().isUnauthorized());
+        String country = objectMapper.readTree(admin(get(offices, worldId, "jogador-1"), ADMIN)
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("countryId").asText();
+
+        admin(post("/api/v1/admin/worlds/{id}/players/{acc}/head", worldId, "jogador-1"), ADMIN)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.headId", equalTo("jogador-1")));
+        String province = objectMapper.readTree(admin(get(offices, worldId, "jogador-1"), ADMIN)
+                .andReturn().getResponse().getContentAsString()).at("/provinces/0/id").asText();
+        adminJson(post("/api/v1/admin/worlds/{id}/players/{acc}/governor", worldId, "jogador-1"), ADMIN,
+                Map.of("provinceId", province))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.provinces[0].governorId", equalTo("jogador-1")));
+        // Província de outro país: o governador precisa ser cidadão de lá.
+        String foreign = jdbc.queryForObject("select id from world_provinces where world_id = ? and country_id <> ?"
+                + " order by id limit 1", String.class, worldId, country);
+        adminJson(post("/api/v1/admin/worlds/{id}/players/{acc}/governor", worldId, "jogador-1"), ADMIN,
+                Map.of("provinceId", foreign)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NOT_CITIZEN")));
+        mockMvc.perform(get("/api/v1/worlds/{id}/events", worldId))
+                .andExpect(jsonPath("$[*].type", hasItem("ADMIN_OFFICE")));
+    }
+
     private ResultActions adminJson(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request,
             String token, Map<String, Object> body) throws Exception {
         return mockMvc.perform(request.header("X-Admin-Token", token).contentType(MediaType.APPLICATION_JSON)

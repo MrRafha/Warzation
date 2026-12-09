@@ -47,7 +47,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Mercado de recursos (Docs/01, seção 5.4, página Pazar): um anúncio aberto
  * por recurso, de 1 a 40.000 unidades a 1–1.000.000 cada; o recurso sai do
- * armazém ao anunciar; compra parcial; sem taxa; cancelar devolve o resto se
+ * armazém ao anunciar; compra parcial; sem taxa (a província de quem vende
+ * ganha 10% em dinheiro novo, pedido de 09/12/2026); cancelar devolve o resto se
  * couber no armazém; 10 minutos entre anúncios do mesmo recurso; não se
  * compra o próprio anúncio.
  *
@@ -93,6 +94,10 @@ public class MarketService {
     private final PlayerService playerService;
     private final GameRules rules;
     private final Clock clock;
+
+    /** Tesouro da província do vendedor (pedido de 09/12/2026), fora do construtor antigo. */
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.warzation.domain.world.WorldProvinceRepository provinces;
 
     public MarketService(MarketOfferRepository offers, MarketSaleRepository sales, MarketBookRepository books,
             MarketPointRepository points, WorldPlayerRepository players, WorldRepository worlds,
@@ -247,6 +252,12 @@ public class MarketService {
         me.pay(total, MoneyMove.MERCADO);
         me.store(resource, units);
         seller.earn(total, MoneyMove.MERCADO);
+        // A província onde o vendedor está ganha uma parte da venda, em dinheiro novo.
+        long provinceShare = total * rules.provinceIncome().marketPercent() / 100;
+        if (provinceShare > 0 && seller.getLocationProvinceId() != null) {
+            provinces.findByIdForUpdate(worldId, seller.getLocationProvinceId())
+                    .ifPresent(province -> province.changeTreasury(provinceShare, Map.of()));
+        }
         offer.sell(units, now);
         sales.save(new MarketSale(UUID.randomUUID().toString(), offer, player.id(), units, now));
         Map<String, Object> data = new LinkedHashMap<>();

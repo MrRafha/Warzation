@@ -201,6 +201,10 @@ describe("Fábricas", () => {
     expect(form.getByRole("button", { name: "Abrir fábrica" })).toBeDisabled();
 
     fireEvent.change(form.getByRole("combobox", { name: "Tipo de fábrica" }), { target: { value: "DIAMANTE" } });
+    // Sem nome não abre.
+    expect(form.getByText("Dê um nome à fábrica (de 3 a 40 letras)")).toBeInTheDocument();
+    expect(form.getByRole("button", { name: "Abrir fábrica" })).toBeDisabled();
+    fireEvent.change(form.getByLabelText("Nome da fábrica"), { target: { value: "  Mina   do Rafa " } });
     fireEvent.click(form.getByRole("button", { name: "Abrir fábrica" }));
     await vi.waitFor(() =>
       expect(post).toHaveBeenCalledWith(`${W}/factories`, {
@@ -208,8 +212,19 @@ describe("Fábricas", () => {
         type: "DIAMANTE",
         wageMode: "PERCENT",
         wageValue: 50,
+        name: "Mina do Rafa",
       }),
     );
+  });
+
+  it("mostra a experiência e só melhora quando ela basta", async () => {
+    const factory = factoryView({ name: "Mina do Rafa", named: true, xp: 40, upgradeXp: 100 });
+    const { api } = fakeApi({ "/me/factories": [factory] }, { player: playerView() });
+    render(<FactoriesTab api={api} worldId="w1" me={playerView({ diamonds: 50 })} rules={rulesView()} onPlayer={vi.fn()} />);
+    const card = within(await screen.findByRole("article", { name: "Mina do Rafa" }));
+    expect(card.getByRole("group", { name: "Experiência da fábrica" })).toHaveTextContent(/Experiência 40\s*\/ 100 para o Nv 2/);
+    expect(card.getByText("Faltam 60 de experiência para melhorar.")).toBeInTheDocument();
+    expect(card.getByRole("button", { name: /Melhorar para Nv 2/ })).toBeDisabled();
   });
 });
 
@@ -226,6 +241,10 @@ describe("Província", () => {
     const hospital = buildings.getByRole("listitem", { name: "Hospital" });
     expect(hospital).toHaveTextContent("Saúde 10+");
     expect(hospital).toHaveTextContent("7 HP a cada 6 minutos");
+    // Renda própria: 10 unidades por 1% de bônus, sem o diamante.
+    expect(screen.getByLabelText("Renda própria da província")).toHaveTextContent(
+      "Produz por dia: 60 de couro, 30 de TRM, 30 de petróleo, 30 de ouro. Ganha também 10% das vendas",
+    );
     expect(screen.getByRole("region", { name: "Carreira acadêmica" })).toHaveTextContent(/Educação 0.*−0% no tempo/);
     expect(screen.getByRole("list", { name: "Bônus da região" })).toHaveTextContent(/Diamante\s?\+10%/);
     expect(screen.getByLabelText("Tesouro")).toHaveTextContent(/R\$\s?250\.000/);

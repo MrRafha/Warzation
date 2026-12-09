@@ -29,7 +29,9 @@ public record GameRulesFile(
         Classes classes,
         Profile profile,
         EventWars eventWars,
-        StateFactories stateFactories) {
+        StateFactories stateFactories,
+        FactoryGrowth factoryGrowth,
+        ProvinceIncome provinceIncome) {
 
     /**
      * Fábrica do Estado (decisão do usuário em 09/12/2026, fora do
@@ -40,6 +42,25 @@ public record GameRulesFile(
      * {@code resourcePrice} reais a unidade (provisório).
      */
     public record StateFactories(Integer level, Integer workerPercent, Integer resourcePrice) {
+    }
+
+    /**
+     * Experiência, nome e ícone das fábricas dos jogadores (pedido de 09/12/2026):
+     * a fábrica ganha {@code xpPercent}% do XP de cada turno trabalhado nela (o do
+     * dono também) e subir do nível N para N+1 pede {@code xpPerLevel} × N de XP,
+     * além dos diamantes. O ícone chega reduzido, com até {@code iconMaxBytes}.
+     */
+    /**
+     * Renda própria da província (pedido de 09/12/2026): toda noite produz
+     * {@code unitsPerBonusPercent} unidades de cada recurso por ponto percentual
+     * do bônus da região, e ganha {@code marketPercent}% de cada venda no mercado
+     * feita por quem está nela (dinheiro novo, o vendedor recebe tudo).
+     */
+    public record ProvinceIncome(Integer unitsPerBonusPercent, Integer marketPercent) {
+    }
+
+    public record FactoryGrowth(Integer xpPercent, Integer xpPerLevel, Integer nameMin, Integer nameMax,
+            Integer iconMaxBytes) {
     }
 
     /**

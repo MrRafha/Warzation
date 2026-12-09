@@ -96,7 +96,7 @@ class BadgeTests {
         clock.advance(Duration.ofMinutes(1));
         // Abrir a fábrica: Empreendedor, Tenente, Major e Rico (o saldo fica em R$ 1.000.000).
         String factoryId = objectMapper.readTree(command("/factories",
-                Map.of("type", "DIAMANTE", "wageMode", "PERCENT", "wageValue", 100))
+                Map.of("type", "DIAMANTE", "wageMode", "PERCENT", "wageValue", 100, "name", "Fábrica do teste"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString())
                 .at("/factory/id").asText();
         me().andExpect(jsonPath("$.honors.badges[*].badge", equalTo(List.of("PRIMEIRO_PASSO", "CIDADAO",
@@ -116,6 +116,8 @@ class BadgeTests {
         // Subir a fábrica ao nível 10: Mestre de Fábrica.
         transactions.executeWithoutResult(status -> ReflectionTestUtils.setField(
                 factories.findById(factoryId).orElseThrow(), "level", 9));
+        transactions.executeWithoutResult(status -> ReflectionTestUtils.setField(
+                factories.findById(factoryId).orElseThrow(), "xp", 900L));
         update(me -> ReflectionTestUtils.setField(me, "diamonds", 1_000));
         command("/factories/" + factoryId + "/upgrade", Map.of()).andExpect(status().isCreated());
         me().andExpect(jsonPath("$.honors.badges[7].badge", equalTo("MESTRE_DE_FABRICA")));

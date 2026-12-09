@@ -19,12 +19,9 @@ import com.warzation.domain.world.WorldPlayerRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.OffsetDateTime;
-import java.util.Base64;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,8 +43,6 @@ public class IdentityService {
     /** Hora de Brasília, como o resto das telas do servidor de teste. */
     private static final java.time.format.DateTimeFormatter WHEN =
             java.time.format.DateTimeFormatter.ofPattern("dd/MM 'às' HH:mm");
-
-    private static final Pattern DATA_URL = Pattern.compile("^data:(image/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=\\s]+)$");
 
     private final AccountRepository accounts;
     private final AccountPhotoRepository photos;
@@ -106,30 +101,13 @@ public class IdentityService {
 
     @Transactional
     public PlayerResult photo(Player player, UUID commandId, String worldId, String image) {
-        String argument = Integer.toHexString(image == null ? 0 : image.hashCode());
+        String argument = ImageUpload.argument(image);
         Optional<PlayerResult> duplicate = duplicate(player, commandId, WorldCommand.PHOTO, worldId, argument);
         if (duplicate.isPresent()) {
             return duplicate.get();
         }
         GameRulesFile.Profile rule = rules.profile();
-        Matcher matcher = image == null ? null : DATA_URL.matcher(image);
-        if (matcher == null || !matcher.matches()) {
-            throw new InvalidCommandException("Comando inválido", Map.of("image", "imagem PNG, JPG ou WEBP"));
-        }
-        byte[] data;
-        try {
-            data = Base64.getMimeDecoder().decode(matcher.group(2));
-        } catch (IllegalArgumentException exception) {
-            throw new InvalidCommandException("Comando inválido", Map.of("image", "imagem corrompida"));
-        }
-        String type = matcher.group(1);
-        if (data.length == 0 || data.length > rule.photoMaxBytes()) {
-            throw new InvalidCommandException("Comando inválido",
-                    Map.of("image", "até " + rule.photoMaxBytes() / 1000 + " KB depois de reduzida"));
-        }
-        if (!looksLike(type, data)) {
-            throw new InvalidCommandException("Comando inválido", Map.of("image", "o arquivo não é a imagem que diz ser"));
-        }
+        ImageUpload.Image upload = ImageUpload.parse(image, rule.photoMaxBytes());
         World world = playerService.require(worldId);
         WorldPlayer me = lockActive(player, worldId);
         OffsetDateTime now = OffsetDateTime.now(clock);
@@ -142,7 +120,7 @@ public class IdentityService {
                                 + WHEN.format(next.withOffsetSameInstant(java.time.ZoneOffset.ofHours(-3))) + ".");
             }
         }
-        photo.replace(type, data, now);
+        photo.replace(upload.contentType(), upload.data(), now);
         photos.save(photo);
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.PHOTO, worldId, argument, now));
         return new PlayerResult(commandId, WorldCommandResult.Status.APPLIED, playerService.view(world, player, me, now));
@@ -151,18 +129,6 @@ public class IdentityService {
     @Transactional(readOnly = true)
     public Optional<Photo> photoOf(String accountId) {
         return photos.findById(accountId).map(p -> new Photo(p.getContentType(), p.getData(), p.getUpdatedAt()));
-    }
-
-    /** Confere os primeiros bytes: PNG, JPEG ou WEBP de verdade. */
-    private static boolean looksLike(String type, byte[] data) {
-        return switch (type) {
-            case "image/png" -> data.length > 8 && (data[0] & 0xFF) == 0x89 && data[1] == 'P' && data[2] == 'N'
-                    && data[3] == 'G';
-            case "image/jpeg" -> data.length > 3 && (data[0] & 0xFF) == 0xFF && (data[1] & 0xFF) == 0xD8;
-            case "image/webp" -> data.length > 12 && data[0] == 'R' && data[1] == 'I' && data[2] == 'F'
-                    && data[3] == 'F' && data[8] == 'W' && data[9] == 'E' && data[10] == 'B' && data[11] == 'P';
-            default -> false;
-        };
     }
 
     private WorldPlayer lockActive(Player player, String worldId) {

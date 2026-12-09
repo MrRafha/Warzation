@@ -215,6 +215,48 @@ class FactoryWorkTests {
     }
 
     @Test
+    void factoriesHaveANameAnIconAndGainHalfTheWorkXp() throws Exception {
+        update(OWNER, me -> ReflectionTestUtils.setField(me, "money", 20_000L));
+        command(OWNER, "/factories", Map.of("type", "DIAMANTE", "wageMode", "PERCENT", "wageValue", 100))
+                .andExpect(status().isBadRequest());
+        command(OWNER, "/factories", Map.of("type", "DIAMANTE", "wageMode", "PERCENT", "wageValue", 100,
+                "name", "ab")).andExpect(status().isBadRequest());
+        JsonNode built = objectMapper.readTree(command(OWNER, "/factories", Map.of("type", "DIAMANTE",
+                "wageMode", "PERCENT", "wageValue", 100, "name", "  Mina   do Rafa "))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.factory.name", equalTo("Mina do Rafa")))
+                .andExpect(jsonPath("$.factory.named", equalTo(true)))
+                .andExpect(jsonPath("$.factory.xp", equalTo(0)))
+                .andExpect(jsonPath("$.factory.upgradeXp", equalTo(100)))
+                .andReturn().getResponse().getContentAsString());
+        String factoryId = built.path("factory").path("id").asText();
+
+        // Quem trabalha (o dono também) dá metade do XP do turno para a fábrica.
+        command(WORKER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isCreated());
+        JsonNode turn = objectMapper.readTree(command(WORKER, "/me/work", Map.of())
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        int gained = turn.path("work").path("xpGained").asInt();
+        org.assertj.core.api.Assertions.assertThat(gained).isPositive();
+        org.assertj.core.api.Assertions.assertThat(turn.path("factory").path("xp").asLong()).isEqualTo(gained / 2);
+
+        command(OWNER, "/factories/" + factoryId + "/name", Map.of("name", "Mina Nova"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.factory.name", equalTo("Mina Nova")));
+        command(WORKER, "/factories/" + factoryId + "/name", Map.of("name", "Roubada"))
+                .andExpect(status().isForbidden());
+
+        byte[] png = java.util.Base64.getDecoder().decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+        mockMvc.perform(get("/api/v1/factory-icons/{id}", factoryId)).andExpect(status().isNotFound());
+        command(OWNER, "/factories/" + factoryId + "/icon", Map.of("image",
+                "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(png)))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.factory.iconVersion").isNumber());
+        mockMvc.perform(get("/api/v1/factory-icons/{id}", factoryId)).andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().bytes(png));
+        command(OWNER, "/factories/" + factoryId + "/icon", Map.of("image", "data:image/png;base64,AAAA"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void theStateFactoryPaysSeventyFivePercentAndTheRestGoesToTheTreasury() throws Exception {
         // Teresina: maior bônus da região é diamante (10%).
         JsonNode list = objectMapper.readTree(mockMvc.perform(get("/api/v1/worlds/{w}/factories", worldId)
@@ -277,8 +319,13 @@ class FactoryWorkTests {
     }
 
     @Test
-    void upgradingCostsDiamondsAndOpensSlots() throws Exception {
+    void upgradingCostsDiamondsAndFactoryXpAndOpensSlots() throws Exception {
         String factoryId = diamondFactory();
+        // Sem experiência a fábrica não sobe, nem com diamantes.
+        command(OWNER, "/factories/" + factoryId + "/upgrade", Map.of()).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_FACTORY_XP")));
+        transactions.executeWithoutResult(status -> ReflectionTestUtils.setField(
+                factories.findById(factoryId).orElseThrow(), "xp", 300L));
         command(OWNER, "/factories/" + factoryId + "/upgrade", Map.of()).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_DIAMONDS")));
         update(OWNER, me -> ReflectionTestUtils.setField(me, "diamonds", 30));
@@ -286,6 +333,9 @@ class FactoryWorkTests {
                 .andExpect(jsonPath("$.factory.level", equalTo(2)))
                 .andExpect(jsonPath("$.factory.slots", equalTo(5)))
                 .andExpect(jsonPath("$.factory.upgradeDiamonds", equalTo(20)))
+                // Nível 1 → 2 gastou 100 de XP; o 2 → 3 pede 200.
+                .andExpect(jsonPath("$.factory.xp", equalTo(200)))
+                .andExpect(jsonPath("$.factory.upgradeXp", equalTo(200)))
                 .andExpect(jsonPath("$.player.diamonds", equalTo(20)));
         command(OWNER, "/factories/" + factoryId + "/upgrade", Map.of()).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.player.diamonds", equalTo(0)));
@@ -529,7 +579,7 @@ class FactoryWorkTests {
     }
 
     private static Map<String, Object> build(String type, String mode, long value) {
-        return Map.of("type", type, "wageMode", mode, "wageValue", value);
+        return Map.of("type", type, "wageMode", mode, "wageValue", value, "name", "Fábrica do teste");
     }
 
     private void update(Player player, Consumer<WorldPlayer> change) {
