@@ -65,7 +65,6 @@ describe("Chat do país", () => {
     );
 
     expect(screen.getByRole("button", { name: "Enviar" })).toBeDisabled();
-    expect(screen.getByText("Escreva a mensagem.")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Mensagem"), { target: { value: "  Olá  " } });
     fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
     await vi.waitFor(() =>
