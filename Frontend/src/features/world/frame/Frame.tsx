@@ -35,6 +35,8 @@ export const INNER = {
   partido: "Partidos",
   mensagens: "Mensagens",
   historico: "Histórico econômico",
+  notificacoes: "Notificações",
+  fundacao: "Fundar país",
 } as const;
 
 export type InnerId = keyof typeof INNER;
@@ -139,6 +141,11 @@ export const TOP_ICONS = {
       <path d="M4 7h16M4 12h16M4 17h16" />
     </Icon>
   ),
+  sino: (
+    <Icon>
+      <path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" />
+    </Icon>
+  ),
 };
 
 type MenuItem = { id: InnerId | TabId; label: string; hint?: string; count?: number };
@@ -156,6 +163,7 @@ function menuSections(me: PlayerView, missionsLeft: number, unread = 0): MenuSec
       items: [
         { id: "mapa", label: "Mapa mundial" },
         { id: "pais", label: "Meu país", hint: me.citizenship.name },
+        { id: "fundacao", label: "Fundar país" },
       ],
     },
     {

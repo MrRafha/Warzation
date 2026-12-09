@@ -1,0 +1,132 @@
+/* Notificações (design/telas/escuro/Notificacoes, NotificacoesPC). */
+.notif {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 760px;
+}
+
+.notif p,
+.notif h3 {
+  margin: 0;
+}
+
+.notif h3.lbl {
+  margin-bottom: var(--space-2);
+  font: 700 12px/16px var(--font-display);
+  letter-spacing: 0.08em;
+}
+
+.notif-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.notif-filters button {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.notif-filters button[aria-pressed="true"] {
+  border-color: var(--line-strong);
+  background: var(--surface-300);
+  color: var(--ink);
+}
+
+.notif-bar {
+  display: flex;
+  justify-content: space-between;
+}
+
+.notif-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  cursor: pointer;
+}
+
+.notif-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-100);
+}
+
+.notif-list li {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.notif-list li:last-child {
+  border-bottom: 0;
+}
+
+.notif-list li.unread {
+  background: var(--highlight-bg);
+}
+
+.notif-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-200);
+}
+
+.notif-icon.atk { color: var(--attack); }
+.notif-icon.def { color: var(--defense); }
+.notif-icon.money { color: var(--res-money); }
+.notif-icon.trm { color: var(--res-trm); }
+.notif-icon.pos { color: var(--positive); }
+.notif-icon.brand { color: var(--brand); }
+
+.notif-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.notif-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.notif-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-1) !important;
+}
+
+.notif-foot .btn2 {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font-size: 13px;
+}

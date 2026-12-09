@@ -1,0 +1,234 @@
+/* Entrada (design/telas/escuro/Login, CriarConta, LoginPC). */
+
+.auth {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.auth h1,
+.auth h2,
+.auth p {
+  margin: 0;
+}
+
+.auth-mark {
+  display: block;
+}
+
+/* Celular */
+.auth-cel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-4);
+}
+
+.auth-cel-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.auth-cel-head h1 {
+  font: 800 48px/48px var(--font-display);
+}
+
+/* PC: globo no canto inferior esquerdo, formulário à direita */
+.auth-pc {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.auth-hero {
+  position: relative;
+  flex: 1 1 480px;
+  min-height: 620px;
+  padding: 56px;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+  background: #070a09;
+}
+
+[data-theme="light"] .auth-hero,
+.light .auth-hero {
+  background: var(--surface-200);
+}
+
+.auth-hero-text {
+  position: relative;
+  z-index: 1;
+  max-width: 460px;
+}
+
+.auth-hero-text h1 {
+  font: 800 96px/88px var(--font-display);
+}
+
+.auth-hero-text p {
+  margin-top: var(--space-4);
+  color: var(--ink-muted);
+  font-size: 17px;
+  line-height: 26px;
+}
+
+.auth-globe {
+  position: absolute;
+  bottom: -320px;
+  left: -200px;
+  width: 900px;
+  height: 900px;
+}
+
+.auth-globe::before {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 999px;
+  box-shadow: 0 0 120px 10px rgb(63 127 140 / 25%);
+}
+
+.auth-globe canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.auth-globe-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-side {
+  display: flex;
+  flex: 1 1 420px;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+}
+
+/* Formulário */
+.auth-box {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.auth-title {
+  font: 700 28px/32px var(--font-display);
+}
+
+.auth-tabs {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.auth-tabs button {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.auth-tabs button[aria-selected="true"] {
+  background: var(--surface-200);
+  box-shadow: inset 0 -2px 0 var(--brand);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-form input {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-200);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.auth-form input:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+
+.auth-form input[aria-invalid="true"] {
+  border-color: var(--negative);
+}
+
+.auth-form .btn {
+  min-height: 48px;
+}
+
+.auth-link {
+  align-self: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  cursor: pointer;
+}
+
+.auth-error {
+  margin: 0;
+  color: var(--negative);
+  font-size: 13px;
+}
+
+.auth-dev {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.auth-dev summary {
+  cursor: pointer;
+}
+
+.auth-dev .auth-form {
+  margin-top: var(--space-3);
+}
+
+.auth-status { padding-top: var(--space-3); border-top: 1px solid var(--line); font-size: 13px; }
+
+/* O login ocupa a tela toda, mesmo sem a moldura carregada. */
+.app-shell:has(> .auth),
+.app-shell:has(> .states-loading) {
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-shell:has(> .auth) > .topbar,
+.app-shell:has(> .states-loading) > .topbar {
+  display: none;
+}

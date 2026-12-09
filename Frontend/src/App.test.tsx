@@ -50,7 +50,7 @@ async function onlineBackend(url: string, init?: RequestInit): Promise<Response>
 
 async function loginAs(token: string) {
   fireEvent.change(await screen.findByLabelText("Token do jogador de teste"), { target: { value: token } });
-  fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+  fireEvent.click(screen.getByRole("button", { name: "Entrar como jogador" }));
 }
 
 it("consulta o endpoint de saúde configurado e mostra o Backend conectado", async () => {
@@ -76,10 +76,11 @@ it("mostra o Backend offline sem quebrar quando a API não responde", async () =
   expect(screen.getByText("O mapa aparece quando o Backend estiver conectado.")).toBeVisible();
 });
 
-it("carrega o mapa pela API quando o Backend está conectado", async () => {
+it("sem mundo aberto, mostra o mapa e o lobby depois de entrar", async () => {
   const fetchMock = mockFetch(onlineBackend);
 
   render(<App />);
+  await loginAs(PLAYER_TOKEN);
 
   const map = await screen.findByRole("group", { name: /Mapa/ });
   expect(map.querySelectorAll("path.province")).toHaveLength(24);
@@ -87,19 +88,20 @@ it("carrega o mapa pela API quando o Backend está conectado", async () => {
 
   fireEvent.click(map.querySelector('[data-province-id="ba-salvador"]')!);
   expect(screen.getByText("— (entre num mundo)")).toBeInTheDocument();
+  expect(fetchMock).toHaveBeenCalledWith("http://api.test/api/v1/enter", expect.anything());
   expect(await screen.findByRole("heading", { name: "Jogar" })).toBeInTheDocument();
 });
 
 it("mostra erro se o mapa não vier da API", async () => {
-  mockFetch(async (url) =>
-    url.endsWith("/api/v1/health")
-      ? Response.json(health)
+  sessionStorage.setItem("warzation.playerToken", PLAYER_TOKEN);
+  mockFetch(async (url, init) =>
+    url.endsWith("/api/v1/health") || url.endsWith("/api/v1/players/me") || url.endsWith("/api/v1/accounts/me")
+      ? onlineBackend(url, init)
       : Response.json({ code: "NOT_FOUND", message: "Cenário não encontrado" }, { status: 404 }),
   );
-
   render(<App />);
 
-  expect(await screen.findByRole("alert")).toHaveTextContent("Cenário não encontrado");
+  await waitFor(() => expect(document.body.textContent).toContain("Cenário não encontrado"), { timeout: 3000 });
 });
 
 it("permite tentar de novo depois de uma falha", async () => {

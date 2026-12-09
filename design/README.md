@@ -235,3 +235,60 @@ Convenções que valem para todas:
 | Estado · carregando (PC) | `telas/claro/CarregandoPCClaro.html` | 1440×900 |
 | Estado · vazio com ação (PC) | `telas/claro/VazioPCClaro.html` | 1440×900 |
 | Notificações (PC) | `telas/claro/NotificacoesPCClaro.html` | 1440×900 |
+
+## Endpoints que o frontend já usa (backend por fazer)
+
+As telas abaixo já estão prontas no `Frontend/` e chamam estas rotas. Enquanto o
+backend não tiver a rota, a tela cai num estado seguro (aviso, vazio ou segue sem
+salvar), então nada quebra.
+
+### Conta (telas `Login`, `CriarConta`, `LoginPC`)
+| Método e rota | Corpo | Resposta |
+|---|---|---|
+| `POST /api/v1/auth/login` | `{ email, password }` | `{ token }`; 401 se errado |
+| `POST /api/v1/auth/register` | `{ name, email, password }` | `{ token }`; 409 se e-mail ou nome já existe |
+| `POST /api/v1/auth/forgot-password` | `{ email }` | 204 (sempre, para não revelar contas) |
+
+O `token` é o mesmo usado hoje: o frontend guarda e valida em `GET /api/v1/players/me`.
+Sem conta com mundo ativo, o frontend chama `POST /api/v1/enter` sozinho (não há escolha
+de mundo). O login por token de teste continua em "Entrar com token de teste".
+
+### Tutorial, passo 1 (`TutorialPerfil`)
+| Método e rota | Corpo |
+|---|---|
+| `POST /api/v1/worlds/{w}/me/name` | `{ commandId, name }` (até 50 caracteres; pode repetir) |
+| `POST /api/v1/worlds/{w}/me/photo` | `{ commandId, image }` (data URL JPG/PNG, até 2 MB) |
+
+Depois disso o `PlayerView` (e o perfil público) ganha `photoUrl`; o componente
+`Avatar` já aceita `photoUrl` e usa as iniciais enquanto não houver foto.
+O tour (passos 2 a 6) é só do frontend; fica marcado em `localStorage`.
+
+### Notificações (`Notificacoes`, `NotificacoesPC`)
+| Método e rota | Resposta |
+|---|---|
+| `GET /api/v1/worlds/{w}/me/notifications` | `{ items: [{ id, kind, title, body, at, read, action?, target? }], unread }` |
+| `POST /api/v1/worlds/{w}/me/notifications/read-all` | mesmo formato |
+| `POST /api/v1/worlds/{w}/me/notifications/{id}/read` | mesmo formato |
+
+`kind`: `GUERRA`, `MENSAGEM`, `DINHEIRO`, `LEI`, `MISSAO`, `LEILAO`, `IMPRENSA`, `PARTIDO`.
+`target.screen`: uma aba (`guerras`, `negocios`, `imprensa`, `perfil`, `inicio`) ou tela
+interna (`missoes`, `leiloes`, `mensagens`, `parlamento`, `partido`, `historico`, `mercado`).
+
+### Fundação de país (`FundacaoPais`, `FundacaoPC`)
+| Método e rota | Corpo |
+|---|---|
+| `GET /api/v1/worlds/{w}/foundations/here` | projeto na província do jogador, ou 404 |
+| `POST /api/v1/worlds/{w}/foundations` | `{ commandId, countryName }` |
+| `POST /api/v1/worlds/{w}/foundations/{id}/join` | `{ commandId }` |
+| `POST /api/v1/worlds/{w}/foundations/{id}/donate` | `{ commandId, money }` |
+| `POST /api/v1/worlds/{w}/foundations/{id}/invite` | `{ commandId, accountId }` |
+
+Resposta: `{ id, countryName, province, openedBy, endsAt, requirements: [{ label, detail, done }],
+founders: [{ accountId, name, level }], slots, minLevel, treasuryMissing, iAmFounder }`.
+
+### Modo observador do admin (`AdminObservador`, só PC)
+O painel abre o jogo com o cabeçalho `X-Admin-Token` em todas as leituras
+(`GET /api/v1/worlds/{w}/...`). O backend precisa aceitar esse cabeçalho nas rotas de
+leitura do jogo e devolver em `GET /api/v1/worlds/{w}/me` um `PlayerView` de observador
+(sem cidadania de verdade, sem aparecer em listas). Toda escrita é bloqueada no
+próprio frontend.

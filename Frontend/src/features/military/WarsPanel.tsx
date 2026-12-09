@@ -1,3 +1,4 @@
+import { EMPTY_ICONS, EmptyState } from "../states/States";
 import { useCallback, useEffect, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { formatDuration, secondsUntil, useNow } from "../../lib/time";
@@ -321,9 +322,10 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
       ) : null}
 
       {wars.active.length === 0 ? (
-        <p className="card wars-empty mut">
-          Nenhuma guerra em andamento. A guerra começa por lei de Autorização de guerra no parlamento.
-        </p>
+        <EmptyState title="Nenhuma guerra aberta" icon={EMPTY_ICONS.peace}>
+          {wars.country ? `${wars.country.name} está em paz. ` : ""}Nenhuma guerra em andamento. A guerra começa por lei de
+          Autorização de guerra no parlamento.
+        </EmptyState>
       ) : (
         <ul className="wars-list" aria-label="Guerras em andamento">
           {wars.active.map((war) => {

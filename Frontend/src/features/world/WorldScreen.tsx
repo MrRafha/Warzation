@@ -17,6 +17,10 @@ import type { ConnectionState, RealtimeClient } from "../../lib/realtimeClient";
 import { useDeadline } from "../../lib/time";
 import { getRules } from "../economy/economyApi";
 import { FirstClassStep } from "./FirstClassStep";
+import { HomeSkeleton } from "../states/States";
+import { FoundationScreen } from "../founding/FoundationScreen";
+import { NotificationsScreen, useUnreadNotifications } from "../notifications/NotificationsScreen";
+import { markTourDone, tourDone, TutorialTour } from "./TutorialTour";
 import { FactoriesTab } from "../economy/FactoriesTab";
 import { NewBadgeNotice } from "../economy/Badges";
 import { PlayerProfile } from "../profile/PlayerProfile";
@@ -112,6 +116,8 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   const [inner, setInner] = useState<InnerId | null>(null);
   const [business, setBusiness] = useState<BusinessView>("trabalho");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [tour, setTour] = useState<number | null>(null);
+  const [notifCount, setNotifCount] = useUnreadNotifications(api, worldId);
   const wide = useWide();
   const [missionsLeft, setMissionsLeft] = useState(0);
   /** Central de chat flutuante (M4): sala aberta, ou nula fechada. */
@@ -311,7 +317,24 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   let top = null;
   let content = null;
   if (firstClass && me) {
-    content = <FirstClassStep api={api} worldId={worldId} me={me} rules={rules} onPlayer={setMe} />;
+    top = <TopBar title="Perfil" />;
+    content = (
+      <>
+        <ProfileTab me={me} />
+        <FirstClassStep
+          api={api}
+          worldId={worldId}
+          me={me}
+          rules={rules}
+          onPlayer={(player) => {
+            setMe(player);
+            if (!tourDone(player.accountId)) {
+              setTour(0);
+            }
+          }}
+        />
+      </>
+    );
   } else if (me && profileId) {
     top = <TopBar title="Perfil do jogador" onBack={() => setProfileId(null)} />;
     content = (
@@ -335,6 +358,23 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       content = <ArmyTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
     } else if (inner === "mercado") {
       content = <MarketTab api={api} worldId={worldId} me={me} onPlayer={setMe} />;
+    } else if (inner === "fundacao") {
+      content = <FoundationScreen api={api} worldId={worldId} me={me} />;
+    } else if (inner === "notificacoes") {
+      content = (
+        <NotificationsScreen
+          api={api}
+          worldId={worldId}
+          onUnread={setNotifCount}
+          onOpen={(screen) => {
+            if (screen === "guerras" || screen === "negocios" || screen === "imprensa" || screen === "perfil" || screen === "inicio") {
+              openTab(screen);
+            } else {
+              open(screen as InnerId);
+            }
+          }}
+        />
+      );
     } else if (inner === "historico") {
       content = <MoneyHistory api={api} worldId={worldId} />;
     } else if (inner === "leiloes") {
@@ -471,6 +511,9 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
               <TopButton label="Buscar" onClick={() => setSearchOpen(true)}>
                 {TOP_ICONS.busca}
               </TopButton>
+              <TopButton label="Notificações" count={notifCount} onClick={() => open("notificacoes")}>
+                {TOP_ICONS.sino}
+              </TopButton>
               <TopButton label="Mensagens" count={unread} onClick={() => open("mensagens")}>
                 {TOP_ICONS.mensagens}
               </TopButton>
@@ -515,9 +558,14 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       <>
         <SearchField onOpen={() => setSearchOpen(true)} />
         <ResourceChips me={me} onOpen={() => open("historico")} />
-        <TopButton label="Mensagens" count={unread} onClick={() => open("mensagens")}>
-          {TOP_ICONS.mensagens}
-        </TopButton>
+        <span className="frame-top-buttons">
+          <TopButton label="Notificações" count={notifCount} onClick={() => open("notificacoes")}>
+            {TOP_ICONS.sino}
+          </TopButton>
+          <TopButton label="Mensagens" count={unread} onClick={() => open("mensagens")}>
+            {TOP_ICONS.mensagens}
+          </TopButton>
+        </span>
       </>
     ) : null;
   const chatBody =
@@ -543,7 +591,18 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       >
         {top}
         {notices}
-        <main className="frame-body">{content}</main>
+        <main className="frame-body">{content ?? (me ? null : <HomeSkeleton worldName={world?.name} />)}</main>
+        {tour != null && me && (
+          <TutorialTour
+            step={tour}
+            onStep={setTour}
+            onTab={openTab}
+            onClose={() => {
+              markTourDone(me.accountId);
+              setTour(null);
+            }}
+          />
+        )}
         {!firstClass && !wide && (
           <BottomTabs active={inner || profileId || page ? null : tab} onSelect={openTab} />
         )}

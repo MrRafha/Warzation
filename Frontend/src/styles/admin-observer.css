@@ -1,0 +1,65 @@
+/* Modo observador do admin (design/telas/escuro/AdminObservador). Só PC. */
+.observer-bar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--alert-war-line, var(--attack));
+  background: var(--alert-war-bg, var(--surface-200));
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.observer-bar > span:first-of-type {
+  flex: 1;
+}
+
+.observer-bar svg {
+  flex: none;
+  color: var(--attack);
+}
+
+.observer-bar .btn,
+.observer-bar .btn2 {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font-size: 13px;
+}
+
+.observer-note {
+  color: var(--ink-muted);
+}
+
+.observer-world {
+  padding-top: 48px !important;
+}
+
+.observer-world .frame-rail,
+.observer-world .frame-dock {
+  top: 48px;
+}
+
+.observer-world .frame-dock {
+  top: calc(48px + 57px);
+}
+
+/* O painel do admin é só para PC. */
+.admin-mobile-note {
+  display: none;
+}
+
+@media (max-width: 1199px) {
+  .admin-mobile-note {
+    display: block;
+    padding: var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-100);
+  }
+}
