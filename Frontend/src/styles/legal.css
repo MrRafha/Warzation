@@ -1,0 +1,126 @@
+/* Termos e regras (/termos): página de leitura, aberta sem login. */
+.legal {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4) var(--space-8);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+.legal-head {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  margin-bottom: var(--space-6);
+}
+
+.legal-head h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.legal-meta {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.legal-logo {
+  display: block;
+}
+
+.legal-logo-light,
+[data-theme="light"] .legal-logo-dark,
+.light .legal-logo-dark {
+  display: none;
+}
+
+[data-theme="light"] .legal-logo-light,
+.light .legal-logo-light {
+  display: block;
+}
+
+.legal-lead {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand);
+  border-radius: var(--radius-md);
+  background: var(--surface-100);
+}
+
+.legal-toc {
+  margin: var(--space-6) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.legal-toc ol {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legal section {
+  padding-top: var(--space-4);
+  scroll-margin-top: var(--space-4);
+}
+
+.legal h2 {
+  margin: var(--space-4) 0 var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.legal h3 {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: 1rem;
+}
+
+.legal ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: 1.25rem;
+}
+
+.legal a {
+  color: var(--brand);
+}
+
+.legal-foot {
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+/* Aceite no cadastro */
+.auth-terms {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  line-height: 1.4;
+}
+
+.auth-terms input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--brand);
+}
+
+.auth-terms a,
+.auth-legal a {
+  color: var(--brand);
+}
+
+.auth-legal {
+  text-align: center;
+}

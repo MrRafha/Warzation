@@ -23,7 +23,7 @@ public class AuthController {
         this.auth = auth;
     }
 
-    public record RegisterRequest(String name, String email, String password) {
+    public record RegisterRequest(String name, String email, String password, Boolean acceptTerms) {
     }
 
     public record LoginRequest(String email, String password) {
@@ -35,7 +35,8 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<AuthService.Session> register(@RequestBody RegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(auth.register(request.name(), request.email(), request.password()));
+                .body(auth.register(request.name(), request.email(), request.password(),
+                        Boolean.TRUE.equals(request.acceptTerms())));
     }
 
     @PostMapping("/login")

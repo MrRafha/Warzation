@@ -28,6 +28,31 @@ describe("LoginScreen", () => {
     expect(screen.getByText("As senhas não batem.")).toBeInTheDocument();
   });
 
+  it("só cria a conta com o aceite dos Termos e regras", async () => {
+    const post = vi.fn().mockResolvedValue({ token: "t-2" });
+    const onToken = vi.fn();
+    const password = crypto.randomUUID();
+    render(<LoginScreen api={api(post)} world={null} wide={false} onToken={onToken} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Criar conta" }));
+    fireEvent.change(screen.getByLabelText("Nome de usuário"), { target: { value: "Maria" } });
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "m@b.com" } });
+    fireEvent.change(screen.getByLabelText("Senha"), { target: { value: password } });
+    fireEvent.change(screen.getByLabelText(/Confirmar senha/), { target: { value: password } });
+    const create = screen.getByRole("button", { name: "Criar conta e entrar" });
+    expect(create).toBeDisabled();
+    expect(screen.getAllByRole("link", { name: "Termos e regras" })[0]).toHaveAttribute("href", "/termos");
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /16 anos ou mais e li e aceito/ }));
+    fireEvent.click(create);
+    await vi.waitFor(() => expect(onToken).toHaveBeenCalledWith("t-2"));
+    expect(post).toHaveBeenCalledWith("/api/v1/auth/register", {
+      name: "Maria",
+      email: "m@b.com",
+      password,
+      acceptTerms: true,
+    });
+  });
+
   it("avisa quando o servidor ainda não tem login por e-mail", async () => {
     const post = vi.fn().mockRejectedValue(new ApiError("http", "Not Found", 404));
     render(<LoginScreen api={api(post)} world={null} wide={false} onToken={vi.fn()} />);

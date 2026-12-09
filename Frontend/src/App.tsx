@@ -9,6 +9,7 @@ import { usePlayerSession } from "./features/player/usePlayerSession";
 import type { AccountView } from "./features/world/types";
 import { enterGame, getAccount, listWorlds } from "./features/world/worldApi";
 import { LoginScreen } from "./features/auth/LoginScreen";
+import { isTermsPath, TermsPage } from "./features/legal/TermsPage";
 import { LoadingScreen } from "./features/states/States";
 import { useWide } from "./features/world/frame/Frame";
 import type { WorldView } from "./features/world/types";
@@ -23,6 +24,10 @@ import "./styles/app.css";
 export function App() {
   const configResult = useMemo(() => readConfig(), []);
 
+  // Termos e regras: página aberta, sem servidor nem login.
+  if (isTermsPath(window.location.pathname)) {
+    return <TermsPage />;
+  }
   if (!configResult.ok) {
     return (
       <Layout

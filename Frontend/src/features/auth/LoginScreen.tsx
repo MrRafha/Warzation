@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, type ApiClient } from "../../lib/apiClient";
 import type { WorldView } from "../world/types";
+import { CONTACT_EMAIL, MIN_AGE, TERMS_PATH } from "../legal/TermsPage";
 import { loginWithPassword, registerAccount, requestPasswordReset } from "./authApi";
 import logo from "../../assets/logo.svg";
 import logoDark from "../../assets/logo-borda-branca.svg";
@@ -60,6 +61,7 @@ export function LoginScreen({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -144,7 +146,19 @@ export function LoginScreen({
             {mismatch && <span className="auth-error">As senhas não batem.</span>}
           </label>
         )}
-        <button type="submit" className="btn" disabled={busy}>
+        {tab === "criar" && (
+          <label className="sm auth-terms">
+            <input type="checkbox" required checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
+            <span>
+              Tenho {MIN_AGE} anos ou mais e li e aceito os{" "}
+              <a href={TERMS_PATH} target="_blank" rel="noreferrer">
+                Termos e regras
+              </a>
+              .
+            </span>
+          </label>
+        )}
+        <button type="submit" className="btn" disabled={busy || (tab === "criar" && !accepted)}>
           {tab === "entrar" ? "Entrar" : "Criar conta e entrar"}
         </button>
         {tab === "entrar" ? (
@@ -168,6 +182,12 @@ export function LoginScreen({
             {info}
           </p>
         )}
+        <p className="sm mut auth-legal">
+          <a href={TERMS_PATH} target="_blank" rel="noreferrer">
+            Termos e regras
+          </a>{" "}
+          · {CONTACT_EMAIL}
+        </p>
       </form>
 
       {tokenError && (

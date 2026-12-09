@@ -71,6 +71,22 @@ public class Account {
     @Column(name = "password_hash", length = 100)
     private String passwordHash;
 
+    /** Quando aceitou os Termos e regras, e qual versão; nulo nas contas antigas. */
+    @Column(name = "terms_accepted_at")
+    private java.time.OffsetDateTime termsAcceptedAt;
+
+    @Column(name = "terms_version", length = 20)
+    private String termsVersion;
+
+    public void acceptTerms(String version, java.time.OffsetDateTime at) {
+        this.termsVersion = version;
+        this.termsAcceptedAt = at;
+    }
+
+    public String getTermsVersion() {
+        return termsVersion;
+    }
+
     public void setCredentials(String email, String passwordHash) {
         this.email = email;
         this.passwordHash = passwordHash;
