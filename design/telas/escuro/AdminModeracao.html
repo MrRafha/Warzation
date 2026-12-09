@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Moderação — admin PC</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0;background:#0f1412}
+a{color:#d4a62a}a:hover{color:#f0c34e}
+.lbl{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#9aa39c;margin:0}
+.fig{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.card{background:#161d1a;border:1px solid #2e3a35;border-radius:2px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#e8e4d8;position:relative;padding:0;cursor:pointer;text-decoration:none}
+.badge{position:absolute;top:6px;right:4px;min-width:18px;height:18px;border-radius:999px;background:#d4a62a;color:#14110a;font:500 11px/18px 'IBM Plex Mono',monospace;text-align:center;padding:0 4px;box-sizing:border-box}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9aa39c;text-decoration:none;font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-top:2px solid transparent}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:#d4a62a;color:#14110a;border:0;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:none;color:#e8e4d8;border:1px solid #55635c;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.atk{color:#f07a2d}.def{color:#5b9bd5}.mut{color:#9aa39c}
+.sm{font-size:13px;line-height:18px}
+.nav{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 16px;color:#e8e4d8;text-decoration:none;border-left:2px solid transparent;font-size:15px}
+.badge{min-width:18px;height:18px;border-radius:999px;background:#ec6a62;color:#14110a;font:500 11px/18px 'IBM Plex Mono',monospace;text-align:center;padding:0 4px;box-sizing:border-box}
+</style>
+</helmet>
+<div style="min-height:900px;background:#0f1412;color:#e8e4d8;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:22px;display:flex;flex-wrap:wrap;align-items:stretch">
+  <aside style="flex:1 1 240px;max-width:240px;background:#161d1a;border-right:1px solid #2e3a35;display:flex;flex-direction:column">
+    <div style="padding:16px;border-bottom:1px solid #2e3a35"><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:28px;line-height:28px">Warzation</div><span class="lbl" style="color:#ec6a62">Painel do admin</span></div>
+    <nav aria-label="Admin" style="display:flex;flex-direction:column;padding:8px 0"><a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg><span style="flex:1">Painel</span></a><a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span style="flex:1">Jogadores</span></a><a href="#" class="nav" aria-current="page" style="color:#d4a62a;border-left-color:#d4a62a;background:#1f2824"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-3 4 3 4H5"/></svg><span style="flex:1">Moderação</span><span class="badge" style="position:static">6</span></a><a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l7 5V5L7 10zM18 9a4 4 0 0 1 0 6"/></svg><span style="flex:1">Avisos e eventos</span></a><a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg><span style="flex:1">Mundos</span></a><a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span style="flex:1">Modo observador</span></a></nav>
+    <div class="sm mut" style="margin-top:auto;padding:16px;border-top:1px solid #2e3a35"><span aria-hidden="true" style="width:24px;height:24px;flex:none;border-radius:4px;background:#8a3561;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 10px/1 'IBM Plex Sans',sans-serif">AR</span> <span style="vertical-align:middle">admin@warzation</span></div>
+  </aside>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <header style="min-height:56px;display:flex;align-items:center;gap:16px;padding:8px 24px;background:#161d1a;border-bottom:1px solid #2e3a35;box-sizing:border-box"><h1 style="margin:0;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:24px">Moderação</h1><span class="sm" style="padding:2px 10px;border-radius:999px;background:#1f2824">Mundo <b>Nordeste #3</b> · atual</span><a href="#" class="btn2" style="margin-left:auto;min-height:36px;font-size:13px">Ver como jogador</a></header>
+    <div style="flex:1;display:flex;flex-wrap:wrap;align-items:stretch">
+      <main style="flex:999 1 560px;min-width:0;padding:20px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;gap:6px;border-bottom:1px solid #2e3a35"><a href="#" style="padding:10px 12px;text-decoration:none;font-size:13px;color:#d4a62a;border-bottom:2px solid #d4a62a;font-weight:600">Todas 6</a><a href="#" style="padding:10px 12px;text-decoration:none;font-size:13px;color:#9aa39c">Chat dos países</a><a href="#" style="padding:10px 12px;text-decoration:none;font-size:13px;color:#9aa39c">Chat das guerras</a><a href="#" style="padding:10px 12px;text-decoration:none;font-size:13px;color:#9aa39c">Artigos</a><a href="#" style="padding:10px 12px;text-decoration:none;font-size:13px;color:#9aa39c">Contas</a><a href="#" style="padding:10px 12px;text-decoration:none;font-size:13px;color:#9aa39c">Partidos</a></div>
+        <article class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;align-items:center;gap:8px"><span class="lbl" style="color:#d4a62a">mensagem</span><span class="sm mut">Chat da guerra em Picos</span><span class="sm" style="margin-left:auto;color:#ec6a62">⚑ 3 denúncias</span></div>
+  <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:4px;background:#7a4a22;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 13px/1 'IBM Plex Sans',sans-serif">DS</span><div style="flex:1"><div style="display:flex;gap:6px;align-items:center;font-weight:600">Duda Sá <span class="fig" style="font-size:11px;padding:1px 6px;border:1px solid #3f7f8c;color:#e8e4d8;border-radius:2px">FCE</span></div><div style="padding:8px 12px;margin-top:4px;background:#1f2824;border-radius:2px">Vocês vão perder de novo kkk</div></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#" class="btn2" style="min-height:32px;font-size:13px">Ver no contexto</a><button class="btn2" style="min-height:32px;font-size:13px">Ignorar</button><button class="btn2" style="min-height:32px;font-size:13px;color:#ec6a62">Remover mensagem</button><button class="btn" style="min-height:32px;font-size:13px;background:#ec6a62">Banir autor</button></div>
+</article><article class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;align-items:center;gap:8px"><span class="lbl" style="color:#d4a62a">mensagem</span><span class="sm mut">Chat de Bahia</span><span class="sm" style="margin-left:auto;color:#ec6a62">⚑ 7 denúncias</span></div>
+  <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:4px;background:#3f6a5a;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 13px/1 'IBM Plex Sans',sans-serif">K</span><div style="flex:1"><div style="display:flex;gap:6px;align-items:center;font-weight:600">kkkbot99</div><div style="padding:8px 12px;margin-top:4px;background:#1f2824;border-radius:2px">compre diamantes baratos em www.…</div></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#" class="btn2" style="min-height:32px;font-size:13px">Ver no contexto</a><button class="btn2" style="min-height:32px;font-size:13px">Ignorar</button><button class="btn2" style="min-height:32px;font-size:13px;color:#ec6a62">Remover mensagem</button><button class="btn" style="min-height:32px;font-size:13px;background:#ec6a62">Banir autor</button></div>
+</article><article class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;align-items:center;gap:8px"><span class="lbl" style="color:#d4a62a">artigo</span><span class="sm mut">Artigo · Voz de Campina</span><span class="sm" style="margin-left:auto;color:#ec6a62">⚑ 2 denúncias</span></div>
+  <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:4px;background:#4d5a2e;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 13px/1 'IBM Plex Sans',sans-serif">IA</span><div style="flex:1"><div style="display:flex;gap:6px;align-items:center;font-weight:600">Ivo Araújo</div><div style="padding:8px 12px;margin-top:4px;background:#1f2824;border-radius:2px">Eleição já</div></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#" class="btn2" style="min-height:32px;font-size:13px">Ver no contexto</a><button class="btn2" style="min-height:32px;font-size:13px">Ignorar</button><button class="btn2" style="min-height:32px;font-size:13px;color:#ec6a62">Remover artigo</button><button class="btn" style="min-height:32px;font-size:13px;background:#ec6a62">Banir autor</button></div>
+</article><article class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;align-items:center;gap:8px"><span class="lbl" style="color:#d4a62a">partido</span><span class="sm mut">Partido</span><span class="sm" style="margin-left:auto;color:#ec6a62">⚑ 4 denúncias</span></div>
+  <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:4px;background:#1f5f9e;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 13px/1 'IBM Plex Sans',sans-serif">LA</span><div style="flex:1"><div style="display:flex;gap:6px;align-items:center;font-weight:600">Liga Anti-Ceará (LAC)</div><div style="padding:8px 12px;margin-top:4px;background:#1f2824;border-radius:2px">nome e manifesto ofensivos</div></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#" class="btn2" style="min-height:32px;font-size:13px">Ver no contexto</a><button class="btn2" style="min-height:32px;font-size:13px">Ignorar</button><button class="btn2" style="min-height:32px;font-size:13px;color:#ec6a62">Remover partido</button><button class="btn" style="min-height:32px;font-size:13px;background:#ec6a62">Banir partido</button></div>
+</article>
+      </main>
+      <aside style="flex:1 1 300px;max-width:100%;padding:20px;box-sizing:border-box;border-left:1px solid #2e3a35;background:#161d1a;display:flex;flex-direction:column;gap:8px"><p class="lbl">Contas banidas · 4</p><div style="display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #2e3a35"><span aria-hidden="true" style="width:24px;height:24px;flex:none;border-radius:4px;background:#3f6a5a;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 10px/1 'IBM Plex Sans',sans-serif">K</span><span style="flex:1"><b style="font-weight:600">kkkbot99</b> <span class="sm mut">#4488</span><span class="sm mut" style="display:block">spam · 3 d atrás</span></span><a href="#" class="sm" style="text-decoration:none">Desbanir</a></div><div style="display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #2e3a35"><span aria-hidden="true" style="width:24px;height:24px;flex:none;border-radius:4px;background:#7a4a22;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 10px/1 'IBM Plex Sans',sans-serif">ZF</span><span style="flex:1"><b style="font-weight:600">Zé Fake</b> <span class="sm mut">#3990</span><span class="sm mut" style="display:block">conta duplicada · 5 d</span></span><a href="#" class="sm" style="text-decoration:none">Desbanir</a></div><div style="display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #2e3a35"><span aria-hidden="true" style="width:24px;height:24px;flex:none;border-radius:4px;background:#8a3561;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 10px/1 'IBM Plex Sans',sans-serif">O</span><span style="flex:1"><b style="font-weight:600">Ofensor</b> <span class="sm mut">#3121</span><span class="sm mut" style="display:block">ofensas no chat · 12 d</span></span><a href="#" class="sm" style="text-decoration:none">Desbanir</a></div><span class="sm mut" style="margin-top:8px">Antes de banir, use Ver no contexto: abre o mundo no modo observador, no ponto da denúncia.</span></aside>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

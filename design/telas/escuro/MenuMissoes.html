@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Menu lateral com missões — celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#d4a62a}a:hover{color:#f0c34e}
+.lbl{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#9aa39c;margin:0}
+.fig{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.it{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 16px;color:#e8e4d8;text-decoration:none;border-bottom:1px solid #2e3a35}
+.it small{display:block;font-size:13px;line-height:18px;color:#9aa39c}
+.chip{display:flex;align-items:center;gap:6px;background:#1f2824;border-radius:999px;padding:4px 10px;font-size:13px}
+.badge{min-width:18px;height:18px;border-radius:999px;background:#d4a62a;color:#14110a;font:500 11px/18px 'IBM Plex Mono',monospace;text-align:center;padding:0 4px;box-sizing:border-box}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:#d4a62a;color:#14110a;border:0;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:none;color:#e8e4d8;border:1px solid #55635c;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.atk{color:#f07a2d}.def{color:#5b9bd5}.mut{color:#9aa39c}
+.sm{font-size:13px;line-height:18px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#0f1412;color:#e8e4d8;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:22px">
+  <div aria-hidden="true" style="position:absolute;inset:0;background:#0f1412">
+    <div style="height:52px;background:#161d1a;border-bottom:1px solid #2e3a35"></div>
+    <div style="margin:16px;height:180px;background:#161d1a;border:1px solid #2e3a35"></div>
+    <div style="margin:16px;height:150px;background:#161d1a;border:1px solid #2e3a35"></div>
+  </div>
+  <div aria-hidden="true" style="position:absolute;inset:0;background:rgba(6,8,7,.72)"></div>
+
+  <aside aria-label="Menu" style="position:absolute;top:0;right:0;bottom:0;width:328px;background:#161d1a;border-left:1px solid #2e3a35;display:flex;flex-direction:column;overflow:hidden">
+    <div style="padding:16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #2e3a35">
+      <div style="display:flex;align-items:center">
+        <div style="flex:1;font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:24px;line-height:28px">Rafhael</div>
+        <button aria-label="Fechar menu" style="width:44px;height:44px;margin:-8px -12px -8px 0;background:none;border:0;color:#e8e4d8;cursor:pointer"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;line-height:18px"><span class="lbl" style="color:#d4a62a">Nível 14</span><span class="fig" style="color:#9aa39c">2.340 / 3.000 XP</span></div>
+      <div style="height:4px;background:#28332e"><div style="width:78%;height:4px;background:#d4a62a"></div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:4px">
+        <span class="chip"><span style="width:8px;height:8px;border-radius:999px;background:#a7cf8f"></span><span class="fig">R$ 48.320</span></span>
+        <span class="chip"><span style="width:8px;height:8px;transform:rotate(45deg);background:#7fd3e0"></span><span class="fig">27</span></span>
+        <span class="chip"><span style="width:8px;height:8px;border-radius:999px;background:#f0c34e"></span><span class="fig">140</span></span>
+        <span class="chip"><span style="width:8px;height:8px;border-radius:999px;background:#ab9ddb"></span><span class="fig">62</span></span>
+        <span class="chip"><span style="width:8px;height:8px;border-radius:999px;background:#c99668"></span><span class="fig">310</span></span>
+        <span class="chip"><span style="width:8px;height:8px;border-radius:999px;background:#de94b9"></span><span class="fig">18 TRM</span></span>
+      </div>
+    </div>
+    <nav style="flex:1;overflow-y:auto">
+      <p class="lbl" style="padding:12px 16px 4px">Tarefas</p>
+      <div style="border-bottom:1px solid #2e3a35;background:#131916">
+        <a href="#" class="it" aria-expanded="true" style="border-bottom:1px solid #2e3a35"><span style="flex:1;font-weight:600">Missões</span><span class="badge" style="position:static">2</span><span class="mut">▾</span></a>
+        <div style="display:flex;align-items:center;padding:8px 16px 0"><span class="lbl" style="flex:1">Diárias</span><span class="sm mut">renovam em <span class="fig">05:12:00</span></span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;padding:10px 16px;border-bottom:1px solid #2e3a35;"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;">Trabalhe 5 turnos</span><button class="btn" style="min-height:32px;padding:0 10px;font-size:13px">Receber</button></div><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:4px;background:#28332e"><div style="width:100%;height:4px;background:#7cc47f"></div></div><span class="sm mut">R$ 2.000</span></div></div><div style="display:flex;flex-direction:column;gap:6px;padding:10px 16px;border-bottom:1px solid #2e3a35;"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;">Cause 1.000 de dano em guerra</span><span class="fig sm mut">640/1000</span></div><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:4px;background:#28332e"><div style="width:64%;height:4px;background:#d4a62a"></div></div><span class="sm mut">20 XP</span></div></div><div style="display:flex;flex-direction:column;gap:6px;padding:10px 16px;border-bottom:1px solid #2e3a35;"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;">Vote em uma lei ou eleição</span><span class="fig sm mut">0/1</span></div><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:4px;background:#28332e"><div style="width:0%;height:4px;background:#d4a62a"></div></div><span class="sm mut">1 diamante</span></div></div>
+        <div style="display:flex;align-items:center;padding:8px 16px 0"><span class="lbl" style="flex:1">De início</span><span class="sm mut"><span class="fig">2</span>/4</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;padding:10px 16px;border-bottom:1px solid #2e3a35;opacity:.6"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;text-decoration:line-through">Arrume um emprego</span><span class="sm" style="color:#7cc47f">✓ recebido</span></div><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:4px;background:#28332e"><div style="width:100%;height:4px;background:#7cc47f"></div></div><span class="sm mut">R$ 1.000</span></div></div><div style="display:flex;flex-direction:column;gap:6px;padding:10px 16px;border-bottom:1px solid #2e3a35;"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;">Entre em um partido</span><span class="fig sm mut">0/1</span></div><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:4px;background:#28332e"><div style="width:0%;height:4px;background:#d4a62a"></div></div><span class="sm mut">R$ 3.000</span></div></div>
+        <a href="#" class="sm" style="display:block;padding:8px 16px;text-decoration:none">Ver todas as missões ›</a>
+      </div>
+      <p class="lbl" style="padding:12px 16px 4px">Mundo</p>
+      <a href="#" class="it"><span style="flex:1">Mapa mundial</span></a>
+      <a href="#" class="it"><span style="flex:1">Meu país</span><span style="color:#9aa39c;font-size:13px">Piauí</span></a>
+      <p class="lbl" style="padding:12px 16px 4px">Gestão</p>
+      <a href="#" class="it"><span style="flex:1;padding:4px 0">Parlamento<small>Leis e votações</small></span></a>
+      <a href="#" class="it"><span style="flex:1;padding:4px 0">Diplomacia<small>Embargos</small></span></a>
+      <a href="#" class="it"><span style="flex:1">Eleições</span></a>
+      <a href="#" class="it"><span style="flex:1">Partidos</span></a>
+      <p class="lbl" style="padding:12px 16px 4px">Atividades</p>
+      <a href="#" class="it"><span style="flex:1;padding:4px 0">Quartel<small>Treinar e mover o exército</small></span></a>
+      <a href="#" class="it"><span style="flex:1;padding:4px 0">Mercado<small>Comprar e vender recursos</small></span></a>
+      <a href="#" class="it"><span style="flex:1;padding:4px 0">Leilões<small>Diamantes e fábricas</small></span></a>
+      <a href="#" class="it"><span style="flex:1">Mensagens</span><span class="badge">2</span></a>
+    </nav>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

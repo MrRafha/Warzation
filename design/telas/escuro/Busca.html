@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Busca global — celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#d4a62a}a:hover{color:#f0c34e}
+.lbl{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#9aa39c;margin:0;padding:16px 16px 6px}
+.r{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 16px;color:#e8e4d8;text-decoration:none;border-bottom:1px solid #2e3a35;box-sizing:border-box}
+.r small{display:block;font-size:13px;line-height:18px;color:#9aa39c}
+.sig{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;padding:1px 6px;border:1px solid #55635c;border-radius:2px;color:#e8e4d8}
+</style>
+</helmet>
+<div style="width:390px;height:844px;overflow:hidden;background:#161d1a;color:#e8e4d8;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:22px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-bottom:1px solid #2e3a35">
+    <label style="flex:1;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;background:#1f2824;border:1px solid #d4a62a;border-radius:4px">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#9aa39c;stroke-width:1.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" value="pi" aria-label="Busca global" style="flex:1;min-width:0;background:none;border:0;color:#e8e4d8;font:inherit;outline:none">
+    </label>
+    <button style="height:44px;padding:0 8px;background:none;border:0;color:#d4a62a;font:600 15px 'IBM Plex Sans',sans-serif;cursor:pointer">Fechar</button>
+  </div>
+  <div style="flex:1;overflow-y:auto">
+    <p class="lbl">Países</p>
+    <a href="#" class="r"><span style="width:12px;height:12px;background:#c99668;flex:none"></span><span style="flex:1">Piauí<small>República · 37 jogadores</small></span><span style="color:#9aa39c">›</span></a>
+    <p class="lbl">Províncias</p>
+    <a href="#" class="r"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#9aa39c;stroke-width:1.5;flex:none"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg><span style="flex:1">Picos<small>Piauí · abrir no mapa</small></span></a>
+    <a href="#" class="r"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#9aa39c;stroke-width:1.5;flex:none"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg><span style="flex:1">Piripiri<small>Piauí · abrir no mapa</small></span></a>
+    <a href="#" class="r"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#9aa39c;stroke-width:1.5;flex:none"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg><span style="flex:1">Petrolina<small>Pernambuco · abrir no mapa</small></span></a>
+    <p class="lbl">Jogadores</p>
+    <a href="#" class="r"><span class="sig">FSE</span><span style="flex:1">Pietra Lins<small>Nível 22</small></span></a>
+    <a href="#" class="r"><span class="sig">UNA</span><span style="flex:1">Pio Sampaio<small>Nível 9</small></span></a>
+    <p class="lbl">Partidos</p>
+    <a href="#" class="r"><span class="sig">PIN</span><span style="flex:1">Partido da Integração Nordestina<small>Líder: Lia Monte · 48 membros</small></span></a>
+    <a href="#" class="r" style="border-bottom:0"><span class="sig">PSP</span><span style="flex:1">Partido Social Piauiense<small>Líder: Caio R. · 21 membros</small></span></a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

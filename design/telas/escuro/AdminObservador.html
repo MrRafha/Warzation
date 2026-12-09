@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Modo observador do admin — PC</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0;background:#0f1412}
+a{color:#d4a62a}a:hover{color:#f0c34e}
+.lbl{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#9aa39c;margin:0}
+.fig{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.card{background:#161d1a;border:1px solid #2e3a35;border-radius:2px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+.nav{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 16px;color:#e8e4d8;text-decoration:none;border-left:2px solid transparent;font-size:15px}
+.nav:hover,.row:hover{background:#28332e}
+.sub{display:flex;justify-content:space-between;align-items:center;min-height:32px;padding:0 16px 0 18px;color:#e8e4d8;text-decoration:none;font-size:13px}
+.sub:hover{background:#28332e}
+.badge{min-width:18px;height:18px;border-radius:999px;background:#d4a62a;color:#14110a;font:500 11px/18px 'IBM Plex Mono',monospace;text-align:center;padding:0 4px;box-sizing:border-box}
+.row{padding:12px 16px;border-bottom:1px solid #2e3a35;display:flex;gap:16px;align-items:baseline}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:#d4a62a;color:#14110a;border:0;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:none;color:#e8e4d8;border:1px solid #55635c;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.atk{color:#f07a2d}.def{color:#5b9bd5}.mut{color:#9aa39c}
+.sm{font-size:13px;line-height:18px}
+</style>
+</helmet>
+<div style="min-height:900px;background:#0f1412;color:#e8e4d8;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:22px;display:flex;flex-wrap:wrap;align-items:stretch">
+
+  <aside style="flex:1 1 240px;max-width:100%;background:#161d1a;border-right:1px solid #2e3a35;display:flex;flex-direction:column;padding-bottom:16px">
+    <div style="padding:16px;border-bottom:1px solid #2e3a35;display:flex;flex-direction:column;gap:8px">
+      <div style="font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:28px;line-height:28px">Warzation</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;line-height:18px"><span style="font-weight:600">Admin</span><span class="lbl" style="color:#ec6a62">Observador</span></div>
+      <div style="height:4px;background:#28332e"><div style="width:78%;height:4px;background:#d4a62a"></div></div>
+    </div>
+    <nav aria-label="Seções" style="display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid #2e3a35">
+      <a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Início</a>
+      <a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg><span style="flex:1">Guerras</span><span class="fig" style="font-size:13px;color:#f07a2d">3</span></a>
+      <a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Mapa</a>
+      <a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18"/></svg>Negócios</a>
+      <a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/></svg>Imprensa</a>
+      <a href="#" class="nav" aria-current="page" style="color:#d4a62a;border-left-color:#d4a62a;background:#1f2824"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</a>
+    </nav>
+    <div style="display:flex;flex-direction:column;padding-top:8px">
+      <p class="lbl" style="padding:8px 16px 4px">Tarefas</p>
+      <a href="#" class="sub">Missões<span class="badge">2</span></a>
+      <p class="lbl" style="padding:12px 16px 4px">Mundo</p>
+      <a href="#" class="sub">Mapa mundial</a>
+      <a href="#" class="sub">Meu país<span style="color:#9aa39c">Piauí</span></a>
+      <p class="lbl" style="padding:12px 16px 4px">Gestão</p>
+      <a href="#" class="sub">Parlamento<span style="color:#9aa39c">Leis e votações</span></a>
+      <a href="#" class="sub">Diplomacia<span style="color:#9aa39c">Embargos</span></a>
+      <a href="#" class="sub">Eleições</a>
+      <a href="#" class="sub">Partidos</a>
+      <p class="lbl" style="padding:12px 16px 4px">Atividades</p>
+      <a href="#" class="sub">Quartel</a>
+      <a href="#" class="sub">Mercado</a>
+      <a href="#" class="sub">Leilões</a>
+      <a href="#" class="sub">Mensagens<span class="badge">2</span></a>
+    </div>
+  </aside>
+
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <header style="min-height:56px;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:8px 24px;background:#161d1a;border-bottom:1px solid #2e3a35;box-sizing:border-box">
+      <a href="#" aria-label="Voltar" style="color:#e8e4d8;text-decoration:none;font-size:22px;margin-right:-8px">‹</a><h1 style="margin:0;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:24px;line-height:28px">Lia Monte</h1>
+      <label style="flex:1 1 200px;max-width:320px;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;background:#1f2824;border:1px solid #55635c;border-radius:4px;color:#9aa39c">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" placeholder="Buscar países, províncias, jogadores, partidos" aria-label="Busca global" style="flex:1;min-width:0;background:none;border:0;color:#e8e4d8;font:inherit;font-size:13px;outline:none">
+        <span class="fig" style="font-size:11px;border:1px solid #55635c;padding:0 5px;border-radius:2px">/</span>
+      </label>
+      <span class="sm mut">conta admin · sem recursos</span>
+      <div style="display:flex;gap:4px;margin-left:auto">
+        <button aria-label="Notificações, 3 novas" style="position:relative;width:40px;height:40px;background:none;border:0;color:#e8e4d8;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="badge" style="position:absolute;top:2px;right:0">3</span></button>
+        <button aria-label="Mensagens, 2 novas" style="position:relative;width:40px;height:40px;background:none;border:0;color:#e8e4d8;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="badge" style="position:absolute;top:2px;right:0">2</span></button>
+      </div>
+    </header>
+    <div role="status" style="display:flex;align-items:center;gap:12px;padding:8px 24px;background:#2a1513;border-bottom:1px solid #5a221c;font-size:13px;line-height:18px"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;flex:none;fill:none;stroke:#ec6a62;stroke-width:1.6"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span style="flex:1"><b>Modo observador</b> · conta admin, sem perfil no mundo · você vê tudo o que um jogador vê; ações de jogo desativadas</span><button class="btn2" style="min-height:30px;font-size:12px;padding:0 10px">Capturar tela</button><a href="#" class="btn" style="min-height:30px;font-size:12px;padding:0 10px">Voltar ao painel</a></div>
+
+    <div style="flex:1;padding:24px;box-sizing:border-box;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-content:start;max-width:1200px">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <section style="display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid #5a221c;border-radius:2px;background:#2a1513">
+          <div style="display:flex;align-items:center"><span class="lbl" style="flex:1;color:#ec6a62">Admin · denúncias contra Lia Monte · 2</span><span class="sm mut">conta criada mar/2026 · e-mail verificado</span></div>
+          <div class="sm">“Ofensa no chat de Piauí” (Duda Sá, ontem) · “Pediu diamantes em troca de voto” (Tito Alencar, há 2 d)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#" class="btn2" style="min-height:32px;font-size:13px">Ver mensagens denunciadas</a><button class="btn2" style="min-height:32px;font-size:13px">Capturar este perfil</button><button class="btn2" style="min-height:32px;font-size:13px">Advertir</button><button class="btn" style="min-height:32px;font-size:13px;background:#ec6a62">Banir conta</button></div>
+        </section>
+        <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;gap:16px;align-items:center"><div data-picture-slot style="width:96px;height:96px;flex:none;border-radius:4px;background:#28332e;border:1px solid #55635c;display:flex;align-items:center;justify-content:center;color:#9aa39c;font-size:12px;box-sizing:border-box">Foto</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:baseline;gap:8px"><h2 style="margin:0;flex:1;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:36px;line-height:36px">Lia Monte</h2><span class="lbl" style="color:#d4a62a">Nível 22</span></div><div class="sm mut" style="margin-top:4px">desde mar/2026 · id #2041</div></div></div>
+          <div class="sm" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div><div class="mut">Classe</div>Oradora</div><a href="#" style="color:#e8e4d8;text-decoration:none"><div class="mut">Cidadania</div>Piauí ›</a><a href="#" style="color:#e8e4d8;text-decoration:none"><div class="mut">Partido</div>PSP · presidente ›</a></div>
+          <div style="display:flex;gap:8px;opacity:.45" aria-disabled="true" title="Desativado no modo observador"><span class="btn" style="flex:1">Mensagem</span><span class="btn2" style="flex:1">Enviar dinheiro</span><span class="btn2" style="color:#ec6a62">Bloquear</span></div>
+        </section>
+        <section style="display:flex;flex-direction:column;gap:8px"><p class="lbl">Insígnias · 9</p><div style="display:flex;gap:8px;flex-wrap:wrap"><span title="Primeiro turno" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #d4a62a;border-radius:2px;background:#161d1a"><svg viewBox="0 0 24 24" role="img" aria-label="Insígnia: Primeiro turno" style="width:24px;height:24px;fill:none;stroke:#d4a62a;stroke-width:1.6"><path d="M3 7h18v13H3zM8 7V4h8v3"/></svg></span><span title="Veterano de Picos" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #f07a2d;border-radius:2px;background:#161d1a"><svg viewBox="0 0 24 24" role="img" aria-label="Insígnia: Veterano de Picos" style="width:24px;height:24px;fill:none;stroke:#f07a2d;stroke-width:1.6"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg></span><span title="Fundador" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #ab9ddb;border-radius:2px;background:#161d1a"><svg viewBox="0 0 24 24" role="img" aria-label="Insígnia: Fundador" style="width:24px;height:24px;fill:none;stroke:#ab9ddb;stroke-width:1.6"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg></span><span title="Viajante" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #7cc47f;border-radius:2px;background:#161d1a"><svg viewBox="0 0 24 24" role="img" aria-label="Insígnia: Viajante" style="width:24px;height:24px;fill:none;stroke:#7cc47f;stroke-width:1.6"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></span><span title="Jornalista" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #7fd3e0;border-radius:2px;background:#161d1a"><svg viewBox="0 0 24 24" role="img" aria-label="Insígnia: Jornalista" style="width:24px;height:24px;fill:none;stroke:#7fd3e0;stroke-width:1.6"><path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/></svg></span><span style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #2e3a35;border-radius:2px" class="sm mut">+4</span></div></section>
+        <section class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:8px">
+          <p class="lbl">Parlamento</p>
+          <div class="sm" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div><div class="fig" style="font-size:20px">Deputada</div><div class="mut">desde out/2026</div></div><div><div class="fig" style="font-size:20px">34</div><div class="mut">leis votadas</div></div><div><div class="fig" style="font-size:20px">6</div><div class="mut">propostas · 4 aprovadas</div></div></div>
+        </section>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <section class="card">
+          <div style="display:flex;align-items:baseline;padding:12px 16px;border-bottom:1px solid #2e3a35"><p class="lbl" style="flex:1">Guerra</p><span class="sm mut"><span class="fig" style="color:#e8e4d8">14</span> guerras · <span class="fig" style="color:#e8e4d8">412.900</span> de dano no total</span></div>
+          <table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;border-bottom:1px solid #2e3a35"><th class="lbl" style="padding:8px 16px">Guerra</th><th class="lbl">Lado</th><th class="lbl" style="text-align:right">Dano</th><th class="lbl" style="text-align:right">Pos.</th><th class="lbl" style="text-align:right;padding-right:16px">Situação</th></tr></thead><tbody><tr style="border-bottom:1px solid #2e3a35"><td style="padding:10px 16px">Guerra em Picos</td><td class="sm def">Defesa</td><td class="fig" style="text-align:right">38.200</td><td class="sm" style="text-align:right">nº 1</td><td class="sm mut" style="text-align:right;padding-right:16px">em andamento</td></tr><tr style="border-bottom:1px solid #2e3a35"><td style="padding:10px 16px">Guerra em Juazeiro</td><td class="sm atk">Ataque</td><td class="fig" style="text-align:right">61.700</td><td class="sm" style="text-align:right">nº 2</td><td class="sm mut" style="text-align:right;padding-right:16px">vencida</td></tr><tr style="border-bottom:1px solid #2e3a35"><td style="padding:10px 16px">Guerra em Parnaíba</td><td class="sm def">Defesa</td><td class="fig" style="text-align:right">22.050</td><td class="sm" style="text-align:right">nº 4</td><td class="sm mut" style="text-align:right;padding-right:16px">perdida</td></tr></tbody></table>
+        </section>
+        <section class="card">
+          <div style="display:flex;align-items:baseline;padding:12px 16px;border-bottom:1px solid #2e3a35"><p class="lbl" style="flex:1">Artigos · 3</p><a href="#" class="sm" style="text-decoration:none">Ver todos</a></div>
+          <a href="#" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #2e3a35;text-decoration:none;color:#e8e4d8"><span aria-hidden="true" style="width:28px;height:28px;flex:none;border-radius:4px;background:#6b4f8a;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 11px/1 'IBM Plex Sans',sans-serif">LM</span><div style="flex:1;min-width:0"><div style="font-weight:600">Por que Picos não pode cair</div><div class="sm mut">Lia Monte · Gazeta do Sertão · há 2 d</div></div><span class="sm mut"><span class="fig" style="color:#e8e4d8">48</span> votos · <span class="fig" style="color:#e8e4d8">12</span> coment.</span></a><a href="#" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #2e3a35;text-decoration:none;color:#e8e4d8"><span aria-hidden="true" style="width:28px;height:28px;flex:none;border-radius:4px;background:#6b4f8a;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 11px/1 'IBM Plex Sans',sans-serif">LM</span><div style="flex:1;min-width:0"><div style="font-weight:600">Imposto de couro: a conta não fecha</div><div class="sm mut">Lia Monte · Gazeta do Sertão · há 5 d</div></div><span class="sm mut"><span class="fig" style="color:#e8e4d8">31</span> votos · <span class="fig" style="color:#e8e4d8">8</span> coment.</span></a><a href="#" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #2e3a35;text-decoration:none;color:#e8e4d8"><span aria-hidden="true" style="width:28px;height:28px;flex:none;border-radius:4px;background:#6b4f8a;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 11px/1 'IBM Plex Sans',sans-serif">LM</span><div style="flex:1;min-width:0"><div style="font-weight:600">O PSP e o futuro do Piauí</div><div class="sm mut">Lia Monte · Gazeta do Sertão · há 9 d</div></div><span class="sm mut"><span class="fig" style="color:#e8e4d8">77</span> votos · <span class="fig" style="color:#e8e4d8">21</span> coment.</span></a>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

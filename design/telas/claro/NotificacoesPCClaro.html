@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Notificações — PC (tema claro)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0;background:#f3efe6}
+a{color:#7d5f08}a:hover{color:#80600c}
+.lbl{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#5c6360;margin:0}
+.fig{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.card{background:#fbf8f1;border:1px solid #d6cebd;border-radius:2px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+.nav{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 16px;color:#1b1f1c;text-decoration:none;border-left:2px solid transparent;font-size:15px}
+.nav:hover,.row:hover{background:#e0d8c7}
+.sub{display:flex;justify-content:space-between;align-items:center;min-height:32px;padding:0 16px 0 18px;color:#1b1f1c;text-decoration:none;font-size:13px}
+.sub:hover{background:#e0d8c7}
+.badge{min-width:18px;height:18px;border-radius:999px;background:#7d5f08;color:#fbf8f1;font:500 11px/18px 'IBM Plex Mono',monospace;text-align:center;padding:0 4px;box-sizing:border-box}
+.row{padding:12px 16px;border-bottom:1px solid #d6cebd;display:flex;gap:16px;align-items:baseline}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:#7d5f08;color:#fbf8f1;border:0;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:none;color:#1b1f1c;border:1px solid #8f8776;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.atk{color:#b4520f}.def{color:#1f5f9e}.mut{color:#5c6360}
+.sm{font-size:13px;line-height:18px}
+</style>
+</helmet>
+<div style="min-height:900px;background:#f3efe6;color:#1b1f1c;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:22px;display:flex;flex-wrap:wrap;align-items:stretch;position:relative">
+
+  <aside style="flex:1 1 240px;max-width:100%;background:#fbf8f1;border-right:1px solid #d6cebd;display:flex;flex-direction:column;padding-bottom:16px">
+    <div style="padding:16px;border-bottom:1px solid #d6cebd;display:flex;flex-direction:column;gap:8px">
+      <div style="font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:28px;line-height:28px">Warzation</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;line-height:18px"><span style="font-weight:600">Rafhael</span><span class="lbl" style="color:#7d5f08">Nível 14</span></div>
+      <div style="height:4px;background:#e0d8c7"><div style="width:78%;height:4px;background:#7d5f08"></div></div>
+    </div>
+    <nav aria-label="Seções" style="display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid #d6cebd">
+      <a href="#" class="nav" aria-current="page" style="color:#7d5f08;border-left-color:#7d5f08;background:#ebe5d8"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Início</a>
+      <a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg><span style="flex:1">Guerras</span><span class="fig" style="font-size:13px;color:#b4520f">3</span></a>
+      <a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Mapa</a>
+      <a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18"/></svg>Negócios</a>
+      <a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/></svg>Imprensa</a>
+      <a href="#" class="nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</a>
+    </nav>
+    <div style="display:flex;flex-direction:column;padding-top:8px">
+      <p class="lbl" style="padding:8px 16px 4px">Tarefas</p>
+      <a href="#" class="sub">Missões<span class="badge">2</span></a>
+      <p class="lbl" style="padding:12px 16px 4px">Mundo</p>
+      <a href="#" class="sub">Mapa mundial</a>
+      <a href="#" class="sub">Meu país<span style="color:#5c6360">Piauí</span></a>
+      <p class="lbl" style="padding:12px 16px 4px">Gestão</p>
+      <a href="#" class="sub">Parlamento<span style="color:#5c6360">Leis e votações</span></a>
+      <a href="#" class="sub">Diplomacia<span style="color:#5c6360">Embargos</span></a>
+      <a href="#" class="sub">Eleições</a>
+      <a href="#" class="sub">Partidos</a>
+      <p class="lbl" style="padding:12px 16px 4px">Atividades</p>
+      <a href="#" class="sub">Quartel</a>
+      <a href="#" class="sub">Mercado</a>
+      <a href="#" class="sub">Leilões</a>
+      <a href="#" class="sub">Mensagens<span class="badge">2</span></a>
+    </div>
+  </aside>
+
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <header style="min-height:56px;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:8px 24px;background:#fbf8f1;border-bottom:1px solid #d6cebd;box-sizing:border-box">
+      <h1 style="margin:0;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:24px;line-height:28px">Início</h1>
+      <label style="flex:1 1 200px;max-width:320px;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;background:#ebe5d8;border:1px solid #8f8776;border-radius:4px;color:#5c6360">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" placeholder="Buscar países, províncias, jogadores, partidos" aria-label="Busca global" style="flex:1;min-width:0;background:none;border:0;color:#1b1f1c;font:inherit;font-size:13px;outline:none">
+        <span class="fig" style="font-size:11px;border:1px solid #8f8776;padding:0 5px;border-radius:2px">/</span>
+      </label>
+      <a href="#" aria-label="Recursos — abrir Histórico econômico" style="display:flex;flex-wrap:wrap;gap:6px;text-decoration:none;color:#1b1f1c;font-size:13px">
+        <span title="Dinheiro" style="display:flex;align-items:center;gap:6px;background:#ebe5d8;border-radius:999px;padding:2px 10px 2px 8px"><svg viewBox="0 0 24 24" role="img" aria-label="Dinheiro" style="width:16px;height:16px;fill:none;stroke:#3f6f2e;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"><rect x="2" y="6" width="20" height="12"/><circle cx="12" cy="12" r="3"/></svg><span class="fig">R$ 48.320</span></span>
+        <span title="Diamantes" style="display:flex;align-items:center;gap:6px;background:#ebe5d8;border-radius:999px;padding:2px 10px 2px 8px"><svg viewBox="0 0 24 24" role="img" aria-label="Diamantes" style="width:16px;height:16px;fill:none;stroke:#136a77;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"><path d="M6 4h12l4 6-10 11L2 10z"/><path d="M2 10h20"/></svg><span class="fig">27</span></span>
+        <span title="Ouro" style="display:flex;align-items:center;gap:6px;background:#ebe5d8;border-radius:999px;padding:2px 10px 2px 8px"><svg viewBox="0 0 24 24" role="img" aria-label="Ouro" style="width:16px;height:16px;fill:none;stroke:#80600c;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"><path d="M3 19l3-8h12l3 8z"/><path d="M8 11l2-5h4l2 5"/></svg><span class="fig">140</span></span>
+        <span title="Petróleo" style="display:flex;align-items:center;gap:6px;background:#ebe5d8;border-radius:999px;padding:2px 10px 2px 8px"><svg viewBox="0 0 24 24" role="img" aria-label="Petróleo" style="width:16px;height:16px;fill:none;stroke:#1f5f9e;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"><path d="M5 7h9l5 4v10H5z"/><path d="M8 7V4h4v3"/><path d="M9 13l6 5M15 13l-6 5"/></svg><span class="fig">62</span></span>
+        <span title="Couro" style="display:flex;align-items:center;gap:6px;background:#ebe5d8;border-radius:999px;padding:2px 10px 2px 8px"><svg viewBox="0 0 24 24" role="img" aria-label="Couro" style="width:16px;height:16px;fill:none;stroke:#a6520f;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"><path d="M6 3c3 2 9 2 12 0l2 5-2 4 2 4-2 5c-3-2-9-2-12 0l-2-5 2-4-2-4z"/></svg><span class="fig">310</span></span>
+        <span title="TRM" style="display:flex;align-items:center;gap:6px;background:#ebe5d8;border-radius:999px;padding:2px 10px 2px 8px"><svg viewBox="0 0 24 24" role="img" aria-label="TRM" style="width:16px;height:16px;fill:none;stroke:#4b3f86;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"><path d="M9 3h6M10 3v6l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3"/><path d="M7 15h10"/></svg><span class="fig">18</span></span>
+      </a>
+      <div style="display:flex;gap:4px;margin-left:auto">
+        <button aria-label="Notificações, 3 novas" aria-expanded="true" style="position:relative;width:40px;height:40px;background:#e0d8c7;border-radius:2px;border:0;color:#1b1f1c;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="badge" style="position:absolute;top:2px;right:0">3</span></button>
+        <button aria-label="Mensagens, 2 novas" style="position:relative;width:40px;height:40px;background:none;border:0;color:#1b1f1c;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="badge" style="position:absolute;top:2px;right:0">2</span></button>
+      </div>
+    </header>
+
+    <div style="flex:1;display:flex;flex-wrap:wrap;align-items:stretch">
+      <main style="flex:999 1 520px;min-width:0;padding:24px;box-sizing:border-box;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-content:start;max-width:1200px">
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:baseline;gap:8px"><h2 style="margin:0;flex:1;font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:24px;line-height:28px">Rafhael</h2><span class="lbl" style="color:#7d5f08">Nível 14</span></div>
+            <div style="display:flex;flex-direction:column;gap:4px"><div style="height:4px;background:#e0d8c7"><div style="width:78%;height:4px;background:#7d5f08"></div></div><div style="display:flex;justify-content:space-between;font-size:13px;line-height:18px;color:#5c6360"><span>XP</span><span class="fig">2.340 / 3.000</span></div></div>
+            <div style="display:flex;gap:24px;font-size:13px;line-height:18px">
+              <a href="#" style="color:#1b1f1c;text-decoration:none"><span style="color:#5c6360">Saldo</span><div class="fig" style="font-size:20px;line-height:26px">R$ 48.320</div></a>
+              <a href="#" style="color:#1b1f1c;text-decoration:none"><span style="color:#5c6360">Diamantes</span><div class="fig" style="font-size:20px;line-height:26px">27</div></a>
+              <a href="#" style="color:#1b1f1c;text-decoration:none"><span style="color:#5c6360">Cidadania</span><div style="font-weight:600;font-size:17px;line-height:26px">Piauí ›</div></a>
+            </div>
+          </section>
+          <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+            <p class="lbl">Emprego</p>
+            <div style="display:flex;justify-content:space-between;gap:12px"><div><div style="font-weight:600;font-size:17px">Fábrica de couro · Nv 3</div><div style="font-size:13px;line-height:18px;color:#5c6360">Picos · dona: Ana Prado</div></div><div style="text-align:right"><div class="fig">R$ 1.250</div><div style="font-size:13px;line-height:18px;color:#5c6360">por turno</div></div></div>
+            <a href="#" style="display:flex;align-items:center;justify-content:center;min-height:40px;background:#7d5f08;color:#fbf8f1;border-radius:2px;font-weight:600;text-decoration:none">Trabalhar · −10 de vida</a>
+          </section>
+          <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px">
+            <p class="lbl">Fundação em andamento</p>
+            <div style="font-weight:600;font-size:17px">Partido Frente Sertaneja (FSE)</div>
+            <div style="height:4px;background:#e0d8c7"><div style="width:60%;height:4px;background:#7d5f08"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;line-height:18px;color:#5c6360"><span>3 de 5 fundadores</span><span class="fig" style="color:#7a5a0a">faltam 1 d 04 h</span></div>
+          </section>
+          <a href="#" class="card" style="display:flex;align-items:center;gap:12px;padding:12px 16px;text-decoration:none;color:#1b1f1c"><span style="font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:36px;line-height:36px;color:#7d5f08">Nº 4</span><span style="font-size:13px;line-height:18px;color:#5c6360">entre <span class="fig" style="color:#1b1f1c">37</span> jogadores de <span style="color:#1b1f1c;font-weight:600">Piauí ›</span></span></a>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <section style="display:flex;flex-direction:column;gap:8px">
+            <p class="lbl">Situação mundial</p>
+            <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+              <a href="#" style="position:relative;overflow:hidden;height:76px;box-sizing:border-box;padding:10px 12px;background:#f6dcd6;border:1px solid #e6b8ae;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:76px;height:76px;fill:none;stroke:#b3261e;stroke-width:2.5;opacity:.4"><path d="M8 8l28 28M40 8L12 36M30 38l8-8M10 30l8 8M36 34l5 5M12 34l-5 5"/></svg><span class="fig" style="position:relative;font-size:24px;line-height:28px">3</span><span style="position:relative;font-size:13px;line-height:18px;color:#3b403c;white-space:nowrap">guerras abertas</span></a>
+              <a href="#" style="position:relative;overflow:hidden;height:76px;box-sizing:border-box;padding:10px 12px;background:#dcebdc;border:1px solid #b9d6bb;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:76px;height:76px;fill:none;stroke:#2e6b31;stroke-width:2.5;opacity:.4"><path d="M6 30l10-14 12 4 12-8 4 20-14 10-18-4z"/><path d="M24 10c-4 0-7 3-7 7 0 5 7 12 7 12s7-7 7-12c0-4-3-7-7-7z" fill="#2e6b31" stroke="none"/></svg><span class="fig" style="position:relative;font-size:24px;line-height:28px">22</span><span style="position:relative;font-size:13px;line-height:18px;color:#3b403c;white-space:nowrap">províncias</span></a>
+              <a href="#" style="position:relative;overflow:hidden;height:76px;box-sizing:border-box;padding:10px 12px;background:#f1e5c0;border:1px solid #dcc98a;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:76px;height:76px;fill:none;stroke:#7d5f08;stroke-width:2.5;opacity:.4"><path d="M10 44V6" /><path d="M10 8c8-4 14 4 22 0s8 0 8 0v18s-2-4-8 0-14-4-22 0z" fill="#7d5f08" stroke="none"/></svg><span class="fig" style="position:relative;font-size:24px;line-height:28px">7</span><span style="position:relative;font-size:13px;line-height:18px;color:#3b403c;white-space:nowrap">países</span></a>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+              <a href="#" style="position:relative;overflow:hidden;height:60px;box-sizing:border-box;padding:10px 12px;background:#e5e0f2;border:1px solid #c8bfe3;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:60px;height:60px;fill:none;stroke:#4b3f86;stroke-width:2.5;opacity:.4"><circle cx="24" cy="20" r="10"/><path d="M18 28l-4 14 10-5 10 5-4-14"/></svg><span class="fig" style="position:relative;font-size:20px;line-height:24px">14</span><span style="position:relative;font-size:13px;line-height:18px;color:#3b403c;white-space:nowrap">partidos</span></a>
+              <a href="#" style="position:relative;overflow:hidden;height:60px;box-sizing:border-box;padding:10px 12px;background:#d9e6f2;border:1px solid #b3cbe3;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:60px;height:60px;fill:none;stroke:#1f5f9e;stroke-width:2.5;opacity:.4"><circle cx="17" cy="16" r="6"/><circle cx="33" cy="18" r="5"/><path d="M5 40c2-9 7-13 12-13s10 4 12 13M28 30c4 0 9 3 11 10"/></svg><span class="fig" style="position:relative;font-size:20px;line-height:24px">412</span><span style="position:relative;font-size:13px;line-height:18px;color:#3b403c;white-space:nowrap">jogadores</span></a>
+              <a href="#" style="position:relative;overflow:hidden;height:60px;box-sizing:border-box;padding:10px 12px;background:#efdfd0;border:1px solid #d9bfa6;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:60px;height:60px;fill:none;stroke:#7a4a22;stroke-width:2.5;opacity:.4"><path d="M4 42V22l10 6v-6l10 6v-6l10 6V8h8v34z"/></svg><span class="fig" style="position:relative;font-size:20px;line-height:24px">96</span><span style="position:relative;font-size:13px;line-height:18px;color:#3b403c;white-space:nowrap">fábricas</span></a>
+              <a href="#" style="position:relative;overflow:hidden;height:60px;box-sizing:border-box;padding:10px 12px;background:#d5ecea;border:1px solid #a9d4d0;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:60px;height:60px;fill:none;stroke:#136a77;stroke-width:2.5;opacity:.4"><path d="M2 26h10l5-12 8 24 6-16 4 4h11"/></svg><span class="fig" style="position:relative;font-size:20px;line-height:24px">138</span><span style="position:relative;font-size:13px;line-height:18px;color:#3b403c;white-space:nowrap">ativos hoje</span></a>
+            </div>
+            </div>
+          </section>
+          <section style="display:flex;flex-direction:column;gap:8px">
+            <p class="lbl">Últimas notícias mundiais</p>
+            <div class="card">
+              <a href="#" class="row" style="color:#1b1f1c;text-decoration:none"><span class="lbl" style="flex:0 0 120px;color:#b4520f">Guerra declarada</span><span style="flex:1">Ceará declarou guerra a Piauí por Picos.</span><span style="font-size:13px;color:#5c6360;white-space:nowrap">há 3 h</span></a>
+              <a href="#" class="row" style="color:#1b1f1c;text-decoration:none"><span class="lbl" style="flex:0 0 120px;color:#1b1f1c">Eleição</span><span style="flex:1">Bahia elegeu Rui Matos presidente com 54% dos votos.</span><span style="font-size:13px;color:#5c6360;white-space:nowrap">há 5 h</span></a>
+              <a href="#" class="row" style="color:#1b1f1c;text-decoration:none"><span class="lbl" style="flex:0 0 120px;color:#7d5f08">Partido fundado</span><span style="flex:1">Fundado o partido União do Agreste (UNA) em Caruaru.</span><span style="font-size:13px;color:#5c6360;white-space:nowrap">há 8 h</span></a>
+              <a href="#" class="row" style="color:#1b1f1c;text-decoration:none"><span class="lbl" style="flex:0 0 120px;color:#1f5f9e">Guerra encerrada</span><span style="flex:1">Pernambuco manteve Petrolina contra Alagoas.</span><span style="font-size:13px;color:#5c6360;white-space:nowrap">há 11 h</span></a>
+              <a href="#" class="row" style="color:#1b1f1c;text-decoration:none"><span class="lbl" style="flex:0 0 120px;color:#1b1f1c">Província entregue</span><span style="flex:1">Sergipe entregou Itabaiana para Bahia.</span><span style="font-size:13px;color:#5c6360;white-space:nowrap">há 1 d</span></a>
+              <a href="#" class="row" style="color:#1b1f1c;text-decoration:none"><span class="lbl" style="flex:0 0 120px;color:#1b1f1c">Forma de governo</span><span style="flex:1">Paraíba passou a ser uma monarquia.</span><span style="font-size:13px;color:#5c6360;white-space:nowrap">há 1 d</span></a>
+              <a href="#" class="row" style="color:#1b1f1c;text-decoration:none;border-bottom:0"><span class="lbl" style="flex:0 0 120px;color:#1b1f1c">Independência</span><span style="flex:1">Mossoró declarou independência do Rio Grande do Norte.</span><span style="font-size:13px;color:#5c6360;white-space:nowrap">há 2 d</span></a>
+            </div>
+            <a href="#" style="display:flex;align-items:center;justify-content:center;min-height:40px;border:1px solid #8f8776;border-radius:2px;color:#1b1f1c;text-decoration:none;font-weight:600">Mais notícias</a>
+          </section>
+        </div>
+      </main>
+
+      <aside aria-label="Chat" style="flex:1 1 320px;max-width:100%;background:#fbf8f1;border-left:1px solid #d6cebd;display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;border-bottom:1px solid #d6cebd">
+          <a href="#" style="padding:12px 16px;color:#7d5f08;text-decoration:none;border-bottom:2px solid #7d5f08;font-weight:600;font-size:13px">Piauí</a>
+          <a href="#" style="padding:12px 16px;color:#5c6360;text-decoration:none;font-size:13px">Guerra em Picos</a>
+          <a href="#" style="padding:12px 16px;color:#5c6360;text-decoration:none;font-size:13px">FSE</a>
+          <button aria-label="Recolher chat" style="margin-left:auto;width:40px;height:40px;background:none;border:0;color:#5c6360;cursor:pointer">›</button>
+        </div>
+        <div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:18px;justify-content:flex-end">
+          <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:4px;background:#5a4a3e;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 13px/1 'IBM Plex Sans',sans-serif">B</span><div style="flex:1;min-width:0"><span style="font-weight:600">Bené</span> <span style="color:#5c6360">20:51</span><div>Alguém vende couro? Pago 42 cada.</div></div></div>
+          <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:4px;background:#5a4a3e;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 13px/1 'IBM Plex Sans',sans-serif">AP</span><div style="flex:1;min-width:0"><span style="font-weight:600">Ana Prado</span> <span style="color:#5c6360">20:58</span><div>Vaga aberta na minha fábrica de couro em Picos, R$ 1.250 por turno.</div></div></div>
+          <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:4px;background:#6b4f8a;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 13px/1 'IBM Plex Sans',sans-serif">LM</span><div style="flex:1;min-width:0"><span style="font-weight:600">Lia Monte</span> <span style="color:#5c6360">21:02</span><div>Quem vai na votação do imposto hoje?</div></div></div>
+          <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:4px;background:#8a3561;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 13px/1 'IBM Plex Sans',sans-serif">CR</span><div style="flex:1;min-width:0"><span style="font-weight:600">Caio R.</span> <span style="color:#5c6360">21:05</span><div>Eu. Precisamos segurar Picos antes da guerra.</div></div></div>
+          <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:4px;background:#5a4a3e;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 13px/1 'IBM Plex Sans',sans-serif">B</span><div style="flex:1;min-width:0"><span style="font-weight:600">Bené</span> <span style="color:#5c6360">21:07</span><div>Fábrica de petróleo em Parnaíba pagando 40%.</div></div></div>
+        </div>
+        <div style="padding:12px 16px;border-top:1px solid #d6cebd;display:flex;gap:8px">
+          <input type="text" aria-label="Mensagem para o chat de Piauí" placeholder="Mensagem para Piauí" style="flex:1;min-width:0;height:36px;padding:0 12px;background:#ebe5d8;border:1px solid #8f8776;border-radius:4px;color:#1b1f1c;font:inherit;font-size:13px">
+          <button style="height:36px;padding:0 14px;background:#7d5f08;color:#fbf8f1;border:0;border-radius:2px;font:600 13px 'IBM Plex Sans',sans-serif;cursor:pointer">Enviar</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <div aria-hidden="true" style="position:absolute;inset:56px 0 0 240px;background:rgba(27,31,28,.35)"></div>
+  <section aria-label="Notificações" style="position:absolute;right:72px;top:52px;width:420px;max-height:760px;overflow:hidden;background:#fbf8f1;border:1px solid #8f8776;border-radius:4px;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid #d6cebd"><h2 style="margin:0;flex:1;font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:22px">Notificações</h2><a href="#" class="sm" style="text-decoration:none">Marcar todas como lidas</a></div>
+    <div style="padding:10px 16px 0"><div style="display:flex;gap:6px;align-items:center"><a href="#" style="padding:4px 12px;border-radius:999px;text-decoration:none;font-size:13px;background:#e0d8c7;color:#1b1f1c">Todas</a><a href="#" style="padding:4px 12px;border-radius:999px;text-decoration:none;font-size:13px;border:1px solid #d6cebd;color:#5c6360">Não lidas 3</a><a href="#" style="padding:4px 12px;border-radius:999px;text-decoration:none;font-size:13px;border:1px solid #d6cebd;color:#5c6360">Guerra</a><a href="#" style="padding:4px 12px;border-radius:999px;text-decoration:none;font-size:13px;border:1px solid #d6cebd;color:#5c6360">Dinheiro</a></div></div>
+    <div style="overflow:hidden"><p class="lbl" style="padding:10px 16px 6px;margin:0">hoje</p><div style="display:flex;gap:12px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid #d6cebd;background:#fbf8f1;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#ebe5d8;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#b4520f;stroke-width:1.6"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:600">Ceará atacou Picos</b><span aria-label="não lida" style="width:8px;height:8px;border-radius:999px;background:#7d5f08;flex:none"></span></div><span class="sm mut">O ataque passou a defesa: 182 mil × 152 mil. Faltam 5 h.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">há 12 min</span><a href="#" class="btn2" style="min-height:28px;padding:0 10px;font-size:12px;margin-left:auto">Ir para a guerra</a></span></div>
+    </div><div style="display:flex;gap:12px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid #d6cebd;background:#fbf8f1;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#ebe5d8;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#1b1f1c;stroke-width:1.6"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:600">Lia Monte te mandou uma mensagem</b><span aria-label="não lida" style="width:8px;height:8px;border-radius:999px;background:#7d5f08;flex:none"></span></div><span class="sm mut">“Fechado. Te espero na sala às 21h30.”</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">há 24 min</span></span></div>
+    </div><div style="display:flex;gap:12px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid #d6cebd;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#ebe5d8;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#2e6b31;stroke-width:1.6"><rect x="2" y="6" width="20" height="12"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:500">Salário recebido</b></div><span class="sm mut">+ R$ 1.250 da Fábrica de couro de Ana Prado.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">há 31 min</span></span></div>
+    </div><div style="display:flex;gap:12px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid #d6cebd;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#ebe5d8;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#7d5f08;stroke-width:1.6"><path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6z"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:500">Lei aprovada no Parlamento</b></div><span class="sm mut">Embargo a Ceará: 11 × 2.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">há 2 h</span></span></div>
+    </div><div style="display:flex;gap:12px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid #d6cebd;background:#fbf8f1;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#ebe5d8;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#2e6b31;stroke-width:1.6"><path d="M4 10h16v10H4zM2 7h20v3H2zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:600">Missão completa</b><span aria-label="não lida" style="width:8px;height:8px;border-radius:999px;background:#7d5f08;flex:none"></span></div><span class="sm mut">Trabalhe 5 turnos. Recompensa: R$ 2.000.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">há 3 h</span><a href="#" class="btn2" style="min-height:28px;padding:0 10px;font-size:12px;margin-left:auto">Receber</a></span></div>
+    </div><p class="lbl" style="padding:10px 16px 6px;margin:0">ontem</p><div style="display:flex;gap:12px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid #d6cebd;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#ebe5d8;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#b3261e;stroke-width:1.6"><path d="M14 4l6 6M10 8l6 6M4 20l7-7M12 6l6 6-3 3-6-6z"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:500">Seu lance foi coberto</b></div><span class="sm mut">Bené ofereceu R$ 23.500 por 20 diamantes. Faltam 2 h 40.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">ontem 22:10</span><a href="#" class="btn2" style="min-height:28px;padding:0 10px;font-size:12px;margin-left:auto">Dar lance</a></span></div>
+    </div><div style="display:flex;gap:12px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid #d6cebd;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#ebe5d8;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#136a77;stroke-width:1.6"><path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:500">Comentaram seu artigo</b></div><span class="sm mut">Caio R. em “Picos precisa de estrada”.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">ontem 19:02</span></span></div>
+    </div><div style="display:flex;gap:12px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid #d6cebd;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#ebe5d8;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#4b3f86;stroke-width:1.6"><path d="M5 21V4M5 4h12l-3 4 3 4H5"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:500">Convite para fundar partido</b></div><span class="sm mut">Pietra Lins te chamou para a Frente Sertaneja.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">ontem 14:30</span></span></div>
+    </div></div>
+    <a href="#" class="sm" style="display:block;padding:10px 16px;text-align:center;text-decoration:none;border-top:1px solid #d6cebd">Ver todas · Configurar avisos</a>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

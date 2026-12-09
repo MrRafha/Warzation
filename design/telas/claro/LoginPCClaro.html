@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Entrar — PC (tema claro)</title>
+<script src="./support.js"></script>
+<script src="/_blob/63067b5ecc1b717d0cfe3a40235f9123"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0;background:#f3efe6}
+a{color:#7d5f08}a:hover{color:#80600c}
+.lbl{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#5c6360;margin:0}
+.fig{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.card{background:#fbf8f1;border:1px solid #d6cebd;border-radius:2px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#1b1f1c;position:relative;padding:0;cursor:pointer;text-decoration:none}
+.badge{position:absolute;top:6px;right:4px;min-width:18px;height:18px;border-radius:999px;background:#7d5f08;color:#fbf8f1;font:500 11px/18px 'IBM Plex Mono',monospace;text-align:center;padding:0 4px;box-sizing:border-box}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#5c6360;text-decoration:none;font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-top:2px solid transparent}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:#7d5f08;color:#fbf8f1;border:0;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:none;color:#1b1f1c;border:1px solid #8f8776;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.atk{color:#b4520f}.def{color:#1f5f9e}.mut{color:#5c6360}
+.sm{font-size:13px;line-height:18px}
+
+</style>
+</helmet>
+<div style="min-height:900px;display:flex;flex-wrap:wrap;background:#f3efe6;color:#1b1f1c;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:22px">
+  <section style="flex:1 1 480px;position:relative;overflow:hidden;background:#e6e0d3;border-right:1px solid #d6cebd;min-height:620px;padding:56px;box-sizing:border-box">
+    <div style="position:relative;z-index:1;max-width:460px"><h1 style="margin:0;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:96px;line-height:88px">Warzation</h1><p style="margin:16px 0 0;color:#5c6360;font-size:17px;line-height:26px">Trabalhe, vote, escreva e lute pelo seu estado. Mundo atual: <span style="color:#1b1f1c">Nordeste #3</span> · <span class="fig">412</span> jogadores · <span class="fig">3</span> guerras abertas.</p></div>
+    <div style="position:absolute;left:-200px;bottom:-320px;width:900px;height:900px">
+      <div aria-hidden="true" style="position:absolute;inset:6%;border-radius:999px;box-shadow:0 0 120px 10px rgba(125,95,8,.15)"></div>
+      <canvas ref="{{setCanvas}}" role="img" aria-label="Globo 3D pontilhado girando, com o Nordeste do Brasil brilhando" style="position:relative;width:100%;height:100%;display:block"></canvas>
+      <sc-if value="{{noGL}}" hint-placeholder-val="{{ false }}"><div class="sm mut" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center">Globo 3D precisa de WebGL</div></sc-if>
+    </div>
+  </section>
+  <section style="flex:1 1 420px;display:flex;align-items:center;justify-content:center;padding:48px;box-sizing:border-box">
+    <div style="width:100%;max-width:380px;display:flex;flex-direction:column;gap:20px">
+      <h2 style="margin:0;font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:28px">Bem-vindo de volta</h2>
+      <div role="tablist" aria-label="Entrar ou criar conta" style="display:flex;border:1px solid #d6cebd;border-radius:2px;overflow:hidden">
+        <button role="tab" aria-selected="{{isLogin}}" onClick="{{goLogin}}" style="{{tabLogin}}">Entrar</button>
+        <button role="tab" aria-selected="{{isCreate}}" onClick="{{goCreate}}" style="{{tabCreate}}">Criar conta</button>
+      </div>
+      <sc-if value="{{isLogin}}" hint-placeholder-val="{{ true }}"><form style="display:flex;flex-direction:column;gap:14px" onsubmit="return false"><label class="sm mut" style="display:flex;flex-direction:column;gap:4px">E-mail<input type="email" value="rafhael@email.com" style="height:44px;background:#ebe5d8;border:1px solid #8f8776;border-radius:4px;color:#1b1f1c;font:inherit;font-size:15px;padding:0 12px;box-sizing:border-box;width:100%"></label><label class="sm mut" style="display:flex;flex-direction:column;gap:4px">Senha<input type="password" value="••••••••" style="height:44px;background:#ebe5d8;border:1px solid #8f8776;border-radius:4px;color:#1b1f1c;font:inherit;font-size:15px;padding:0 12px;box-sizing:border-box;width:100%"></label><button class="btn">Entrar</button><a href="#" class="sm" style="text-decoration:none">Esqueci minha senha</a></form></sc-if>
+      <sc-if value="{{isCreate}}" hint-placeholder-val="{{ false }}"><form style="display:flex;flex-direction:column;gap:14px" onsubmit="return false"><label class="sm mut" style="display:flex;flex-direction:column;gap:4px">Nome de usuário<input type="text" value="rafhael" style="height:44px;background:#ebe5d8;border:1px solid #8f8776;border-radius:4px;color:#1b1f1c;font:inherit;font-size:15px;padding:0 12px;box-sizing:border-box;width:100%"></label><label class="sm mut" style="display:flex;flex-direction:column;gap:4px">E-mail<input type="email" value="rafhael@email.com" style="height:44px;background:#ebe5d8;border:1px solid #8f8776;border-radius:4px;color:#1b1f1c;font:inherit;font-size:15px;padding:0 12px;box-sizing:border-box;width:100%"></label><label class="sm mut" style="display:flex;flex-direction:column;gap:4px">Senha<input type="password" value="••••••••" style="height:44px;background:#ebe5d8;border:1px solid #8f8776;border-radius:4px;color:#1b1f1c;font:inherit;font-size:15px;padding:0 12px;box-sizing:border-box;width:100%"></label><label class="sm mut" style="display:flex;flex-direction:column;gap:4px">Confirmar senha<input type="password" value="••••••••" style="height:44px;background:#ebe5d8;border:1px solid #8f8776;border-radius:4px;color:#1b1f1c;font:inherit;font-size:15px;padding:0 12px;box-sizing:border-box;width:100%"></label><button class="btn">Criar conta e entrar</button><span class="sm mut">Contas novas entram no mundo mais recente: <b style="color:#1b1f1c">Nordeste #3</b>.</span></form></sc-if>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'login', noGL: false };
+    this.canvas = null; this.globe = null;
+    // ref estável: se o canvas for recriado, o globo é refeito nele
+    this.setCanvas = (el) => {
+      if (!el || el === this.canvas) return;
+      this.canvas = el;
+      if (this.globe) { this.globe.destroy(); this.globe = null; }
+      clearTimeout(this.timer); this.tryStart(0);
+    };
+  }
+  componentDidMount() { if (!this.globe) this.tryStart(0); }
+  componentWillUnmount() { clearTimeout(this.timer); if (this.globe) this.globe.destroy(); }
+  tryStart(n) {
+    if (this.globe) return;
+    if (this.canvas && window.createGlobe) return this.start();
+    if (n < 60) this.timer = setTimeout(() => this.tryStart(n + 1), 100);
+  }
+  start() {
+    // Regiões que brilham no globo. Para acender mais partes do mapa, adicione uma região aqui.
+    const REGIOES = [
+      { nome: 'Nordeste do Brasil', size: 0.045, pontos: [
+        [-2.53,-44.30],[-2.90,-41.78],[-5.09,-42.80],[-7.08,-41.47],[-5.52,-47.49],[-3.73,-38.52],[-7.21,-39.32],
+        [-5.79,-35.21],[-5.19,-37.34],[-7.12,-34.86],[-7.23,-35.88],[-8.05,-34.88],[-8.28,-35.97],[-9.39,-40.50],
+        [-9.67,-35.74],[-9.75,-36.66],[-10.91,-37.07],[-10.68,-37.43],[-12.97,-38.50],[-12.27,-38.97],[-12.15,-45.00],[-14.86,-40.84]
+      ] }
+    ];
+    const THEME = 'claro';
+    const dark = THEME === 'escuro';
+    const size = Math.max(this.canvas.offsetWidth, 300) || 900;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let phi = 5.6; const theta = -0.4; // começa com o Nordeste de frente
+    try {
+      this.globe = window.createGlobe(this.canvas, {
+        devicePixelRatio: dpr, width: size * dpr, height: size * dpr,
+        phi, theta, dark: dark ? 1 : 0, diffuse: 1.2, mapSamples: 16000, mapBrightness: dark ? 5 : 2,
+        baseColor: dark ? [0.16, 0.36, 0.42] : [0.85, 0.83, 0.78],
+        glowColor: dark ? [0.2, 0.45, 0.52] : [0.95, 0.93, 0.88],
+        markerColor: dark ? [0.83, 0.65, 0.16] : [0.49, 0.37, 0.03],
+        markers: REGIOES.flatMap(r => r.pontos.map(p => ({ location: p, size: r.size }))),
+        onRender: (st) => { st.phi = phi; st.theta = theta; if (!reduce) phi += 0.002; }
+      });
+    } catch (e) { this.setState({ noGL: true }); }
+  }
+  renderVals() {
+    const on = "flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;background:#e0d8c7;color:#1b1f1c;font:600 14px 'IBM Plex Sans',sans-serif;border:0;border-bottom:2px solid #7d5f08;cursor:pointer";
+    const off = "flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;background:none;color:#5c6360;font:400 14px 'IBM Plex Sans',sans-serif;border:0;border-bottom:2px solid transparent;cursor:pointer";
+    const isLogin = this.state.tab === 'login';
+    return {
+      isLogin, isCreate: !isLogin, noGL: this.state.noGL,
+      tabLogin: isLogin ? on : off, tabCreate: isLogin ? off : on,
+      goLogin: () => this.setState({ tab: 'login' }),
+      goCreate: () => this.setState({ tab: 'create' }),
+      setCanvas: this.setCanvas
+    };
+  }
+}
+</script>
+</body>
+</html>

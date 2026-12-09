@@ -1,0 +1,1918 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T23:54:01Z"
+  },
+  "title": "Warzation — Moldura e Início",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "escuro",
+      "name": "Tema escuro"
+    },
+    {
+      "id": "claro",
+      "name": "Tema claro"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Início — celular",
+      "page": "escuro"
+    },
+    "InicioPC.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Início — PC 1440",
+      "expand": "fill",
+      "page": "escuro"
+    },
+    "Menu.dc.html": {
+      "x": 1990,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Moldura — menu lateral (celular)",
+      "page": "escuro"
+    },
+    "Busca.dc.html": {
+      "x": 2460,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Moldura — busca global (celular)",
+      "page": "escuro"
+    },
+    "Chat.dc.html": {
+      "x": 2930,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Moldura — painel de chat (celular)",
+      "page": "escuro"
+    },
+    "Avisos.dc.html": {
+      "x": 3410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Moldura — faixas de aviso e Subiu de nível",
+      "page": "escuro"
+    },
+    "GuerrasLista.dc.html": {
+      "x": 0,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Guerras — lista (celular)",
+      "page": "escuro"
+    },
+    "GuerraSala.dc.html": {
+      "x": 470,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Guerras — sala da guerra (celular)",
+      "page": "escuro"
+    },
+    "Quartel.dc.html": {
+      "x": 940,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Guerras — Quartel (celular)",
+      "page": "escuro"
+    },
+    "DeclararGuerra.dc.html": {
+      "x": 1410,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Guerras — declarar guerra (celular)",
+      "page": "escuro"
+    },
+    "GuerrasPC.dc.html": {
+      "x": 1880,
+      "y": 1200,
+      "w": 1440,
+      "h": 900,
+      "title": "Guerras — lista + sala da guerra (PC)",
+      "expand": "fill",
+      "page": "escuro"
+    },
+    "MapaCel.dc.html": {
+      "x": 0,
+      "y": 2470,
+      "w": 390,
+      "h": 844,
+      "title": "Mapa — com província selecionada (celular)",
+      "page": "escuro"
+    },
+    "ProvinciaCel.dc.html": {
+      "x": 470,
+      "y": 2470,
+      "w": 390,
+      "h": 844,
+      "title": "Mapa — painel da província aberto (celular)",
+      "page": "escuro"
+    },
+    "MapaPC.dc.html": {
+      "x": 940,
+      "y": 2470,
+      "w": 1440,
+      "h": 900,
+      "title": "Mapa — mapa + painel da província (PC)",
+      "expand": "fill",
+      "page": "escuro"
+    },
+    "NegociosCel.dc.html": {
+      "x": 0,
+      "y": 3740,
+      "w": 390,
+      "h": 844,
+      "title": "Negócios — fábricas da região (celular)",
+      "page": "escuro"
+    },
+    "MinhasFabricasCel.dc.html": {
+      "x": 470,
+      "y": 3740,
+      "w": 390,
+      "h": 844,
+      "title": "Negócios — minhas fábricas (celular)",
+      "page": "escuro"
+    },
+    "MercadoCel.dc.html": {
+      "x": 940,
+      "y": 3740,
+      "w": 390,
+      "h": 844,
+      "title": "Negócios — Mercado (celular)",
+      "page": "escuro"
+    },
+    "LeiloesCel.dc.html": {
+      "x": 1410,
+      "y": 3740,
+      "w": 390,
+      "h": 844,
+      "title": "Negócios — Leilões (celular)",
+      "page": "escuro"
+    },
+    "HistoricoCel.dc.html": {
+      "x": 1880,
+      "y": 3740,
+      "w": 390,
+      "h": 844,
+      "title": "Negócios — Histórico econômico (celular)",
+      "page": "escuro"
+    },
+    "NegociosPC.dc.html": {
+      "x": 2350,
+      "y": 3740,
+      "w": 1440,
+      "h": 900,
+      "title": "Negócios (PC)",
+      "expand": "fill",
+      "page": "escuro"
+    },
+    "HistoricoPC.dc.html": {
+      "x": 3870,
+      "y": 3740,
+      "w": 1440,
+      "h": 900,
+      "title": "Negócios — Histórico econômico (PC)",
+      "expand": "fill",
+      "page": "escuro"
+    },
+    "PerfilCel.dc.html": {
+      "x": 0,
+      "y": 5010,
+      "w": 390,
+      "h": 844,
+      "title": "Perfil — meu perfil (celular)",
+      "page": "escuro"
+    },
+    "OutroJogadorCel.dc.html": {
+      "x": 470,
+      "y": 5010,
+      "w": 390,
+      "h": 844,
+      "title": "Perfil — outro jogador (celular)",
+      "page": "escuro"
+    },
+    "PerfilPC.dc.html": {
+      "x": 940,
+      "y": 5010,
+      "w": 1440,
+      "h": 900,
+      "title": "Perfil — meu perfil (PC)",
+      "expand": "fill",
+      "page": "escuro"
+    },
+    "MercadoPC.dc.html": {
+      "x": 5390,
+      "y": 3740,
+      "w": 1440,
+      "h": 900,
+      "title": "Negócios — Mercado (PC)",
+      "expand": "fill",
+      "page": "escuro"
+    },
+    "OutroJogadorPC.dc.html": {
+      "x": 2460,
+      "y": 5010,
+      "w": 1440,
+      "h": 900,
+      "title": "Perfil — outro jogador (PC)",
+      "expand": "fill",
+      "page": "escuro"
+    },
+    "BuscaPC.dc.html": {
+      "x": 3880,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Moldura — busca global aberta (PC)",
+      "expand": "fill",
+      "page": "escuro"
+    },
+    "AvisosPC.dc.html": {
+      "x": 5400,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Moldura — faixas de aviso e Subiu de nível (PC)",
+      "expand": "fill",
+      "page": "escuro"
+    },
+    "GuerraSalaGrafico.dc.html": {
+      "x": 3400,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Guerras — sala, aba Dano por hora (celular)",
+      "page": "escuro"
+    },
+    "GuerraSalaChat.dc.html": {
+      "x": 3870,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Guerras — sala, aba Chat com denúncia (celular)",
+      "page": "escuro"
+    },
+    "QuartelPC.dc.html": {
+      "x": 4340,
+      "y": 1200,
+      "w": 1440,
+      "h": 900,
+      "title": "Guerras — Quartel (PC)",
+      "expand": "fill",
+      "page": "escuro"
+    },
+    "DeclararGuerraPC.dc.html": {
+      "x": 5860,
+      "y": 1200,
+      "w": 1440,
+      "h": 900,
+      "title": "Guerras — declarar guerra + confirmação (PC)",
+      "expand": "fill",
+      "page": "escuro"
+    },
+    "MapaLista.dc.html": {
+      "x": 2460,
+      "y": 2470,
+      "w": 390,
+      "h": 844,
+      "title": "Mapa — modo Lista (celular)",
+      "page": "escuro"
+    },
+    "LeiloesPC.dc.html": {
+      "x": 6910,
+      "y": 3740,
+      "w": 1440,
+      "h": 900,
+      "title": "Negócios — Leilões (PC)",
+      "expand": "fill",
+      "page": "escuro"
+    },
+    "InicioClaro.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Início — celular · claro",
+      "page": "claro"
+    },
+    "InicioPCClaro.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Início — PC 1440 · claro",
+      "expand": "fill",
+      "page": "claro"
+    },
+    "MenuClaro.dc.html": {
+      "x": 1990,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Moldura — menu lateral (celular) · claro",
+      "page": "claro"
+    },
+    "BuscaClaro.dc.html": {
+      "x": 2460,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Moldura — busca global (celular) · claro",
+      "page": "claro"
+    },
+    "ChatClaro.dc.html": {
+      "x": 2930,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Moldura — painel de chat (celular) · claro",
+      "page": "claro"
+    },
+    "AvisosClaro.dc.html": {
+      "x": 3410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Moldura — faixas de aviso e Subiu de nível · claro",
+      "page": "claro"
+    },
+    "GuerrasClaro.dc.html": {
+      "x": 0,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Guerras — lista (celular) · claro",
+      "page": "claro"
+    },
+    "GuerraSalaClaro.dc.html": {
+      "x": 470,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Guerras — sala da guerra (celular) · claro",
+      "page": "claro"
+    },
+    "QuartelClaro.dc.html": {
+      "x": 940,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Guerras — Quartel (celular) · claro",
+      "page": "claro"
+    },
+    "DeclararGuerraClaro.dc.html": {
+      "x": 1410,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Guerras — declarar guerra (celular) · claro",
+      "page": "claro"
+    },
+    "GuerrasPCClaro.dc.html": {
+      "x": 1880,
+      "y": 1200,
+      "w": 1440,
+      "h": 900,
+      "title": "Guerras — lista + sala da guerra (PC) · claro",
+      "expand": "fill",
+      "page": "claro"
+    },
+    "MapaClaro.dc.html": {
+      "x": 0,
+      "y": 2470,
+      "w": 390,
+      "h": 844,
+      "title": "Mapa — com província selecionada (celular) · claro",
+      "page": "claro"
+    },
+    "ProvinciaCelClaro.dc.html": {
+      "x": 470,
+      "y": 2470,
+      "w": 390,
+      "h": 844,
+      "title": "Mapa — painel da província aberto (celular) · claro",
+      "page": "claro"
+    },
+    "MapaPCClaro.dc.html": {
+      "x": 940,
+      "y": 2470,
+      "w": 1440,
+      "h": 900,
+      "title": "Mapa — mapa + painel da província (PC) · claro",
+      "expand": "fill",
+      "page": "claro"
+    },
+    "NegociosClaro.dc.html": {
+      "x": 0,
+      "y": 3740,
+      "w": 390,
+      "h": 844,
+      "title": "Negócios — fábricas da região (celular) · claro",
+      "page": "claro"
+    },
+    "MinhasFabricasCelClaro.dc.html": {
+      "x": 470,
+      "y": 3740,
+      "w": 390,
+      "h": 844,
+      "title": "Negócios — minhas fábricas (celular) · claro",
+      "page": "claro"
+    },
+    "MercadoCelClaro.dc.html": {
+      "x": 940,
+      "y": 3740,
+      "w": 390,
+      "h": 844,
+      "title": "Negócios — Mercado (celular) · claro",
+      "page": "claro"
+    },
+    "LeiloesCelClaro.dc.html": {
+      "x": 1410,
+      "y": 3740,
+      "w": 390,
+      "h": 844,
+      "title": "Negócios — Leilões (celular) · claro",
+      "page": "claro"
+    },
+    "HistoricoCelClaro.dc.html": {
+      "x": 1880,
+      "y": 3740,
+      "w": 390,
+      "h": 844,
+      "title": "Negócios — Histórico econômico (celular) · claro",
+      "page": "claro"
+    },
+    "NegociosPCClaro.dc.html": {
+      "x": 2350,
+      "y": 3740,
+      "w": 1440,
+      "h": 900,
+      "title": "Negócios (PC) · claro",
+      "expand": "fill",
+      "page": "claro"
+    },
+    "HistoricoPCClaro.dc.html": {
+      "x": 3870,
+      "y": 3740,
+      "w": 1440,
+      "h": 900,
+      "title": "Negócios — Histórico econômico (PC) · claro",
+      "expand": "fill",
+      "page": "claro"
+    },
+    "PerfilClaro.dc.html": {
+      "x": 0,
+      "y": 5010,
+      "w": 390,
+      "h": 844,
+      "title": "Perfil — meu perfil (celular) · claro",
+      "page": "claro"
+    },
+    "OutroJogadorCelClaro.dc.html": {
+      "x": 470,
+      "y": 5010,
+      "w": 390,
+      "h": 844,
+      "title": "Perfil — outro jogador (celular) · claro",
+      "page": "claro"
+    },
+    "PerfilPCClaro.dc.html": {
+      "x": 940,
+      "y": 5010,
+      "w": 1440,
+      "h": 900,
+      "title": "Perfil — meu perfil (PC) · claro",
+      "expand": "fill",
+      "page": "claro"
+    },
+    "MercadoPCClaro.dc.html": {
+      "x": 5390,
+      "y": 3740,
+      "w": 1440,
+      "h": 900,
+      "title": "Negócios — Mercado (PC) · claro",
+      "expand": "fill",
+      "page": "claro"
+    },
+    "OutroJogadorPCClaro.dc.html": {
+      "x": 2460,
+      "y": 5010,
+      "w": 1440,
+      "h": 900,
+      "title": "Perfil — outro jogador (PC) · claro",
+      "expand": "fill",
+      "page": "claro"
+    },
+    "BuscaPCClaro.dc.html": {
+      "x": 3880,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Moldura — busca global aberta (PC) · claro",
+      "expand": "fill",
+      "page": "claro"
+    },
+    "AvisosPCClaro.dc.html": {
+      "x": 5400,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Moldura — faixas de aviso e Subiu de nível (PC) · claro",
+      "expand": "fill",
+      "page": "claro"
+    },
+    "GuerraSalaGraficoClaro.dc.html": {
+      "x": 3400,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Guerras — sala, aba Dano por hora (celular) · claro",
+      "page": "claro"
+    },
+    "GuerraSalaChatClaro.dc.html": {
+      "x": 3870,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Guerras — sala, aba Chat com denúncia (celular) · claro",
+      "page": "claro"
+    },
+    "QuartelPCClaro.dc.html": {
+      "x": 4340,
+      "y": 1200,
+      "w": 1440,
+      "h": 900,
+      "title": "Guerras — Quartel (PC) · claro",
+      "expand": "fill",
+      "page": "claro"
+    },
+    "DeclararGuerraPCClaro.dc.html": {
+      "x": 5860,
+      "y": 1200,
+      "w": 1440,
+      "h": 900,
+      "title": "Guerras — declarar guerra + confirmação (PC) · claro",
+      "expand": "fill",
+      "page": "claro"
+    },
+    "MapaListaClaro.dc.html": {
+      "x": 2460,
+      "y": 2470,
+      "w": 390,
+      "h": 844,
+      "title": "Mapa — modo Lista (celular) · claro",
+      "page": "claro"
+    },
+    "LeiloesPCClaro.dc.html": {
+      "x": 6910,
+      "y": 3740,
+      "w": 1440,
+      "h": 900,
+      "title": "Negócios — Leilões (PC) · claro",
+      "expand": "fill",
+      "page": "claro"
+    },
+    "MeuPais.dc.html": {
+      "x": 0,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu país — visão geral (celular)",
+      "page": "escuro"
+    },
+    "MeuPaisClaro.dc.html": {
+      "x": 0,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu país — visão geral (celular) · claro",
+      "page": "claro"
+    },
+    "MeuPaisGoverno.dc.html": {
+      "x": 470,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu país — governo (celular)",
+      "page": "escuro"
+    },
+    "MeuPaisGovernoClaro.dc.html": {
+      "x": 470,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu país — governo (celular) · claro",
+      "page": "claro"
+    },
+    "Parlamento.dc.html": {
+      "x": 940,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Parlamento (celular)",
+      "page": "escuro"
+    },
+    "ParlamentoClaro.dc.html": {
+      "x": 940,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Parlamento (celular) · claro",
+      "page": "claro"
+    },
+    "Eleicoes.dc.html": {
+      "x": 1410,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Eleições (celular)",
+      "page": "escuro"
+    },
+    "EleicoesClaro.dc.html": {
+      "x": 1410,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Eleições (celular) · claro",
+      "page": "claro"
+    },
+    "Diplomacia.dc.html": {
+      "x": 1880,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Diplomacia (celular)",
+      "page": "escuro"
+    },
+    "DiplomaciaClaro.dc.html": {
+      "x": 1880,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Diplomacia (celular) · claro",
+      "page": "claro"
+    },
+    "SemPartido.dc.html": {
+      "x": 2350,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Partidos — sem partido / fundando (celular)",
+      "page": "escuro"
+    },
+    "SemPartidoClaro.dc.html": {
+      "x": 2350,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Partidos — sem partido / fundando (celular) · claro",
+      "page": "claro"
+    },
+    "MeuPartido.dc.html": {
+      "x": 2820,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu partido — início (celular)",
+      "page": "escuro"
+    },
+    "MeuPartidoClaro.dc.html": {
+      "x": 2820,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu partido — início (celular) · claro",
+      "page": "claro"
+    },
+    "PartidoMembros.dc.html": {
+      "x": 3290,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu partido — membros (celular)",
+      "page": "escuro"
+    },
+    "PartidoMembrosClaro.dc.html": {
+      "x": 3290,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu partido — membros (celular) · claro",
+      "page": "claro"
+    },
+    "OutroPais.dc.html": {
+      "x": 3760,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Outro país (monarquia) (celular)",
+      "page": "escuro"
+    },
+    "OutroPaisClaro.dc.html": {
+      "x": 3760,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Outro país (monarquia) (celular) · claro",
+      "page": "claro"
+    },
+    "OutroPartido.dc.html": {
+      "x": 4230,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Outro partido (celular)",
+      "page": "escuro"
+    },
+    "OutroPartidoClaro.dc.html": {
+      "x": 4230,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Outro partido (celular) · claro",
+      "page": "claro"
+    },
+    "MeuPaisPC.dc.html": {
+      "x": 0,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Meu país (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "MeuPaisPCClaro.dc.html": {
+      "x": 0,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Meu país (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "ParlamentoPC.dc.html": {
+      "x": 1520,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Parlamento (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "ParlamentoPCClaro.dc.html": {
+      "x": 1520,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Parlamento (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "EleicoesPC.dc.html": {
+      "x": 3040,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Eleições (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "EleicoesPCClaro.dc.html": {
+      "x": 3040,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Eleições (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "DiplomaciaPC.dc.html": {
+      "x": 4560,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Diplomacia (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "DiplomaciaPCClaro.dc.html": {
+      "x": 4560,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Diplomacia (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "MeuPartidoPC.dc.html": {
+      "x": 6080,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Meu partido — tesouro, prédios e sede (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "MeuPartidoPCClaro.dc.html": {
+      "x": 6080,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Meu partido — tesouro, prédios e sede (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "OutroPaisPC.dc.html": {
+      "x": 7600,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Outro país (monarquia) (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "OutroPaisPCClaro.dc.html": {
+      "x": 7600,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Outro país (monarquia) (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "OutroPartidoPC.dc.html": {
+      "x": 9120,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Outro partido (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "OutroPartidoPCClaro.dc.html": {
+      "x": 9120,
+      "y": 7244,
+      "w": 1440,
+      "h": 900,
+      "title": "Política — Outro partido (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "MeuPaisTesouro.dc.html": {
+      "x": 4700,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu país, tesouro (celular)",
+      "page": "escuro"
+    },
+    "MeuPaisTesouroClaro.dc.html": {
+      "x": 4700,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu país, tesouro (celular) · claro",
+      "page": "claro"
+    },
+    "PartidoTesouro.dc.html": {
+      "x": 5170,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu partido, tesouro (celular)",
+      "page": "escuro"
+    },
+    "PartidoTesouroClaro.dc.html": {
+      "x": 5170,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu partido, tesouro (celular) · claro",
+      "page": "claro"
+    },
+    "PartidoPredios.dc.html": {
+      "x": 5640,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu partido, prédios (celular)",
+      "page": "escuro"
+    },
+    "PartidoPrediosClaro.dc.html": {
+      "x": 5640,
+      "y": 6280,
+      "w": 390,
+      "h": 844,
+      "title": "Política — Meu partido, prédios (celular) · claro",
+      "page": "claro"
+    },
+    "ImprensaCel.dc.html": {
+      "x": 0,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — recentes (celular)",
+      "page": "escuro"
+    },
+    "ImprensaCelClaro.dc.html": {
+      "x": 0,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — recentes (celular) · claro",
+      "page": "claro"
+    },
+    "JornaisCel.dc.html": {
+      "x": 470,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — jornais (celular)",
+      "page": "escuro"
+    },
+    "JornaisCelClaro.dc.html": {
+      "x": 470,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — jornais (celular) · claro",
+      "page": "claro"
+    },
+    "ArtigoCel.dc.html": {
+      "x": 940,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — artigo (celular)",
+      "page": "escuro"
+    },
+    "ArtigoCelClaro.dc.html": {
+      "x": 940,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — artigo (celular) · claro",
+      "page": "claro"
+    },
+    "MeuJornalCel.dc.html": {
+      "x": 1410,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — meu jornal (celular)",
+      "page": "escuro"
+    },
+    "MeuJornalCelClaro.dc.html": {
+      "x": 1410,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — meu jornal (celular) · claro",
+      "page": "claro"
+    },
+    "EscreverArtigoCel.dc.html": {
+      "x": 1880,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — escrever artigo (celular)",
+      "page": "escuro"
+    },
+    "EscreverArtigoCelClaro.dc.html": {
+      "x": 1880,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — escrever artigo (celular) · claro",
+      "page": "claro"
+    },
+    "ImprensaCensuraCel.dc.html": {
+      "x": 2350,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — país com censura (celular)",
+      "page": "escuro"
+    },
+    "ImprensaCensuraCelClaro.dc.html": {
+      "x": 2350,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — país com censura (celular) · claro",
+      "page": "claro"
+    },
+    "ImprensaPC.dc.html": {
+      "x": 0,
+      "y": 9478,
+      "w": 1440,
+      "h": 900,
+      "title": "Imprensa — recentes (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "ImprensaPCClaro.dc.html": {
+      "x": 0,
+      "y": 9478,
+      "w": 1440,
+      "h": 900,
+      "title": "Imprensa — recentes (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "ArtigoPC.dc.html": {
+      "x": 1520,
+      "y": 9478,
+      "w": 1440,
+      "h": 900,
+      "title": "Imprensa — artigo com comentários (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "ArtigoPCClaro.dc.html": {
+      "x": 1520,
+      "y": 9478,
+      "w": 1440,
+      "h": 900,
+      "title": "Imprensa — artigo com comentários (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "EscreverArtigoPC.dc.html": {
+      "x": 3040,
+      "y": 9478,
+      "w": 1440,
+      "h": 900,
+      "title": "Imprensa — escrever com pré-visualização (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "EscreverArtigoPCClaro.dc.html": {
+      "x": 3040,
+      "y": 9478,
+      "w": 1440,
+      "h": 900,
+      "title": "Imprensa — escrever com pré-visualização (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "ArtigosAvulsosCel.dc.html": {
+      "x": 2820,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — artigos de jogadores (celular)",
+      "page": "escuro"
+    },
+    "ArtigosAvulsosCelClaro.dc.html": {
+      "x": 2820,
+      "y": 8514,
+      "w": 390,
+      "h": 844,
+      "title": "Imprensa — artigos de jogadores (celular) · claro",
+      "page": "claro"
+    },
+    "ArtigosAvulsosPC.dc.html": {
+      "x": 4560,
+      "y": 9478,
+      "w": 1440,
+      "h": 900,
+      "title": "Imprensa — artigos de jogadores (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "ArtigosAvulsosPCClaro.dc.html": {
+      "x": 4560,
+      "y": 9478,
+      "w": 1440,
+      "h": 900,
+      "title": "Imprensa — artigos de jogadores (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "Login.dc.html": {
+      "x": 0,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Entrar (celular)",
+      "page": "escuro"
+    },
+    "LoginClaro.dc.html": {
+      "x": 0,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Entrar (celular) · claro",
+      "page": "claro"
+    },
+    "CriarConta.dc.html": {
+      "x": 470,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Criar conta (switch ligado) (celular)",
+      "page": "escuro"
+    },
+    "CriarContaClaro.dc.html": {
+      "x": 470,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Criar conta (switch ligado) (celular) · claro",
+      "page": "claro"
+    },
+    "TutorialPerfil.dc.html": {
+      "x": 940,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Tutorial 1 · perfil, nome, classe e foto (celular)",
+      "page": "escuro"
+    },
+    "TutorialPerfilClaro.dc.html": {
+      "x": 940,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Tutorial 1 · perfil, nome, classe e foto (celular) · claro",
+      "page": "claro"
+    },
+    "TutorialTour.dc.html": {
+      "x": 1410,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Tutorial 3 · tour pelas abas (celular)",
+      "page": "escuro"
+    },
+    "TutorialTourClaro.dc.html": {
+      "x": 1410,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Tutorial 3 · tour pelas abas (celular) · claro",
+      "page": "claro"
+    },
+    "MenuMissoes.dc.html": {
+      "x": 1880,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Missões no menu lateral (celular)",
+      "page": "escuro"
+    },
+    "MenuMissoesClaro.dc.html": {
+      "x": 1880,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Missões no menu lateral (celular) · claro",
+      "page": "claro"
+    },
+    "MensagensLista.dc.html": {
+      "x": 2350,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Mensagens · conversas (celular)",
+      "page": "escuro"
+    },
+    "MensagensListaClaro.dc.html": {
+      "x": 2350,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Mensagens · conversas (celular) · claro",
+      "page": "claro"
+    },
+    "Conversa.dc.html": {
+      "x": 2820,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Mensagens · conversa aberta (celular)",
+      "page": "escuro"
+    },
+    "ConversaClaro.dc.html": {
+      "x": 2820,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Mensagens · conversa aberta (celular) · claro",
+      "page": "claro"
+    },
+    "FundacaoPais.dc.html": {
+      "x": 3290,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Fundação de país (celular)",
+      "page": "escuro"
+    },
+    "FundacaoPaisClaro.dc.html": {
+      "x": 3290,
+      "y": 10748,
+      "w": 390,
+      "h": 844,
+      "title": "Fundação de país (celular) · claro",
+      "page": "claro"
+    },
+    "LoginPC.dc.html": {
+      "x": 0,
+      "y": 11712,
+      "w": 1440,
+      "h": 900,
+      "title": "Entrar / criar conta (clique nas abas) (PC)",
+      "page": "escuro",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LoginPCClaro.dc.html": {
+      "x": 0,
+      "y": 11712,
+      "w": 1440,
+      "h": 900,
+      "title": "Entrar / criar conta (clique nas abas) (PC) · claro",
+      "page": "claro",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "TutorialPerfilPC.dc.html": {
+      "x": 1520,
+      "y": 11712,
+      "w": 1440,
+      "h": 900,
+      "title": "Tutorial 1 · perfil (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "TutorialPerfilPCClaro.dc.html": {
+      "x": 1520,
+      "y": 11712,
+      "w": 1440,
+      "h": 900,
+      "title": "Tutorial 1 · perfil (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "TutorialTourPC.dc.html": {
+      "x": 3040,
+      "y": 11712,
+      "w": 1440,
+      "h": 900,
+      "title": "Tutorial 3 · tour (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "TutorialTourPCClaro.dc.html": {
+      "x": 3040,
+      "y": 11712,
+      "w": 1440,
+      "h": 900,
+      "title": "Tutorial 3 · tour (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "MissoesPC.dc.html": {
+      "x": 4560,
+      "y": 11712,
+      "w": 1440,
+      "h": 900,
+      "title": "Missões no menu (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "MissoesPCClaro.dc.html": {
+      "x": 4560,
+      "y": 11712,
+      "w": 1440,
+      "h": 900,
+      "title": "Missões no menu (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "MensagensPC.dc.html": {
+      "x": 6080,
+      "y": 11712,
+      "w": 1440,
+      "h": 900,
+      "title": "Mensagens (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "MensagensPCClaro.dc.html": {
+      "x": 6080,
+      "y": 11712,
+      "w": 1440,
+      "h": 900,
+      "title": "Mensagens (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "FundacaoPC.dc.html": {
+      "x": 7600,
+      "y": 11712,
+      "w": 1440,
+      "h": 900,
+      "title": "Fundação de país (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "FundacaoPCClaro.dc.html": {
+      "x": 7600,
+      "y": 11712,
+      "w": 1440,
+      "h": 900,
+      "title": "Fundação de país (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "AdminPainel.dc.html": {
+      "x": 0,
+      "y": 12732,
+      "w": 1440,
+      "h": 900,
+      "title": "Admin · painel, métricas e mundos (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "AdminPainelClaro.dc.html": {
+      "x": 0,
+      "y": 12732,
+      "w": 1440,
+      "h": 900,
+      "title": "Admin · painel, métricas e mundos (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "AdminJogadores.dc.html": {
+      "x": 1520,
+      "y": 12732,
+      "w": 1440,
+      "h": 900,
+      "title": "Admin · jogadores (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "AdminJogadoresClaro.dc.html": {
+      "x": 1520,
+      "y": 12732,
+      "w": 1440,
+      "h": 900,
+      "title": "Admin · jogadores (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "AdminModeracao.dc.html": {
+      "x": 3040,
+      "y": 12732,
+      "w": 1440,
+      "h": 900,
+      "title": "Admin · moderação (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "AdminModeracaoClaro.dc.html": {
+      "x": 3040,
+      "y": 12732,
+      "w": 1440,
+      "h": 900,
+      "title": "Admin · moderação (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "AdminAvisos.dc.html": {
+      "x": 4560,
+      "y": 12732,
+      "w": 1440,
+      "h": 900,
+      "title": "Admin · aviso para todos e guerra de evento (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "AdminAvisosClaro.dc.html": {
+      "x": 4560,
+      "y": 12732,
+      "w": 1440,
+      "h": 900,
+      "title": "Admin · aviso para todos e guerra de evento (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "AdminObservador.dc.html": {
+      "x": 6080,
+      "y": 12732,
+      "w": 1440,
+      "h": 900,
+      "title": "Admin · modo observador (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "AdminObservadorClaro.dc.html": {
+      "x": 6080,
+      "y": 12732,
+      "w": 1440,
+      "h": 900,
+      "title": "Admin · modo observador (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "Carregando.dc.html": {
+      "x": 0,
+      "y": 14002,
+      "w": 390,
+      "h": 844,
+      "title": "Estado · carregando (celular)",
+      "page": "escuro"
+    },
+    "CarregandoClaro.dc.html": {
+      "x": 0,
+      "y": 14002,
+      "w": 390,
+      "h": 844,
+      "title": "Estado · carregando (celular) · claro",
+      "page": "claro"
+    },
+    "Vazio.dc.html": {
+      "x": 470,
+      "y": 14002,
+      "w": 390,
+      "h": 844,
+      "title": "Estado · vazio com ação (celular)",
+      "page": "escuro"
+    },
+    "VazioClaro.dc.html": {
+      "x": 470,
+      "y": 14002,
+      "w": 390,
+      "h": 844,
+      "title": "Estado · vazio com ação (celular) · claro",
+      "page": "claro"
+    },
+    "Notificacoes.dc.html": {
+      "x": 940,
+      "y": 14002,
+      "w": 390,
+      "h": 844,
+      "title": "Notificações (celular)",
+      "page": "escuro"
+    },
+    "NotificacoesClaro.dc.html": {
+      "x": 940,
+      "y": 14002,
+      "w": 390,
+      "h": 844,
+      "title": "Notificações (celular) · claro",
+      "page": "claro"
+    },
+    "CarregandoPC.dc.html": {
+      "x": 0,
+      "y": 14966,
+      "w": 1440,
+      "h": 900,
+      "title": "Estado · carregando (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "CarregandoPCClaro.dc.html": {
+      "x": 0,
+      "y": 14966,
+      "w": 1440,
+      "h": 900,
+      "title": "Estado · carregando (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "VazioPC.dc.html": {
+      "x": 1520,
+      "y": 14966,
+      "w": 1440,
+      "h": 900,
+      "title": "Estado · vazio com ação (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "VazioPCClaro.dc.html": {
+      "x": 1520,
+      "y": 14966,
+      "w": 1440,
+      "h": 900,
+      "title": "Estado · vazio com ação (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    },
+    "NotificacoesPC.dc.html": {
+      "x": 3040,
+      "y": 14966,
+      "w": 1440,
+      "h": 900,
+      "title": "Notificações (PC)",
+      "page": "escuro",
+      "expand": "fill"
+    },
+    "NotificacoesPCClaro.dc.html": {
+      "x": 3040,
+      "y": 14966,
+      "w": 1440,
+      "h": 900,
+      "title": "Notificações (PC) · claro",
+      "page": "claro",
+      "expand": "fill"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "InicioPC.dc.html",
+    "Menu.dc.html",
+    "Busca.dc.html",
+    "Chat.dc.html",
+    "Avisos.dc.html",
+    "GuerrasLista.dc.html",
+    "GuerraSala.dc.html",
+    "Quartel.dc.html",
+    "DeclararGuerra.dc.html",
+    "GuerrasPC.dc.html",
+    "MapaCel.dc.html",
+    "ProvinciaCel.dc.html",
+    "MapaPC.dc.html",
+    "NegociosCel.dc.html",
+    "MinhasFabricasCel.dc.html",
+    "MercadoCel.dc.html",
+    "LeiloesCel.dc.html",
+    "HistoricoCel.dc.html",
+    "NegociosPC.dc.html",
+    "HistoricoPC.dc.html",
+    "PerfilCel.dc.html",
+    "OutroJogadorCel.dc.html",
+    "PerfilPC.dc.html",
+    "MercadoPC.dc.html",
+    "OutroJogadorPC.dc.html",
+    "BuscaPC.dc.html",
+    "AvisosPC.dc.html",
+    "GuerraSalaGrafico.dc.html",
+    "GuerraSalaChat.dc.html",
+    "QuartelPC.dc.html",
+    "DeclararGuerraPC.dc.html",
+    "MapaLista.dc.html",
+    "LeiloesPC.dc.html",
+    "InicioClaro.dc.html",
+    "InicioPCClaro.dc.html",
+    "MenuClaro.dc.html",
+    "BuscaClaro.dc.html",
+    "ChatClaro.dc.html",
+    "AvisosClaro.dc.html",
+    "GuerrasClaro.dc.html",
+    "GuerraSalaClaro.dc.html",
+    "QuartelClaro.dc.html",
+    "DeclararGuerraClaro.dc.html",
+    "GuerrasPCClaro.dc.html",
+    "MapaClaro.dc.html",
+    "ProvinciaCelClaro.dc.html",
+    "MapaPCClaro.dc.html",
+    "NegociosClaro.dc.html",
+    "MinhasFabricasCelClaro.dc.html",
+    "MercadoCelClaro.dc.html",
+    "LeiloesCelClaro.dc.html",
+    "HistoricoCelClaro.dc.html",
+    "NegociosPCClaro.dc.html",
+    "HistoricoPCClaro.dc.html",
+    "PerfilClaro.dc.html",
+    "OutroJogadorCelClaro.dc.html",
+    "PerfilPCClaro.dc.html",
+    "MercadoPCClaro.dc.html",
+    "OutroJogadorPCClaro.dc.html",
+    "BuscaPCClaro.dc.html",
+    "AvisosPCClaro.dc.html",
+    "GuerraSalaGraficoClaro.dc.html",
+    "GuerraSalaChatClaro.dc.html",
+    "QuartelPCClaro.dc.html",
+    "DeclararGuerraPCClaro.dc.html",
+    "MapaListaClaro.dc.html",
+    "LeiloesPCClaro.dc.html",
+    "MeuPais.dc.html",
+    "MeuPaisClaro.dc.html",
+    "MeuPaisGoverno.dc.html",
+    "MeuPaisGovernoClaro.dc.html",
+    "Parlamento.dc.html",
+    "ParlamentoClaro.dc.html",
+    "Eleicoes.dc.html",
+    "EleicoesClaro.dc.html",
+    "Diplomacia.dc.html",
+    "DiplomaciaClaro.dc.html",
+    "SemPartido.dc.html",
+    "SemPartidoClaro.dc.html",
+    "MeuPartido.dc.html",
+    "MeuPartidoClaro.dc.html",
+    "PartidoMembros.dc.html",
+    "PartidoMembrosClaro.dc.html",
+    "OutroPais.dc.html",
+    "OutroPaisClaro.dc.html",
+    "OutroPartido.dc.html",
+    "OutroPartidoClaro.dc.html",
+    "MeuPaisPC.dc.html",
+    "MeuPaisPCClaro.dc.html",
+    "ParlamentoPC.dc.html",
+    "ParlamentoPCClaro.dc.html",
+    "EleicoesPC.dc.html",
+    "EleicoesPCClaro.dc.html",
+    "DiplomaciaPC.dc.html",
+    "DiplomaciaPCClaro.dc.html",
+    "MeuPartidoPC.dc.html",
+    "MeuPartidoPCClaro.dc.html",
+    "OutroPaisPC.dc.html",
+    "OutroPaisPCClaro.dc.html",
+    "OutroPartidoPC.dc.html",
+    "OutroPartidoPCClaro.dc.html",
+    "MeuPaisTesouro.dc.html",
+    "MeuPaisTesouroClaro.dc.html",
+    "PartidoTesouro.dc.html",
+    "PartidoTesouroClaro.dc.html",
+    "PartidoPredios.dc.html",
+    "PartidoPrediosClaro.dc.html",
+    "ImprensaCel.dc.html",
+    "ImprensaCelClaro.dc.html",
+    "JornaisCel.dc.html",
+    "JornaisCelClaro.dc.html",
+    "ArtigoCel.dc.html",
+    "ArtigoCelClaro.dc.html",
+    "MeuJornalCel.dc.html",
+    "MeuJornalCelClaro.dc.html",
+    "EscreverArtigoCel.dc.html",
+    "EscreverArtigoCelClaro.dc.html",
+    "ImprensaCensuraCel.dc.html",
+    "ImprensaCensuraCelClaro.dc.html",
+    "ImprensaPC.dc.html",
+    "ImprensaPCClaro.dc.html",
+    "ArtigoPC.dc.html",
+    "ArtigoPCClaro.dc.html",
+    "EscreverArtigoPC.dc.html",
+    "EscreverArtigoPCClaro.dc.html",
+    "ArtigosAvulsosCel.dc.html",
+    "ArtigosAvulsosCelClaro.dc.html",
+    "ArtigosAvulsosPC.dc.html",
+    "ArtigosAvulsosPCClaro.dc.html",
+    "Login.dc.html",
+    "LoginClaro.dc.html",
+    "CriarConta.dc.html",
+    "CriarContaClaro.dc.html",
+    "TutorialPerfil.dc.html",
+    "TutorialPerfilClaro.dc.html",
+    "TutorialTour.dc.html",
+    "TutorialTourClaro.dc.html",
+    "MenuMissoes.dc.html",
+    "MenuMissoesClaro.dc.html",
+    "MensagensLista.dc.html",
+    "MensagensListaClaro.dc.html",
+    "Conversa.dc.html",
+    "ConversaClaro.dc.html",
+    "FundacaoPais.dc.html",
+    "FundacaoPaisClaro.dc.html",
+    "LoginPC.dc.html",
+    "LoginPCClaro.dc.html",
+    "TutorialPerfilPC.dc.html",
+    "TutorialPerfilPCClaro.dc.html",
+    "TutorialTourPC.dc.html",
+    "TutorialTourPCClaro.dc.html",
+    "MissoesPC.dc.html",
+    "MissoesPCClaro.dc.html",
+    "MensagensPC.dc.html",
+    "MensagensPCClaro.dc.html",
+    "FundacaoPC.dc.html",
+    "FundacaoPCClaro.dc.html",
+    "AdminPainel.dc.html",
+    "AdminPainelClaro.dc.html",
+    "AdminJogadores.dc.html",
+    "AdminJogadoresClaro.dc.html",
+    "AdminModeracao.dc.html",
+    "AdminModeracaoClaro.dc.html",
+    "AdminAvisos.dc.html",
+    "AdminAvisosClaro.dc.html",
+    "AdminObservador.dc.html",
+    "AdminObservadorClaro.dc.html",
+    "Carregando.dc.html",
+    "CarregandoClaro.dc.html",
+    "Vazio.dc.html",
+    "VazioClaro.dc.html",
+    "Notificacoes.dc.html",
+    "NotificacoesClaro.dc.html",
+    "CarregandoPC.dc.html",
+    "CarregandoPCClaro.dc.html",
+    "VazioPC.dc.html",
+    "VazioPCClaro.dc.html",
+    "NotificacoesPC.dc.html",
+    "NotificacoesPCClaro.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "x": 0,
+      "y": -300,
+      "text": "Warzation — Moldura e Início · tema Sala de guerra",
+      "kind": "title1",
+      "maxW": 6840,
+      "page": "escuro"
+    },
+    "t2": {
+      "x": 0,
+      "y": 950,
+      "text": "Guerras",
+      "kind": "title1",
+      "maxW": 7300,
+      "page": "escuro"
+    },
+    "t3": {
+      "x": 0,
+      "y": 2220,
+      "text": "Mapa",
+      "kind": "title1",
+      "maxW": 2850,
+      "page": "escuro"
+    },
+    "t4": {
+      "x": 0,
+      "y": 3490,
+      "text": "Negócios",
+      "kind": "title1",
+      "maxW": 8350,
+      "page": "escuro"
+    },
+    "t5": {
+      "x": 0,
+      "y": 4760,
+      "text": "Perfil",
+      "kind": "title1",
+      "maxW": 3900,
+      "page": "escuro"
+    },
+    "ct1": {
+      "x": 0,
+      "y": -300,
+      "text": "Warzation — tema claro (Carta de papel)",
+      "kind": "title1",
+      "maxW": 6840,
+      "page": "claro"
+    },
+    "ct2": {
+      "x": 0,
+      "y": 950,
+      "text": "Guerras · claro",
+      "kind": "title1",
+      "maxW": 7300,
+      "page": "claro"
+    },
+    "ct3": {
+      "x": 0,
+      "y": 2220,
+      "text": "Mapa · claro",
+      "kind": "title1",
+      "maxW": 2850,
+      "page": "claro"
+    },
+    "ct4": {
+      "x": 0,
+      "y": 3490,
+      "text": "Negócios · claro",
+      "kind": "title1",
+      "maxW": 8350,
+      "page": "claro"
+    },
+    "ct5": {
+      "x": 0,
+      "y": 4760,
+      "text": "Perfil · claro",
+      "kind": "title1",
+      "maxW": 3900,
+      "page": "claro"
+    },
+    "t6": {
+      "x": 0,
+      "y": 6030,
+      "text": "Política",
+      "kind": "title1",
+      "maxW": 10560,
+      "page": "escuro"
+    },
+    "ct6": {
+      "x": 0,
+      "y": 6030,
+      "text": "Política · claro",
+      "kind": "title1",
+      "maxW": 10560,
+      "page": "claro"
+    },
+    "t7": {
+      "x": 0,
+      "y": 8264,
+      "text": "Imprensa",
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "escuro"
+    },
+    "ct7": {
+      "x": 0,
+      "y": 8264,
+      "text": "Imprensa · claro",
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "claro"
+    },
+    "t8": {
+      "x": 0,
+      "y": 10498,
+      "text": "Telas avulsas e admin",
+      "kind": "title1",
+      "maxW": 7520,
+      "page": "escuro"
+    },
+    "ct8": {
+      "x": 0,
+      "y": 10498,
+      "text": "Telas avulsas e admin · claro",
+      "kind": "title1",
+      "maxW": 7520,
+      "page": "claro"
+    },
+    "mk_cls": {
+      "x": 3760,
+      "y": 10748,
+      "w": 340,
+      "text": "MOCKUP · Classes de exemplo\n\nEstrategista, Industrial, Orador e Comerciante e os bônus de cada uma são só para o desenho. As classes reais vão ser definidas depois; o layout (4 cartões com ícone, nome e efeito) continua.",
+      "fill": "orange",
+      "size": "m",
+      "bold": false,
+      "page": "escuro"
+    },
+    "mk_prof": {
+      "x": 3980,
+      "y": 5010,
+      "w": 340,
+      "text": "MOCKUP · Classe e habilidades de exemplo\n\nA classe \"Estrategista\" e as habilidades (Trabalho pesado, Logística, Tática, Oratória), com efeitos e custos, são placeholders. Trocar pelas reais quando estiverem definidas.",
+      "fill": "orange",
+      "size": "m",
+      "bold": false,
+      "page": "escuro"
+    },
+    "mk_clsc": {
+      "x": 3760,
+      "y": 10748,
+      "w": 340,
+      "text": "MOCKUP · Classes de exemplo\n\nEstrategista, Industrial, Orador e Comerciante e os bônus de cada uma são só para o desenho. As classes reais vão ser definidas depois; o layout (4 cartões com ícone, nome e efeito) continua.",
+      "fill": "orange",
+      "size": "m",
+      "bold": false,
+      "page": "claro"
+    },
+    "mk_profc": {
+      "x": 3980,
+      "y": 5010,
+      "w": 340,
+      "text": "MOCKUP · Classe e habilidades de exemplo\n\nA classe \"Estrategista\" e as habilidades (Trabalho pesado, Logística, Tática, Oratória), com efeitos e custos, são placeholders. Trocar pelas reais quando estiverem definidas.",
+      "fill": "orange",
+      "size": "m",
+      "bold": false,
+      "page": "claro"
+    },
+    "t9": {
+      "x": 0,
+      "y": 13752,
+      "text": "Estados e notificações",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "escuro"
+    },
+    "ct9": {
+      "x": 0,
+      "y": 13752,
+      "text": "Estados e notificações · claro",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "claro"
+    }
+  },
+  "designSystems": [
+    {
+      "title": "Warzation",
+      "namespace": "warzation",
+      "artifact": "https://claude.ai/code/artifact/f40b3ab9-81ca-4a3e-9737-fed3db9d4d65",
+      "version": "1796773389-ab59",
+      "copiedAt": "2026-12-08T23:54:01Z"
+    }
+  ]
+}
