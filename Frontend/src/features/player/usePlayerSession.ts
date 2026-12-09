@@ -9,7 +9,7 @@ export type PlayerSession =
   | { status: "anonymous"; error?: string }
   | { status: "authenticated"; player: Player; token: string };
 
-/** Identidade do jogador de teste nesta aba, confirmada pelo servidor em /api/v1/players/me. */
+/** Conta logada neste navegador, confirmada pelo servidor em /api/v1/players/me. */
 export function usePlayerSession(api: ApiClient) {
   const [session, setSession] = useState<PlayerSession>(() =>
     readStoredToken() ? { status: "checking" } : { status: "anonymous" },
@@ -30,7 +30,7 @@ export function usePlayerSession(api: ApiClient) {
         }
         setSession({
           status: "anonymous",
-          error: rejected ? "Token não reconhecido pelo servidor" : "Não foi possível confirmar o jogador agora",
+          error: rejected ? "Sua sessão expirou. Entre de novo." : "Não foi possível confirmar a conta agora.",
         });
       }
     },
@@ -46,10 +46,15 @@ export function usePlayerSession(api: ApiClient) {
 
   const login = useCallback((token: string) => verify(token.trim()), [verify]);
 
+  /** Encerra a sessão no servidor (se der) e esquece o token neste navegador. */
   const logout = useCallback(() => {
+    const token = readStoredToken();
     clearStoredToken();
     setSession({ status: "anonymous" });
-  }, []);
+    if (token) {
+      api.post<void>("/api/v1/auth/logout", undefined, { token }).catch(() => undefined);
+    }
+  }, [api]);
 
   return { session, login, logout };
 }

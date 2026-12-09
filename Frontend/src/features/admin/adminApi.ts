@@ -224,3 +224,31 @@ export function adjustMoney(
 export function postNotice(api: ApiClient, token: string, worldId: string, text: string): Promise<WorldView> {
   return api.post<WorldView>(`${world(worldId)}/notice`, { text: text.trim() }, auth(token));
 }
+
+/** Conta do jogo (login por e-mail e senha). */
+export type AccountSummary = {
+  id: string;
+  name: string;
+  email: string | null;
+  hasPassword: boolean;
+  banned: boolean;
+  createdAt: string;
+};
+
+/** Pedido de "Esqueci minha senha" em aberto. */
+export type PasswordRequest = { id: string; accountId: string; name: string; email: string; requestedAt: string };
+
+/** Senha provisória gerada pelo admin; só aparece nesta resposta. */
+export type Credentials = { accountId: string; name: string; email: string; password: string };
+
+export function listAccounts(api: ApiClient, token: string): Promise<AccountSummary[]> {
+  return api.get<AccountSummary[]>(`${ADMIN}/accounts`, auth(token));
+}
+
+export function listPasswordRequests(api: ApiClient, token: string): Promise<PasswordRequest[]> {
+  return api.get<PasswordRequest[]>(`${ADMIN}/password-requests`, auth(token));
+}
+
+export function setCredentials(api: ApiClient, token: string, accountId: string, email: string | null): Promise<Credentials> {
+  return api.post<Credentials>(`${account(accountId)}/credentials`, email ? { email } : {}, auth(token));
+}

@@ -72,6 +72,8 @@ type Props = {
   onBack: () => void;
   /** Chamado depois de sair do mundo. */
   onLeft: () => void;
+  /** Sair da conta (encerra a sessão neste navegador). */
+  onSignOut?: () => void;
   /** Canal em tempo real; sem ele, a tela só atualiza ao agir. */
   realtime?: RealtimeClient | null;
 };
@@ -100,7 +102,7 @@ function nextDeadline(me: PlayerView | null): string | null {
 }
 
 /** Mundo aberto: cabeçalho do jogador e as telas da Etapa A1 em abas (Docs/05, seções 3 e 4). */
-export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realtime }: Props) {
+export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, onSignOut, realtime }: Props) {
   const [world, setWorld] = useState<WorldView | null>(null);
   const [map, setMap] = useState<WorldMapView | null>(null);
   const [me, setMe] = useState<PlayerView | null>(null);
@@ -615,6 +617,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
             onSelect={openTab}
             onOpen={open}
             onLeave={() => void leave()}
+            onSignOut={onSignOut}
             leaving={busy}
           />
         )}
@@ -674,6 +677,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
             onClose={() => setMenuOpen(false)}
             onOpen={open}
             onLeave={() => void leave()}
+            onSignOut={onSignOut}
             leaving={busy}
           />
         )}

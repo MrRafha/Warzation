@@ -20,8 +20,9 @@ export function BrandMark({ size = 56 }: { size?: number }) {
 function message(error: unknown, fallback: string): string {
   if (error instanceof ApiError) {
     if (error.status === 401) return "E-mail ou senha incorretos.";
-    if (error.status === 404 || error.status === 405) return "O login por e-mail ainda não está no servidor. Use o token de teste.";
-    if (error.status === 409) return "Já existe uma conta com esse e-mail ou nome.";
+    if (error.status === 404 || error.status === 405) return "O login por e-mail ainda não está neste servidor.";
+    if (error.status === 409) return error.message || "Já existe uma conta com esse e-mail ou nome.";
+    if (error.status === 429) return error.message || "Muitas tentativas. Espere alguns minutos.";
     return error.message || fallback;
   }
   return fallback;
@@ -44,7 +45,7 @@ export function LoginScreen({
   /** Mundo mais recente, para a linha de boas-vindas. */
   world: WorldView | null;
   wide: boolean;
-  /** Recebe o token da sessão (do login, do cadastro ou do jogador de teste). */
+  /** Recebe o token da sessão (do login ou do cadastro). */
   onToken: (token: string) => void;
   tokenError?: string;
   /** Estado da conexão com o servidor, no rodapé. */
@@ -55,7 +56,6 @@ export function LoginScreen({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [testToken, setTestToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -86,14 +86,14 @@ export function LoginScreen({
   async function forgot() {
     setError(null);
     if (!email.trim()) {
-      setError("Escreva o seu e-mail para receber o link.");
+      setError("Escreva o seu e-mail para pedir uma senha nova.");
       return;
     }
     try {
       await requestPasswordReset(api, email.trim());
-      setInfo("Se o e-mail tiver conta, chega um link para trocar a senha.");
+      setInfo("Pedido registrado. Se o e-mail tiver conta, a equipe do jogo manda uma senha provisória para ele.");
     } catch (failure) {
-      setError(message(failure, "Não foi possível enviar o link agora."));
+      setError(message(failure, "Não foi possível registrar o pedido agora."));
     }
   }
 
@@ -166,35 +166,11 @@ export function LoginScreen({
         )}
       </form>
 
-      <details className="auth-dev">
-        <summary className="sm mut">Entrar com token de teste</summary>
-        <form
-          className="auth-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (testToken.trim()) {
-              onToken(testToken.trim());
-              setTestToken("");
-            }
-          }}
-        >
-          <input
-            type="password"
-            placeholder="Token do jogador de teste"
-            aria-label="Token do jogador de teste"
-            value={testToken}
-            onChange={(event) => setTestToken(event.target.value)}
-          />
-          <button type="submit" className="btn2">
-            Entrar como jogador
-          </button>
-        </form>
-        {tokenError && (
-          <p className="auth-error" role="alert">
-            {tokenError}
-          </p>
-        )}
-      </details>
+      {tokenError && (
+        <p className="auth-error" role="alert">
+          {tokenError}
+        </p>
+      )}
       {status && <div className="auth-status">{status}</div>}
     </div>
   );

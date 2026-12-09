@@ -1,6 +1,8 @@
 package com.warzation.config;
 
 import com.warzation.application.CommandConflictException;
+import com.warzation.application.account.AccountConflictException;
+import com.warzation.application.account.TooManyAttemptsException;
 import com.warzation.application.InvalidCommandException;
 import com.warzation.application.ResourceNotFoundException;
 import com.warzation.application.map.NoRouteException;
@@ -79,6 +81,24 @@ public class GlobalExceptionHandler {
             NoResourceFoundException exception,
             HttpServletRequest request) {
         return response(HttpStatus.NOT_FOUND, "NOT_FOUND", "Rota não encontrada", request, Map.of());
+    }
+
+    @ExceptionHandler(AccountConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccountConflict(
+            AccountConflictException exception,
+            HttpServletRequest request) {
+        return response(HttpStatus.CONFLICT, exception.getCode(), exception.getMessage(), request, Map.of());
+    }
+
+    @ExceptionHandler(TooManyAttemptsException.class)
+    public ResponseEntity<ApiErrorResponse> handleTooManyAttempts(
+            TooManyAttemptsException exception,
+            HttpServletRequest request) {
+        ApiErrorResponse body = new ApiErrorResponse(OffsetDateTime.now(), HttpStatus.TOO_MANY_REQUESTS.value(),
+                "TOO_MANY_ATTEMPTS", exception.getMessage(), request.getRequestURI(), Map.of());
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(exception.getRetryAfterSeconds()))
+                .body(body);
     }
 
     @ExceptionHandler(UnauthenticatedException.class)

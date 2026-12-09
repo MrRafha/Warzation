@@ -98,7 +98,7 @@ Copy-Item Backend\src\main\resources\application-local.example.yml `
 ```
 
 Edite `application-local.yml` com a conexão do banco (PostgreSQL local ou
-Neon) e os tokens dos jogadores de teste. Esse arquivo é ignorado pelo Git.
+Neon). Esse arquivo é ignorado pelo Git.
 
 ### Frontend
 
@@ -225,31 +225,23 @@ Rotas, formato de erro, comandos e mensagens do WebSocket estão em
 
 ## Roteiros de verificação
 
-### Jogadores de teste
+### Contas
 
-O protótipo não tem contas. Defina os tokens dos dois jogadores de teste antes
-de subir o Backend: pelo menos 16 caracteres cada, diferentes entre si, e nunca
-versionados.
+Cada jogador cria a própria conta na tela de entrada (aba **Criar conta**: nome,
+e-mail e senha). Para testar dois jogadores na mesma máquina, use dois
+navegadores ou uma janela anônima: o login fica em `localStorage`, que as abas
+do mesmo navegador compartilham.
 
-```powershell
-$env:PLAYER_1_TOKEN = "um-token-local-do-jogador-1"
-$env:PLAYER_2_TOKEN = "um-token-local-do-jogador-2"
-mvn spring-boot:run
-```
-
-Ou coloque os valores em `application-local.yml`, que está no `.gitignore`
-(veja `application-local.example.yml`). Sem token, o jogador fica desativado e
-as ordens são recusadas com `401`.
-
-No Frontend, digite o token no campo **Token do jogador de teste**. Cada aba
-guarda o próprio jogador, então duas abas podem ser os dois jogadores.
+Senha esquecida: o pedido aparece no painel do admin (`/admin`, seção
+**Contas**), que gera uma senha provisória. Na mesma seção dá para ligar e-mail
+e senha a uma conta antiga dos jogadores de teste (`jogador-1`, `jogador-2`).
 
 ### Mundo com dois jogadores (portão da Etapa A0)
 
-1. Com os tokens configurados, suba o Backend (com `GAME_SPEED=1440`, se quiser
+1. Suba o Backend (com `GAME_SPEED=1440`, se quiser
    ver o dia do mundo andar a cada minuto) e o Frontend.
-2. Abra `http://localhost:5173` em duas abas e entre como Jogador 1 numa e
-   Jogador 2 na outra.
+2. Abra `http://localhost:5173` em dois navegadores (ou um normal e uma
+   janela anônima) e crie uma conta em cada um.
 3. Abra o mundo como admin (só o admin abre mundo, Docs/06, E1). Defina
    `ADMIN_TOKEN` antes de subir o Backend, abra `http://localhost:5173/admin`,
    digite o token e clique em **Abrir mundo**. O token fica guardado só na aba.
@@ -262,7 +254,7 @@ guarda o próprio jogador, então duas abas podem ser os dois jogadores.
      -Body "{`"commandId`":`"$id`",`"scenarioId`":`"nordeste-teste`"}"
    ```
 
-4. Nas duas abas, clique em **Entrar no jogo**. O servidor põe cada jogador
+4. Nos dois navegadores, clique em **Entrar no jogo**. O servidor põe cada jogador
    no mundo aberto, na província de menos jogadores (o primeiro em São Luís,
    o segundo em Imperatriz), com a cidadania do dono dela. Na primeira
    entrada, o jogo pede a classe antes do resto.
@@ -281,7 +273,11 @@ equivalentes são `WorldControllerTests`, `WorldRealtimeTests` e
 Com o Backend rodando (PowerShell):
 
 ```powershell
-$auth = @{ Authorization = "Bearer $env:PLAYER_1_TOKEN" }
+$conta = @{ name = "Jogador Um"; email = "um@local.test"; password = "senha-local-1" } | ConvertTo-Json
+$token = (Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/v1/auth/register `
+  -ContentType "application/json" -Body $conta).token
+# Na segunda vez, a conta já existe: use /api/v1/auth/login com email e password.
+$auth = @{ Authorization = "Bearer $token" }
 $abrir = @{ commandId = [guid]::NewGuid().ToString(); scenarioId = "nordeste-teste" } | ConvertTo-Json
 $mundo = (Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/v1/worlds `
   -ContentType "application/json" -Headers $auth -Body $abrir).world.id

@@ -244,7 +244,7 @@ As telas abaixo já estão prontas no `Frontend/` e chamam estas rotas. Enquanto
 backend não tiver a rota, a tela cai num estado seguro (aviso, vazio ou segue sem
 salvar), então nada quebra.
 
-### Conta (telas `Login`, `CriarConta`, `LoginPC`)
+### Conta (telas `Login`, `CriarConta`, `LoginPC`) — feito no Backend
 | Método e rota | Corpo | Resposta |
 |---|---|---|
 | `POST /api/v1/auth/login` | `{ email, password }` | `{ token }`; 401 se errado |
@@ -253,7 +253,8 @@ salvar), então nada quebra.
 
 O `token` é o mesmo usado hoje: o frontend guarda e valida em `GET /api/v1/players/me`.
 Sem conta com mundo ativo, o frontend chama `POST /api/v1/enter` sozinho (não há escolha
-de mundo). O login por token de teste continua em "Entrar com token de teste".
+de mundo). Não há mais login por token de teste. `POST /api/v1/auth/logout` encerra a sessão.
+"Esqueci minha senha" não manda e-mail: o pedido vai para o painel do admin, que gera uma senha provisória.
 
 ### Tutorial, passo 1 (`TutorialPerfil`)
 | Método e rota | Corpo |

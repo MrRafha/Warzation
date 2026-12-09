@@ -204,19 +204,6 @@
   font-size: 13px;
 }
 
-.auth-dev {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
-}
-
-.auth-dev summary {
-  cursor: pointer;
-}
-
-.auth-dev .auth-form {
-  margin-top: var(--space-3);
-}
-
 .auth-status { padding-top: var(--space-3); border-top: 1px solid var(--line); font-size: 13px; }
 
 /* O login ocupa a tela toda, mesmo sem a moldura carregada. */

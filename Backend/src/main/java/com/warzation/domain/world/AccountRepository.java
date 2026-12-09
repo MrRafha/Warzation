@@ -15,4 +15,10 @@ public interface AccountRepository extends JpaRepository<Account, String> {
     Optional<Account> findByIdForUpdate(@Param("id") String id);
 
     java.util.List<Account> findByBannedAtIsNotNullOrderByBannedAtDesc();
+
+    Optional<Account> findByEmail(String email);
+
+    boolean existsByEmail(String email);
+
+    boolean existsByNameIgnoreCase(String name);
 }

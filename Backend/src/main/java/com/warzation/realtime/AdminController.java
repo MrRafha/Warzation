@@ -1,5 +1,6 @@
 package com.warzation.realtime;
 
+import com.warzation.application.account.AuthService;
 import com.warzation.application.player.UnauthenticatedException;
 import com.warzation.application.player.Player;
 import com.warzation.application.world.AdminService;
@@ -46,10 +47,12 @@ public class AdminController {
     private final MetricsService metrics;
     private final ModerationService moderation;
     private final byte[] token;
+    private final AuthService auth;
 
     public AdminController(EventWarService eventWars, WorldService worlds, AdminService admin,
-            MetricsService metrics, ModerationService moderation,
+            MetricsService metrics, ModerationService moderation, AuthService auth,
             @Value("${application.admin.token:}") String token) {
+        this.auth = auth;
         this.moderation = moderation;
         this.metrics = metrics;
         this.eventWars = eventWars;
@@ -139,6 +142,37 @@ public class AdminController {
         requireAdmin(given);
         moderation.unban(accountId);
         return moderation.bans();
+    }
+
+    /** Contas do jogo, com e-mail e se já têm senha. */
+    @GetMapping("/accounts")
+    public List<AuthService.AccountSummary> accounts(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given) {
+        requireAdmin(given);
+        return auth.listAccounts();
+    }
+
+    /** Pedidos de "Esqueci minha senha" ainda não atendidos, os mais antigos primeiro. */
+    @GetMapping("/password-requests")
+    public List<AuthService.ResetRequestView> passwordRequests(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given) {
+        requireAdmin(given);
+        return auth.openResetRequests();
+    }
+
+    public record CredentialsRequest(@Size(max = AuthService.MAX_EMAIL) String email) {
+    }
+
+    /**
+     * Gera uma senha provisória (e liga o e-mail, se vier). Atende os pedidos
+     * de senha da conta e derruba as sessões abertas.
+     */
+    @PostMapping("/accounts/{accountId}/credentials")
+    public AuthService.Credentials credentials(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given, @PathVariable String accountId,
+            @Valid @RequestBody(required = false) CredentialsRequest request) {
+        requireAdmin(given);
+        return auth.setCredentials(accountId, request == null ? null : request.email());
     }
 
     @GetMapping("/bans")

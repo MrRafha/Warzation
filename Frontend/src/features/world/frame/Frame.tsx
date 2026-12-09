@@ -199,6 +199,7 @@ export function SideMenu({
   onClose,
   onOpen,
   onLeave,
+  onSignOut,
   leaving,
 }: {
   me: PlayerView;
@@ -207,6 +208,7 @@ export function SideMenu({
   onClose: () => void;
   onOpen: (id: InnerId | TabId) => void;
   onLeave: () => void;
+  onSignOut?: () => void;
   leaving: boolean;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -281,6 +283,11 @@ export function SideMenu({
           <button type="button" className="frame-leave" disabled={leaving} onClick={onLeave}>
             Sair do mundo
           </button>
+          {onSignOut && (
+            <button type="button" className="frame-signout" onClick={onSignOut}>
+              Sair da conta
+            </button>
+          )}
         </div>
       </aside>
     </div>
@@ -460,6 +467,7 @@ export function SideRail({
   onSelect,
   onOpen,
   onLeave,
+  onSignOut,
   leaving,
 }: {
   me: PlayerView | null;
@@ -469,6 +477,7 @@ export function SideRail({
   onSelect: (tab: TabId) => void;
   onOpen: (id: InnerId | TabId) => void;
   onLeave: () => void;
+  onSignOut?: () => void;
   leaving: boolean;
 }) {
   const sections = me ? menuSections(me, missionsLeft, unread) : [];
@@ -538,6 +547,11 @@ export function SideRail({
           <button type="button" className="frame-rail-leave" disabled={leaving} onClick={onLeave}>
             Sair do mundo
           </button>
+          {onSignOut && (
+            <button type="button" className="frame-rail-leave" onClick={onSignOut}>
+              Sair da conta
+            </button>
+          )}
         </div>
       )}
     </aside>
