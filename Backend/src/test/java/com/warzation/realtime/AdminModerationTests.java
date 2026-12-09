@@ -189,6 +189,28 @@ class AdminModerationTests {
                 .andExpect(jsonPath("$[*].type", hasItem("ADMIN_NOTICE")));
     }
 
+    @Test
+    void adminGivesAndTakesDiamondsWithAReason() throws Exception {
+        String path = "/api/v1/admin/worlds/{id}/players/{acc}/diamonds";
+        adminJson(post(path, worldId, "jogador-1"), "errado", Map.of("amount", 50, "reason", "x"))
+                .andExpect(status().isUnauthorized());
+        adminJson(post(path, worldId, "jogador-1"), ADMIN, Map.of("amount", 300, "reason", "prêmio do evento"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.diamonds", equalTo(300)));
+        adminJson(post(path, worldId, "jogador-1"), ADMIN, Map.of("amount", -100, "reason", "estorno"))
+                .andExpect(jsonPath("$.diamonds", equalTo(200)));
+        // Não deixa o saldo negativo; motivo e valor são obrigatórios.
+        adminJson(post(path, worldId, "jogador-1"), ADMIN, Map.of("amount", -201, "reason", "demais"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", equalTo("NOT_ENOUGH_DIAMONDS")));
+        adminJson(post(path, worldId, "jogador-1"), ADMIN, Map.of("amount", 10, "reason", " "))
+                .andExpect(status().isBadRequest());
+        adminJson(post(path, worldId, "jogador-1"), ADMIN, Map.of("amount", 0, "reason", "nada"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/v1/worlds/{id}/events", worldId))
+                .andExpect(jsonPath("$[*].type", hasItem("ADMIN_DIAMONDS")));
+    }
+
     private ResultActions adminJson(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request,
             String token, Map<String, Object> body) throws Exception {
         return mockMvc.perform(request.header("X-Admin-Token", token).contentType(MediaType.APPLICATION_JSON)

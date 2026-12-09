@@ -136,6 +136,40 @@ public class AdminService {
                 .orElseThrow();
     }
 
+    /**
+     * Dá (positivo) ou tira (negativo) diamantes do jogador, com motivo; nunca
+     * deixa o saldo negativo. Fica no log de eventos como {@code ADMIN_DIAMONDS}.
+     */
+    @Transactional
+    public PlayerRow adjustDiamonds(String worldId, String accountId, int amount, String reason) {
+        String why = reason == null ? "" : reason.strip();
+        if (amount == 0) {
+            throw new com.warzation.application.InvalidCommandException("Comando inválido",
+                    Map.of("amount", "diferente de zero"));
+        }
+        if (why.isEmpty() || why.length() > MAX_REASON) {
+            throw new com.warzation.application.InvalidCommandException("Comando inválido",
+                    Map.of("reason", "obrigatório, até " + MAX_REASON + " caracteres"));
+        }
+        require(worldId);
+        WorldPlayer player = players.findByIdForUpdate(worldId, accountId)
+                .orElseThrow(() -> new ResourceNotFoundException("Jogador não encontrado neste mundo: " + accountId));
+        if (amount > 0) {
+            player.addDiamonds(amount);
+        } else if (-amount > player.getDiamonds()) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_DIAMONDS,
+                    "O jogador só tem " + player.getDiamonds() + " diamantes");
+        } else {
+            player.spendDiamonds(-amount);
+        }
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        eventLog.record(worldId, WorldEvent.ADMIN_DIAMONDS, accountId, null, now,
+                Map.of("amount", amount, "reason", why));
+        events.publishEvent(new WorldChanged(worldId));
+        return players(worldId).stream().filter(row -> row.accountId().equals(accountId)).findFirst()
+                .orElseThrow();
+    }
+
     /** Põe (ou tira, com texto vazio) o aviso do admin para todos os jogadores do mundo. */
     @Transactional
     public WorldView notice(String worldId, String text) {

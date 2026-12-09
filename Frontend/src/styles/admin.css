@@ -96,3 +96,9 @@
   font-size: 15px;
   user-select: all;
 }
+
+/* Lista de jogadores do mundo na largura toda, abaixo das duas colunas. */
+.admin-full {
+  grid-column: 1 / -1;
+  min-width: 0;
+}

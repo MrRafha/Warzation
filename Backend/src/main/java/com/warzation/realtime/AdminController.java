@@ -225,6 +225,18 @@ public class AdminController {
         return admin.adjustMoney(worldId, accountId, request.amount(), request.reason());
     }
 
+    public record DiamondsRequest(int amount, @Size(max = 200) String reason) {
+    }
+
+    /** Dá (positivo) ou tira (negativo) diamantes do jogador, com motivo. */
+    @PostMapping("/worlds/{worldId}/players/{accountId}/diamonds")
+    public AdminService.PlayerRow adjustDiamonds(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given,
+            @PathVariable String worldId, @PathVariable String accountId, @Valid @RequestBody DiamondsRequest request) {
+        requireAdmin(given);
+        return admin.adjustDiamonds(worldId, accountId, request.amount(), request.reason());
+    }
+
     public record NoticeRequest(@Size(max = 500) String text) {
     }
 
