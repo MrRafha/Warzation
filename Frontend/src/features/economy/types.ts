@@ -12,13 +12,21 @@ export type FactoryView = {
   /** Nulo na fábrica de diamante, que rende dinheiro. */
   resource: string | null;
   province: Place;
-  owner: Place;
+  /** Nulo na fábrica do Estado. */
+  owner: Place | null;
   level: number;
   wage: { mode: "FIXED" | "PERCENT"; value: number };
   cash: number;
   workers: number;
+  /** Zero na fábrica do Estado, que não tem limite de vagas. */
   slots: number;
   upgradeDiamonds: number;
+  /**
+   * Fábrica do Estado: uma por província, sem dono e sem limite de vagas.
+   * Quem trabalha fica com a porcentagem do salário; o resto vai ao tesouro
+   * do país. Na de recurso, o Estado compra a produção e paga em dinheiro.
+   */
+  state: boolean;
 };
 
 export type WorkView = {

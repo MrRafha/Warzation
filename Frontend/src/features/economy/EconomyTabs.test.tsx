@@ -41,6 +41,18 @@ describe("Trabalho", () => {
     await vi.waitFor(() => expect(onPlayer).toHaveBeenCalled());
   });
 
+  it("mostra a fábrica do Estado sem dono e sem limite de vagas", async () => {
+    const state = factoryView({ id: "f0", type: "COURO", resource: "COURO", owner: null, state: true,
+      wage: { mode: "PERCENT", value: 75 }, workers: 12, slots: 0, upgradeDiamonds: 0 });
+    const { api } = fakeApi({ "/factories?province=pi-teresina": [state] });
+    render(<WorkTab api={api} worldId="w1" me={playerView()} rules={rulesView()} onPlayer={vi.fn()} />);
+
+    const row = within(await screen.findByRole("list", { name: "Fábricas com vaga" })).getAllByRole("listitem")[0];
+    expect(row).toHaveTextContent("Estado");
+    expect(row).toHaveTextContent("12 trabalhando · sem limite de vagas");
+    expect(within(row).getByRole("button", { name: "Empregar-se" })).toBeEnabled();
+  });
+
   it("explica por que não dá para trabalhar e mostra o resultado do turno", async () => {
     const job = { factoryId: "f1", type: "DIAMANTE", province: { id: "pi-teresina", name: "Teresina" } };
     const tired = playerView({ job, hp: 40 });

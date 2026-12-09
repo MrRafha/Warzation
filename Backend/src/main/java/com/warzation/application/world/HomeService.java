@@ -136,7 +136,7 @@ public class HomeService {
                 count("SELECT COUNT(DISTINCT country_id) FROM world_provinces WHERE world_id = ?", worldId),
                 count("SELECT COUNT(*) FROM parties WHERE world_id = ? AND dissolved_at IS NULL", worldId),
                 count("SELECT COUNT(*) FROM world_players WHERE world_id = ? AND left_at IS NULL", worldId),
-                count("SELECT COUNT(*) FROM factories WHERE world_id = ?", worldId),
+                count("SELECT COUNT(*) FROM factories WHERE world_id = ? AND owner_account_id IS NOT NULL", worldId),
                 count("SELECT COUNT(*) FROM player_active_days WHERE world_id = ? AND active_on = ?", worldId,
                         java.sql.Date.valueOf(today)));
     }

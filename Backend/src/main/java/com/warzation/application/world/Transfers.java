@@ -30,7 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Transferência de dinheiro entre jogadores (Docs/01, seção 5.5, página
- * Bağış & Para Transferi): nível 20+, de 100 a 1.000.000.000 por vez, na
+ * Bağış & Para Transferi): a partir do nível das regras (o original pede 20;
+ * o Warzation usa 5 desde 09/12/2026, para o jogador novo juntar dinheiro), de 100 a 1.000.000.000 por vez, na
  * hora e sem volta; só dinheiro; não para si mesmo.
  */
 @Service

@@ -50,6 +50,16 @@ public final class GameRulesValidator {
                 problems.add("eventWars.defaultXpMultiplier não pode passar de eventWars.maxXpMultiplier");
             }
         }
+        if (file.stateFactories() == null) {
+            problems.add("stateFactories é obrigatório");
+        } else {
+            atLeast("stateFactories.level", file.stateFactories().level(), 1, problems);
+            atLeast("stateFactories.workerPercent", file.stateFactories().workerPercent(), 0, problems);
+            if (file.stateFactories().workerPercent() != null && file.stateFactories().workerPercent() > 100) {
+                problems.add("stateFactories.workerPercent vai de 0 a 100");
+            }
+            atLeast("stateFactories.resourcePrice", file.stateFactories().resourcePrice(), 0, problems);
+        }
         if (file.profile() == null) {
             problems.add("profile é obrigatório");
         } else {

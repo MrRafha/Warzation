@@ -14,6 +14,7 @@ export function factoryView(overrides: Partial<FactoryView> = {}): FactoryView {
     workers: 0,
     slots: 5,
     upgradeDiamonds: 10,
+    state: false,
     ...overrides,
   };
 }

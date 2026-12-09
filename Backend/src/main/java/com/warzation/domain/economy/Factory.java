@@ -20,7 +20,8 @@ public class Factory {
     @Column(name = "world_id", nullable = false, length = 36)
     private String worldId;
 
-    @Column(name = "owner_account_id", nullable = false, length = 50)
+    /** Nulo na fábrica do Estado. */
+    @Column(name = "owner_account_id", length = 50)
     private String ownerAccountId;
 
     @Column(name = "province_id", nullable = false, length = 50)
@@ -64,8 +65,23 @@ public class Factory {
         this.createdAt = createdAt;
     }
 
+    /**
+     * Fábrica do Estado: sem dono, criada com o mundo, uma por província.
+     * Ninguém mexe no salário, no caixa ou no nível, e ela não vai a leilão.
+     */
+    public static Factory ofState(String id, String worldId, String provinceId, FactoryType type, int level,
+            int workerPercent, OffsetDateTime createdAt) {
+        Factory factory = new Factory(id, worldId, null, provinceId, type, WageMode.PERCENT, workerPercent, createdAt);
+        factory.level = level;
+        return factory;
+    }
+
+    public boolean isState() {
+        return ownerAccountId == null;
+    }
+
     public boolean isOwnedBy(String accountId) {
-        return ownerAccountId.equals(accountId);
+        return ownerAccountId != null && ownerAccountId.equals(accountId);
     }
 
     public void setWage(WageMode mode, long value) {

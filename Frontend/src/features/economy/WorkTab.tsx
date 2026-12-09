@@ -3,7 +3,7 @@ import type { ApiClient } from "../../lib/apiClient";
 import { formatDuration, secondsUntil, useNow } from "../../lib/time";
 import type { PlayerView } from "../world/types";
 import { factoriesIn, getFactory, leaveJob, takeJob, usePills, work } from "./economyApi";
-import { factoryLabel, money, number, resourceName, wageLabel } from "./format";
+import { factoryLabel, isFull, money, number, ownerLabel, resourceName, slotsLabel, wageLabel } from "./format";
 import { AutoWorkCard } from "./AutoWorkCard";
 import { FactoryIcon } from "./FactoryIcon";
 import type { FactoryView, RulesView, WorkView } from "./types";
@@ -116,7 +116,7 @@ export function WorkTab({ api, worldId, me, rules, onPlayer }: Props) {
             <div className="biz-job-info">
               <p>
                 {factoryLabel[factory.type] ?? factory.type} Nv {factory.level}{" "}
-                <span className="sm mut">· {factory.owner.name}</span>
+                <span className="sm mut">· {ownerLabel(factory)}</span>
               </p>
               <p className="sm">
                 <span className="fig">{wageLabel(factory.wage)}</span>{" "}
@@ -127,6 +127,12 @@ export function WorkTab({ api, worldId, me, rules, onPlayer }: Props) {
               Trabalhar
             </button>
           </div>
+          {factory.state && (
+            <p className="sm mut">
+              Fábrica do Estado: {100 - factory.wage.value}% do turno vai para o tesouro do país
+              {factory.resource ? ", e o Estado compra a produção" : ""}. Para ganhar mais, junte para abrir a sua.
+            </p>
+          )}
           {blocked && <p className="sm notice">{blocked}</p>}
           <AutoWorkCard api={api} worldId={worldId} blocked={placeBlocked} />
           <button type="button" className="biz-link sm" onClick={() => void quit()} disabled={busy}>
@@ -156,20 +162,18 @@ export function WorkTab({ api, worldId, me, rules, onPlayer }: Props) {
                 <div className="biz-job-info">
                   <p>
                     {factoryLabel[offer.type] ?? offer.type} Nv {offer.level}{" "}
-                    <span className="sm mut">· {offer.owner.name}</span>
+                    <span className="sm mut">· {ownerLabel(offer)}</span>
                   </p>
                   <p className="sm">
                     <span className="fig">{wageLabel(offer.wage)}</span>{" "}
-                    <span className="mut">
-                      · {offer.workers}/{offer.slots} vagas
-                    </span>
+                    <span className="mut">· {slotsLabel(offer)}</span>
                   </p>
                 </div>
                 <button
                   type="button"
                   className="btn2"
                   onClick={() => void join(offer.id)}
-                  disabled={busy || offer.workers >= offer.slots}
+                  disabled={busy || isFull(offer)}
                 >
                   Empregar-se
                 </button>
@@ -189,7 +193,7 @@ export function WorkTab({ api, worldId, me, rules, onPlayer }: Props) {
           </p>
           {last.quotaLeft != null && (
             <p className="sm mut">
-              {last.unit === "MONEY" ? "Diamantes restantes hoje na província" : "Cota restante hoje na província"}:{" "}
+              {last.unit === "MONEY" && !factory?.resource ? "Diamantes restantes hoje na província" : "Cota restante hoje na província"}:{" "}
               {number.format(last.quotaLeft)}
             </p>
           )}

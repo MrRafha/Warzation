@@ -217,7 +217,7 @@ function JobCard({
           </p>
           <p className="sm mut">
             {me.job.province.name}
-            {factory && ` · dona: ${factory.owner.name}`}
+            {factory && (factory.state ? " · do Estado" : ` · dona: ${factory.owner?.name ?? ""}`)}
           </p>
         </div>
         {wage && (

@@ -28,7 +28,19 @@ public record GameRulesFile(
         Press press,
         Classes classes,
         Profile profile,
-        EventWars eventWars) {
+        EventWars eventWars,
+        StateFactories stateFactories) {
+
+    /**
+     * Fábrica do Estado (decisão do usuário em 09/12/2026, fora do
+     * Diplomacia): uma por província, do tipo com o maior bônus da região,
+     * sem dono, sem limite de vagas e sem diamantes. Quem trabalha fica com
+     * {@code workerPercent} do turno e o resto vai ao tesouro do país dono da
+     * província. Na de recurso, o Estado compra o que foi produzido por
+     * {@code resourcePrice} reais a unidade (provisório).
+     */
+    public record StateFactories(Integer level, Integer workerPercent, Integer resourcePrice) {
+    }
 
     /**
      * Guerras de evento (Docs/01, seção 9.4): o admin abre; o jogador escolhe

@@ -71,6 +71,9 @@ public class WorldService {
     private final Badges badges;
     private final MetricsService metrics;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private StateFactories stateFactories;
+
     public WorldService(
             WorldRepository worlds,
             WorldCountryRepository countries,
@@ -147,6 +150,8 @@ public class WorldService {
         provinces.saveAll(scenario.file().provinces().stream()
                 .map(province -> new WorldProvince(world.getId(), scenario.id(), province.id(), province.state()))
                 .toList());
+        provinces.flush();
+        stateFactories.ensure(world);
 
         commands.save(new WorldCommand(commandId, player.id(), WorldCommand.CREATE_WORLD, world.getId(), null, now));
         eventLog.record(world.getId(), WorldEvent.WORLD_CREATED, player.id(), commandId, now,
