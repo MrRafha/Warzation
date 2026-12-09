@@ -11,10 +11,17 @@ Origem: canvas "Warzation — Moldura e Início" e design system "Warzation" no 
 | `design-system/README.md` | **Leia primeiro.** Livro da marca: princípios, cores e quando usar cada uma, tipografia, celular × PC, padrões de componentes, regras do jogo que mudam a interface, estados, admin. |
 | `design-system/tokens.json` | Todos os tokens (64 cores nos temas escuro e claro, tipografia, espaçamento, cantos, medidas). Fonte da verdade. |
 | `design-system/assets/` | Ícones dos 6 recursos (SVG) e a marca (capacete com caneta). |
-| `codigo/tokens.css` | Variáveis CSS geradas dos tokens. Tema escuro padrão; claro com `data-theme="light"` no `<html>`. |
-| `codigo/tailwind.config.ts` | Config do Tailwind apontando para essas variáveis (`bg-surface-100`, `text-ink-muted`, `text-attack`, `bg-res-oil`, `tablet:`, `desktop:`…). Ainda não está ligado ao `Frontend/`. |
+| `Frontend/src/styles/tokens.css` | Variáveis CSS geradas dos tokens (mudou de lugar: agora está no Frontend). Tema escuro padrão; claro com `data-theme="light"` no `<html>`. |
+| `Frontend/src/styles/ui.css` | Peças comuns: `.lbl`, `.fig`, `.btn`, `.btn2`, `.sm`, `.mut`, `.atk`, `.def`, `progress.bar`. |
 | `telas/escuro/`, `telas/claro/` | 90 telas em cada tema, celular (390×844) e PC (1440×900). |
 | `telas/canvas.json` | Posição e título de cada tela no canvas original. |
+
+## Como implementar
+
+- CSS puro, um arquivo por área em `Frontend/src/styles/`, importado pelo componente. Sem Tailwind, sem CSS-in-JS, sem biblioteca de UI.
+- Cores, fontes e medidas só pelas variáveis de `tokens.css` (`var(--surface-100)`, `var(--font-mono)`, `var(--space-4)`…).
+- Os CSS antigos (`frame.css`, `politics*.css`…) ainda têm variáveis próprias (`--frame-*`, `--pol-*`). Ao refazer cada tela, troque essas pelas do `tokens.css`.
+- Celular primeiro (390 × 844); PC a partir de 1200px, com o menu lateral fixo de 240px.
 
 ## Como ler as telas
 
