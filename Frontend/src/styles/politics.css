@@ -4,23 +4,23 @@
  * poço só para blocos de outro tipo, um botão principal por vista.
  */
 :root {
-  --pol-bg: #101820;
-  --pol-raised: #17222a;
-  --pol-raised-2: #1e2b34;
-  --pol-rule: #2a3944;
-  --pol-edge: #6f8590;
-  --pol-ink: #eef4f1;
-  --pol-ink-2: #b7c8c3;
-  --pol-muted: #8fa39e;
-  --pol-accent: #7ed6b2;
-  --pol-accent-hover: #a3e6cb;
-  --pol-accent-ink: #0c1a16;
-  --pol-accent-well: #163029;
-  --pol-warn: #e2b765;
-  --pol-warn-well: #29261a;
-  --pol-danger: #e58a83;
-  --pol-danger-well: #2e1f1f;
-  --pol-condensed: "IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --pol-bg: var(--bg);
+  --pol-raised: var(--surface-100);
+  --pol-raised-2: var(--surface-200);
+  --pol-rule: var(--line);
+  --pol-edge: var(--line-strong);
+  --pol-ink: var(--ink);
+  --pol-ink-2: var(--ink);
+  --pol-muted: var(--ink-muted);
+  --pol-accent: var(--brand);
+  --pol-accent-hover: var(--brand);
+  --pol-accent-ink: var(--on-brand);
+  --pol-accent-well: var(--highlight-bg);
+  --pol-warn: var(--notice);
+  --pol-warn-well: var(--highlight-bg);
+  --pol-danger: var(--negative);
+  --pol-danger-well: var(--alert-danger-bg);
+  --pol-condensed: var(--font-display);
 }
 
 .pol {
@@ -173,7 +173,7 @@
   display: grid;
   gap: 16px;
   padding: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--pol-raised);
 }
 
@@ -286,7 +286,7 @@
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--pol-edge);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--pol-ink);
   font: inherit;
@@ -362,7 +362,7 @@
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--pol-edge);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--pol-bg);
   color: var(--pol-ink);
   font: inherit;
@@ -401,7 +401,7 @@
   min-height: 52px;
   padding: 8px 12px;
   border: 1px solid var(--pol-rule);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
@@ -443,7 +443,7 @@
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--pol-raised-2);
   color: var(--pol-ink-2);
   font-size: 12px;
@@ -565,7 +565,7 @@
   max-width: 100%;
   padding: 0 12px;
   border: 1px solid var(--pol-edge);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--pol-bg);
   color: var(--pol-ink);
   font: inherit;

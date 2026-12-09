@@ -164,8 +164,8 @@ it("abre direto o mundo ativo da conta e entra no canal dele", async () => {
 
   await loginAs(PLAYER_TOKEN);
 
-  expect(await screen.findByRole("heading", { name: /Mundo 1/ })).toBeInTheDocument();
-  expect(await screen.findByText(/dia 2\/45/)).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Início" })).toBeInTheDocument();
+  expect(await screen.findByRole("region", { name: "Seu jogador" })).toBeInTheDocument();
   await waitFor(() => expect(FakeSocket.instances).not.toHaveLength(0));
   const socket = FakeSocket.latest();
   act(() => socket.serverOpen());

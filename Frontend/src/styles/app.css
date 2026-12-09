@@ -1,8 +1,7 @@
 :root {
-  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
-  color: #eef4f1;
-  background: #101820;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -32,13 +31,11 @@ input {
 }
 
 html {
-  background-color: #101820;
+  background-color: var(--bg);
 }
 
 body {
-  background:
-    radial-gradient(circle at 20% 0%, #24544a 0, transparent 38rem),
-    linear-gradient(135deg, #101820 0%, #172b31 100%);
+  background: var(--bg);
 }
 
 .topbar {
@@ -51,7 +48,7 @@ body {
 
 .eyebrow {
   margin: 0 0 0.4rem;
-  color: #7ed6b2;
+  color: var(--brand);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -60,15 +57,19 @@ body {
 
 h1 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
   line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .connection-status {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  color: #b7c8c3;
+  color: var(--ink);
   font-size: 0.9rem;
 }
 
@@ -76,15 +77,15 @@ h1 {
   width: 0.65rem;
   height: 0.65rem;
   border-radius: 50%;
-  background: #e2b765;
+  background: var(--notice);
 }
 
 .connection-status.online span {
-  background: #65d19a;
+  background: var(--positive);
 }
 
 .connection-status.offline span {
-  background: #dc7b75;
+  background: var(--negative);
 }
 
 .connection-block {
@@ -95,16 +96,16 @@ h1 {
 .connection-detail,
 .config-error {
   margin: 0;
-  color: #dc7b75;
+  color: var(--negative);
   font-size: 0.9rem;
 }
 
 .config-error code {
-  color: #eef4f1;
+  color: var(--ink);
 }
 
 .muted {
-  color: #8fa39e;
+  color: var(--ink-muted);
   font-size: 0.8rem;
 }
 
@@ -112,7 +113,7 @@ h1 {
   padding: 0;
   border: 0;
   background: none;
-  color: #7ed6b2;
+  color: var(--brand);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -121,24 +122,24 @@ h1 {
 .admin-notice {
   margin: 0;
   padding: 0.6rem 0.8rem;
-  border-left: 3px solid #e2b765;
-  border-radius: 6px;
-  background: #29261a;
-  color: #eef4f1;
+  border-left: 3px solid var(--notice);
+  border-radius: var(--radius-md);
+  background: var(--highlight-bg);
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 
 .realtime-status {
-  color: #e2b765;
+  color: var(--notice);
   font-size: 0.8rem;
 }
 
 .realtime-status.open {
-  color: #65d19a;
+  color: var(--positive);
 }
 
 .realtime-status.closed {
-  color: #dc7b75;
+  color: var(--negative);
 }
 
 .counter {
@@ -186,7 +187,7 @@ h1 {
 }
 
 .scenario-map .province {
-  stroke: rgb(16 24 32 / 55%);
+  stroke: color-mix(in srgb, var(--bg) 55%, transparent);
   stroke-width: 0.8;
   cursor: pointer;
   transition: filter 120ms ease;
@@ -203,20 +204,20 @@ h1 {
 
 .scenario-map .province.neighbour {
   filter: brightness(1.2);
-  stroke: #f2c66d;
+  stroke: var(--notice);
   stroke-width: 2;
   stroke-dasharray: 6 4;
 }
 
 .scenario-map .province.selected {
   filter: brightness(1.45);
-  stroke: #ffffff;
+  stroke: var(--ink);
   stroke-width: 2.5;
 }
 
 .scenario-map .state-borders {
   fill: none;
-  stroke: #eef4f1;
+  stroke: var(--ink);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -228,17 +229,17 @@ h1 {
 }
 
 .scenario-map .city circle {
-  fill: #eef4f1;
-  stroke: #101820;
+  fill: var(--ink);
+  stroke: var(--bg);
   stroke-width: 1;
 }
 
 .scenario-map .city text {
-  fill: #ffffff;
+  fill: var(--ink);
   font-size: 15px;
   font-weight: 700;
   paint-order: stroke;
-  stroke: #101820;
+  stroke: var(--bg);
   stroke-width: 4px;
 }
 
@@ -248,7 +249,7 @@ h1 {
   gap: 0.5rem 1rem;
   margin: 0;
   padding: 0;
-  color: #b7c8c3;
+  color: var(--ink);
   font-size: 0.8rem;
   list-style: none;
 }
@@ -270,9 +271,9 @@ h1 {
 .world-lobby,
 .world-header {
   padding: 1.25rem;
-  border: 1px solid rgb(238 244 241 / 14%);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
   border-radius: 1rem;
-  background: rgb(16 24 32 / 82%);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
 }
 
 .province-panel h2 {
@@ -294,7 +295,7 @@ h1 {
 }
 
 .province-facts dt {
-  color: #8fa39e;
+  color: var(--ink-muted);
 }
 
 .province-facts dd {
@@ -319,14 +320,14 @@ h1 {
 
 .province-list h4 {
   margin: 0.9rem 0 0.3rem;
-  color: #8fa39e;
+  color: var(--ink-muted);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .province-list [aria-current="true"] {
-  color: #ffffff;
+  color: var(--ink);
   font-weight: 700;
   text-decoration: none;
 }
@@ -356,18 +357,18 @@ h1 {
 .player-bar input {
   min-width: 14rem;
   padding: 0.45rem 0.7rem;
-  border: 1px solid rgb(238 244 241 / 20%);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
   border-radius: 0.5rem;
-  background: rgb(16 24 32 / 80%);
-  color: #eef4f1;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  color: var(--ink);
 }
 
 .player-bar button[type="submit"] {
   padding: 0.45rem 0.9rem;
-  border: 1px solid #7ed6b2;
+  border: 1px solid var(--brand);
   border-radius: 0.5rem;
-  background: #7ed6b2;
-  color: #101820;
+  background: var(--brand);
+  color: var(--bg);
   font-weight: 700;
   cursor: pointer;
 }
@@ -379,7 +380,7 @@ h1 {
 
 .player-error {
   flex-basis: 100%;
-  color: #dc7b75;
+  color: var(--negative);
   font-size: 0.85rem;
   text-align: right;
 }
@@ -414,7 +415,7 @@ h1 {
 
 .world-card {
   padding: 0.75rem;
-  border: 1px solid rgb(238 244 241 / 10%);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
   border-radius: 0.75rem;
 }
 
@@ -436,7 +437,7 @@ h1 {
 
 .world-mine {
   margin: 0.5rem 0 0;
-  color: #7ed6b2;
+  color: var(--brand);
   font-size: 0.85rem;
 }
 
@@ -449,26 +450,26 @@ h1 {
   flex: 1;
   min-width: 0;
   padding: 0.45rem 0.7rem;
-  border: 1px solid rgb(238 244 241 / 20%);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
   border-radius: 0.5rem;
-  background: rgb(16 24 32 / 80%);
-  color: #eef4f1;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  color: var(--ink);
 }
 
 .lobby-create button {
   flex-shrink: 0;
   padding: 0.45rem 0.9rem;
-  border: 1px solid #7ed6b2;
+  border: 1px solid var(--brand);
   border-radius: 0.5rem;
-  background: #7ed6b2;
-  color: #101820;
+  background: var(--brand);
+  color: var(--bg);
   font-weight: 700;
   cursor: pointer;
 }
 
 .lobby-error {
   margin: 0;
-  color: #dc7b75;
+  color: var(--negative);
   font-size: 0.85rem;
 }
 
@@ -494,10 +495,10 @@ h1 {
 
 .primary-button {
   padding: 0.5rem 1rem;
-  border: 1px solid #7ed6b2;
+  border: 1px solid var(--brand);
   border-radius: 0.5rem;
-  background: #7ed6b2;
-  color: #101820;
+  background: var(--brand);
+  color: var(--bg);
   font-weight: 700;
   cursor: pointer;
 }
@@ -510,7 +511,7 @@ h1 {
 .world-history {
   width: 100%;
   padding-top: 0.75rem;
-  border-top: 1px solid rgb(238 244 241 / 10%);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 .world-history h3 {
@@ -530,7 +531,7 @@ h1 {
 }
 
 .scenario-map .province.marked {
-  stroke: #f2c66d;
+  stroke: var(--notice);
   stroke-width: 3;
 }
 
@@ -549,7 +550,7 @@ h1 {
 }
 
 .player-card span {
-  color: #8fa39e;
+  color: var(--ink-muted);
 }
 
 .country-select {
@@ -572,9 +573,9 @@ h1 {
   flex-wrap: wrap;
   gap: 0.25rem;
   padding: 0.4rem;
-  border: 1px solid rgb(238 244 241 / 14%);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
   border-radius: 0.75rem;
-  background: rgb(16 24 32 / 92%);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
 }
 
 .tab-bar button {
@@ -583,18 +584,19 @@ h1 {
   border: 0;
   border-radius: 0.5rem;
   background: none;
-  color: #c7d4cf;
+  color: var(--ink);
   cursor: pointer;
 }
 
 .tab-bar button[aria-current="page"] {
-  background: #7ed6b2;
-  color: #101820;
+  background: var(--brand);
+  color: var(--bg);
   font-weight: 700;
 }
 
 .tab-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   max-width: 48rem;
 }
@@ -606,9 +608,9 @@ h1 {
 .card {
   margin: 0;
   padding: 1rem;
-  border: 1px solid rgb(238 244 241 / 12%);
-  border-radius: 0.75rem;
-  background: rgb(16 24 32 / 82%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-100);
 }
 
 .card h3 {
@@ -624,7 +626,7 @@ h1 {
 }
 
 .facts dt {
-  color: #8fa39e;
+  color: var(--ink-muted);
 }
 
 .facts dd {
@@ -645,9 +647,9 @@ h1 {
 .gift-grid input {
   width: 8rem;
   padding: 0.35rem 0.5rem;
-  border: 1px solid rgb(238 244 241 / 20%);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
   border-radius: 0.4rem;
-  background: #16222c;
+  background: var(--surface-100);
   color: inherit;
 }
 
@@ -679,14 +681,14 @@ h1 {
 }
 
 .progress-label {
-  color: #8fa39e;
+  color: var(--ink-muted);
   font-size: 0.85rem;
 }
 
 .progress progress {
   width: 100%;
   height: 0.5rem;
-  accent-color: #7ed6b2;
+  accent-color: var(--brand);
 }
 
 .passive-row {
@@ -719,7 +721,7 @@ h1 {
 .table th,
 .table td {
   padding: 0.3rem 0.4rem;
-  border-bottom: 1px solid rgb(238 244 241 / 10%);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
   text-align: left;
 }
 
@@ -758,7 +760,7 @@ h1 {
 
 /* Perfil, parte 2: coroa do rei, biografia, botões dos históricos e configurações. */
 .king-crown {
-  color: #d4a017;
+  color: var(--notice);
 }
 
 .profile-bio {

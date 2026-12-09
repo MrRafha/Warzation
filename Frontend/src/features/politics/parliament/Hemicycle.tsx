@@ -14,10 +14,10 @@ type Spot = { x: number; y: number; angle: number; radius: number; row: number }
 
 const OUTER = 216;
 const TOP = 40;
-const INK = "#eef4f1";
-const INK_2 = "#b7c8c3";
-const MUTED = "#8fa39e";
-const RAISED_2 = "#1e2b34";
+const INK = "var(--ink)";
+const INK_2 = "var(--ink)";
+const MUTED = "var(--ink-muted)";
+const RAISED_2 = "var(--surface-200)";
 
 /** Fileiras conforme o tamanho: 4 para 50 cadeiras, 8 para 200. */
 function rowCount(total: number): number {
@@ -138,29 +138,29 @@ export function Hemicycle({ benches, colors, mySeatPartyId }: Props) {
           return (
             <g key={i}>
               {owner.vacant ? (
-                <circle cx={spot.x} cy={spot.y} r={r - 0.75} fill={RAISED_2} stroke={VACANT_COLOR} strokeWidth={1.5} />
+                <circle cx={spot.x} cy={spot.y} r={r - 0.75} style={{ fill: RAISED_2 }} stroke={VACANT_COLOR} strokeWidth={1.5} />
               ) : (
                 <circle cx={spot.x} cy={spot.y} r={r} fill={colors.get(owner.partyId) ?? VACANT_COLOR} />
               )}
-              {i === mine ? <circle cx={spot.x} cy={spot.y} r={r + 3} fill="none" stroke={INK} strokeWidth={2} /> : null}
+              {i === mine ? <circle cx={spot.x} cy={spot.y} r={r + 3} fill="none" style={{ stroke: INK }} strokeWidth={2} /> : null}
             </g>
           );
         })}
         {tick ? (
           <>
-            <line x1={tick.x1} y1={tick.y1} x2={tick.x2} y2={tick.y2} stroke={INK} strokeWidth={2} strokeLinecap="round" />
-            <text x={tick.lx} y={tick.ly} fill={INK_2} fontSize={13} textAnchor="middle">
+            <line x1={tick.x1} y1={tick.y1} x2={tick.x2} y2={tick.y2} style={{ stroke: INK }} strokeWidth={2} strokeLinecap="round" />
+            <text x={tick.lx} y={tick.ly} style={{ fill: INK_2 }} fontSize={13} textAnchor="middle">
               {majority}ª
             </text>
           </>
         ) : null}
-        <text x={cx} y={cy - 26} fill={INK} fontSize={36} fontWeight={600} textAnchor="middle" className="pol-parl-hemi-number">
+        <text x={cx} y={cy - 26} style={{ fill: INK }} fontSize={36} fontWeight={600} textAnchor="middle" className="pol-parl-hemi-number">
           {majority}
         </text>
-        <text x={cx} y={cy - 8} fill={MUTED} fontSize={13} textAnchor="middle">
+        <text x={cx} y={cy - 8} style={{ fill: MUTED }} fontSize={13} textAnchor="middle">
           cadeiras são a maioria
         </text>
-        <text x={cx} y={cy + 8} fill={MUTED} fontSize={13} textAnchor="middle">
+        <text x={cx} y={cy + 8} style={{ fill: MUTED }} fontSize={13} textAnchor="middle">
           absoluta
         </text>
       </svg>

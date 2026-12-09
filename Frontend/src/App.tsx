@@ -103,6 +103,7 @@ function ConnectedApp({ config }: { config: AppConfig }) {
 
   return (
     <Layout
+      world={online && !!openWorldId && !!account}
       status={
         <div className="status-column">
           <ConnectionStatus health={health} onRetry={retry} />
@@ -145,9 +146,9 @@ function ConnectedApp({ config }: { config: AppConfig }) {
   );
 }
 
-function Layout({ status, main }: { status: ReactNode; main?: ReactNode }) {
+function Layout({ status, main, world = false }: { status: ReactNode; main?: ReactNode; world?: boolean }) {
   return (
-    <main className="app-shell">
+    <main className={world ? "app-shell world-open" : "app-shell"}>
       <header className="topbar">
         <div>
           <p className="eyebrow">Política, economia e guerra</p>

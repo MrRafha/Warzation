@@ -6,8 +6,8 @@ import { PlayerLink } from "../profile/PlayerLink";
 import { getWarRoom, postWarChat, reportWarChat } from "./armyApi";
 import type { WarRoomView, WarSide, WarView } from "./types";
 
-/** Cores dos lados, validadas no fundo escuro (#17222a): laranja ataque, azul defesa. */
-const SIDE_COLOR: Record<WarSide, string> = { ATAQUE: "#e76624", DEFESA: "#338ced" };
+/** Cores dos lados, tokens do design system: laranja ataque, azul defesa. */
+const SIDE_COLOR: Record<WarSide, string> = { ATAQUE: "var(--attack)", DEFESA: "var(--defense)" };
 
 /** O chat e os números da sala se atualizam enquanto ela está aberta. */
 const REFRESH_MS = 15_000;
@@ -221,7 +221,7 @@ function HourChart({ room, sideName }: { room: WarRoomView; sideName: (side: War
                       width={bar}
                       height={size}
                       rx={2}
-                      fill={SIDE_COLOR[side]}
+                      style={{ fill: SIDE_COLOR[side] }}
                     >
                       <title>{`${hourLabel(h.hour)} · ${sideName(side)}: ${number.format(value)}`}</title>
                     </rect>

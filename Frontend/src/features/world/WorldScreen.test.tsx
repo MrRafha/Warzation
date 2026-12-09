@@ -57,7 +57,7 @@ async function renderScreen(realtime: RealtimeClient | null = null) {
       realtime={realtime}
     />,
   );
-  await screen.findByRole("list", { name: "Seu jogador" });
+  await screen.findByRole("region", { name: "Seu jogador" });
   return { ...fake, onBack, onLeft };
 }
 
@@ -83,20 +83,22 @@ describe("WorldScreen", () => {
     await vi.waitFor(() =>
       expect(fake.post).toHaveBeenCalledWith("/api/v1/worlds/w1/me/class", { commandId: expect.any(String), playerClass: "MILITAR" }),
     );
-    expect(await screen.findByRole("list", { name: "Seu jogador" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Seu jogador" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Bem-vindo" })).not.toBeInTheDocument();
   });
 
-  it("mostra a temporada e o cartão do jogador", async () => {
+  it("mostra o cartão do jogador e o emprego no Início", async () => {
     await renderScreen();
 
-    expect(screen.getByRole("heading", { name: /Mundo de teste/ })).toBeInTheDocument();
-    expect(screen.getByText(/dia 3 · 2 jogadores/)).toBeInTheDocument();
-    const card = within(screen.getByRole("list", { name: "Seu jogador" }));
-    expect(card.getByText(/100\/100/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Início" })).toBeInTheDocument();
+    const card = within(screen.getByRole("region", { name: "Seu jogador" }));
+    expect(card.getByRole("heading", { name: "Jogador 1" })).toBeInTheDocument();
     expect(card.getByText(/R\$\s?5\.000/)).toBeInTheDocument();
-    expect(card.getByText(/Piauí/)).toBeInTheDocument();
-    expect(card.getByText(/Teresina/)).toBeInTheDocument();
+    expect(card.getByRole("button", { name: "Cidadania Piauí" })).toBeInTheDocument();
+    const job = within(screen.getByRole("region", { name: "Emprego" }));
+    expect(job.getByText("Sem emprego")).toBeInTheDocument();
+    fireEvent.click(job.getByRole("button", { name: "Procurar trabalho" }));
+    expect(screen.getByRole("button", { name: "Fábricas da região" })).toHaveAttribute("aria-current", "page");
   });
 
   async function openMap() {
@@ -156,7 +158,6 @@ describe("WorldScreen", () => {
         },
       }),
     );
-    expect(screen.getByText(/dia 3 · 3 jogadores/)).toBeInTheDocument();
     await openMap();
     fireEvent.click(document.querySelector('[data-province-id="pi-teresina"]')!);
     expect(panel().getByText("Bahia", { selector: "dd" })).toBeInTheDocument();
@@ -190,7 +191,7 @@ describe("WorldScreen", () => {
     expect(screen.getByText("Mercado", { selector: ".frame-title" })).toBeInTheDocument();
     expect(tabs.getByRole("button", { name: "Início" })).not.toHaveAttribute("aria-current");
     fireEvent.click(screen.getByRole("button", { name: "‹ Voltar" }));
-    expect(screen.getByRole("heading", { name: /Mundo de teste/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Início" })).toBeInTheDocument();
 
     // Esc fecha o menu.
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
@@ -273,25 +274,25 @@ describe("WorldScreen", () => {
 
     // O país da cidadania abre a página do país.
     fireEvent.click(tabs.getByRole("button", { name: "Início" }));
-    fireEvent.click(within(screen.getByRole("list", { name: "Seu jogador" })).getByRole("button", { name: "Piauí" }));
+    fireEvent.click(within(screen.getByRole("region", { name: "Seu jogador" })).getByRole("button", { name: "Cidadania Piauí" }));
     expect(screen.getByText("Meu país", { selector: ".frame-title" })).toBeInTheDocument();
   });
 
   it("Início: posição no país, situação mundial e notícias com mais notícias", async () => {
     const { get } = await renderScreen();
-    const rank = within(await screen.findByRole("region", { name: "Posição no país" }));
-    expect(rank.getByText("Nº 2")).toBeInTheDocument();
-    const stats = within(screen.getByRole("list", { name: "Números do mundo" }));
-    expect(stats.getByText("Ativos hoje").previousSibling).toHaveTextContent("4");
+    const card = within(screen.getByRole("region", { name: "Seu jogador" }));
+    expect(await card.findByText(/Nº/)).toHaveTextContent("Nº 2/5");
+    const stats = within(screen.getByRole("list", { name: "Mais números do mundo" }));
+    expect(stats.getByText("ativos hoje").previousSibling).toHaveTextContent("4");
 
-    const news = within(screen.getByRole("region", { name: "Últimas notícias mundiais" }));
+    const news = within(screen.getByRole("region", { name: "Notícias" }));
     expect(news.getByText("Piauí declarou guerra a Ceará por Fortaleza.")).toBeInTheDocument();
     fireEvent.click(news.getByRole("button", { name: "Mais notícias" }));
     expect(await news.findByText("Notícia antiga.")).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith("/api/v1/worlds/w1/news?limit=50");
     expect(news.queryByRole("button", { name: "Mais notícias" })).not.toBeInTheDocument();
 
-    fireEvent.click(rank.getByRole("button", { name: "Piauí" }));
+    fireEvent.click(card.getByRole("button", { name: "Cidadania Piauí" }));
     expect(screen.getByText("Meu país", { selector: ".frame-title" })).toBeInTheDocument();
   });
 });
