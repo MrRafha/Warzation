@@ -7,7 +7,11 @@ import { loadScenarioFromApi } from "./features/map/scenario";
 import { PlayerBar } from "./features/player/PlayerBar";
 import { usePlayerSession } from "./features/player/usePlayerSession";
 import type { AccountView } from "./features/world/types";
-import { getAccount } from "./features/world/worldApi";
+import { enterGame, getAccount, listWorlds } from "./features/world/worldApi";
+import { LoginScreen } from "./features/auth/LoginScreen";
+import { LoadingScreen } from "./features/states/States";
+import { useWide } from "./features/world/frame/Frame";
+import type { WorldView } from "./features/world/types";
 import { WorldLobby } from "./features/world/WorldLobby";
 import { WorldScreen } from "./features/world/WorldScreen";
 import { createApiClient } from "./lib/apiClient";
@@ -62,6 +66,27 @@ function ConnectedApp({ config }: { config: AppConfig }) {
   const token = session.status === "authenticated" ? session.token : null;
   const [account, setAccount] = useState<AccountView | null>(null);
   const [openWorldId, setOpenWorldId] = useState<string | null>(null);
+  const [entering, setEntering] = useState(false);
+  const [latest, setLatest] = useState<WorldView | null>(null);
+  const wide = useWide();
+
+  // Mundo mais recente, para a linha de boas-vindas do login.
+  useEffect(() => {
+    if (!online || token) {
+      return;
+    }
+    let cancelled = false;
+    listWorlds(api)
+      .then((worlds) => {
+        if (!cancelled && Array.isArray(worlds) && worlds.length > 0) {
+          setLatest([...worlds].sort((a, b) => b.opensAt.localeCompare(a.opensAt))[0]);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [api, online, token]);
 
   // Conta da aba e o mundo ativo dela; quem já está num mundo cai direto nele.
   useEffect(() => {
@@ -72,10 +97,29 @@ function ConnectedApp({ config }: { config: AppConfig }) {
     }
     let cancelled = false;
     getAccount(api)
-      .then((found) => {
-        if (!cancelled) {
-          setAccount(found);
+      .then(async (found) => {
+        if (cancelled) {
+          return;
+        }
+        setAccount(found);
+        if (found.activeWorldId) {
           setOpenWorldId(found.activeWorldId);
+          return;
+        }
+        // Sem escolha de mundo: a conta entra sempre no mais recente (o servidor escolhe).
+        setEntering(true);
+        try {
+          const result = await enterGame(api);
+          if (!cancelled && result?.world?.id) {
+            setAccount({ ...found, activeWorldId: result.world.id });
+            setOpenWorldId(result.world.id);
+          }
+        } catch {
+          // sem mundo aberto agora: fica a tela do lobby
+        } finally {
+          if (!cancelled) {
+            setEntering(false);
+          }
         }
       })
       .catch(() => {
@@ -99,6 +143,29 @@ function ConnectedApp({ config }: { config: AppConfig }) {
   function leftWorld() {
     setAccount((current) => (current ? { ...current, activeWorldId: null } : current));
     setOpenWorldId(null);
+  }
+
+  if (online && session.status === "anonymous") {
+    return (
+      <Layout
+        bare
+        status={null}
+        main={
+          <LoginScreen
+            api={api}
+            world={latest}
+            wide={wide}
+            onToken={(value) => void login(value)}
+            tokenError={session.error}
+            status={<ConnectionStatus health={health} onRetry={retry} />}
+          />
+        }
+      />
+    );
+  }
+
+  if (online && (session.status === "checking" || entering)) {
+    return <Layout bare status={null} main={<LoadingScreen label={entering ? "Entrando no mundo mais recente" : "Entrando"} />} />;
   }
 
   return (
@@ -146,9 +213,20 @@ function ConnectedApp({ config }: { config: AppConfig }) {
   );
 }
 
-function Layout({ status, main, world = false }: { status: ReactNode; main?: ReactNode; world?: boolean }) {
+function Layout({
+  status,
+  main,
+  world = false,
+  bare = false,
+}: {
+  status: ReactNode;
+  main?: ReactNode;
+  world?: boolean;
+  /** Tela cheia sem o cabeçalho do app (login, carregando). */
+  bare?: boolean;
+}) {
   return (
-    <main className={world ? "app-shell world-open" : "app-shell"}>
+    <main className={world || bare ? "app-shell world-open" : "app-shell"}>
       <header className="topbar">
         <div>
           <p className="eyebrow">Política, economia e guerra</p>

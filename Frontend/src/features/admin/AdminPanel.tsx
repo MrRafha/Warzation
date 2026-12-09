@@ -25,9 +25,10 @@ import { ModerationView } from "./AdminModeration";
 import { NoticeView } from "./AdminNotice";
 import "../../styles/politics.css";
 import "../../styles/admin.css";
+import { ObserverScreen } from "./ObserverScreen";
 
 type Props = { api: ApiClient };
-type View = "mundos" | "metricas" | "moderacao" | "aviso" | "evento";
+type View = "mundos" | "metricas" | "moderacao" | "aviso" | "evento" | "observar";
 
 const STATUS_LABEL: Record<WorldView["status"], string> = {
   SCHEDULED: "Agendado",
@@ -46,6 +47,7 @@ export function AdminPanel({ api }: Props) {
   const [worlds, setWorlds] = useState<WorldView[] | null>(null);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [view, setView] = useState<View>("mundos");
+  const [observing, setObserving] = useState<{ id: string; name: string } | null>(null);
 
   const signOut = useCallback((reason: string | null) => {
     storeAdminToken(null);
@@ -97,8 +99,21 @@ export function AdminPanel({ api }: Props) {
     );
   }
 
+  if (observing) {
+    return (
+      <ObserverScreen
+        api={api}
+        adminToken={token}
+        worldId={observing.id}
+        worldName={observing.name}
+        onBack={() => setObserving(null)}
+      />
+    );
+  }
+
   return (
     <div className="pol admin">
+      <p className="admin-mobile-note sm">O painel do admin foi feito para o PC. Abra numa tela de 1200px ou mais.</p>
       <div className="pol-subnav">
         <span className="pol-country">Painel do admin</span>
         <div className="pol-tabs" role="tablist" aria-label="Seções do painel">
@@ -117,6 +132,9 @@ export function AdminPanel({ api }: Props) {
           <button type="button" role="tab" aria-selected={view === "evento"} onClick={() => setView("evento")}>
             Guerra de evento
           </button>
+          <button type="button" role="tab" aria-selected={view === "observar"} onClick={() => setView("observar")}>
+            Observar mundo
+          </button>
         </div>
         <button type="button" className="pol-button ghost admin-signout" onClick={() => signOut(null)}>
           Sair do painel
@@ -132,6 +150,24 @@ export function AdminPanel({ api }: Props) {
         <ModerationView api={api} call={call} worlds={worlds} />
       ) : view === "aviso" ? (
         <NoticeView api={api} call={call} worlds={worlds} onChanged={reloadWorlds} />
+      ) : view === "observar" ? (
+        <section className="pol-section admin-narrow" aria-label="Observar mundo">
+          <h3>Ver o mundo como jogador</h3>
+          <p className="pol-help">
+            Abre o jogo com a conta de admin, sem perfil no mundo: dá para conferir denúncias de conta e de partido e
+            tirar prints antes de banir. Ações de jogo ficam desativadas.
+          </p>
+          <ul className="pol-list">
+            {worlds.filter(isLive).map((world) => (
+              <li key={world.id}>
+                <span className="pol-grow">{world.name}</span>
+                <button type="button" className="pol-button accent" onClick={() => setObserving({ id: world.id, name: world.name })}>
+                  Observar
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : (
         <EventWarView api={api} call={call} worlds={worlds.filter(isLive)} />
       )}

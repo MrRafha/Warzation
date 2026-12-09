@@ -1,0 +1,201 @@
+/* Tutorial (design/telas/escuro/TutorialPerfil, TutorialTour e versões PC). */
+
+.tut-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--scrim);
+}
+
+.tut-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  padding: var(--space-4);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--surface-100);
+  color: var(--ink);
+}
+
+.tut-dialog p,
+.tut-dialog h2,
+.tut-tour p {
+  margin: 0;
+}
+
+.tut-dialog h2 {
+  font: 700 28px/32px var(--font-display);
+}
+
+.tut-lead {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.tut-steps {
+  display: flex;
+  gap: 4px;
+}
+
+.tut-steps span {
+  flex: 1;
+  height: 3px;
+  background: var(--surface-300);
+}
+
+.tut-steps span.on {
+  background: var(--brand);
+}
+
+.tut-photo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tut-photo > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.tut-upload {
+  position: relative;
+  min-height: 36px;
+}
+
+.tut-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tut-error {
+  color: var(--negative);
+}
+
+.tut-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tut-field input {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-200);
+  color: var(--ink);
+  font: inherit;
+}
+
+.tut-hint {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.tut-dialog .card {
+  border: 1px solid var(--line);
+  background: var(--surface-200) !important;
+}
+
+/* Tour: cartão em cima das abas */
+.tut-tour {
+  position: fixed;
+  right: var(--space-3);
+  bottom: calc(var(--tabbar-h) + var(--space-3));
+  left: var(--space-3);
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--brand);
+  border-radius: var(--radius-md);
+  background: var(--surface-100);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+  color: var(--ink);
+}
+
+.tut-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.tut-skip {
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .tut-backdrop {
+    align-items: center;
+  }
+
+  .tut-dialog {
+    border-radius: var(--radius-md);
+  }
+}
+
+@media (min-width: 1200px) {
+  .tut-tour {
+    right: auto;
+    bottom: auto;
+    top: 160px;
+    left: calc(var(--sidebar-w) + var(--space-4));
+    width: 380px;
+  }
+
+  .tut-tour::before {
+    content: "";
+    position: absolute;
+    top: 24px;
+    left: -7px;
+    width: 12px;
+    height: 12px;
+    border-bottom: 1px solid var(--brand);
+    border-left: 1px solid var(--brand);
+    background: var(--surface-100);
+    transform: rotate(45deg);
+  }
+}
+
+.tut-dialog .passive-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  text-align: left;
+}
+
+.tut-dialog .passive-row input {
+  margin-top: 4px;
+  accent-color: var(--brand);
+}
+
+@media (min-width: 1200px) {
+  .tut-tour {
+    top: calc(104px + var(--tut-row, 0) * 40px);
+  }
+}

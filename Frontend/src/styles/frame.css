@@ -1107,3 +1107,5 @@
 }
 
 .frame-top-note { margin-left: auto; padding-right: var(--space-3); }
+
+.frame-top-buttons { display: inline-flex; gap: var(--space-1); margin-left: auto; }

@@ -1,0 +1,162 @@
+/* Fundação de país (design/telas/escuro/FundacaoPais, FundacaoPC). */
+.fnd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 760px;
+}
+
+.fnd p,
+.fnd h2,
+.fnd h3 {
+  margin: 0;
+}
+
+.fnd h3.lbl {
+  margin-bottom: var(--space-2);
+  font: 700 12px/16px var(--font-display);
+  letter-spacing: 0.08em;
+}
+
+.fnd .card {
+  border-radius: var(--radius-sm);
+  background: var(--surface-100);
+}
+
+.fnd-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fnd-head h2 {
+  font: 700 28px/32px var(--font-display);
+}
+
+.fnd-flag {
+  width: 56px;
+  height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--brand) 0 50%, var(--surface-300) 50%);
+}
+
+.fnd-deadline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4) !important;
+}
+
+.fnd-deadline p:first-child {
+  display: flex;
+  justify-content: space-between;
+}
+
+.fnd-reqs {
+  margin: 0;
+  padding: 0 !important;
+  list-style: none;
+}
+
+.fnd-reqs li {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.fnd-reqs li:last-child {
+  border-bottom: 0;
+}
+
+.fnd-reqs li > span:first-child {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-300);
+  color: var(--ink-muted);
+}
+
+.fnd-reqs li.done > span:first-child {
+  background: var(--positive);
+  color: var(--on-brand);
+}
+
+.fnd-reqs li > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.fnd-founders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fnd-founders li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: 64px;
+  text-align: center;
+}
+
+.fnd-slot {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-avatar);
+  color: var(--ink-muted);
+  font-size: 22px;
+}
+
+.fnd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.fnd-gift {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.fnd-gift input,
+.fnd-open input {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-200);
+  color: var(--ink);
+  font: inherit;
+}
+
+.fnd-gift input {
+  width: 120px;
+}
+
+.fnd-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 320px;
+  text-align: left;
+}
+
+.fnd-open label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
