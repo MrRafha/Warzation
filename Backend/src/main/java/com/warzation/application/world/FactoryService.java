@@ -105,7 +105,9 @@ public class FactoryService {
         if (provinces.findById(new com.warzation.domain.world.WorldKey(worldId, provinceId)).isEmpty()) {
             throw new ResourceNotFoundException("Província não encontrada: " + provinceId);
         }
+        // A fábrica do Estado vem primeiro: é onde o jogador novo começa.
         return factories.findByWorldIdAndProvinceIdOrderByCreatedAt(worldId, provinceId).stream()
+                .sorted(java.util.Comparator.comparing((Factory f) -> !f.isState()))
                 .map(f -> view(world, f))
                 .toList();
     }
@@ -255,7 +257,7 @@ public class FactoryService {
         }
         requireStanding(me, now);
         requireAt(me, factory);
-        if (players.countByJobFactoryId(factoryId) >= slots(factory)) {
+        if (!factory.isState() && players.countByJobFactoryId(factoryId) >= slots(factory)) {
             throw new WorldRuleException(WorldRuleException.Reason.FACTORY_FULL, "A fábrica não tem vaga");
         }
         me.takeJob(factoryId);
@@ -318,11 +320,13 @@ public class FactoryService {
         }
         String jobFactoryId = players.findJobFactoryId(worldId, accountId)
                 .orElseThrow(() -> new WorldRuleException(WorldRuleException.Reason.NO_JOB, "Você não tem emprego"));
-        String ownerId = factories.findOwnerId(jobFactoryId).orElseThrow();
+        // Nulo na fábrica do Estado, que não tem dono.
+        String ownerId = factories.findOwnerId(jobFactoryId).orElse(null);
 
-        Map<String, WorldPlayer> locked = lockPlayers(worldId, accountId, ownerId);
+        Map<String, WorldPlayer> locked = ownerId == null ? lockPlayers(worldId, accountId)
+                : lockPlayers(worldId, accountId, ownerId);
         WorldPlayer me = locked.get(accountId);
-        WorldPlayer owner = locked.get(ownerId);
+        WorldPlayer owner = ownerId == null ? null : locked.get(ownerId);
         if (me == null || !me.isActive()) {
             throw PlayerService.notInWorld();
         }
@@ -330,12 +334,12 @@ public class FactoryService {
             throw new WorldRuleException(WorldRuleException.Reason.NO_JOB, "Você não tem emprego");
         }
         Factory factory = factories.findByIdForUpdate(me.getJobFactoryId()).orElseThrow();
-        if (!factory.getOwnerAccountId().equals(ownerId)) {
+        if (!java.util.Objects.equals(factory.getOwnerAccountId(), ownerId)) {
             throw new IllegalStateException("A fábrica mudou de dono durante o turno");
         }
         OffsetDateTime now = OffsetDateTime.now(clock);
         playerService.settle(me, now);
-        if (owner != me) {
+        if (owner != null && owner != me) {
             playerService.settle(owner, now);
         }
         requireStanding(me, now);
@@ -353,7 +357,9 @@ public class FactoryService {
         }
 
         int xp = playerService.workXp(me, factory.getLevel(), now);
-        WorkView work = factory.getType().producesMoney()
+        WorkView work = factory.isState()
+                ? workForState(world, me, factory, economy, xp, now)
+                : factory.getType().producesMoney()
                 ? workForMoney(world, me, owner, factory, fixed, economy, xp, now)
                 : workForResource(world, me, owner, factory, fixed, economy, xp, now);
 
@@ -491,6 +497,57 @@ public class FactoryService {
     }
 
     // -------------------------------------------------------------- produção
+
+    /**
+     * Turno na fábrica do Estado: a de diamante rende o dinheiro da fórmula
+     * normal (sem imposto e sem diamantes); a de recurso produz como as outras,
+     * gasta a cota da província, e o Estado compra tudo pelo preço fixo das
+     * regras. Quem trabalha fica com a porcentagem das regras (mais a classe,
+     * sobre a parte dele) e o resto vai ao tesouro do país dono da província.
+     */
+    private WorkView workForState(World world, WorldPlayer me, Factory factory, GameRulesFile.Economy economy,
+            int xp, OffsetDateTime now) {
+        GameRulesFile.StateFactories state = rules.stateFactories();
+        WorldProvince province = provinces.findByIdForUpdate(world.getId(), factory.getProvinceId()).orElseThrow();
+        long value;
+        long classBp;
+        Long quotaLeft = null;
+        if (factory.getType().producesMoney()) {
+            long base = Production.diamondBase(economy.diamondBase(), economy.diamondBaseGrowthBp(),
+                    economy.diamondBaseMaxLevel(), factory.getLevel());
+            value = Production.diamondTurn(base, me.getLevel(), economy.incomeBonusPerPlayerLevelBp(),
+                    playerService.scientistOf(me, now), economy.scientistIncomeBp(), regionBonusBp(world, factory), 0,
+                    indices.developmentDiamondBp(indices.of(world.getId(), factory.getProvinceId(),
+                            BuildingType.ESTRADA)),
+                    0, 0).net();
+            classBp = me.hasClass(PlayerClass.BUROCRACIA) ? rules.classes().bureaucracyDiamondBp() : 0;
+        } else {
+            Resource resource = factory.getType().resource();
+            long day = world.getDaysProcessed();
+            long left = economy.provinceDailyQuota() - province.quotaUsed(resource, day);
+            if (left <= 0) {
+                throw new WorldRuleException(WorldRuleException.Reason.QUOTA_EXHAUSTED,
+                        "A cota de " + resource + " desta província acabou hoje");
+            }
+            long units = Production.resourceUnits(economy.resourceUnitsPerFactoryLevel(),
+                    factory.getLevel(), playerService.scientistOf(me, now), economy.scientistProductionBp(),
+                    indices.developmentResourceBp(indices.of(world.getId(), factory.getProvinceId(),
+                            BuildingType.ESTRADA)));
+            long produced = Math.min(left, units + units * regionBonusBp(world, factory) / 10_000);
+            province.consumeQuota(resource, day, produced);
+            quotaLeft = left - produced;
+            value = produced * state.resourcePrice();
+            classBp = me.hasClass(PlayerClass.BUROCRACIA) ? rules.classes().bureaucracyResourceBp() : 0;
+        }
+        long mine = Production.workerShare(value, state.workerPercent());
+        long treasury = value - mine;
+        long workerShare = mine + Production.classBonus(mine, classBp);
+        me.earn(workerShare, MoneyMove.TRABALHO);
+        if (treasury > 0) {
+            countries.addTreasury(world.getId(), province.getCountryId(), treasury);
+        }
+        return new WorkView(MONEY, value, workerShare, treasury, 0, 0, quotaLeft, economy.workHpCost(), xp, 0);
+    }
 
     private WorkView workForMoney(World world, WorldPlayer me, WorldPlayer owner, Factory factory, boolean fixed,
             GameRulesFile.Economy economy, int xp, OffsetDateTime now) {
@@ -735,20 +792,22 @@ public class FactoryService {
 
     private FactoryView view(World world, Factory factory) {
         LoadedScenario scenario = scenarios.get(world.getScenarioId());
-        String ownerName = accounts.findById(factory.getOwnerAccountId()).map(Account::getName)
-                .orElse(factory.getOwnerAccountId());
+        PlayerView.Place owner = factory.isState() ? null
+                : new PlayerView.Place(factory.getOwnerAccountId(), accounts.findById(factory.getOwnerAccountId())
+                        .map(Account::getName).orElse(factory.getOwnerAccountId()));
         Resource resource = factory.getType().resource();
         return new FactoryView(
                 factory.getId(),
                 factory.getType().name(),
                 resource == null ? null : resource.name(),
                 PlayerService.place(scenario, factory.getProvinceId()),
-                new PlayerView.Place(factory.getOwnerAccountId(), ownerName),
+                owner,
                 factory.getLevel(),
                 new FactoryView.Wage(factory.getWageMode().name(), factory.getWageValue()),
                 factory.getCash(),
                 (int) players.countByJobFactoryId(factory.getId()),
-                slots(factory),
-                upgradeCost(factory));
+                factory.isState() ? 0 : slots(factory),
+                factory.isState() ? 0 : upgradeCost(factory),
+                factory.isState());
     }
 }

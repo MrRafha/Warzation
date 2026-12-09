@@ -82,6 +82,9 @@ class FactoryWorkTests {
     private FactoryRepository factories;
 
     @Autowired
+    private com.warzation.domain.world.WorldCountryRepository countries;
+
+    @Autowired
     private TransactionTemplate transactions;
 
     @Autowired
@@ -132,8 +135,11 @@ class FactoryWorkTests {
                 .andExpect(jsonPath("$.factory.id", equalTo(commandId.toString())))
                 .andExpect(jsonPath("$.player.money", equalTo(40_000)));
 
+        // A fábrica do Estado da província vem primeiro.
         mockMvc.perform(get("/api/v1/worlds/{w}/factories", worldId).param("province", "pi-teresina"))
-                .andExpect(jsonPath("$", hasSize(1)));
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].state", equalTo(true)))
+                .andExpect(jsonPath("$[1].id", equalTo(commandId.toString())));
         mockMvc.perform(get("/api/v1/worlds/{w}/me/factories", worldId).header("Authorization", TOKENS.get(OWNER.id())))
                 .andExpect(jsonPath("$", hasSize(1)));
     }
@@ -206,6 +212,68 @@ class FactoryWorkTests {
         command(WORKER, "/me/job/leave", Map.of()).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.player.job", nullValue()))
                 .andExpect(jsonPath("$.factory.workers", equalTo(0)));
+    }
+
+    @Test
+    void theStateFactoryPaysSeventyFivePercentAndTheRestGoesToTheTreasury() throws Exception {
+        // Teresina: maior bônus da região é diamante (10%).
+        JsonNode list = objectMapper.readTree(mockMvc.perform(get("/api/v1/worlds/{w}/factories", worldId)
+                .param("province", "pi-teresina")).andReturn().getResponse().getContentAsString());
+        org.assertj.core.api.Assertions.assertThat(list).hasSize(1);
+        JsonNode state = list.get(0);
+        org.assertj.core.api.Assertions.assertThat(state.path("state").asBoolean()).isTrue();
+        org.assertj.core.api.Assertions.assertThat(state.path("type").asText()).isEqualTo("DIAMANTE");
+        org.assertj.core.api.Assertions.assertThat(state.path("owner").isNull()).isTrue();
+        org.assertj.core.api.Assertions.assertThat(state.path("wage").path("value").asInt()).isEqualTo(75);
+        String factoryId = state.path("id").asText();
+
+        // Sem dono: ninguém mexe no salário, no caixa ou no nível.
+        command(OWNER, "/factories/" + factoryId + "/wage", Map.of("mode", "FIXED", "value", 500))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code", equalTo("NOT_FACTORY_OWNER")));
+        command(OWNER, "/factories/" + factoryId + "/upgrade", Map.of())
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code", equalTo("NOT_FACTORY_OWNER")));
+
+        long treasuryBefore = treasury("PI");
+        command(WORKER, "/factories/" + factoryId + "/job", Map.of()).andExpect(status().isCreated());
+        // Turno de R$ 1.425 (o mesmo da fábrica de jogador nível 1, sem imposto): 75% = R$ 1.068 para
+        // quem trabalha, R$ 357 para o tesouro do Piauí. Sem diamantes.
+        command(WORKER, "/me/work", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.work.unit", equalTo("MONEY")))
+                .andExpect(jsonPath("$.work.produced", equalTo(1_425)))
+                .andExpect(jsonPath("$.work.workerShare", equalTo(1_068)))
+                .andExpect(jsonPath("$.work.ownerShare", equalTo(357)))
+                .andExpect(jsonPath("$.work.diamonds", equalTo(0)))
+                .andExpect(jsonPath("$.player.diamonds", equalTo(0)))
+                .andExpect(jsonPath("$.player.money", equalTo(6_068)))
+                .andExpect(jsonPath("$.player.xp", equalTo(17)));
+        org.assertj.core.api.Assertions.assertThat(treasury("PI") - treasuryBefore).isEqualTo(357);
+    }
+
+    @Test
+    void theStateBuysWhatTheResourceStateFactoryProduces() throws Exception {
+        // Imperatriz: maior bônus da região é couro (20%).
+        update(FAR, me -> ReflectionTestUtils.setField(me, "locationProvinceId", "ma-imperatriz"));
+        JsonNode state = objectMapper.readTree(mockMvc.perform(get("/api/v1/worlds/{w}/factories", worldId)
+                .param("province", "ma-imperatriz")).andReturn().getResponse().getContentAsString()).get(0);
+        org.assertj.core.api.Assertions.assertThat(state.path("type").asText()).isEqualTo("COURO");
+        long treasuryBefore = treasury("MA");
+
+        command(FAR, "/factories/" + state.path("id").asText() + "/job", Map.of()).andExpect(status().isCreated());
+        // 10 unidades + 20% da região = 12 de couro, compradas a R$ 120: R$ 1.440, 75% = R$ 1.080.
+        command(FAR, "/me/work", Map.of()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.work.unit", equalTo("MONEY")))
+                .andExpect(jsonPath("$.work.produced", equalTo(1_440)))
+                .andExpect(jsonPath("$.work.workerShare", equalTo(1_080)))
+                .andExpect(jsonPath("$.work.ownerShare", equalTo(360)))
+                .andExpect(jsonPath("$.work.quotaLeft", equalTo(1_688)))
+                .andExpect(jsonPath("$.player.money", equalTo(6_080)));
+        me(FAR).andExpect(jsonPath("$.warehouse.couro", equalTo(0)));
+        org.assertj.core.api.Assertions.assertThat(treasury("MA") - treasuryBefore).isEqualTo(360);
+    }
+
+    private long treasury(String countryId) {
+        return transactions.execute(status -> countries.findById(new WorldKey(worldId, countryId)).orElseThrow()
+                .getTreasury());
     }
 
     @Test

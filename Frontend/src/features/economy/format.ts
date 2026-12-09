@@ -92,6 +92,20 @@ export const buildingLabel: Record<string, { name: string; index: string }> = {
   HOSPITAL: { name: "Hospital", index: "Saúde" },
 };
 
+/** Dono da fábrica como aparece nas listas: "Estado" na fábrica do Estado. */
+export function ownerLabel(factory: { state: boolean; owner: { name: string } | null }): string {
+  return factory.state || !factory.owner ? "Estado" : factory.owner.name;
+}
+
+/** Vagas como aparecem nas listas; a fábrica do Estado não tem limite. */
+export function slotsLabel(factory: { state: boolean; workers: number; slots: number }): string {
+  return factory.state ? `${factory.workers} trabalhando · sem limite de vagas` : `${factory.workers}/${factory.slots} vagas`;
+}
+
+export function isFull(factory: { state: boolean; workers: number; slots: number }): boolean {
+  return !factory.state && factory.workers >= factory.slots;
+}
+
 export function wageLabel(wage: { mode: string; value: number }): string {
   return wage.mode === "FIXED" ? `${money.format(wage.value)} por turno` : `${wage.value}% da produção`;
 }

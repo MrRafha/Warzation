@@ -128,10 +128,10 @@ class EmbargoTransferTests {
     }
 
     @Test
-    void moneyGoesFromPlayerToPlayerFromLevelTwenty() throws Exception {
+    void moneyGoesFromPlayerToPlayerFromTheRulesLevel() throws Exception {
         send(P2, P3, 1000).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", equalTo("TRANSFER_NOT_ALLOWED")));
-        set(P2, "level", 20);
+        set(P2, "level", 5);
         send(P2, P3, 50).andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.amount").exists());
         send(P2, P2, 1000).andExpect(status().isConflict());
         send(P2, P3, 200_000).andExpect(status().isConflict());
@@ -142,7 +142,7 @@ class EmbargoTransferTests {
         assertThat(column(P3, "money")).isEqualTo(1000);
         mockMvc.perform(get("/api/v1/worlds/{w}/me/transfers", worldId).header("Authorization", TOKENS.get(P3.id())))
                 .andExpect(jsonPath("$.history[0].sent", equalTo(false)))
-                .andExpect(jsonPath("$.problem", equalTo("envia dinheiro quem tem nível 20 ou mais")));
+                .andExpect(jsonPath("$.problem", equalTo("envia dinheiro quem tem nível 5 ou mais")));
     }
 
     private ResultActions market(Player player) throws Exception {

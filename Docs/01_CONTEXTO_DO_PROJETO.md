@@ -17,6 +17,7 @@
 | 06/12/2026 | Sem cidades: a província é a menor unidade do mapa, cada uma com seu governador. Recursos iguais aos do Diplomacia (diamante, couro, TRM, petróleo e ouro); o dono da fábrica escolhe salário fixo ou porcentagem da produção. |
 | 06/12/2026 | Política levantada na wiki do Diplomacia (seção 8). Governador é nomeado, não eleito. No mundo de teste, a primeira eleição abre na criação do mundo. |
 | 06/12/2026 | Prédios levantados na wiki do Diplomacia: custo, preço por faixa, índice por ranking e efeitos. Quem paga é o **tesouro da província**, não o do país. |
+| 09/12/2026 | **Primeiro trabalho do jogador novo** (desvio da Fase A, com produção no ar): cada província ganha uma **fábrica do Estado** (seção 5.2) e a transferência de dinheiro libera no **nível 5**, não no 20. Saldo inicial e preço das fábricas não mudam. A fábrica com sócios ("vaquinha") ficou de molho. |
 
 **Regra da Fase A:** regras e números são os do Diplomacia. Número desconhecido fica **a levantar** e é medido no jogo antes de implementar; não se inventa valor. Toda diferença em relação ao original é uma melhoria da Fase B, registrada na análise.
 
@@ -162,6 +163,13 @@ Descrita na análise (seção "Detalhe da maior melhoria"). Liga-se com `world.s
 | Petróleo | R$ 30.000 | Cientista 100 |
 | Ouro | R$ 45.000 | Cientista 100 |
 
+- **Fábrica do Estado** (decisão do usuário em 09/12/2026, não existe no Diplomacia): o jogador novo começa com R$ 5.000, a fábrica mais barata custa R$ 10.000 e num mundo vazio não havia onde trabalhar.
+  - Uma por província, criada com o mundo (e, ao subir o servidor, nos mundos que ainda não têm). Tipo: o de **maior bônus da região** da província; no empate, diamante e depois a ordem couro, TRM, petróleo, ouro.
+  - Sem dono, nível 1, **sem limite de vagas**. Ninguém muda o salário, mexe no caixa, sobe o nível ou leiloa.
+  - Quem trabalha fica com **75%** do turno; os **25%** vão para o tesouro do país dono da província. Assim a fábrica do Estado rende menos que a de um jogador e não vira emprego para sempre.
+  - **De diamante:** o dinheiro da fórmula normal (sem imposto do país, que já leva os 25%) e **sem os 20 diamantes**.
+  - **De recurso:** produz como as outras e gasta a cota da província, mas o Estado compra tudo na hora por **R$ 120 a unidade** (provisório). O jogador recebe em dinheiro, nada vai para o armazém, e não há diamantes.
+  - A classe Burocracia vale sobre a parte de quem trabalha. Valores em `stateFactories` no `game-rules.json`.
 - O uso de cada recurso (unidades, prédios) é a levantar.
 - Subir o nível da fábrica custa diamantes (nível 2 → 3: 20 diamantes; curva a levantar).
 - Cada nível tem um número de vagas de trabalhador (ex.: 5 vagas no nível 2; curva a levantar).
@@ -224,7 +232,7 @@ Regras da página Pazar, lida em 07/12/2026.
     - Se o servidor ficar parado vários dias, abre 2 fábricas uma vez só.
   - **Taxa do vendedor:** 5% arredondados para baixo.
   - **Fábrica na fila ou em leilão:** o dono ainda mexe no salário e no cofre. A trava fica para depois.
-- **Transferência de dinheiro** (página Bağış & Para Transferi): de jogador a jogador, pelo perfil; nível 20+; de R$ 100 a R$ 1.000.000.000 por vez; na hora e sem volta; só dinheiro. O histórico mostra as últimas 48 horas. No Warzation (parte 4b), o envio fica na aba Perfil, com a lista de jogadores das mensagens, e só vai para quem está ativo no mundo. Doações ao tesouro do país ou da província (dinheiro e recursos) já existem (seção 7).
+- **Transferência de dinheiro** (página Bağış & Para Transferi): de jogador a jogador, pelo perfil; nível 20+ no original (no Warzation, nível 5 desde 09/12/2026); de R$ 100 a R$ 1.000.000.000 por vez; na hora e sem volta; só dinheiro. O histórico mostra as últimas 48 horas. No Warzation (parte 4b), o envio fica na aba Perfil, com a lista de jogadores das mensagens, e só vai para quem está ativo no mundo. Doações ao tesouro do país ou da província (dinheiro e recursos) já existem (seção 7).
 - Leilão de premium, bancos de jogadores e bolsa de diamantes (1.000 diamantes ≈ R$ 10,45 milhões; nível 30, conta com 30 dias): a wiki não tem página. A levantar.
 
 ---

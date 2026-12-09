@@ -3,7 +3,7 @@ import type { ApiClient } from "../../lib/apiClient";
 import { formatDuration } from "../../lib/time";
 import type { PlayerView } from "../world/types";
 import { build, donate, factoriesIn, getProvince, quoteTravel, setAcademic, takeJob, travel } from "./economyApi";
-import { buildingLabel, factoryLabel, money, number, resourceName, wageLabel } from "./format";
+import { buildingLabel, factoryLabel, isFull, money, number, ownerLabel, resourceName, slotsLabel, wageLabel } from "./format";
 import type { FactoryView, ProvinceView, RulesView, TravelQuote } from "./types";
 import { ErrorLine, useCommand } from "./useCommand";
 import { requestVisa } from "../politics/politicsApi";
@@ -175,11 +175,10 @@ export function ProvinceActions({ api, worldId, provinceId, me, rules, onPlayer 
           {factories.map((f) => (
             <li key={f.id}>
               <span>
-                {factoryLabel[f.type] ?? f.type} nv. {f.level} · {f.owner.name} · {wageLabel(f.wage)} · {f.workers}/
-                {f.slots}
+                {factoryLabel[f.type] ?? f.type} nv. {f.level} · {ownerLabel(f)} · {wageLabel(f.wage)} · {slotsLabel(f)}
               </span>
               {!me.job && (
-                <button type="button" className="link-button" disabled={busy || f.workers >= f.slots}
+                <button type="button" className="link-button" disabled={busy || isFull(f)}
                   onClick={() => void afterPlayer(() => takeJob(api, worldId, f.id)).then(() => load())}>
                   Empregar-se
                 </button>

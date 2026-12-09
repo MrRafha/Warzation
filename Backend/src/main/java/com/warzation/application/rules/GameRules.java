@@ -151,6 +151,10 @@ public class GameRules implements InitializingBean {
         return file.profile();
     }
 
+    public GameRulesFile.StateFactories stateFactories() {
+        return file.stateFactories();
+    }
+
     public GameRulesFile.EventWars eventWars() {
         return file.eventWars();
     }

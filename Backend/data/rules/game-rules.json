@@ -121,7 +121,7 @@
     "marketChartMinutes": 120,
     "marketChartTop": 10,
     "marketChartDays": 7,
-    "transferMinLevel": 20,
+    "transferMinLevel": 5,
     "transferMin": 100,
     "transferMax": 1000000000,
     "transferHistoryHours": 48,
@@ -334,5 +334,10 @@
     "maxHours": 168,
     "defaultXpMultiplier": 3,
     "maxXpMultiplier": 10
+  },
+  "stateFactories": {
+    "level": 1,
+    "workerPercent": 75,
+    "resourcePrice": 120
   }
 }

@@ -377,7 +377,7 @@ public class AuctionService {
 
     private String listProblem(Factory factory, String accountId, OffsetDateTime now) {
         GameRulesFile.Economy rule = rules.economy();
-        if (!factory.getOwnerAccountId().equals(accountId)) {
+        if (!factory.isOwnedBy(accountId)) {
             return "só o dono anuncia a fábrica";
         }
         if (factory.getLevel() < rule.factoryAuctionMinFactoryLevel()) {
