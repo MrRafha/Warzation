@@ -4,7 +4,7 @@ import { playerWithClass } from "../../../test/worldFixtures";
 import { ResourceChips, SideRail } from "./Frame";
 
 describe("SideRail", () => {
-  it("mostra as 6 telas, as seções do menu sem repetir as telas e o jogador", () => {
+  it("mostra o jogador, as 6 telas e as seções do menu", () => {
     const onSelect = vi.fn();
     const onOpen = vi.fn();
     render(
@@ -12,6 +12,7 @@ describe("SideRail", () => {
         me={playerWithClass()}
         active="inicio"
         missionsLeft={2}
+        unread={1}
         onSelect={onSelect}
         onOpen={onOpen}
         onLeave={vi.fn()}
@@ -25,9 +26,11 @@ describe("SideRail", () => {
     expect(onSelect).toHaveBeenCalledWith("guerras");
 
     const menu = within(screen.getByRole("navigation", { name: "Seções do menu" }));
-    expect(menu.queryByRole("button", { name: "Mapa mundial" })).not.toBeInTheDocument();
-    fireEvent.click(menu.getByRole("button", { name: "Parlamento" }));
+    expect(menu.getByRole("region", { name: "Tarefas" })).toBeInTheDocument();
+    expect(menu.getByRole("button", { name: /Mensagens/ })).toHaveTextContent("1");
+    fireEvent.click(menu.getByRole("button", { name: /Parlamento/ }));
     expect(onOpen).toHaveBeenCalledWith("parlamento");
+    expect(screen.getByRole("progressbar", { name: "XP" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sair do mundo" })).toBeEnabled();
   });
 

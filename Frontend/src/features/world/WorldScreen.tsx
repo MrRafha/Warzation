@@ -19,7 +19,6 @@ import { getRules } from "../economy/economyApi";
 import { FirstClassStep } from "./FirstClassStep";
 import { FactoriesTab } from "../economy/FactoriesTab";
 import { NewBadgeNotice } from "../economy/Badges";
-import { PlayerStatus } from "../economy/PlayerStatus";
 import { PlayerProfile } from "../profile/PlayerProfile";
 import { ProfileOpener } from "../profile/PlayerLink";
 import { ProfileSettings } from "../profile/ProfileSettings";
@@ -28,11 +27,14 @@ import { getTasks, markExplored } from "../tasks/tasksApi";
 import {
   BottomTabs,
   ChatButton,
+  ChatDock,
   ChatPanel,
   INNER,
   ResourceChips,
   SideMenu,
+  SearchField,
   SideRail,
+  TopBarExtras,
   TOP_ICONS,
   TopBar,
   useWide,
@@ -43,7 +45,7 @@ import {
 } from "./frame/Frame";
 import { GlobalSearch } from "./frame/GlobalSearch";
 import { LevelUpDialog, useLevelUp } from "./frame/LevelUp";
-import { HomeFeed } from "../home/HomeFeed";
+import { HomeScreen } from "../home/HomeScreen";
 import { money, number } from "../economy/format";
 import { ProfileTab } from "../economy/ProfileTab";
 import { ProvinceActions } from "../economy/ProvinceActions";
@@ -55,7 +57,6 @@ import { PoliticsTab } from "../politics/PoliticsTab";
 import type { Scenario } from "../map/types";
 import { getMe, getWorld, getWorldMap, leaveWorld } from "./worldApi";
 import { buildWorldOverlay } from "./worldOverlay";
-import { dayLabel } from "./types";
 import type { PlayerView, WorldMapView, WorldSnapshot, WorldView } from "./types";
 
 type Props = {
@@ -475,63 +476,85 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
         <TopBar
           title={
             <>
-              <span id="world-title">{world?.name ?? "Mundo"}</span>
-              {world && (
-                <small className="frame-muted">
-                  {dayLabel(world)} · {world.players} {world.players === 1 ? "jogador" : "jogadores"}
-                </small>
-              )}
+              <span id="world-title">Início</span>
             </>
           }
         >
-          <TopButton label="Buscar" onClick={() => setSearchOpen(true)}>
-            {TOP_ICONS.busca}
-          </TopButton>
-          <TopButton label="Mensagens" count={unread} onClick={() => open("mensagens")}>
-            {TOP_ICONS.mensagens}
-          </TopButton>
-          {wide ? (
-            me && <ResourceChips me={me} />
-          ) : (
-            <TopButton label="Menu" count={missionsLeft} onClick={() => setMenuOpen(true)}>
-              {TOP_ICONS.menu}
-            </TopButton>
+          {!wide && (
+            <>
+              <TopButton label="Buscar" onClick={() => setSearchOpen(true)}>
+                {TOP_ICONS.busca}
+              </TopButton>
+              <TopButton label="Mensagens" count={unread} onClick={() => open("mensagens")}>
+                {TOP_ICONS.mensagens}
+              </TopButton>
+              <TopButton label="Menu" count={missionsLeft} onClick={() => setMenuOpen(true)}>
+                {TOP_ICONS.menu}
+              </TopButton>
+            </>
           )}
         </TopBar>
       );
       content = (
-        <section className="tab-panel" aria-label="Início">
-          <PlayerStatus me={me} onCountry={() => open("pais")} onMoney={() => open("historico")} />
-          {me.job ? (
-            <p className="card">
-              Você trabalha numa fábrica em {me.job.province.name}.{" "}
-              <button type="button" className="link-button" onClick={() => openTab("negocios")}>
-                Ir trabalhar
-              </button>
-            </p>
-          ) : (
-            <p className="card">
-              Sem emprego.{" "}
-              <button type="button" className="link-button" onClick={() => openTab("negocios")}>
-                Procurar trabalho
-              </button>
-            </p>
-          )}
-          <FoundingCard api={api} worldId={worldId} me={me} />
-          <HomeFeed api={api} worldId={worldId} onCountry={() => open("pais")}>
-            <CountryChat api={api} worldId={worldId} me={me} rules={rules?.politics ?? null} signal={chatSignal} />
-          </HomeFeed>
-          <button type="button" className="link-button" onClick={onBack}>
+        <>
+          <HomeScreen
+            api={api}
+            worldId={worldId}
+            me={me}
+            onCountry={() => open("pais")}
+            onMoney={() => open("historico")}
+            onWork={() => openTab("negocios")}
+            wide={wide}
+            extra={<FoundingCard api={api} worldId={worldId} me={me} />}
+            chatPreview={
+              wide ? null : (
+                <button type="button" className="card home-chat" onClick={() => setChatRoom("pais")}>
+                  <span className="lbl">Chat · {me.citizenship.name}</span>
+                  <span className="sm mut">Abrir o chat do país</span>
+                  {countryNew > 0 && <span className="frame-badge">{countryNew}</span>}
+                </button>
+              )
+            }
+          />
+          <button type="button" className="link-button home-back" onClick={onBack}>
             Voltar à tela de entrada
           </button>
-        </section>
+        </>
       );
     }
   }
 
+  const extras =
+    wide && me ? (
+      <>
+        <SearchField onOpen={() => setSearchOpen(true)} />
+        <ResourceChips me={me} onOpen={() => open("historico")} />
+        <TopButton label="Mensagens" count={unread} onClick={() => open("mensagens")}>
+          {TOP_ICONS.mensagens}
+        </TopButton>
+      </>
+    ) : null;
+  const chatBody =
+    me &&
+    ((wide ? (chatRoom ?? "pais") : chatRoom) === "pais" ? (
+      <CountryChat api={api} worldId={worldId} me={me} rules={rules?.politics ?? null} signal={chatSignal} />
+    ) : (
+      <MessagesTab
+        api={api}
+        worldId={worldId}
+        me={me}
+        rules={rules?.politics ?? null}
+        signal={inboxSignal}
+        onUnread={setUnread}
+      />
+    ));
+
   return (
     <ProfileOpener.Provider value={setProfileId}>
-      <div className={tab === "mapa" && !inner && !profileId && !page ? "world-screen frame frame-map" : "world-screen frame"}>
+      <TopBarExtras.Provider value={extras}>
+      <div
+        className={`world-screen frame${tab === "mapa" && !inner && !profileId && !page ? " frame-map" : ""}${wide && !firstClass ? " frame-wide" : ""}`}
+      >
         {top}
         {notices}
         <main className="frame-body">{content}</main>
@@ -543,16 +566,22 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
             me={me}
             active={inner || profileId || page ? null : tab}
             missionsLeft={missionsLeft}
+            unread={unread}
             onSelect={openTab}
             onOpen={open}
             onLeave={() => void leave()}
             leaving={busy}
           />
         )}
-        {!firstClass && me && (
+        {!firstClass && wide && me && (
+          <ChatDock room={chatRoom ?? "pais"} onRoom={setChatRoom} countryNew={countryNew} dmUnread={unread}>
+            {chatBody}
+          </ChatDock>
+        )}
+        {!firstClass && !wide && me && (
           <ChatButton unread={unread + countryNew} onClick={() => setChatRoom((room) => (room ? null : "pais"))} />
         )}
-        {chatRoom && me && (
+        {!wide && chatRoom && me && (
           <ChatPanel
             room={chatRoom}
             onRoom={setChatRoom}
@@ -560,18 +589,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
             dmUnread={unread}
             onClose={() => setChatRoom(null)}
           >
-            {chatRoom === "pais" ? (
-              <CountryChat api={api} worldId={worldId} me={me} rules={rules?.politics ?? null} signal={chatSignal} />
-            ) : (
-              <MessagesTab
-                api={api}
-                worldId={worldId}
-                me={me}
-                rules={rules?.politics ?? null}
-                signal={inboxSignal}
-                onUnread={setUnread}
-              />
-            )}
+            {chatBody}
           </ChatPanel>
         )}
         {levelUp && <LevelUpDialog from={levelUp.from} to={levelUp.to} onClose={closeLevelUp} />}
@@ -607,6 +625,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
           <SideMenu
             me={me}
             missionsLeft={missionsLeft}
+            unread={unread}
             onClose={() => setMenuOpen(false)}
             onOpen={open}
             onLeave={() => void leave()}
@@ -614,6 +633,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
           />
         )}
       </div>
+      </TopBarExtras.Provider>
     </ProfileOpener.Provider>
   );
 }

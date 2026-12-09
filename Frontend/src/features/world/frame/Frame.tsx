@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { money, number } from "../../economy/format";
 import { ProgressBar } from "../../economy/ProgressBar";
 import type { PlayerView } from "../types";
@@ -82,8 +82,12 @@ export function BottomTabs({ active, onSelect }: { active: TabId | null; onSelec
   );
 }
 
+/** No PC, a barra de cima de toda tela ganha busca, recursos e mensagens. */
+export const TopBarExtras = createContext<ReactNode>(null);
+
 /** Barra de cima: o conteúdo muda por tela; telas internas têm Voltar. */
 export function TopBar({ title, onBack, children }: { title: ReactNode; onBack?: () => void; children?: ReactNode }) {
+  const extras = useContext(TopBarExtras);
   return (
     <header className="frame-top">
       {onBack && (
@@ -92,6 +96,7 @@ export function TopBar({ title, onBack, children }: { title: ReactNode; onBack?:
         </button>
       )}
       <h2 className="frame-title">{title}</h2>
+      {extras && <div className="frame-top-extras">{extras}</div>}
       {children && <div className="frame-top-actions">{children}</div>}
     </header>
   );
@@ -140,14 +145,14 @@ type MenuItem = { id: InnerId | TabId; label: string; hint?: string; count?: num
 type MenuSection = { title: string; items: MenuItem[] };
 
 /** Seções do menu: gaveta no celular, trilho lateral no PC. */
-function menuSections(me: PlayerView, missionsLeft: number): MenuSection[] {
+function menuSections(me: PlayerView, missionsLeft: number, unread = 0): MenuSection[] {
   return [
     {
-      title: "Missões",
+      title: "Tarefas",
       items: [{ id: "missoes", label: "Missões", hint: "Diárias e de início", count: missionsLeft }],
     },
     {
-      title: "Explorar",
+      title: "Mundo",
       items: [
         { id: "mapa", label: "Mapa mundial" },
         { id: "pais", label: "Meu país", hint: me.citizenship.name },
@@ -163,12 +168,12 @@ function menuSections(me: PlayerView, missionsLeft: number): MenuSection[] {
       ],
     },
     {
-      title: "Jogo",
+      title: "Atividades",
       items: [
         { id: "quartel", label: "Quartel", hint: "Treinar e mover o exército" },
         { id: "mercado", label: "Mercado", hint: "Comprar e vender recursos" },
         { id: "leiloes", label: "Leilões", hint: "Diamantes e fábricas" },
-        { id: "mensagens", label: "Mensagens" },
+        { id: "mensagens", label: "Mensagens", count: unread },
       ],
     },
   ];
@@ -181,6 +186,7 @@ function menuSections(me: PlayerView, missionsLeft: number): MenuSection[] {
 export function SideMenu({
   me,
   missionsLeft,
+  unread = 0,
   onClose,
   onOpen,
   onLeave,
@@ -188,6 +194,7 @@ export function SideMenu({
 }: {
   me: PlayerView;
   missionsLeft: number;
+  unread?: number;
   onClose: () => void;
   onOpen: (id: InnerId | TabId) => void;
   onLeave: () => void;
@@ -205,9 +212,7 @@ export function SideMenu({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const sections = menuSections(me, missionsLeft);
-  const { warehouse } = me;
-
+  const sections = menuSections(me, missionsLeft, unread);
   return (
     <div className="frame-drawer-backdrop" onClick={onClose}>
       <aside
@@ -217,30 +222,35 @@ export function SideMenu({
         aria-label="Menu"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="frame-drawer-head">
-          <div>
+        <div className="frame-drawer-top">
+          <div className="frame-drawer-head">
             <p className="frame-drawer-name">{me.name}</p>
-            <p className="frame-muted">
-              Nível {me.level} · {me.citizenship.name}
-            </p>
+            <button ref={closeRef} type="button" className="frame-icon-button" aria-label="Fechar menu" onClick={onClose}>
+              ✕
+            </button>
           </div>
-          <button ref={closeRef} type="button" className="frame-icon-button" aria-label="Fechar menu" onClick={onClose}>
-            ✕
-          </button>
+          <p className="frame-drawer-level">
+            <span className="lbl">Nível {me.level}</span>
+            <span className="fig sm mut">
+              {number.format(me.xp)} / {number.format(me.xpToNextLevel)} XP
+            </span>
+          </p>
+          <div
+            className="frame-rail-xp"
+            role="progressbar"
+            aria-label="XP"
+            aria-valuemin={0}
+            aria-valuemax={me.xpToNextLevel}
+            aria-valuenow={me.xp}
+          >
+            <div style={{ width: `${me.xpToNextLevel > 0 ? Math.min(100, (me.xp / me.xpToNextLevel) * 100) : 0}%` }} />
+          </div>
+          <ResourceChips me={me} />
         </div>
-        <ProgressBar label="XP" value={me.xp} max={me.xpToNextLevel} />
-        <ul className="frame-chips" aria-label="Seus recursos">
-          <li>{money.format(me.money)}</li>
-          <li>{number.format(me.diamonds)} diamantes</li>
-          <li>{number.format(warehouse.ouro)} ouro</li>
-          <li>{number.format(warehouse.petroleo)} petróleo</li>
-          <li>{number.format(warehouse.couro)} couro</li>
-          <li>{number.format(warehouse.trm)} TRM</li>
-        </ul>
         <nav aria-label="Seções do menu" className="frame-drawer-nav">
           {sections.map((section) => (
             <section key={section.title} aria-label={section.title}>
-              <h3>{section.title}</h3>
+              <h3 className="lbl">{section.title}</h3>
               <ul>
                 {section.items.map((item) => (
                   <li key={item.id}>
@@ -249,7 +259,7 @@ export function SideMenu({
                         {item.label}
                         {item.hint && <small>{item.hint}</small>}
                       </span>
-                      {item.count ? <span className="frame-count static">{item.count}</span> : null}
+                      {item.count ? <span className="frame-badge">{item.count}</span> : null}
                     </button>
                   </li>
                 ))}
@@ -400,7 +410,7 @@ export function ResourceIcon({ id, size = 16 }: { id: ResourceId; size?: number 
 }
 
 /** Chips de recurso da barra de cima no PC: ícone colorido + número em mono. */
-export function ResourceChips({ me }: { me: PlayerView }) {
+export function ResourceChips({ me, onOpen }: { me: PlayerView; onOpen?: () => void }) {
   const { warehouse } = me;
   const items: { id: ResourceId; label: string; value: string }[] = [
     { id: "dinheiro", label: "Dinheiro", value: money.format(me.money) },
@@ -411,26 +421,32 @@ export function ResourceChips({ me }: { me: PlayerView }) {
     { id: "trm", label: "TRM", value: number.format(warehouse.trm) },
   ];
   return (
-    <ul className="frame-res" aria-label="Seus recursos">
-      {items.map((item) => (
-        <li key={item.id} title={item.label}>
-          <ResourceIcon id={item.id} />
-          <span className="frame-sr-only">{item.label}: </span>
-          <span className="fig">{item.value}</span>
-        </li>
-      ))}
-    </ul>
+    <div className="frame-res-wrap">
+      <ul className="frame-res" aria-label="Seus recursos">
+        {items.map((item) => (
+          <li key={item.id} title={item.label}>
+            <ResourceIcon id={item.id} />
+            <span className="frame-sr-only">{item.label}: </span>
+            <span className="fig">{item.value}</span>
+          </li>
+        ))}
+      </ul>
+      {onOpen && (
+        <button type="button" className="frame-res-open" aria-label="Recursos: abrir o histórico econômico" onClick={onOpen} />
+      )}
+    </div>
   );
 }
 
 /**
- * Trilho lateral fixo do PC (240px): marca, as 6 telas, as seções do menu e o
- * jogador embaixo. Substitui as abas de baixo e a gaveta a partir de 1200px.
+ * Trilho lateral fixo do PC (240px, design/telas/escuro/InicioPC.html): marca
+ * e jogador com XP em cima, as 6 telas e as seções do menu.
  */
 export function SideRail({
   me,
   active,
   missionsLeft,
+  unread,
   onSelect,
   onOpen,
   onLeave,
@@ -439,27 +455,37 @@ export function SideRail({
   me: PlayerView | null;
   active: TabId | null;
   missionsLeft: number;
+  unread: number;
   onSelect: (tab: TabId) => void;
   onOpen: (id: InnerId | TabId) => void;
   onLeave: () => void;
   leaving: boolean;
 }) {
-  const tabIds = new Set<string>(TABS.map((tab) => tab.id));
-  const sections = me
-    ? menuSections(me, missionsLeft)
-        .map((section) => ({ ...section, items: section.items.filter((item) => !tabIds.has(item.id)) }))
-        .filter((section) => section.items.length > 0)
-    : [];
+  const sections = me ? menuSections(me, missionsLeft, unread) : [];
+  const xp = me && me.xpToNextLevel > 0 ? Math.min(100, (me.xp / me.xpToNextLevel) * 100) : 0;
   return (
     <aside className="frame-rail" aria-label="Navegação">
-      <p className="frame-rail-brand">
-        <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false">
-          <path d="M8 44a22 22 0 0 1 44 0z" fill="var(--brand)" />
-          <rect x="3" y="44" width="54" height="7" rx="2" fill="var(--brand)" />
-          <path d="M38 6l14 14-17 17-11 2 2-11z" fill="var(--ink)" stroke="var(--bg)" strokeWidth="2" />
-        </svg>
-        Warzation
-      </p>
+      <div className="frame-rail-head">
+        <p className="frame-rail-brand">Warzation</p>
+        {me && (
+          <>
+            <p className="frame-rail-me">
+              <strong>{me.name}</strong>
+              <span className="lbl">Nível {me.level}</span>
+            </p>
+            <div
+              className="frame-rail-xp"
+              role="progressbar"
+              aria-label="XP"
+              aria-valuemin={0}
+              aria-valuemax={me.xpToNextLevel}
+              aria-valuenow={me.xp}
+            >
+              <div style={{ width: `${xp}%` }} />
+            </div>
+          </>
+        )}
+      </div>
       <nav className="frame-rail-tabs" aria-label="Telas do mundo">
         {TABS.map((tab) => (
           <button
@@ -483,7 +509,11 @@ export function SideRail({
                   <li key={item.id}>
                     <button type="button" onClick={() => onOpen(item.id)}>
                       <span>{item.label}</span>
-                      {item.count ? <span className="frame-count static">{item.count}</span> : null}
+                      {item.count ? (
+                        <span className="frame-badge">{item.count}</span>
+                      ) : item.hint && RAIL_HINTS.has(item.id) ? (
+                        <span className="mut">{item.hint}</span>
+                      ) : null}
                     </button>
                   </li>
                 ))}
@@ -494,17 +524,69 @@ export function SideRail({
       )}
       {me && (
         <div className="frame-rail-foot">
-          <p>
-            <strong>{me.name}</strong>
-            <span className="mut sm">
-              Nível {me.level} · {me.citizenship.name}
-            </span>
-          </p>
-          <button type="button" className="btn2 sm" disabled={leaving} onClick={onLeave}>
+          <button type="button" className="frame-rail-leave" disabled={leaving} onClick={onLeave}>
             Sair do mundo
           </button>
         </div>
       )}
+    </aside>
+  );
+}
+
+/** Dicas que o trilho mostra à direita do item (as outras ficam só na gaveta). */
+const RAIL_HINTS = new Set<string>(["pais", "parlamento", "diplomacia"]);
+
+/** Campo de busca sempre visível na barra do PC; abre a busca global (atalho "/"). */
+export function SearchField({ onOpen }: { onOpen: () => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.key === "/" && !(target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) {
+        event.preventDefault();
+        onOpen();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onOpen]);
+  return (
+    <button type="button" className="frame-search-field" aria-label="Buscar" onClick={onOpen}>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+        <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      </svg>
+      <span>Buscar países, províncias, jogadores, partidos</span>
+      <kbd className="fig">/</kbd>
+    </button>
+  );
+}
+
+/** Chat fixo na lateral direita do PC, com as mesmas salas do painel do celular. */
+export function ChatDock({
+  room,
+  onRoom,
+  countryNew,
+  dmUnread,
+  children,
+}: {
+  room: ChatRoom;
+  onRoom: (room: ChatRoom) => void;
+  countryNew: number;
+  dmUnread: number;
+  children: ReactNode;
+}) {
+  const tab = (id: ChatRoom, label: string, count: number) => (
+    <button type="button" role="tab" aria-selected={room === id} onClick={() => onRoom(id)}>
+      {label}
+      {count > 0 && <span className="frame-badge">{count}</span>}
+    </button>
+  );
+  return (
+    <aside className="frame-dock" aria-label="Chat">
+      <div className="frame-dock-tabs" role="tablist" aria-label="Salas">
+        {tab("pais", "País", countryNew)}
+        {tab("mensagens", "Mensagens", dmUnread)}
+      </div>
+      <div className="frame-dock-body">{children}</div>
     </aside>
   );
 }
