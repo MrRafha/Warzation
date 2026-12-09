@@ -452,7 +452,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
     } else if (tab === "guerras") {
       top = (
         <TopBar title="Guerras">
-          <button type="button" className="frame-action" onClick={() => open("declarar")}>
+          <button type="button" className="btn sm" onClick={() => open("declarar")}>
             Declarar guerra
           </button>
         </TopBar>

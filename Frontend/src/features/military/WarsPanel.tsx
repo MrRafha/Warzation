@@ -15,7 +15,7 @@ import type { AutoMode, CeasefireAction, EventWarView, WarResult, WarSide, WarVi
 function Contribution({ top }: { top: WarView["top"] }) {
   if (top.length === 0) return null;
   return (
-    <details className="small">
+    <details className="war-contrib sm">
       <summary>Contribuição ({top.length})</summary>
       <ol aria-label="Contribuição">
         {top.map((fighter) => (
@@ -55,29 +55,32 @@ function EventWar({ event, now, busy, freeReady, hpCost, hp, onHit }: EventWarPr
   const label = (side: WarSide) => (side === "ATAQUE" ? event.attackLabel : event.defenseLabel);
   const canHit = !busy && (freeReady || hp >= hpCost);
   return (
-    <li className="card" aria-label={event.name}>
-      <strong>{event.name}</strong>
-      <p className="small">
+    <li className="card war-card" aria-label={event.name}>
+      <div className="war-card-head">
+        <strong>{event.name}</strong>
+        <span className="lbl brand">Guerra de evento</span>
+      </div>
+      <p className="sm">
         {event.attackLabel} {number.format(event.attackDamage)} × {event.defenseLabel}{" "}
         {number.format(event.defenseDamage)} · XP ×{event.xpMultiplier}
         {event.prizeMoney > 0 ? ` · prêmio ${money.format(event.prizeMoney)}` : ""}
         {open && endsIn != null ? ` · termina em ${formatDuration(endsIn)}` : ""}
       </p>
       {event.mySide && (
-        <p className="muted small">
+        <p className="sm mut">
           Você luta por {label(event.mySide)}: {number.format(event.myDamage)} de dano.
         </p>
       )}
-      {!open && <p className="small">{eventResult(event)}</p>}
+      {!open && <p className="sm">{eventResult(event)}</p>}
       {open && event.mySide && (
-        <button type="button" className="pol-button" disabled={!canHit} onClick={() => onHit(event.mySide!)}>
+        <button type="button" className="btn" disabled={!canHit} onClick={() => onHit(event.mySide!)}>
           Golpear por {label(event.mySide)}
         </button>
       )}
       {open && !event.mySide && choosing == null && (
-        <div>
+        <div className="war-card-actions">
           {(["ATAQUE", "DEFESA"] as WarSide[]).map((side) => (
-            <button key={side} type="button" className="link-button" disabled={!canHit}
+            <button key={side} type="button" className="btn2" disabled={!canHit}
               onClick={() => setChoosing(side)}>
               Lutar por {label(side)}
             </button>
@@ -86,15 +89,15 @@ function EventWar({ event, now, busy, freeReady, hpCost, hp, onHit }: EventWarPr
       )}
       {open && !event.mySide && choosing != null && (
         <div role="group" aria-label="Confirmar lado">
-          <p className="small">Lutar por {label(choosing)}? O lado não muda até o fim do evento.</p>
-          <button type="button" className="pol-button" disabled={!canHit}
+          <p className="sm">Lutar por {label(choosing)}? O lado não muda até o fim do evento.</p>
+          <button type="button" className="btn" disabled={!canHit}
             onClick={() => {
               onHit(choosing);
               setChoosing(null);
             }}>
             Confirmar
           </button>{" "}
-          <button type="button" className="link-button" onClick={() => setChoosing(null)}>
+          <button type="button" className="btn2" onClick={() => setChoosing(null)}>
             Cancelar
           </button>
         </div>
@@ -275,47 +278,31 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
   const roomWar = roomId ? [...wars.active, ...wars.recent].find((war) => war.id === roomId) : undefined;
   if (roomWar) {
     return (
-      <div className="card">
+      <div className="wars">
         <WarRoom api={api} worldId={worldId} war={roomWar} title={title(roomWar)}
           myAccountId={me.accountId} onBack={() => setRoomId(null)} />
       </div>
     );
   }
 
+  const kindTag = (war: WarView): string | null => {
+    if (war.kind === "REVOLTA") return "Revolta";
+    if (war.kind === "INDEPENDENCIA") return "Independência";
+    if (war.kind === "OPERACAO") return "Operação";
+    if (wars.country && (war.attacker.id === wars.country.id || war.defender.id === wars.country.id)) return "Seu país";
+    return null;
+  };
+
   return (
-    <div className="card" aria-label="Guerras">
-      <h3>Guerras</h3>
-      <p className="muted small">
+    <div className="wars" aria-label="Guerras">
+      <p className={freeReady ? "wars-free ready" : "wars-free"} role="status">
         {freeReady
           ? "Ataque grátis pronto."
           : `Próximo ataque grátis em ${formatDuration(freeIn ?? 0)}; até lá, cada golpe custa ${wars.attackHpCost} HP.`}
       </p>
-      {wars.country && (
-        <div aria-label="Felicidade do povo">
-          <p className="small">
-            Felicidade do povo em {wars.country.name}: <strong>{wars.country.happiness.value}</strong> (impostos −
-            {wars.country.happiness.taxes}, guerras −{wars.country.happiness.wars}
-            {wars.country.happiness.bonus > 0 ? `, bônus +${wars.country.happiness.bonus}` : ""}). Abaixo de{" "}
-            {wars.country.revoltBelow}, qualquer cidadão pode abrir revolta.
-          </p>
-          <button
-            type="button"
-            className="pol-button"
-            disabled={busy || wars.country.revoltProblem != null}
-            onClick={() =>
-              void refresh(
-                () => startRevolt(api, worldId),
-                "Revolta aberta: 5 minutos de preparação e 24 horas de luta. Sua força foi o primeiro golpe.",
-              )
-            }
-          >
-            Abrir revolta
-          </button>
-          {wars.country.revoltProblem && <span className="muted small"> Não dá: {wars.country.revoltProblem}.</span>}
-        </div>
-      )}
+
       {wars.auto ? (
-        <p className="small" role="status" aria-label="Automático">
+        <p className="card wars-auto sm" role="status" aria-label="Automático">
           {wars.auto.kind === "OPERACAO"
             ? `Na operação militar de ${wars.auto.province.name}`
             : `Automático (${wars.auto.mode === "FOCO_TOTAL" ? "foco total" : "normal"}) no ${
@@ -324,7 +311,7 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
           até {new Date(wars.auto.until).toLocaleString("pt-BR")}. Sair da província encerra.{" "}
           <button
             type="button"
-            className="link-button"
+            className="wars-link"
             disabled={busy}
             onClick={() => void refresh(() => stopAuto(api, worldId), "Automático desligado.")}
           >
@@ -332,70 +319,69 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
           </button>
         </p>
       ) : null}
-      <div className="pol-field">
-        <label htmlFor="auto-mode">Modo do automático</label>
-        <select id="auto-mode" value={mode} onChange={(event) => setMode(event.target.value as AutoMode)}>
-          {(Object.keys(modeLabel) as AutoMode[]).map((value) => (
-            <option key={value} value={value}>
-              {modeLabel[value]}
-            </option>
-          ))}
-        </select>
-        <span className="pol-help">
-          Dura 24 h e é grátis; só um automático ou operação por vez. Pílulas: {wars.pills}.
-        </span>
-      </div>
+
       {wars.active.length === 0 ? (
-        <p className="muted">
+        <p className="card wars-empty mut">
           Nenhuma guerra em andamento. A guerra começa por lei de Autorização de guerra no parlamento.
         </p>
       ) : (
-        <ul className="rows" aria-label="Guerras em andamento">
+        <ul className="wars-list" aria-label="Guerras em andamento">
           {wars.active.map((war) => {
             const endsIn = secondsUntil(war.endsAt, now);
+            const total = war.attackDamage + war.defenseDamage;
+            const share = total > 0 ? Math.round((war.attackDamage / total) * 100) : 50;
+            const tag = kindTag(war);
             return (
-              <li key={war.id} className="card" aria-label={title(war)}>
-                <div>
-                  <strong>{title(war)}</strong>
-                  <p className="small">
-                    Ataque {number.format(war.attackDamage)} × defesa {number.format(war.defenseDamage)}
-                    {endsIn != null && endsIn > 0 ? ` · termina em ${formatDuration(endsIn)}` : ""}
+              <li key={war.id} className="card war-card" aria-label={title(war)}>
+                <div className="war-card-head">
+                  <span className="sm mut">
+                    Província <b className="ink">{war.targetProvince.name}</b>
+                  </span>
+                  {tag && <span className="lbl brand">{tag}</span>}
+                </div>
+                <div className="war-card-sides">
+                  <span className="atk">{war.kind === "REVOLTA" ? "Rebeldes" : war.attacker.name}</span>
+                  <span className="mut sm">×</span>
+                  <span className="def">{war.defender.name}</span>
+                </div>
+                <div className="war-card-bar" aria-hidden="true">
+                  <div style={{ width: `${share}%` }} />
+                  <div />
+                </div>
+                <div className="war-card-nums sm">
+                  <span className="fig atk">{number.format(war.attackDamage)}</span>
+                  <span className="fig notice">
+                    {preparing(war)
+                      ? `começa em ${formatDuration(secondsUntil(war.startsAt, now) ?? 0)}`
+                      : endsIn != null && endsIn > 0
+                        ? `termina em ${formatDuration(endsIn)}`
+                        : ""}
+                  </span>
+                  <span className="fig def">{number.format(war.defenseDamage)}</span>
+                </div>
+                {war.mySide && (
+                  <p className="sm mut">
+                    Você luta no {war.mySide === "ATAQUE" ? "ataque" : "defesa"}:{" "}
+                    <span className="fig ink">{number.format(war.myDamage)}</span> de dano.
                   </p>
-                  {war.mySide && (
-                    <p className="muted small">
-                      Você luta no {war.mySide === "ATAQUE" ? "ataque" : "defesa"}: {number.format(war.myDamage)} de
-                      dano.
-                    </p>
-                  )}
-                  <Contribution top={war.top} />
-                  <button type="button" className="link-button" onClick={() => setRoomId(war.id)}>
+                )}
+                <div className="war-card-actions">
+                  {(["ATAQUE", "DEFESA"] as WarSide[])
+                    .filter((side) => !war.mySide || war.mySide === side)
+                    .map((side) => (
+                      <button
+                        key={side}
+                        type="button"
+                        className={side === "ATAQUE" ? "btn war-hit atk-bg" : "btn war-hit def-bg"}
+                        disabled={busy || reasonFor(war, side) != null}
+                        onClick={() => void hit(war.id, side)}
+                      >
+                        {sideLabel(war, side)}
+                      </button>
+                    ))}
+                  <button type="button" className="btn2" onClick={() => setRoomId(war.id)}>
                     Abrir a guerra
                   </button>
-                  {war.kind === "CONQUISTA" && war.ceasefireBy && (
-                    <p className="small" role="status">
-                      {war.ceasefireBy === war.attacker.id ? war.attacker.name : war.defender.name} propôs cessar-fogo.
-                    </p>
-                  )}
-                  {war.kind === "CONQUISTA" && war.negotiatorFor && (
-                    <div aria-label="Cessar-fogo">
-                      {ceasefireButtons(war).map(([action, label]) => (
-                        <button
-                          key={action}
-                          type="button"
-                          className="link-button"
-                          disabled={busy || (action === "PROPOR" && preparing(war))}
-                          onClick={() =>
-                            void refresh(() => ceasefire(api, worldId, war.id, action), ceasefireNotice[action])
-                          }
-                        >
-                          {label}
-                        </button>
-                      ))}
-                      {!war.ceasefireBy && preparing(war) && (
-                        <span className="muted small"> Na preparação não há cessar-fogo.</span>
-                      )}
-                    </div>
-                  )}
                 </div>
                 {(["ATAQUE", "DEFESA"] as WarSide[]).map((side) => {
                   const reason = reasonFor(war, side);
@@ -406,18 +392,17 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
                     !me.travel &&
                     !(war.mySide && war.mySide !== side);
                   return (
-                    <div key={side}>
+                    <div key={side} className="war-card-side sm">
+                      <span className={side === "ATAQUE" ? "lbl atk" : "lbl def"}>{side === "ATAQUE" ? "Ataque" : "Defesa"}</span>
+                      {reason && <span className="mut"> {reason}</span>}
+                      {away && (
+                        <button type="button" className="wars-link" disabled={busy} onClick={() => void goTo(zone.id)}>
+                          Viajar para {zone.name}
+                        </button>
+                      )}
                       <button
                         type="button"
-                        className="pol-button"
-                        disabled={busy || reason != null}
-                        onClick={() => void hit(war.id, side)}
-                      >
-                        {sideLabel(war, side)}
-                      </button>
-                      <button
-                        type="button"
-                        className="link-button"
+                        className="wars-link"
                         disabled={busy || zoneReason(war, side) != null}
                         onClick={() =>
                           void refresh(
@@ -428,83 +413,142 @@ export function WarsPanel({ api, worldId, me, onPlayer }: Props) {
                       >
                         Automático
                       </button>
-                      {reason && <span className="muted small"> {reason}</span>}
-                      {away && (
-                        <button
-                          type="button"
-                          className="link-button"
-                          disabled={busy}
-                          onClick={() => void goTo(zone.id)}
-                        >
-                          Viajar para {zone.name}
-                        </button>
-                      )}
                     </div>
                   );
                 })}
+                {war.kind === "CONQUISTA" && war.ceasefireBy && (
+                  <p className="sm notice" role="status">
+                    {war.ceasefireBy === war.attacker.id ? war.attacker.name : war.defender.name} propôs cessar-fogo.
+                  </p>
+                )}
+                {war.kind === "CONQUISTA" && war.negotiatorFor && (
+                  <div className="war-card-side sm" aria-label="Cessar-fogo">
+                    {ceasefireButtons(war).map(([action, label]) => (
+                      <button
+                        key={action}
+                        type="button"
+                        className="wars-link"
+                        disabled={busy || (action === "PROPOR" && preparing(war))}
+                        onClick={() => void refresh(() => ceasefire(api, worldId, war.id, action), ceasefireNotice[action])}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                    {!war.ceasefireBy && preparing(war) && <span className="mut"> Na preparação não há cessar-fogo.</span>}
+                  </div>
+                )}
+                <Contribution top={war.top} />
               </li>
             );
           })}
         </ul>
       )}
+
+      <div className="card wars-box">
+        <label className="lbl" htmlFor="auto-mode">
+          Modo do automático
+        </label>
+        <select id="auto-mode" className="wars-select" value={mode} onChange={(event) => setMode(event.target.value as AutoMode)}>
+          {(Object.keys(modeLabel) as AutoMode[]).map((value) => (
+            <option key={value} value={value}>
+              {modeLabel[value]}
+            </option>
+          ))}
+        </select>
+        <span className="sm mut">Dura 24 h e é grátis; só um automático ou operação por vez. Pílulas: {wars.pills}.</span>
+      </div>
+
       {(wars.events ?? []).length > 0 && (
-        <div aria-label="Guerras de evento">
-          <h4>Guerras de evento</h4>
-          <p className="muted small">
+        <section className="wars-section" aria-label="Guerras de evento">
+          <h3 className="lbl">Guerras de evento</h3>
+          <p className="sm mut">
             De qualquer lugar, sem efeito no mapa. Escolha um lado: ele não muda até o fim. O prêmio vai para o lado
             que causar mais dano, repartido pela porcentagem do dano de cada um.
           </p>
-          <ul className="rows">
+          <ul className="wars-list">
             {wars.events.map((event) => (
               <EventWar key={event.id} event={event} now={now} busy={busy} freeReady={freeReady}
                 hpCost={wars.attackHpCost} hp={me.hp} onHit={(side) => void hit(event.id, side)} />
             ))}
           </ul>
-        </div>
+        </section>
       )}
-      <div aria-label="Operação militar">
-        <h4>Operação militar em {wars.location.name}</h4>
-        <p className="muted small">
+
+      <section className="card wars-box" aria-label="Operação militar">
+        <h3 className="lbl">Operação militar em {wars.location.name}</h3>
+        <p className="sm mut">
           Sempre aberta em cada província, sem efeito no mapa: por 24 h, um golpe por hora com o ataque grátis, só por
           XP. Usar o grátis à mão adia o golpe da operação.
         </p>
         {wars.operation && (
-          <p className="small">
-            Dano da operação: {number.format(wars.operation.damage)}; o seu: {number.format(wars.operation.myDamage)}.
+          <p className="sm">
+            Dano da operação: <span className="fig">{number.format(wars.operation.damage)}</span>; o seu:{" "}
+            <span className="fig">{number.format(wars.operation.myDamage)}</span>.
           </p>
         )}
         {wars.operation && <Contribution top={wars.operation.top} />}
         {wars.auto?.kind !== "OPERACAO" && (
           <button
             type="button"
-            className="pol-button"
+            className="btn2"
             disabled={busy || me.travel != null}
-            onClick={() =>
-              void refresh(() => joinOperation(api, worldId), "Você entrou na operação militar desta província.")
-            }
+            onClick={() => void refresh(() => joinOperation(api, worldId), "Você entrou na operação militar desta província.")}
           >
             Entrar na operação
           </button>
         )}
-      </div>
+      </section>
+
+      {wars.country && (
+        <section className="card wars-box" aria-label="Felicidade do povo">
+          <h3 className="lbl">Felicidade do povo · {wars.country.name}</h3>
+          <p className="sm">
+            <span className="fig big">{wars.country.happiness.value}</span>{" "}
+            <span className="mut">
+              impostos −{wars.country.happiness.taxes}, guerras −{wars.country.happiness.wars}
+              {wars.country.happiness.bonus > 0 ? `, bônus +${wars.country.happiness.bonus}` : ""}. Abaixo de{" "}
+              {wars.country.revoltBelow}, qualquer cidadão pode abrir revolta.
+            </span>
+          </p>
+          <button
+            type="button"
+            className="btn2"
+            disabled={busy || wars.country.revoltProblem != null}
+            onClick={() =>
+              void refresh(
+                () => startRevolt(api, worldId),
+                "Revolta aberta: 5 minutos de preparação e 24 horas de luta. Sua força foi o primeiro golpe.",
+              )
+            }
+          >
+            Abrir revolta
+          </button>
+          {wars.country.revoltProblem && <span className="sm mut"> Não dá: {wars.country.revoltProblem}.</span>}
+        </section>
+      )}
+
       {wars.recent.length > 0 && (
-        <>
-          <h4>Últimas guerras</h4>
-          <ul className="rows" aria-label="Últimas guerras">
+        <section className="wars-section">
+          <h3 className="lbl">Últimas guerras</h3>
+          <ul className="card wars-recent" aria-label="Últimas guerras">
             {wars.recent.map((war) => (
-              <li key={war.id} className="small">
-                {title(war)}: {war.result ? resultLabel[war.result] : ""} ({number.format(war.attackDamage)} ×{" "}
-                {number.format(war.defenseDamage)}){" "}
-                <button type="button" className="link-button" onClick={() => setRoomId(war.id)}>
+              <li key={war.id} className="sm">
+                <span>
+                  {title(war)}: <span className="mut">{war.result ? resultLabel[war.result] : ""}</span>{" "}
+                  <span className="fig mut">
+                    ({number.format(war.attackDamage)} × {number.format(war.defenseDamage)})
+                  </span>
+                </span>
+                <button type="button" className="wars-link" onClick={() => setRoomId(war.id)}>
                   Abrir
                 </button>
               </li>
             ))}
           </ul>
-        </>
+        </section>
       )}
       {notice && (
-        <p className="muted small" role="status">
+        <p className="sm mut" role="status">
           {notice}
         </p>
       )}

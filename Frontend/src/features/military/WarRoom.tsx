@@ -68,19 +68,21 @@ export function WarRoom({ api, worldId, war, title, myAccountId, onBack }: Props
 
   return (
     <section className="war-room" aria-label="Sala da guerra">
-      <button type="button" className="link-button" onClick={onBack}>
+      <button type="button" className="wars-link war-back" onClick={onBack}>
         ‹ Voltar às guerras
       </button>
-      <h3>{title}</h3>
-      <div className="war-score" aria-label="Placar">
-        <p className="small">
-          <span>
-            {sideName("ATAQUE")} {number.format(war.attackDamage)}
-          </span>
-          <span>
-            {number.format(war.defenseDamage)} {sideName("DEFESA")}
-          </span>
-        </p>
+      <div className="card war-score" aria-label="Placar">
+        <h3 className="lbl">{title}</h3>
+        <div className="war-score-sides">
+          <div>
+            <p className="lbl atk">{sideName("ATAQUE")} · ataque</p>
+            <p className="fig atk war-score-n">{number.format(war.attackDamage)}</p>
+          </div>
+          <div>
+            <p className="lbl def">{sideName("DEFESA")} · defesa</p>
+            <p className="fig def war-score-n">{number.format(war.defenseDamage)}</p>
+          </div>
+        </div>
         <div
           className="war-score-bar"
           role="img"
@@ -96,7 +98,7 @@ export function WarRoom({ api, worldId, war, title, myAccountId, onBack }: Props
       ) : (
         <>
           <Podium room={room} />
-          <div role="tablist" aria-label="Danos" className="pol-tabs">
+          <div role="tablist" aria-label="Danos" className="war-tabs">
             {(["jogadores", "partidos"] as const).map((id) => (
               <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}>
                 {id === "jogadores" ? "Jogadores" : "Por partido"}

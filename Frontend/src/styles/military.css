@@ -1,0 +1,564 @@
+/* Guerras e Quartel (design/telas/escuro/GuerrasLista, GuerraSala, GuerrasPC, Quartel). */
+
+.wars,
+.army {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.wars p,
+.army p,
+.wars h3,
+.army h3 {
+  margin: 0;
+}
+
+.wars .card,
+.army .card {
+  border-radius: var(--radius-sm);
+  background: var(--surface-100);
+}
+
+.wars .ink { color: var(--ink); font-weight: 600; }
+.wars .brand { color: var(--brand); }
+.wars .notice { color: var(--notice); }
+.wars .big { font-size: 20px; }
+
+.wars-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  cursor: pointer;
+}
+
+.wars-link:disabled {
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+.wars-free {
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid var(--notice);
+  background: var(--highlight-bg);
+  font-size: 13px;
+}
+
+.wars-free.ready {
+  border-left-color: var(--positive);
+  background: var(--auto-bg);
+}
+
+.wars-auto {
+  padding: var(--space-3) var(--space-4);
+  border-color: var(--auto-line) !important;
+  background: var(--auto-bg) !important;
+}
+
+.wars-empty {
+  padding: var(--space-4);
+}
+
+.wars-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.war-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.war-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.war-card-sides {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.war-card-sides > span:first-child,
+.war-card-sides > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.war-card-bar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+}
+
+.war-card-bar > div:first-child {
+  background: var(--attack);
+}
+
+.war-card-bar > div:last-child {
+  flex: 1;
+  background: var(--defense);
+}
+
+.war-card-nums {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.war-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.war-card-actions .war-hit {
+  flex: 1 1 140px;
+}
+
+.btn.atk-bg {
+  background: var(--attack);
+  color: var(--on-brand);
+}
+
+.btn.def-bg {
+  background: var(--defense);
+  color: var(--on-brand);
+}
+
+.war-card-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.war-contrib summary {
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.war-contrib ol {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+}
+
+.wars-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.wars-select,
+.army-fields select,
+.army-fields input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-200);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.wars-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.wars-recent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wars-recent li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.wars-recent li:last-child {
+  border-bottom: 0;
+}
+
+/* Sala da guerra */
+.war-room {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.war-back {
+  align-self: flex-start;
+  min-height: 32px;
+}
+
+.war-score {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.war-score-sides {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.war-score-sides > div:last-child {
+  text-align: right;
+}
+
+.war-score-n {
+  font-size: 24px;
+  line-height: 28px;
+}
+
+.war-score-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+
+.war-score-bar span {
+  display: block;
+}
+
+.war-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+
+.war-tabs button {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.war-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--brand);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.war-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.war-podium li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 88px;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-100);
+  text-align: center;
+}
+
+.war-podium-1 { order: 2; min-height: 104px !important; border-color: var(--brand) !important; background: var(--highlight-bg) !important; }
+.war-podium-2 { order: 1; }
+.war-podium-3 { order: 3; }
+
+.war-podium-place {
+  color: var(--brand);
+  font: 800 24px/1 var(--font-display);
+}
+
+.war-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-100);
+}
+
+.war-list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px var(--space-4);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.war-list li:last-child {
+  border-bottom: 0;
+}
+
+.war-list strong {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.war-side-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-1);
+  border-radius: var(--radius-pill);
+}
+
+/* Quartel */
+.army-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 10px var(--space-4);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.army-link > span:first-child {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.army-link:hover {
+  border-color: var(--line-strong);
+}
+
+.army-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4);
+}
+
+.army-power {
+  font-size: 32px;
+  line-height: 36px;
+}
+
+.army-cap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.army-bar {
+  height: 4px;
+  background: var(--surface-300);
+}
+
+.army-bar > div {
+  height: 4px;
+  background: var(--brand);
+}
+
+.army-note {
+  grid-column: 1 / -1;
+}
+
+.army-units ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.army-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px 72px 72px;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 10px var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.army-row > span:first-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.army-row > span:not(:first-child) {
+  text-align: right;
+}
+
+.army-row.head {
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-2);
+}
+
+.army-units li:last-child {
+  border-bottom: 0;
+}
+
+.army-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.army-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+
+.army-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.army-cost {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+@media (min-width: 1200px) {
+  .wars-list {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  }
+
+  .war-room {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .war-room > .war-back,
+  .war-room > .war-score,
+  .war-room > .war-podium,
+  .war-room > .war-tabs {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Gráfico e chat da sala */
+.war-chart {
+  margin: 0;
+}
+
+.war-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.war-legend {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.war-chart-scroll {
+  overflow-x: auto;
+}
+
+.war-chart-axis {
+  stroke: var(--line);
+}
+
+.war-chart-label {
+  fill: var(--ink-muted);
+  font-size: 10px;
+}
+
+.war-chart-table {
+  border-collapse: collapse;
+}
+
+.war-chart-table th,
+.war-chart-table td {
+  padding: 2px 12px 2px 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.war-chat ul {
+  max-height: 260px;
+  margin: 0 0 8px;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.war-chat li {
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.war-chat li p {
+  margin: 2px 0 0;
+}
+
+.war-chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+.war-chat-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-200);
+  color: var(--ink);
+  font: inherit;
+}
+
+.war-chat-report {
+  float: right;
+}
+
+
+.wars h3.lbl,
+.army h3.lbl,
+.war-score h3.lbl {
+  font: 700 12px/16px var(--font-display);
+  letter-spacing: 0.08em;
+}

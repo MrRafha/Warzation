@@ -196,7 +196,7 @@ describe("WarsPanel", () => {
     render(<WarsPanel api={{ get, post } as unknown as ApiClient} worldId="w1" me={playerView()} onPlayer={vi.fn()} />);
     expect(await screen.findByText("40")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Abrir revolta" }));
-    expect(await screen.findByText("Revolta em Piauí")).toBeTruthy();
+    expect(await screen.findByRole("listitem", { name: "Revolta em Piauí" })).toBeTruthy();
     expect(post).toHaveBeenCalledWith(`${WARS}/revolt`, expect.objectContaining({ commandId: expect.any(String) }));
     expect(screen.getByText(/Não dá: já há uma revolta no país/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Lutar pelos rebeldes" })).toBeTruthy();
