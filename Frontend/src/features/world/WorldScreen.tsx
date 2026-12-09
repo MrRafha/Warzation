@@ -24,6 +24,7 @@ import { FactoriesTab } from "../economy/FactoriesTab";
 import { NewBadgeNotice } from "../economy/Badges";
 import { PlayerProfile } from "../profile/PlayerProfile";
 import { ProfileOpener } from "../profile/PlayerLink";
+import { IdentityCard } from "../profile/IdentityCard";
 import { ProfileSettings } from "../profile/ProfileSettings";
 import { TasksCard } from "../tasks/TasksCard";
 import { getTasks, markExplored } from "../tasks/tasksApi";
@@ -497,6 +498,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, onSign
         <>
           <ProfileTab me={me} onCountry={() => open("pais")} onParty={() => open("partido")} />
           <SkillsTab {...props} />
+          <IdentityCard api={api} worldId={worldId} me={me} rules={rules} onPlayer={setMe} />
           <ProfileSettings api={api} worldId={worldId} accountId={me.accountId} />
         </>
       );

@@ -327,7 +327,10 @@
     "bioMax": 500,
     "historyLimit": 50,
     "warHistoryLimit": 20,
-    "recentDamageDays": 7
+    "recentDamageDays": 7,
+    "renameDiamonds": 250,
+    "photoEveryHours": 48,
+    "photoMaxBytes": 600000
   },
   "eventWars": {
     "defaultHours": 24,

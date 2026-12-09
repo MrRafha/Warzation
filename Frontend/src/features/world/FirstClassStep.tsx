@@ -5,6 +5,7 @@ import { chooseClass } from "../economy/economyApi";
 import type { RulesView } from "../economy/types";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import { Avatar } from "../profile/Avatar";
+import { bumpPhoto, photoProblem, shrinkPhoto } from "../../lib/photos";
 import { renamePlayer, uploadPhoto } from "./tutorialApi";
 import type { PlayerView } from "./types";
 import "../../styles/tutorial.css";
@@ -16,8 +17,6 @@ type Props = {
   rules: RulesView | null;
   onPlayer: (player: PlayerView) => void;
 };
-
-const MAX_PHOTO = 2 * 1024 * 1024;
 
 /**
  * Tutorial, passo 1 (design/telas/escuro/TutorialPerfil): nome, foto e
@@ -31,20 +30,19 @@ export function FirstClassStep({ api, worldId, me, rules, onPlayer }: Props) {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const where = [me.location?.name, me.citizenship?.name].filter(Boolean).join(", ");
 
-  function pick(file: File | undefined) {
+  async function pick(file: File | undefined) {
     setPhotoError(null);
     if (!file) return;
-    if (!/^image\/(jpeg|png)$/.test(file.type)) {
-      setPhotoError("Use uma imagem JPG ou PNG.");
+    const problem = photoProblem(file);
+    if (problem) {
+      setPhotoError(problem);
       return;
     }
-    if (file.size > MAX_PHOTO) {
-      setPhotoError("A foto passa de 2 MB.");
-      return;
+    try {
+      setPhoto(await shrinkPhoto(file));
+    } catch (caught) {
+      setPhotoError(caught instanceof Error ? caught.message : "Não deu para abrir essa imagem.");
     }
-    const reader = new FileReader();
-    reader.onload = () => setPhoto(typeof reader.result === "string" ? reader.result : null);
-    reader.readAsDataURL(file);
   }
 
   const choose = async (value: Parameters<typeof chooseClass>[2]) => {
@@ -54,7 +52,10 @@ export function FirstClassStep({ api, worldId, me, rules, onPlayer }: Props) {
       await renamePlayer(api, worldId, trimmed).catch(() => undefined);
     }
     if (photo) {
-      await uploadPhoto(api, worldId, photo).catch(() => undefined);
+      const saved = await uploadPhoto(api, worldId, photo).catch(() => null);
+      if (saved) {
+        bumpPhoto(me.accountId);
+      }
     }
     const result = await run(() => chooseClass(api, worldId, value));
     if (result) {
@@ -87,9 +88,9 @@ export function FirstClassStep({ api, worldId, me, rules, onPlayer }: Props) {
           <div>
             <label className="btn2 tut-upload">
               Enviar foto
-              <input type="file" accept="image/png,image/jpeg" onChange={(event) => pick(event.target.files?.[0])} />
+              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void pick(event.target.files?.[0])} />
             </label>
-            <span className="sm mut">JPG ou PNG, até 2 MB. Ajuda a não te confundirem com outra pessoa.</span>
+            <span className="sm mut">JPG, PNG ou WEBP, até 5 MB. Ajuda a não te confundirem com outra pessoa.</span>
             {photoError && <span className="sm tut-error">{photoError}</span>}
           </div>
         </div>

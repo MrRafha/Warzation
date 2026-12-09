@@ -22,6 +22,10 @@ public class WorldRuleException extends RuntimeException {
         NOT_ENOUGH_PILLS,
         /** Ainda na espera entre usos de pílulas. */
         PILL_COOLDOWN,
+        /** A foto só troca depois do prazo das regras. */
+        PHOTO_COOLDOWN,
+        /** Outra conta já usa esse nome. */
+        NAME_TAKEN,
         /** O HP já está cheio. */
         HP_FULL,
         NOT_ENOUGH_MONEY,

@@ -131,6 +131,8 @@ export type RulesView = {
     factories: Record<string, { buildCost: number; scientistRequired: number }>;
   };
   politics: PoliticsRules;
+  /** Nome e foto: diamantes da troca de nome, horas entre fotos. */
+  profile?: { renameDiamonds: number; photoEveryHours: number; photoMaxBytes: number };
   classes: {
     changeLockDays: number;
     startSkillPoints: number;

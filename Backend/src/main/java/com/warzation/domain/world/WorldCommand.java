@@ -30,6 +30,8 @@ public class WorldCommand {
     public static final String SET_PASSIVES = "SET_PASSIVES";
     public static final String CHOOSE_CLASS = "CHOOSE_CLASS";
     public static final String PROFILE_SETTINGS = "PROFILE_SETTINGS";
+    public static final String RENAME = "RENAME";
+    public static final String PHOTO = "PHOTO";
     public static final String BLOCK_PLAYER = "BLOCK_PLAYER";
     public static final String DONATE_PROVINCE = "DONATE_PROVINCE";
     public static final String BUILD = "BUILD";
