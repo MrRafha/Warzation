@@ -19,6 +19,7 @@ import com.warzation.application.world.BordersDay;
 import com.warzation.domain.world.WorldRepository;
 import com.warzation.domain.politics.ProvinceGovernor;
 import com.warzation.domain.politics.ProvinceGovernorRepository;
+import com.warzation.domain.world.WorldProvince;
 import com.warzation.domain.world.WorldProvinceRepository;
 import com.warzation.domain.world.WorldCountryRepository;
 import com.warzation.domain.world.WorldKey;
@@ -176,6 +177,22 @@ class BordersTests {
                 .andExpect(jsonPath("$.canRequest", equalTo(true)));
         visas(P3, "MA").andExpect(jsonPath("$.myVisa", equalTo("APROVADO")));
         visas(P3, "PB").andExpect(jsonPath("$.myVisa", equalTo("APROVADO")));
+    }
+
+    @Autowired
+    private com.warzation.application.world.ProvinceProductionDay productionDay;
+
+    @Test
+    void everyNightTheProvinceProducesTenUnitsPerPercentOfRegionBonus() {
+        transactions.executeWithoutResult(status ->
+                productionDay.apply(worlds.findById(worldId).orElseThrow(), 1, clock.offsetNow()));
+        // Floriano: couro +13%, TRM +10%, petróleo e ouro +3%. O diamante (+13%) não entra no tesouro.
+        WorldProvince floriano = provinces.findById(new WorldKey(worldId, "pi-floriano")).orElseThrow();
+        assertThat(floriano.treasury(com.warzation.domain.economy.Resource.COURO)).isEqualTo(130);
+        assertThat(floriano.treasury(com.warzation.domain.economy.Resource.TRM)).isEqualTo(100);
+        assertThat(floriano.treasury(com.warzation.domain.economy.Resource.PETROLEO)).isEqualTo(30);
+        assertThat(floriano.treasury(com.warzation.domain.economy.Resource.OURO)).isEqualTo(30);
+        assertThat(floriano.treasuryMoney()).isZero();
     }
 
     @Test

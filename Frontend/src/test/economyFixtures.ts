@@ -90,6 +90,7 @@ export function rulesView(): RulesView {
       },
     },
     politics: politicsRules(),
+    provinceIncome: { unitsPerBonusPercent: 10, marketPercent: 10 },
     classes: {
       changeLockDays: 7,
       startSkillPoints: 50,

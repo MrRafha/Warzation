@@ -151,6 +151,10 @@ public class GameRules implements InitializingBean {
         return file.profile();
     }
 
+    public GameRulesFile.ProvinceIncome provinceIncome() {
+        return file.provinceIncome();
+    }
+
     public GameRulesFile.FactoryGrowth factoryGrowth() {
         return file.factoryGrowth();
     }

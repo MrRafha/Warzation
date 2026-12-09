@@ -338,6 +338,10 @@
     "defaultXpMultiplier": 3,
     "maxXpMultiplier": 10
   },
+  "provinceIncome": {
+    "unitsPerBonusPercent": 10,
+    "marketPercent": 10
+  },
   "factoryGrowth": {
     "xpPercent": 50,
     "xpPerLevel": 100,
