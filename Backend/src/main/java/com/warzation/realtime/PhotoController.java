@@ -1,5 +1,6 @@
 package com.warzation.realtime;
 
+import com.warzation.application.world.FactoryService;
 import com.warzation.application.world.IdentityService;
 import java.time.Duration;
 import org.springframework.http.CacheControl;
@@ -17,9 +18,23 @@ import org.springframework.web.bind.annotation.RestController;
 public class PhotoController {
 
     private final IdentityService identity;
+    private final FactoryService factories;
 
-    public PhotoController(IdentityService identity) {
+    public PhotoController(IdentityService identity, FactoryService factories) {
         this.identity = identity;
+        this.factories = factories;
+    }
+
+    /** Ícone da fábrica; a tela pede com ?v=versão, então pode ficar em cache por muito tempo. */
+    @GetMapping("/api/v1/factory-icons/{factoryId}")
+    public ResponseEntity<byte[]> factoryIcon(@PathVariable String factoryId) {
+        return factories.iconOf(factoryId)
+                .map(icon -> ResponseEntity.ok()
+                        .cacheControl(CacheControl.maxAge(Duration.ofDays(7)).cachePublic())
+                        .eTag(Long.toString(icon.updatedAt().toEpochSecond()))
+                        .contentType(MediaType.parseMediaType(icon.contentType()))
+                        .body(icon.data()))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/api/v1/photos/{accountId}")

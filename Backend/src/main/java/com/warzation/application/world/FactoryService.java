@@ -11,6 +11,8 @@ import com.warzation.application.rules.GameRules;
 import com.warzation.application.rules.GameRulesFile;
 import com.warzation.domain.economy.Factory;
 import com.warzation.domain.economy.FactoryRepository;
+import com.warzation.domain.economy.FactoryIcon;
+import com.warzation.domain.economy.FactoryIconRepository;
 import com.warzation.domain.economy.FactoryType;
 import com.warzation.domain.economy.Production;
 import com.warzation.domain.economy.Resource;
@@ -67,6 +69,14 @@ public class FactoryService {
     private final Clock clock;
     private final Badges badges;
     private final com.warzation.domain.world.WorldCountryRepository countries;
+
+    /** Ícones das fábricas (pedido de 09/12/2026), fora do construtor antigo. */
+    @org.springframework.beans.factory.annotation.Autowired
+    private FactoryIconRepository icons;
+
+    /** Ícone servido em GET /api/v1/factory-icons/{factoryId}. */
+    public record Icon(String contentType, byte[] data, OffsetDateTime updatedAt) {
+    }
 
     public FactoryService(
             FactoryRepository factories,
@@ -136,8 +146,9 @@ public class FactoryService {
      */
     @Transactional
     public FactoryCommandResult build(Player player, UUID commandId, String worldId, FactoryType type,
-            WageMode wageMode, long wageValue) {
-        String argument = type + ":" + wageMode + ":" + wageValue;
+            WageMode wageMode, long wageValue, String rawName) {
+        String name = cleanName(rawName);
+        String argument = type + ":" + wageMode + ":" + wageValue + ":" + name;
         Optional<FactoryCommandResult> duplicate = duplicate(player, commandId, WorldCommand.BUILD_FACTORY, worldId,
                 argument, commandId.toString());
         if (duplicate.isPresent()) {
@@ -160,8 +171,10 @@ public class FactoryService {
                     "A fábrica custa R$ " + rule.buildCost() + " e você tem R$ " + me.getMoney());
         }
         me.pay(rule.buildCost(), MoneyMove.FABRICA);
-        Factory factory = factories.save(new Factory(commandId.toString(), worldId, player.id(),
-                me.getLocationProvinceId(), type, wageMode, wageValue, now));
+        Factory created = new Factory(commandId.toString(), worldId, player.id(), me.getLocationProvinceId(), type,
+                wageMode, wageValue, now);
+        created.rename(name);
+        Factory factory = factories.save(created);
 
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.BUILD_FACTORY, worldId, argument, now));
         eventLog.record(worldId, WorldEvent.FACTORY_BUILT, player.id(), commandId, now, Map.of(
@@ -221,18 +234,75 @@ public class FactoryService {
         OffsetDateTime now = OffsetDateTime.now(clock);
 
         int cost = upgradeCost(factory);
+        long xpCost = upgradeXp(factory);
+        if (factory.getXp() < xpCost) {
+            throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_FACTORY_XP,
+                    "Subir para o nível " + (factory.getLevel() + 1) + " pede " + xpCost
+                            + " de experiência da fábrica e ela tem " + factory.getXp()
+                            + ". A fábrica ganha experiência quando trabalham nela.");
+        }
         if (me.getDiamonds() < cost) {
             throw new WorldRuleException(WorldRuleException.Reason.NOT_ENOUGH_DIAMONDS,
                     "Subir para o nível " + (factory.getLevel() + 1) + " custa " + cost + " diamantes");
         }
         me.spendDiamonds(cost);
-        factory.levelUp();
+        factory.levelUp(xpCost);
         commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.UPGRADE_FACTORY, worldId, factoryId,
                 now));
         eventLog.record(worldId, WorldEvent.FACTORY_UPGRADED, player.id(), commandId, now,
                 Map.of("factoryId", factoryId, "level", factory.getLevel(), "diamonds", cost));
         badges.check(worldId, player.id(), now);
         return applied(commandId, world, player, me, factory, null, now);
+    }
+
+    /** Troca o nome da fábrica (só o dono, de graça). */
+    @Transactional
+    public FactoryCommandResult rename(Player player, UUID commandId, String worldId, String factoryId,
+            String rawName) {
+        String name = cleanName(rawName);
+        String argument = factoryId + ":" + name;
+        Optional<FactoryCommandResult> duplicate = duplicate(player, commandId, WorldCommand.RENAME_FACTORY, worldId,
+                argument, factoryId);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        World world = playerService.require(worldId);
+        WorldPlayer me = lockActive(player, worldId);
+        Factory factory = lockOwned(player, worldId, factoryId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        factory.rename(name);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.RENAME_FACTORY, worldId, argument,
+                now));
+        return applied(commandId, world, player, me, factory, null, now);
+    }
+
+    /** Troca o ícone da fábrica (só o dono): data URL PNG, JPG ou WEBP já reduzida. */
+    @Transactional
+    public FactoryCommandResult icon(Player player, UUID commandId, String worldId, String factoryId, String image) {
+        String argument = factoryId + ":" + ImageUpload.argument(image);
+        Optional<FactoryCommandResult> duplicate = duplicate(player, commandId, WorldCommand.FACTORY_ICON, worldId,
+                argument, factoryId);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+        ImageUpload.Image upload = ImageUpload.parse(image, rules.factoryGrowth().iconMaxBytes());
+        World world = playerService.require(worldId);
+        WorldPlayer me = lockActive(player, worldId);
+        Factory factory = lockOwned(player, worldId, factoryId);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        FactoryIcon icon = icons.findById(factoryId).orElseGet(() -> new FactoryIcon(factoryId));
+        icon.replace(upload.contentType(), upload.data());
+        icons.save(icon);
+        factory.iconChanged(now);
+        commands.save(WorldCommand.action(commandId, player.id(), WorldCommand.FACTORY_ICON, worldId, argument, now));
+        return applied(commandId, world, player, me, factory, null, now);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Icon> iconOf(String factoryId) {
+        return factories.findById(factoryId).filter(f -> f.getIconAt() != null)
+                .flatMap(f -> icons.findById(factoryId)
+                        .map(i -> new Icon(i.getContentType(), i.getData(), f.getIconAt())));
     }
 
     /** Pega emprego numa fábrica da província onde o jogador está, se houver vaga. */
@@ -365,6 +435,9 @@ public class FactoryService {
 
         me.spendHp(economy.workHpCost());
         xpLog.gain(me, "TRABALHO", xp, now);
+        if (!factory.isState()) {
+            factory.gainXp((long) xp * rules.factoryGrowth().xpPercent() / 100);
+        }
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("factoryId", factory.getId());
         data.put("unit", work.unit());
@@ -730,6 +803,36 @@ public class FactoryService {
         return rules.economy().upgradeDiamondsPerLevel() * factory.getLevel();
     }
 
+    private long upgradeXp(Factory factory) {
+        return (long) rules.factoryGrowth().xpPerLevel() * factory.getLevel();
+    }
+
+    /** Nome da fábrica: espaços juntos, entre o mínimo e o máximo das regras. */
+    private String cleanName(String raw) {
+        String name = raw == null ? "" : raw.strip().replaceAll("\\s+", " ");
+        GameRulesFile.FactoryGrowth growth = rules.factoryGrowth();
+        if (name.length() < growth.nameMin() || name.length() > growth.nameMax()) {
+            throw new com.warzation.application.InvalidCommandException("Comando inválido",
+                    Map.of("name", "de " + growth.nameMin() + " a " + growth.nameMax() + " caracteres"));
+        }
+        return name;
+    }
+
+    /** Nome que aparece nas telas: o do dono ou o automático. */
+    static String displayName(Factory factory, String provinceName) {
+        if (factory.getName() != null) {
+            return factory.getName();
+        }
+        String kind = switch (factory.getType()) {
+            case DIAMANTE -> "diamante";
+            case COURO -> "couro";
+            case TRM -> "TRM";
+            case PETROLEO -> "petróleo";
+            case OURO -> "ouro";
+        };
+        return (factory.isState() ? "Fábrica do Estado de " : "Fábrica de ") + kind + " em " + provinceName;
+    }
+
     /** Bloqueia os jogadores em ordem de conta; o mesmo jogador aparece uma vez. */
     private Map<String, WorldPlayer> lockPlayers(String worldId, String... accountIds) {
         Map<String, WorldPlayer> locked = new TreeMap<>();
@@ -808,6 +911,11 @@ public class FactoryService {
                 (int) players.countByJobFactoryId(factory.getId()),
                 factory.isState() ? 0 : slots(factory),
                 factory.isState() ? 0 : upgradeCost(factory),
-                factory.isState());
+                factory.isState(),
+                displayName(factory, PlayerService.place(scenario, factory.getProvinceId()).name()),
+                factory.getName() != null,
+                factory.getXp(),
+                factory.isState() ? 0 : upgradeXp(factory),
+                factory.getIconAt() == null ? null : factory.getIconAt().toEpochSecond());
     }
 }

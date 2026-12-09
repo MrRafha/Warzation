@@ -27,6 +27,14 @@ export type FactoryView = {
    * do país. Na de recurso, o Estado compra a produção e paga em dinheiro.
    */
   state: boolean;
+  /** Nome dado pelo dono, ou o automático ("Fábrica de couro em Teresina"). */
+  name: string;
+  named: boolean;
+  /** Experiência juntada desde o último nível e a que o próximo pede. */
+  xp: number;
+  upgradeXp: number;
+  /** Versão do ícone enviado pelo dono; nulo usa o ícone do recurso. */
+  iconVersion: number | null;
 };
 
 export type WorkView = {

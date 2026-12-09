@@ -3,6 +3,8 @@ import { readConfig } from "./config";
 
 /** Maior arquivo que o jogador escolhe (o navegador reduz antes de enviar). */
 export const MAX_PHOTO_FILE = 5 * 1024 * 1024;
+/** Maior arquivo de ícone de fábrica. */
+export const MAX_ICON_FILE = 2 * 1024 * 1024;
 /** Lado da foto guardada, em pixels. */
 const PHOTO_SIDE = 256;
 
@@ -13,6 +15,11 @@ const base = config.ok ? config.config.apiBaseUrl : "";
 const versions = new Map<string, number>();
 const listeners = new Set<() => void>();
 let tick = 0;
+
+/** Ícone da fábrica; a versão muda quando o dono troca a imagem. */
+export function factoryIconUrl(factoryId: string, version: number): string {
+  return `${base}/api/v1/factory-icons/${encodeURIComponent(factoryId)}?v=${version}`;
+}
 
 export function photoUrl(accountId: string, version?: number): string {
   const url = `${base}/api/v1/photos/${encodeURIComponent(accountId)}`;
@@ -37,12 +44,12 @@ export function usePhotoVersion(accountId: string): number | undefined {
 }
 
 /** Confere o arquivo escolhido; devolve o problema ou nulo. */
-export function photoProblem(file: File): string | null {
+export function photoProblem(file: File, maxBytes = MAX_PHOTO_FILE): string | null {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
     return "Use uma imagem JPG, PNG ou WEBP.";
   }
-  if (file.size > MAX_PHOTO_FILE) {
-    return "A foto passa de 5 MB.";
+  if (file.size > maxBytes) {
+    return `A imagem passa de ${Math.round(maxBytes / 1024 / 1024)} MB.`;
   }
   return null;
 }
@@ -51,12 +58,12 @@ export function photoProblem(file: File): string | null {
  * Recorta no centro e reduz para 256×256 em JPEG: a foto guardada fica com
  * poucas dezenas de KB, seja qual for o arquivo original.
  */
-export async function shrinkPhoto(file: File): Promise<string> {
+export async function shrinkPhoto(file: File, sideOut = PHOTO_SIDE): Promise<string> {
   const source = await loadImage(file);
   const side = Math.min(source.width, source.height);
   const canvas = document.createElement("canvas");
-  canvas.width = PHOTO_SIDE;
-  canvas.height = PHOTO_SIDE;
+  canvas.width = sideOut;
+  canvas.height = sideOut;
   const context = canvas.getContext("2d");
   if (!context) {
     throw new Error("O navegador não conseguiu preparar a foto.");
@@ -69,8 +76,8 @@ export async function shrinkPhoto(file: File): Promise<string> {
     side,
     0,
     0,
-    PHOTO_SIDE,
-    PHOTO_SIDE,
+    sideOut,
+    sideOut,
   );
   return canvas.toDataURL("image/jpeg", 0.85);
 }

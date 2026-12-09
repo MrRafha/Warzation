@@ -32,6 +32,8 @@ public class WorldCommand {
     public static final String PROFILE_SETTINGS = "PROFILE_SETTINGS";
     public static final String RENAME = "RENAME";
     public static final String PHOTO = "PHOTO";
+    public static final String RENAME_FACTORY = "RENAME_FACTORY";
+    public static final String FACTORY_ICON = "FACTORY_ICON";
     public static final String BLOCK_PLAYER = "BLOCK_PLAYER";
     public static final String DONATE_PROVINCE = "DONATE_PROVINCE";
     public static final String BUILD = "BUILD";

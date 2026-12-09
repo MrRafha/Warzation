@@ -236,6 +236,31 @@ export function adjustDiamonds(
   );
 }
 
+/** País do jogador, chefe de Estado e governadores, para o admin nomear. */
+export type OfficeOptions = {
+  countryId: string;
+  headId: string | null;
+  headName: string | null;
+  provinces: { id: string; name: string; governorId: string | null; governorName: string | null }[];
+};
+
+const playerPath = (worldId: string, accountId: string) =>
+  `${world(worldId)}/players/${encodeURIComponent(accountId)}`;
+
+export function officeOptions(api: ApiClient, token: string, worldId: string, accountId: string) {
+  return api.get<OfficeOptions>(`${playerPath(worldId, accountId)}/offices`, auth(token));
+}
+
+/** Põe o jogador como chefe de Estado do país dele, no lugar de quem estiver. */
+export function setHead(api: ApiClient, token: string, worldId: string, accountId: string) {
+  return api.post<OfficeOptions>(`${playerPath(worldId, accountId)}/head`, {}, auth(token));
+}
+
+/** Põe o jogador como governador de uma província do país dele. */
+export function setGovernor(api: ApiClient, token: string, worldId: string, accountId: string, provinceId: string) {
+  return api.post<OfficeOptions>(`${playerPath(worldId, accountId)}/governor`, { provinceId }, auth(token));
+}
+
 /** Aviso para todos os jogadores do mundo; texto vazio tira o aviso. */
 export function postNotice(api: ApiClient, token: string, worldId: string, text: string): Promise<WorldView> {
   return api.post<WorldView>(`${world(worldId)}/notice`, { text: text.trim() }, auth(token));

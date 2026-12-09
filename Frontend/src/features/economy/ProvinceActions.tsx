@@ -223,7 +223,7 @@ export function ProvinceActions({ api, worldId, provinceId, me, rules, onPlayer 
               <li key={f.id}>
                 <div>
                   <p>
-                    {factoryLabel[f.type] ?? f.type} <span className="mut">Nv {f.level}</span>
+                    {f.name} <span className="mut">· {factoryLabel[f.type] ?? f.type} Nv {f.level}</span>
                     {f.state && <span className="lbl brand"> Estado</span>}
                   </p>
                   <p className="sm mut">

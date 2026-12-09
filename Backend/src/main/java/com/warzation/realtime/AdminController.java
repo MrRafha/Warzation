@@ -49,6 +49,10 @@ public class AdminController {
     private final byte[] token;
     private final AuthService auth;
 
+    /** Cargos pelo admin (pedido de 09/12/2026), fora do construtor antigo. */
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.warzation.application.world.AdminOffices offices;
+
     public AdminController(EventWarService eventWars, WorldService worlds, AdminService admin,
             MetricsService metrics, ModerationService moderation, AuthService auth,
             @Value("${application.admin.token:}") String token) {
@@ -235,6 +239,37 @@ public class AdminController {
             @PathVariable String worldId, @PathVariable String accountId, @Valid @RequestBody DiamondsRequest request) {
         requireAdmin(given);
         return admin.adjustDiamonds(worldId, accountId, request.amount(), request.reason());
+    }
+
+    /** País do jogador, quem é o chefe de Estado e os governadores, para nomear. */
+    @GetMapping("/worlds/{worldId}/players/{accountId}/offices")
+    public com.warzation.application.world.AdminOffices.OfficeOptions offices(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given,
+            @PathVariable String worldId, @PathVariable String accountId) {
+        requireAdmin(given);
+        return offices.options(worldId, accountId);
+    }
+
+    /** Põe o jogador como chefe de Estado do país dele, no lugar de quem estiver. */
+    @PostMapping("/worlds/{worldId}/players/{accountId}/head")
+    public com.warzation.application.world.AdminOffices.OfficeOptions setHead(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given,
+            @PathVariable String worldId, @PathVariable String accountId) {
+        requireAdmin(given);
+        return offices.setHead(worldId, accountId);
+    }
+
+    public record GovernorRequest(@jakarta.validation.constraints.NotBlank String provinceId) {
+    }
+
+    /** Põe o jogador como governador de uma província do país dele. */
+    @PostMapping("/worlds/{worldId}/players/{accountId}/governor")
+    public com.warzation.application.world.AdminOffices.OfficeOptions setGovernor(
+            @RequestHeader(name = "X-Admin-Token", required = false) String given,
+            @PathVariable String worldId, @PathVariable String accountId,
+            @Valid @RequestBody GovernorRequest request) {
+        requireAdmin(given);
+        return offices.setGovernor(worldId, accountId, request.provinceId());
     }
 
     public record NoticeRequest(@Size(max = 500) String text) {
