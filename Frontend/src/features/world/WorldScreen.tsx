@@ -30,9 +30,12 @@ import {
   ChatButton,
   ChatPanel,
   INNER,
+  ResourceChips,
   SideMenu,
+  SideRail,
   TOP_ICONS,
   TopBar,
+  useWide,
   TopButton,
   type ChatRoom,
   type InnerId,
@@ -107,6 +110,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
   const [inner, setInner] = useState<InnerId | null>(null);
   const [business, setBusiness] = useState<BusinessView>("trabalho");
   const [menuOpen, setMenuOpen] = useState(false);
+  const wide = useWide();
   const [missionsLeft, setMissionsLeft] = useState(0);
   /** Central de chat flutuante (M4): sala aberta, ou nula fechada. */
   const [chatRoom, setChatRoom] = useState<ChatRoom | null>(null);
@@ -486,9 +490,13 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
           <TopButton label="Mensagens" count={unread} onClick={() => open("mensagens")}>
             {TOP_ICONS.mensagens}
           </TopButton>
-          <TopButton label="Menu" count={missionsLeft} onClick={() => setMenuOpen(true)}>
-            {TOP_ICONS.menu}
-          </TopButton>
+          {wide ? (
+            me && <ResourceChips me={me} />
+          ) : (
+            <TopButton label="Menu" count={missionsLeft} onClick={() => setMenuOpen(true)}>
+              {TOP_ICONS.menu}
+            </TopButton>
+          )}
         </TopBar>
       );
       content = (
@@ -527,8 +535,19 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
         {top}
         {notices}
         <main className="frame-body">{content}</main>
-        {!firstClass && (
+        {!firstClass && !wide && (
           <BottomTabs active={inner || profileId || page ? null : tab} onSelect={openTab} />
+        )}
+        {!firstClass && wide && (
+          <SideRail
+            me={me}
+            active={inner || profileId || page ? null : tab}
+            missionsLeft={missionsLeft}
+            onSelect={openTab}
+            onOpen={open}
+            onLeave={() => void leave()}
+            leaving={busy}
+          />
         )}
         {!firstClass && me && (
           <ChatButton unread={unread + countryNew} onClick={() => setChatRoom((room) => (room ? null : "pais"))} />

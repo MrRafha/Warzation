@@ -34,7 +34,7 @@ export function Deadline({ at, prefix, doneLabel = "encerrado" }: { at: string; 
 export function PartyTag({ color, children }: { color: string | undefined; children: ReactNode }) {
   return (
     <span className="pol-party-tag">
-      <span className="pol-swatch" style={{ background: color ?? "#6f8590" }} aria-hidden="true" />
+      <span className="pol-swatch" style={{ background: color ?? "var(--line-strong)" }} aria-hidden="true" />
       {children}
     </span>
   );

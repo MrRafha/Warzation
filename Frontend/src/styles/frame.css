@@ -3,15 +3,15 @@
  * cima por tela e menu lateral. Mesma paleta das telas da política.
  */
 .frame {
-  --frame-bg: #101820;
-  --frame-raised: #17222a;
-  --frame-rule: #2a3944;
-  --frame-ink: #eef4f1;
-  --frame-muted: #8fa39e;
-  --frame-accent: #7ed6b2;
-  --frame-accent-ink: #0c1a16;
-  --frame-warn: #e2b765;
-  --frame-danger: #e58a83;
+  --frame-bg: var(--bg);
+  --frame-raised: var(--surface-100);
+  --frame-rule: var(--line);
+  --frame-ink: var(--ink);
+  --frame-muted: var(--ink-muted);
+  --frame-accent: var(--brand);
+  --frame-accent-ink: var(--on-brand);
+  --frame-warn: var(--notice);
+  --frame-danger: var(--negative);
   --frame-tabs-height: 64px;
   gap: 12px;
   padding-bottom: calc(var(--frame-tabs-height) + 16px + env(safe-area-inset-bottom, 0px));
@@ -19,6 +19,7 @@
 
 .frame-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
 }
@@ -49,14 +50,16 @@
 .frame-title {
   display: grid;
   margin: 0;
-  font-family: "IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 
 .frame-title small {
-  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 400;
 }
@@ -85,7 +88,7 @@
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: none;
   color: var(--frame-ink);
   font: inherit;
@@ -119,7 +122,7 @@
   min-height: 40px;
   padding: 0 14px;
   border: 1px solid var(--frame-danger);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: none;
   color: var(--frame-danger);
   font: inherit;
@@ -191,6 +194,7 @@
 }
 
 .frame-tabs button[aria-current="page"] {
+  box-shadow: inset 0 2px 0 var(--brand);
   color: var(--frame-accent);
   font-weight: 600;
 }
@@ -203,7 +207,7 @@
     transform: translateX(50%);
     border-right: 1px solid var(--frame-rule);
     border-left: 1px solid var(--frame-rule);
-    border-radius: 12px 12px 0 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
   }
 
   .frame-tabs button {
@@ -216,7 +220,7 @@
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: rgb(5 10 14 / 60%);
+  background: var(--scrim);
 }
 
 .frame-drawer {
@@ -324,7 +328,7 @@
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--frame-danger);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: none;
   color: var(--frame-danger);
   font: inherit;
@@ -374,7 +378,7 @@
   width: min(420px, calc(100vw - 32px));
   height: min(560px, calc(100vh - var(--frame-tabs-height) - 120px));
   border: 1px solid var(--frame-rule);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--frame-bg);
   box-shadow: 0 8px 28px rgb(0 0 0 / 45%);
 }
@@ -440,7 +444,7 @@
   margin: 0 auto;
   padding: 16px;
   overflow-y: auto;
-  border-radius: 0 0 12px 12px;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
   background: var(--frame-raised);
   color: var(--frame-ink);
 }
@@ -457,7 +461,7 @@
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--frame-rule);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--frame-bg);
   color: var(--frame-ink);
   font: inherit;
@@ -570,7 +574,7 @@
   min-width: 96px;
   padding: 10px 12px;
   border: 1px solid var(--frame-rule);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--frame-raised);
   scroll-snap-align: start;
 }
@@ -613,18 +617,18 @@
 
 .home-news-guerra,
 .home-news-fim_de_guerra {
-  color: #e57373;
+  color: var(--negative);
 }
 
 .home-news-independencia,
 .home-news-territorio {
-  color: #ffb74d;
+  color: var(--attack);
 }
 
 .home-news-eleicao,
 .home-news-governo,
 .home-news-partido {
-  color: #64b5f6;
+  color: var(--defense);
 }
 
 /* Sala da guerra (Docs/06, T2). */
@@ -667,13 +671,13 @@
   gap: 2px;
   padding: 8px 4px;
   border: 1px solid var(--frame-rule);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   text-align: center;
 }
 
 .war-podium-1 {
   order: 2;
-  border-color: #d4af37 !important;
+  border-color: var(--res-gold) !important;
 }
 
 .war-podium-2 {
@@ -786,7 +790,7 @@
   min-height: 40px;
   padding: 0 10px;
   border: 1px solid var(--frame-rule);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--frame-bg);
   color: var(--frame-ink);
   font: inherit;
@@ -821,7 +825,7 @@
   width: min(360px, 100%);
   padding: 24px 20px;
   border: 1px solid var(--frame-accent);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--frame-raised);
   color: var(--frame-ink);
   text-align: center;
@@ -855,11 +859,11 @@
 }
 
 .money-in {
-  color: #4caf7a;
+  color: var(--positive);
 }
 
 .money-out {
-  color: #e57373;
+  color: var(--negative);
 }
 
 .money-filters {
@@ -874,7 +878,7 @@
 .money-filters select {
   min-height: 36px;
   border: 1px solid var(--frame-rule);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--frame-bg);
   color: var(--frame-ink);
   font: inherit;
@@ -924,7 +928,7 @@
   flex: 1;
   min-height: 44px;
   border: 1px solid var(--frame-rule);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--frame-raised);
   color: var(--frame-ink);
   font: inherit;
@@ -941,4 +945,159 @@
 
 .public-manifesto {
   white-space: pre-wrap;
+}
+
+/* Ícones de recurso: cor do token de cada um. */
+.res-icon { flex: none; }
+.res-dinheiro { color: var(--res-money); }
+.res-diamante { color: var(--res-diamond); }
+.res-ouro { color: var(--res-gold); }
+.res-petroleo { color: var(--res-oil); }
+.res-couro { color: var(--res-leather); }
+.res-trm { color: var(--res-trm); }
+
+/* Chips de recurso na barra de cima (PC). */
+.frame-res {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frame-res li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-100);
+  font-size: 13px;
+}
+
+/* Trilho lateral fixo do PC (a partir de 1200px). */
+.frame-rail {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: var(--sidebar-w);
+  padding: var(--space-4) var(--space-3);
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  background: var(--surface-100);
+  color: var(--ink);
+}
+
+.frame-rail-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-2);
+  font: 800 22px/1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.frame-rail-tabs {
+  display: grid;
+  gap: 2px;
+}
+
+.frame-rail-tabs button,
+.frame-rail-nav button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.frame-rail-nav button {
+  justify-content: space-between;
+  min-height: 36px;
+  font-size: 14px;
+}
+
+.frame-rail-tabs button:hover,
+.frame-rail-nav button:hover {
+  background: var(--surface-200);
+  color: var(--ink);
+}
+
+.frame-rail-tabs button[aria-current="page"] {
+  border-left-color: var(--brand);
+  background: var(--highlight-bg);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.frame-rail-nav {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.frame-rail-nav h3 {
+  margin-bottom: var(--space-1);
+  padding: 0 var(--space-2);
+}
+
+.frame-rail-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frame-rail-foot {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-3) var(--space-2) 0;
+  border-top: 1px solid var(--line);
+}
+
+.frame-rail-foot p {
+  display: grid;
+  margin: 0;
+}
+
+@media (min-width: 1200px) {
+  .frame {
+    padding-bottom: var(--space-6);
+  }
+
+  .app-shell:has(.frame-rail) {
+    max-width: none;
+    margin: 0;
+    padding-left: calc(var(--sidebar-w) + var(--space-6));
+  }
+
+  .app-shell:has(.frame-rail) > * {
+    max-width: var(--content-max);
+  }
+
+  .frame-chat-button {
+    bottom: var(--space-6);
+  }
+
+  .frame-chat {
+    bottom: calc(var(--space-6) + 68px);
+  }
 }

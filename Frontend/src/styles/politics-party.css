@@ -78,7 +78,7 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--pol-accent);
   color: var(--pol-accent-ink);
   font-family: var(--pol-condensed);

@@ -218,7 +218,7 @@ export function BillItem({
               height="18"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#e2b765"
+              style={{ stroke: "var(--notice)" }}
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -273,7 +273,7 @@ export function BillItem({
               height="16"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#7ed6b2"
+              style={{ stroke: "var(--brand)" }}
               strokeWidth="2.4"
               strokeLinecap="round"
               strokeLinejoin="round"
