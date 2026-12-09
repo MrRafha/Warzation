@@ -50,11 +50,11 @@ export function NewspaperAds({ api, worldId, view, busy, apply }: Props) {
         ))}
       {buying && !view.adProblem && (
         <div className="card" aria-label="Novo anúncio">
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="anuncio-texto">Texto do anúncio</label>
             <input id="anuncio-texto" maxLength={200} value={text} onChange={(event) => setText(event.target.value)} />
           </div>
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="anuncio-destino">Leva para</label>
             <select id="anuncio-destino" value={link} onChange={(event) => setLink(Number(event.target.value))}>
               {view.adLinks.map((item, index) => (
@@ -64,7 +64,7 @@ export function NewspaperAds({ api, worldId, view, busy, apply }: Props) {
               ))}
             </select>
           </div>
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="anuncio-duracao">Duração</label>
             <select id="anuncio-duracao" value={hours} onChange={(event) => setHours(Number(event.target.value))}>
               {view.adHours.map((item) => (
@@ -77,7 +77,7 @@ export function NewspaperAds({ api, worldId, view, busy, apply }: Props) {
           <p className="muted small">Custa {money.format(price)}, vai para o caixa do jornal e não se cancela.</p>
           <button
             type="button"
-            className="pol-button"
+            className="btn"
             disabled={busy || text.trim() === "" || !target}
             onClick={() =>
               void apply(() => advertise(api, worldId, view.newspaper.id, text, target!.type, target!.id, hours)).then(

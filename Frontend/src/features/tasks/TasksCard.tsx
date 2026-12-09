@@ -1,3 +1,4 @@
+import "../../styles/tasks.css";
 import { useCallback, useEffect, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { formatDuration, secondsUntil, useNow } from "../../lib/time";
@@ -40,9 +41,9 @@ export function TasksCard({ api, worldId, onChanged }: Props) {
   const left = secondsUntil(view.resetsAt, now);
 
   return (
-    <div className="card" aria-label="Missões">
+    <div className="card tasks" aria-label="Missões">
       {congrats.length > 0 && (
-        <p className="small" role="status">
+        <p className="sm" role="status">
           Parabéns, comandante!{" "}
           {congrats.length === 1 ? "Tarefa de início concluída" : `${congrats.length} tarefas de início concluídas`}; o
           prêmio já está na sua conta.{" "}
@@ -52,29 +53,37 @@ export function TasksCard({ api, worldId, onChanged }: Props) {
         </p>
       )}
       {view.starter && (
-        <div aria-label="Tarefa de início">
-          <h3>
+        <div className="tasks-starter" aria-label="Tarefa de início">
+          <h3 className="lbl">
             Tarefa {view.starter.step}/{view.starter.total}
           </h3>
-          <p className="small">
+          <p className="sm">
             {STARTER_TEXT[view.starter.key]} Prêmio: {money.format(view.starter.money)} e{" "}
             {number.format(view.starter.diamonds)} diamantes.
             {view.starter.key === "EXPLORAR" && ` Telas vistas: ${view.starter.explored.length} de 3.`}
           </p>
         </div>
       )}
-      <h3>Missões diárias</h3>
-      <p className="muted small">
+      <div className="tasks-head">
+        <h3 className="lbl">Missões diárias</h3>
+      </div>
+      <p className="sm mut">
         Resgate o prêmio no mesmo dia; as missões zeram às 00:00 UTC
         {left != null && left > 0 && ` (em ${formatDuration(left)})`}.
       </p>
-      <ul className="rows" aria-label="Missões diárias">
+      <ul className="tasks-list" aria-label="Missões diárias">
         {view.daily.map((task) => (
-          <li key={task.key} className="small">
-            <strong>{DAILY_NAMES[task.key] ?? task.key}</strong> {Math.min(task.progress, task.goal)}/{task.goal}
-            <span className="muted">
-              {" "}
-              ·{" "}
+          <li key={task.key}>
+            <div className="tasks-row">
+              <span>{DAILY_NAMES[task.key] ?? task.key}</span>
+              <span className="fig sm mut">
+                {Math.min(task.progress, task.goal)}/{task.goal}
+              </span>
+            </div>
+            <div className="tasks-bar" aria-hidden="true">
+              <div style={{ width: `${task.goal > 0 ? Math.min(100, (task.progress / task.goal) * 100) : 0}%` }} />
+            </div>
+            <span className="sm mut">
               {[
                 task.money > 0 && money.format(task.money),
                 task.xp > 0 && `${task.xp} XP`,
@@ -85,11 +94,11 @@ export function TasksCard({ api, worldId, onChanged }: Props) {
               {task.minLevel > 1 && ` · nível ${task.minLevel}+`}
             </span>{" "}
             {task.claimed ? (
-              <span className="muted">resgatado</span>
+              <span className="sm tasks-done">resgatado</span>
             ) : task.done && !task.problem ? (
               <button
                 type="button"
-                className="pol-button"
+                className="btn tasks-claim"
                 disabled={busy}
                 onClick={() =>
                   void run(() => claimTask(api, worldId, task.key)).then((result) => {
@@ -106,7 +115,7 @@ export function TasksCard({ api, worldId, onChanged }: Props) {
           </li>
         ))}
       </ul>
-      <p className="small">
+      <p className="sm">
         XP nas últimas 24 horas: {number.format(view.xp24h)}{" "}
         {view.xpHistory.length > 0 && (
           <button type="button" className="link-button" onClick={() => setHistory(!history)}>

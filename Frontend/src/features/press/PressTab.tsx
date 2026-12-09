@@ -9,6 +9,9 @@ import { PartyPressCard } from "./PartyPressCard";
 import { NewspapersSection } from "./NewspapersSection";
 import { getFeed, LANGUAGE_NAMES, publishArticle, type ArticleSort, type FeedView } from "./pressApi";
 import { PlayerLink } from "../profile/PlayerLink";
+import { Avatar } from "../profile/Avatar";
+import { ago } from "../home/HomeSections";
+import "../../styles/press.css";
 
 type Props = { api: ApiClient; worldId: string; myId?: string };
 
@@ -24,6 +27,7 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
   const [feed, setFeed] = useState<FeedView | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [writing, setWriting] = useState(false);
+  const [source, setSource] = useState<"todos" | "jornais" | "avulsos" | "partidos">("todos");
   const [draft, setDraft] = useState({ language: "PT", title: "", body: "" });
   const { busy, error, run } = useCommand();
   const now = useNow();
@@ -54,12 +58,11 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
   }
 
   const modes = (
-    <nav className="tab-bar" aria-label="Seções da imprensa">
+    <nav className="press-modes" aria-label="Seções da imprensa">
       {(["artigos", "jornais"] as const).map((item) => (
         <button
           key={item}
           type="button"
-          className="tab-button"
           aria-current={mode === item ? "page" : undefined}
           onClick={() => {
             setMode(item);
@@ -74,7 +77,7 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
 
   if (mode === "jornais") {
     return (
-      <section className="tab-panel" aria-label="Imprensa">
+      <section className="tab-panel press" aria-label="Imprensa">
         <h2 className="screen-title">Imprensa</h2>
         {modes}
         {paper ? (
@@ -103,20 +106,44 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
     }
   };
 
+  const articles = (feed?.articles ?? []).filter((article) =>
+    source === "todos"
+      ? true
+      : source === "jornais"
+        ? article.newspaperId != null
+        : source === "partidos"
+          ? article.partyId != null
+          : article.newspaperId == null && article.partyId == null,
+  );
+
   return (
-    <section className="tab-panel" aria-label="Imprensa">
+    <section className="tab-panel press" aria-label="Imprensa">
       <h2 className="screen-title">Imprensa</h2>
       {modes}
       <PartyPressCard api={api} worldId={worldId} onPublished={setOpen} />
       {feed && (
-        <p className="muted small">
+        <p className="sm mut">
           Seu voto vale {feed.myWeight} {feed.myWeight === 1 ? "ponto" : "pontos"} e sua reputação é{" "}
           {number.format(feed.reputation)}. Todo dia, o artigo mais votado de cada idioma do prêmio (
           {feed.prizeLanguages.map((code) => LANGUAGE_NAMES[code] ?? code).join(", ")}) ganha 250 diamantes; o primeiro
           de todos, 500.
         </p>
       )}
-      <div className="pol-field">
+      <div className="press-filters" role="group" aria-label="Origem">
+        {(
+          [
+            ["todos", "Todos"],
+            ["jornais", "Jornais"],
+            ["avulsos", "Avulsos"],
+            ["partidos", "Partidos"],
+          ] as const
+        ).map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={source === id} onClick={() => setSource(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="press-tools">
         <label htmlFor="press-ordem">Ordem</label>
         <select id="press-ordem" value={sort} onChange={(event) => setSort(event.target.value as ArticleSort)}>
           <option value="RECENTES">Recentes</option>
@@ -131,19 +158,20 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
             </option>
           ))}
         </select>
-        <button type="button" className="pol-button" onClick={() => setWriting(!writing)}>
+        <button type="button" className={writing ? "btn2" : "btn"} onClick={() => setWriting(!writing)}>
           {writing ? "Fechar" : "Escrever artigo"}
         </button>
       </div>
       <ErrorLine message={error} />
 
       {writing && feed && (
-        <div className="card" aria-label="Novo artigo">
+        <div className="card press-write" aria-label="Novo artigo">
+          <p className="sm mut">Artigo avulso: sai com o seu nome, fora de jornal e de partido.</p>
           {!feed.prizeLanguages.includes(draft.language) && (
             <p className="muted small">Este idioma não concorre ao prêmio diário.</p>
           )}
           {wait != null && wait > 0 && <p className="muted small">Próximo artigo em {formatDuration(wait)}.</p>}
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="press-novo-idioma">Idioma do artigo</label>
             <select
               id="press-novo-idioma"
@@ -157,7 +185,7 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
               ))}
             </select>
           </div>
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="press-titulo">Título</label>
             <input
               id="press-titulo"
@@ -166,7 +194,7 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
               onChange={(event) => setDraft({ ...draft, title: event.target.value })}
             />
           </div>
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="press-texto">Texto</label>
             <textarea
               id="press-texto"
@@ -182,7 +210,7 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
           </p>
           <button
             type="button"
-            className="pol-button"
+            className="btn"
             disabled={
               busy ||
               (wait != null && wait > 0) ||
@@ -196,25 +224,42 @@ export function PressTab({ api, worldId, myId = "" }: Props) {
         </div>
       )}
 
-      {feed && feed.articles.length === 0 ? (
-        <p className="muted small">Nenhum artigo ainda.</p>
+      {feed && articles.length === 0 ? (
+        <p className="card press-empty mut">Nenhum artigo aqui ainda.</p>
       ) : (
-        <ul className="rows" aria-label="Artigos">
-          {(feed?.articles ?? []).map((article) => (
-            <li key={article.id}>
-              <button type="button" className="link-button" onClick={() => setOpen(article.id)}>
-                {article.title}
-              </button>{" "}
-              <span className="muted small">
-                {(article.newspaperName || article.partyName) && `${article.newspaperName ?? article.partyName} (`}
-                <PlayerLink accountId={article.authorId}>{article.authorName ?? article.authorId}</PlayerLink>
-                {(article.newspaperName || article.partyName) && ")"}{" "}
-                · {LANGUAGE_NAMES[article.language] ?? article.language} · {article.score} pontos · {article.comments}{" "}
-                comentários
-                {article.prize != null && ` · ganhou ${article.prize} diamantes`}
-              </span>
-            </li>
-          ))}
+        <ul className="press-feed" aria-label="Artigos">
+          {articles.map((article) => {
+            const where = article.newspaperName ?? article.partyName;
+            return (
+              <li key={article.id} className="card press-item">
+                <div className="press-item-head">
+                  <Avatar id={article.authorId} name={article.authorName ?? "?"} size="sm" />
+                  <span className="sm">
+                    <PlayerLink accountId={article.authorId}>{article.authorName ?? article.authorId}</PlayerLink>
+                  </span>
+                  <span className="sm mut press-when">{ago(article.createdAt)}</span>
+                </div>
+                <p className="press-title-row">
+                  {!where && <span className="lbl brand">Avulso</span>}
+                  <button type="button" className="press-title" onClick={() => setOpen(article.id)}>
+                    {article.title}
+                  </button>
+                </p>
+                {article.preview && <p className="sm mut press-preview">{article.preview}</p>}
+                <p className="sm mut press-meta">
+                  <span>{where ?? "Artigo avulso"}</span>
+                  <span>{LANGUAGE_NAMES[article.language] ?? article.language}</span>
+                  <span>
+                    ▲ <span className="fig">{article.score}</span> pontos
+                  </span>
+                  <span>
+                    <span className="fig">{article.comments}</span> comentários
+                  </span>
+                  {article.prize != null && <span className="brand">ganhou {article.prize} diamantes</span>}
+                </p>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
