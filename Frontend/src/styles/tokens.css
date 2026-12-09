@@ -1,4 +1,5 @@
-/* Warzation — gerado de tokens.json do design system.
+/* Warzation — gerado de design/design-system/tokens.json.
+   Ao mudar um token, mude o tokens.json e este arquivo juntos.
    Tema escuro é o padrão; tema claro com data-theme="light" (ou classe .light) no <html>.
    Fontes (Google Fonts): Big Shoulders Display 700/800, IBM Plex Sans 400/600, IBM Plex Mono 500. */
 
