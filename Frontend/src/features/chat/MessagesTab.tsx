@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { secondsUntil, useNow } from "../../lib/time";
 import { ErrorLine, useCommand } from "../economy/useCommand";
+import { ErrorState } from "../states/States";
 import type { PoliticsRules } from "../politics/types";
 import { shortTime } from "../politics/ui";
 import type { PlayerView } from "../world/types";
@@ -29,6 +30,7 @@ type Props = {
 export function MessagesTab({ api, worldId, me, rules, signal = 0, onUnread }: Props) {
   const ids = useId();
   const [inbox, setInbox] = useState<InboxView | null>(null);
+  const [failed, setFailed] = useState(false);
   const [to, setTo] = useState("");
   const [draft, setDraft] = useState("");
   const [stateDraft, setStateDraft] = useState("");
@@ -39,8 +41,10 @@ export function MessagesTab({ api, worldId, me, rules, signal = 0, onUnread }: P
     getInbox(api, worldId).then(
       (view) => {
         if (!Array.isArray(view?.messages)) {
+          setFailed(true);
           return;
         }
+        setFailed(false);
         // Mostra as novas marcadas e já avisa o servidor que foram lidas.
         setInbox(view);
         if (view.unread > 0) {
@@ -52,7 +56,7 @@ export function MessagesTab({ api, worldId, me, rules, signal = 0, onUnread }: P
           onUnread?.(0);
         }
       },
-      () => setInbox(null),
+      () => setFailed(true),
     );
   }, [api, worldId, onUnread]);
 
@@ -61,7 +65,7 @@ export function MessagesTab({ api, worldId, me, rules, signal = 0, onUnread }: P
   }, [load, signal]);
 
   if (!inbox) {
-    return null;
+    return failed ? <ErrorState message="Não deu para carregar as mensagens." onRetry={load} /> : null;
   }
 
   async function apply(action: () => Promise<InboxResult>) {

@@ -126,3 +126,42 @@
 
 .app-shell:has(> .states-loading) { display: block; max-width: none; margin: 0; padding: 0; }
 .app-shell:has(> .states-loading) > .topbar { display: none; }
+
+/* Erro ao carregar (design/telas/escuro/Avisos, faixa de erro): ícone, frase e Tentar de novo. */
+.states-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-200);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.states-error svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--negative);
+  stroke-width: 1.5;
+}
+
+.states-error span {
+  flex: 1;
+}
+
+.states-error button {
+  min-width: 44px;
+  height: 36px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: 600 13px var(--font-sans);
+  cursor: pointer;
+}

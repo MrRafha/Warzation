@@ -5,6 +5,7 @@ import { money, number } from "../economy/format";
 import type { FactoryView } from "../economy/types";
 import type { PlayerView } from "../world/types";
 import { ago, useHome } from "./HomeSections";
+import { ErrorState } from "../states/States";
 import { getNews, type HomeView, type NewsItem, type NewsKind } from "./homeApi";
 import "../../styles/home.css";
 
@@ -325,6 +326,8 @@ function WorldNews({ api, worldId, home, compact }: { api: ApiClient; worldId: s
         setNews(found);
       }
       setMore(false);
+    } catch {
+      // Fica o botão para tentar de novo.
     } finally {
       setBusy(false);
     }
@@ -397,7 +400,8 @@ export function HomeScreen({
   /** PC: duas colunas como InicioPC.html; celular: coluna compacta como Main.html. */
   wide?: boolean;
 }) {
-  const home = useHome(api, worldId);
+  const { home, failed, retry } = useHome(api, worldId);
+  const homeError = failed && !home ? <ErrorState message="Não deu para carregar as notícias." onRetry={retry} /> : null;
   if (!wide) {
     return (
       <section className="home" aria-label="Início">
@@ -406,6 +410,7 @@ export function HomeScreen({
         {extra}
         {home && <WorldTiles home={home} />}
         {chatPreview}
+        {homeError}
         {home && <WorldNews api={api} worldId={worldId} home={home} compact />}
       </section>
     );
@@ -421,6 +426,7 @@ export function HomeScreen({
       <div className="home-col">
         {home && <WorldTiles home={home} />}
         {chatPreview}
+        {homeError}
         {home && <WorldNews api={api} worldId={worldId} home={home} compact={false} />}
       </div>
     </section>

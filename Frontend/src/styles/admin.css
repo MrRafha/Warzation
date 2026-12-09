@@ -31,7 +31,7 @@
 }
 
 .admin .pol-table tr[aria-current="true"] td {
-  background: var(--pol-raised);
+  background: var(--surface-100);
 }
 
 .admin-sr-only {
@@ -85,5 +85,5 @@
 
 .admin-reports {
   margin-left: 8px;
-  color: var(--pol-warn);
+  color: var(--notice);
 }

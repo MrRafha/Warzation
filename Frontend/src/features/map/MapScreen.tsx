@@ -5,6 +5,7 @@ import { ProvincePanel } from "./ProvincePanel";
 import { ScenarioMap } from "./ScenarioMap";
 import type { MapOverlay, Scenario } from "./types";
 import { useScenario } from "./useScenario";
+import { ErrorState } from "../states/States";
 
 type Props = {
   loadScenario: () => Promise<Scenario>;
@@ -19,7 +20,7 @@ type Props = {
 };
 
 export function MapScreen({ loadScenario, aside, overlay, renderSelected, initialSelectedId = null }: Props) {
-  const state = useScenario(loadScenario);
+  const { state, retry } = useScenario(loadScenario);
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
 
   if (state.status === "loading") {
@@ -27,9 +28,7 @@ export function MapScreen({ loadScenario, aside, overlay, renderSelected, initia
   }
   if (state.status === "error") {
     return (
-      <p className="config-error" role="alert">
-        Não foi possível carregar o mapa: {state.message}
-      </p>
+      <ErrorState message={`Não deu para carregar o mapa: ${state.message}`} onRetry={retry} />
     );
   }
 

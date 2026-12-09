@@ -3,18 +3,8 @@
  * cima por tela e menu lateral. Mesma paleta das telas da política.
  */
 .frame {
-  --frame-bg: var(--bg);
-  --frame-raised: var(--surface-100);
-  --frame-rule: var(--line);
-  --frame-ink: var(--ink);
-  --frame-muted: var(--ink-muted);
-  --frame-accent: var(--brand);
-  --frame-accent-ink: var(--on-brand);
-  --frame-warn: var(--notice);
-  --frame-danger: var(--negative);
-  --frame-tabs-height: 64px;
   gap: 12px;
-  padding-bottom: calc(var(--frame-tabs-height) + 16px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom, 0px));
 }
 
 .frame-body {
@@ -25,7 +15,7 @@
 }
 
 .frame-muted {
-  color: var(--frame-muted);
+  color: var(--ink-muted);
 }
 
 .frame-notices:empty {
@@ -84,7 +74,7 @@
   padding: 0 8px 0 0;
   border: 0;
   background: none;
-  color: var(--frame-accent);
+  color: var(--brand);
   font: inherit;
   cursor: pointer;
 }
@@ -98,13 +88,13 @@
   border: 0;
   border-radius: var(--radius-md);
   background: none;
-  color: var(--frame-ink);
+  color: var(--ink);
   font: inherit;
   cursor: pointer;
 }
 
 .frame-icon-button:hover {
-  background: var(--frame-raised);
+  background: var(--surface-100);
 }
 
 .frame-count,
@@ -133,17 +123,17 @@
 .frame-action {
   min-height: 40px;
   padding: 0 14px;
-  border: 1px solid var(--frame-danger);
+  border: 1px solid var(--negative);
   border-radius: var(--radius-md);
   background: none;
-  color: var(--frame-danger);
+  color: var(--negative);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .frame-wallet {
-  color: var(--frame-muted);
+  color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -152,7 +142,7 @@
 .frame-subtabs {
   display: flex;
   gap: 4px;
-  border-bottom: 1px solid var(--frame-rule);
+  border-bottom: 1px solid var(--line);
 }
 
 .frame-subtabs button {
@@ -161,15 +151,15 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  color: var(--frame-muted);
+  color: var(--ink-muted);
   font: inherit;
   cursor: pointer;
 }
 
 .frame-subtabs button[aria-current="page"],
 .frame-subtabs button[aria-pressed="true"] {
-  border-bottom-color: var(--frame-accent);
-  color: var(--frame-ink);
+  border-bottom-color: var(--brand);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -182,9 +172,9 @@
   z-index: 20;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  height: calc(var(--frame-tabs-height) + env(safe-area-inset-bottom, 0px));
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  border-top: 1px solid var(--frame-rule);
+  border-top: 1px solid var(--line);
   background: var(--surface-100);
 }
 
@@ -205,7 +195,7 @@
 }
 
 .frame-tabs button:hover {
-  color: var(--frame-ink);
+  color: var(--ink);
 }
 
 .frame-tabs button[aria-current="page"] {
@@ -233,8 +223,8 @@
   width: min(360px, 92vw);
   padding: 16px;
   overflow-y: auto;
-  background: var(--frame-raised);
-  color: var(--frame-ink);
+  background: var(--surface-100);
+  color: var(--ink);
 }
 
 .frame-drawer {
@@ -304,7 +294,7 @@
 .frame-chips li {
   padding: 4px 10px;
   border-radius: 999px;
-  background: var(--frame-bg);
+  background: var(--bg);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
@@ -316,7 +306,7 @@
 
 .frame-drawer-nav h3 {
   margin: 0 0 4px;
-  color: var(--frame-muted);
+  color: var(--ink-muted);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -338,37 +328,55 @@
   min-height: 48px;
   padding: 6px 4px;
   border: 0;
-  border-top: 1px solid var(--frame-rule);
+  border-top: 1px solid var(--line);
   background: none;
-  color: var(--frame-ink);
+  color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .frame-drawer-nav button:hover {
-  color: var(--frame-accent);
+  color: var(--brand);
 }
 
 .frame-drawer-nav small {
   display: block;
-  color: var(--frame-muted);
+  color: var(--ink-muted);
   font-size: 12px;
 }
 
 .frame-drawer-foot {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid var(--frame-rule);
+  border-top: 1px solid var(--line);
+}
+
+.frame-drawer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.frame-theme {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
 }
 
 .frame-leave {
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--frame-danger);
+  border: 1px solid var(--negative);
   border-radius: var(--radius-md);
   background: none;
-  color: var(--frame-danger);
+  color: var(--negative);
   font: inherit;
   cursor: pointer;
 }
@@ -387,7 +395,7 @@
 .frame-chat-button {
   position: fixed;
   right: 16px;
-  bottom: calc(var(--frame-tabs-height) + 16px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom, 0px));
   z-index: 25;
   display: grid;
   place-items: center;
@@ -395,8 +403,8 @@
   height: 56px;
   border: 0;
   border-radius: 50%;
-  background: var(--frame-accent);
-  color: var(--frame-accent-ink);
+  background: var(--brand);
+  color: var(--on-brand);
   box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
   cursor: pointer;
 }
@@ -409,15 +417,15 @@
 .frame-chat {
   position: fixed;
   right: 16px;
-  bottom: calc(var(--frame-tabs-height) + 84px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--tabbar-h) + 84px + env(safe-area-inset-bottom, 0px));
   z-index: 26;
   display: flex;
   flex-direction: column;
   width: min(420px, calc(100vw - 32px));
-  height: min(560px, calc(100vh - var(--frame-tabs-height) - 120px));
-  border: 1px solid var(--frame-rule);
+  height: min(560px, calc(100vh - var(--tabbar-h) - 120px));
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--frame-bg);
+  background: var(--bg);
   box-shadow: 0 8px 28px rgb(0 0 0 / 45%);
 }
 
@@ -427,7 +435,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 4px 8px;
-  border-bottom: 1px solid var(--frame-rule);
+  border-bottom: 1px solid var(--line);
 }
 
 .frame-chat-tabs {
@@ -444,14 +452,14 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  color: var(--frame-muted);
+  color: var(--ink-muted);
   font: inherit;
   cursor: pointer;
 }
 
 .frame-chat-tabs button[aria-selected="true"] {
-  border-bottom-color: var(--frame-accent);
-  color: var(--frame-ink);
+  border-bottom-color: var(--brand);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -483,8 +491,8 @@
   padding: 16px;
   overflow-y: auto;
   border-radius: 0 0 var(--radius-md) var(--radius-md);
-  background: var(--frame-raised);
-  color: var(--frame-ink);
+  background: var(--surface-100);
+  color: var(--ink);
 }
 
 .frame-search-form {
@@ -498,16 +506,16 @@
   min-width: 0;
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid var(--frame-rule);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--frame-bg);
-  color: var(--frame-ink);
+  background: var(--bg);
+  color: var(--ink);
   font: inherit;
 }
 
 .frame-action.accent {
-  border-color: var(--frame-accent);
-  color: var(--frame-accent);
+  border-color: var(--brand);
+  color: var(--brand);
 }
 
 .frame-search-results {
@@ -537,9 +545,9 @@
   margin: 0;
   padding: 6px 4px;
   border: 0;
-  border-top: 1px solid var(--frame-rule);
+  border-top: 1px solid var(--line);
   background: none;
-  color: var(--frame-ink);
+  color: var(--ink);
   font: inherit;
   text-align: left;
 }
@@ -549,11 +557,11 @@
 }
 
 .frame-search-results li > button:hover:not(:disabled) {
-  color: var(--frame-accent);
+  color: var(--brand);
 }
 
 .frame-search-results small {
-  color: var(--frame-muted);
+  color: var(--ink-muted);
   font-size: 12px;
 }
 
@@ -586,7 +594,7 @@
 .auto-work {
   margin-top: 12px;
   padding-top: 8px;
-  border-top: 1px solid var(--frame-rule);
+  border-top: 1px solid var(--line);
 }
 
 .auto-work p {
@@ -606,10 +614,10 @@
   justify-items: center;
   width: min(360px, 100%);
   padding: 24px 20px;
-  border: 1px solid var(--frame-accent);
+  border: 1px solid var(--brand);
   border-radius: var(--radius-md);
-  background: var(--frame-raised);
-  color: var(--frame-ink);
+  background: var(--surface-100);
+  color: var(--ink);
   text-align: center;
 }
 
@@ -627,11 +635,11 @@
 }
 
 .frame-levelup-levels span:first-child {
-  color: var(--frame-muted);
+  color: var(--ink-muted);
 }
 
 .frame-levelup-levels strong {
-  color: var(--frame-accent);
+  color: var(--brand);
   font-size: 44px;
 }
 
@@ -659,10 +667,10 @@
 
 .money-filters select {
   min-height: 36px;
-  border: 1px solid var(--frame-rule);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--frame-bg);
-  color: var(--frame-ink);
+  background: var(--bg);
+  color: var(--ink);
   font: inherit;
 }
 
@@ -677,7 +685,7 @@
   grid-template-columns: 1fr auto;
   gap: 2px 12px;
   padding: 8px 0;
-  border-top: 1px solid var(--frame-rule);
+  border-top: 1px solid var(--line);
 }
 
 .money-moves li strong {
@@ -709,16 +717,16 @@
 .province-counters button {
   flex: 1;
   min-height: 44px;
-  border: 1px solid var(--frame-rule);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--frame-raised);
-  color: var(--frame-ink);
+  background: var(--surface-100);
+  color: var(--ink);
   font: inherit;
   cursor: pointer;
 }
 
 .province-counters button[aria-expanded="true"] {
-  border-color: var(--frame-accent);
+  border-color: var(--brand);
 }
 
 .public-page h3 {
@@ -976,6 +984,27 @@
 
 .frame-rail-leave:hover {
   color: var(--negative);
+}
+
+.frame-rail-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.frame-rail-theme {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.frame-rail-theme:hover {
+  color: var(--ink);
 }
 
 /* Busca sempre aberta na barra do PC. */

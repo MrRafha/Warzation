@@ -6,6 +6,7 @@ import type { PlayerView } from "../world/types";
 import { getMe } from "../world/worldApi";
 import { dismissUnits, getArmy, moveUnits, trainUnits } from "./armyApi";
 import { WarsPanel } from "./WarsPanel";
+import { ErrorState } from "../states/States";
 import "../../styles/military.css";
 import type { ArmyResult, ArmyTarget, ArmyView, UnitType, UnitView } from "./types";
 
@@ -54,12 +55,18 @@ export function ArmyTab({ api, worldId, me, onPlayer, mode = "quartel", onOpenQu
   const [moveUnit, setMoveUnit] = useState<UnitType>("INFANTARIA");
   const [moveAmount, setMoveAmount] = useState("1");
   const [move, setMove] = useState<Move>("RESERVE");
+  const [failed, setFailed] = useState(false);
   const { busy, error, run } = useCommand();
 
   const load = useCallback(() => {
+    setFailed(false);
     getArmy(api, worldId).then(
-      (view) => setArmy(Array.isArray(view?.units) ? view : null),
-      () => setArmy(null),
+      (view) => {
+        const valid = Array.isArray(view?.units);
+        setArmy(valid ? view : null);
+        setFailed(!valid);
+      },
+      () => setFailed(true),
     );
   }, [api, worldId]);
 
@@ -70,7 +77,11 @@ export function ArmyTab({ api, worldId, me, onPlayer, mode = "quartel", onOpenQu
   if (!army && mode === "guerras") {
     return (
       <section className="tab-panel" aria-label="Guerras">
-        <p className="card muted">Carregando o exército...</p>
+        {failed ? (
+          <ErrorState message="Não deu para carregar o exército." onRetry={load} />
+        ) : (
+          <p className="card muted">Carregando o exército...</p>
+        )}
         <WarsPanel api={api} worldId={worldId} me={me} onPlayer={onPlayer} />
       </section>
     );
@@ -80,7 +91,11 @@ export function ArmyTab({ api, worldId, me, onPlayer, mode = "quartel", onOpenQu
     return (
       <section className="tab-panel" aria-labelledby="army-title">
         <h2 id="army-title" className="screen-title">Quartel</h2>
-        <p className="muted">Carregando o exército...</p>
+        {failed ? (
+          <ErrorState message="Não deu para carregar o exército." onRetry={load} />
+        ) : (
+          <p className="muted">Carregando o exército...</p>
+        )}
       </section>
     );
   }

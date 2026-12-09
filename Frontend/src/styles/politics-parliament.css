@@ -7,7 +7,7 @@
 
 .pol-parl-role {
   margin-top: 4px;
-  color: var(--pol-accent);
+  color: var(--brand);
   font-size: 14px;
 }
 
@@ -20,7 +20,7 @@
 }
 
 .pol-parl-facts dt {
-  color: var(--pol-muted);
+  color: var(--ink-muted);
 }
 
 .pol-parl-facts dd {
@@ -40,7 +40,7 @@
 }
 
 .pol-parl-hemi-number {
-  font-family: var(--pol-condensed);
+  font-family: var(--font-display);
 }
 
 .pol-parl-caption {
@@ -48,7 +48,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px 24px;
-  color: var(--pol-muted);
+  color: var(--ink-muted);
   font-size: 13px;
 }
 
@@ -62,41 +62,41 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--pol-accent);
-  box-shadow: 0 0 0 2px var(--pol-bg), 0 0 0 4px var(--pol-ink);
+  background: var(--brand);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
 }
 
 .pol-parl-mark-tick {
   width: 2px;
   height: 14px;
-  background: var(--pol-ink);
+  background: var(--ink);
 }
 
 .pol-parl-mark-vacant {
   box-sizing: border-box;
   width: 12px;
   height: 12px;
-  border: 1.5px solid var(--pol-edge);
+  border: 1.5px solid var(--line-strong);
   border-radius: 50%;
-  background: var(--pol-raised-2);
+  background: var(--surface-200);
 }
 
 .pol-parl-party-cell {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--pol-ink);
+  color: var(--ink);
   font-size: 14px;
   font-weight: 600;
 }
 
 .pol-table th.pol-parl-party-cell {
   padding: 12px 8px 12px 0;
-  border-bottom: 1px solid var(--pol-rule);
+  border-bottom: 1px solid var(--line);
 }
 
 .pol-parl-seats {
-  font-family: var(--pol-condensed);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 18px;
 }
@@ -111,7 +111,7 @@
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 4px;
   padding: 3px;
-  border: 1px solid var(--pol-edge);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
 }
 
@@ -125,15 +125,15 @@
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--pol-muted);
+  color: var(--ink-muted);
   font: inherit;
   font-size: 14px;
   cursor: pointer;
 }
 
 .pol-parl-segmented button[aria-pressed="true"] {
-  background: var(--pol-rule);
-  color: var(--pol-ink);
+  background: var(--line);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -153,7 +153,7 @@
   gap: 8px;
   min-width: 0;
   min-height: 36px;
-  border-bottom: 1px solid var(--pol-rule);
+  border-bottom: 1px solid var(--line);
 }
 
 .pol-parl-ellipsis {
@@ -170,7 +170,7 @@
 
 .pol-parl-voting-head {
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--pol-rule);
+  border-bottom: 1px solid var(--line);
 }
 
 .pol-parl-voting > p {
@@ -181,7 +181,7 @@
   display: grid;
   gap: 16px;
   padding: 20px 0;
-  border-bottom: 1px solid var(--pol-rule);
+  border-bottom: 1px solid var(--line);
 }
 
 @container (min-width: 760px) {
@@ -239,7 +239,7 @@
 }
 
 .pol-parl-score-numbers strong {
-  font-family: var(--pol-condensed);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 28px;
   line-height: 1;
@@ -250,7 +250,7 @@
 }
 
 .pol-parl-yes {
-  color: var(--pol-accent);
+  color: var(--brand);
 }
 
 .pol-parl-bar {
@@ -258,11 +258,11 @@
 }
 
 .pol-parl-bar-yes {
-  background: var(--pol-accent);
+  background: var(--brand);
 }
 
 .pol-parl-bar-no {
-  background: var(--pol-ink-2);
+  background: var(--ink);
 }
 
 .pol-parl-note {
@@ -287,15 +287,15 @@
   align-items: center;
   gap: 8px;
   padding: 8px 0;
-  border-top: 1px solid var(--pol-rule);
-  border-bottom: 1px solid var(--pol-rule);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .pol-parl-side-block {
   display: grid;
   gap: 6px;
   padding-top: 12px;
-  border-top: 1px solid var(--pol-rule);
+  border-top: 1px solid var(--line);
 }
 
 .pol-parl-confirm {
@@ -332,7 +332,7 @@
 .pol-parl-kind-row .pol-choice {
   min-height: 44px;
   font-size: 14px;
-  background: var(--pol-bg);
+  background: var(--bg);
 }
 
 .pol-parl-grid-2 {
@@ -344,14 +344,14 @@
 .pol-parl-preview {
   grid-column: 1 / -1;
   padding: 12px 0;
-  border-top: 1px solid var(--pol-rule);
-  border-bottom: 1px solid var(--pol-rule);
-  color: var(--pol-ink-2);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
   font-size: 14px;
 }
 
 .pol-parl-preview strong {
-  color: var(--pol-ink);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -362,7 +362,7 @@
 }
 
 .pol-parl-sizes .pol-choice {
-  background: var(--pol-bg);
+  background: var(--bg);
 }
 
 .pol-parl-sizes .pol-choice:has(input:disabled) {
@@ -383,6 +383,6 @@
 }
 
 .pol-parl-propose .pol-field > label {
-  color: var(--pol-muted);
+  color: var(--ink-muted);
   font-size: 13px;
 }

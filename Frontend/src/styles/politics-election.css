@@ -10,11 +10,11 @@
 }
 
 .pol-el-accent {
-  color: var(--pol-accent);
+  color: var(--brand);
 }
 
 .pol-el-warn {
-  color: var(--pol-warn);
+  color: var(--notice);
 }
 
 .pol-el-block {
@@ -31,13 +31,13 @@
   font-family: inherit;
   font-size: 14px;
   font-weight: 400;
-  color: var(--pol-muted);
+  color: var(--ink-muted);
 }
 
 .pol .pol-el-h-small {
   font-size: 15px;
   font-weight: 600;
-  color: var(--pol-ink);
+  color: var(--ink);
 }
 
 .pol-el-countdown .pol-deadline {
@@ -59,7 +59,7 @@
 }
 
 .pol-el-pairs dt {
-  color: var(--pol-muted);
+  color: var(--ink-muted);
 }
 
 .pol-el-pairs dd {
@@ -125,14 +125,14 @@
   display: grid;
   gap: 4px;
   padding-top: 16px;
-  border-top: 1px solid var(--pol-rule);
+  border-top: 1px solid var(--line);
 }
 
 .pol-el-warnline {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  color: var(--pol-warn);
+  color: var(--notice);
   font-size: 14px;
 }
 
@@ -148,13 +148,13 @@
 }
 
 .pol-el-done > svg {
-  color: var(--pol-accent);
+  color: var(--brand);
   margin-top: 2px;
 }
 
 /* Tabela do Hamilton. */
 .pol-el-quota th[scope="row"] {
-  color: var(--pol-ink);
+  color: var(--ink);
   font-size: 14px;
 }
 
@@ -164,7 +164,7 @@
 }
 
 .pol-el-extra {
-  color: var(--pol-warn);
+  color: var(--notice);
   font-weight: 600;
 }
 
@@ -173,12 +173,12 @@
 }
 
 .pol-el-invalid s {
-  color: var(--pol-muted);
+  color: var(--ink-muted);
 }
 
 /* Barras do presidente. */
 .pol-el-bars th[scope="row"] {
-  color: var(--pol-ink);
+  color: var(--ink);
   font-size: 15px;
 }
 
@@ -216,8 +216,8 @@
 .pol-el-stack > span.vacant,
 .pol-el-vacant-swatch {
   box-sizing: border-box;
-  border: 1.5px solid var(--pol-edge);
-  background: var(--pol-raised-2);
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface-200);
 }
 
 .pol-el-note {
@@ -225,22 +225,22 @@
   align-items: flex-start;
   gap: 8px;
   padding-top: 12px;
-  border-top: 1px solid var(--pol-rule);
-  color: var(--pol-ink-2);
+  border-top: 1px solid var(--line);
+  color: var(--ink);
   font-size: 14px;
 }
 
 .pol-el-note svg {
-  color: var(--pol-muted);
+  color: var(--ink-muted);
 }
 
 /* Lista pública: a linha do jogador em leve destaque. */
 .pol-el-me {
-  background: var(--pol-raised);
+  background: var(--surface-100);
 }
 
 .pol-el-public .pol-table th[scope="row"] {
-  color: var(--pol-ink);
+  color: var(--ink);
   font-size: 14px;
 }
 

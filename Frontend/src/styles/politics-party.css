@@ -10,26 +10,26 @@
 }
 
 .pol-strong {
-  color: var(--pol-ink);
+  color: var(--ink);
   font-weight: 600;
 }
 
 .pol-income {
-  color: var(--pol-accent);
+  color: var(--brand);
 }
 
 .pol-danger-text {
-  color: var(--pol-danger);
+  color: var(--negative);
 }
 
 .pol-warn-text {
-  color: var(--pol-warn);
+  color: var(--notice);
 }
 
 .pol-ruled {
   padding: 12px 0;
-  border-top: 1px solid var(--pol-rule);
-  border-bottom: 1px solid var(--pol-rule);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 /* Rótulo que também é título da seção (caixa, sede atual): pequeno, sem caixa alta. */
@@ -37,7 +37,7 @@
   font-family: inherit;
   font-size: 14px;
   font-weight: 400;
-  color: var(--pol-muted);
+  color: var(--ink-muted);
 }
 
 .pol .pol-figure-small {
@@ -79,16 +79,16 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius-md);
-  background: var(--pol-accent);
-  color: var(--pol-accent-ink);
-  font-family: var(--pol-condensed);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 15px;
 }
 
 .pol-party-role {
   margin-top: 2px;
-  color: var(--pol-accent);
+  color: var(--brand);
   font-size: 13px;
 }
 
@@ -98,7 +98,7 @@
 }
 
 .pol-party-cash-value {
-  font-family: var(--pol-condensed);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 18px;
 }
@@ -112,7 +112,7 @@
 }
 
 .pol-party-facts dt {
-  color: var(--pol-muted);
+  color: var(--ink-muted);
 }
 
 .pol-party-facts dd {
@@ -142,13 +142,13 @@
 
 .pol-tab-badge {
   margin-left: 8px;
-  background: var(--pol-warn-well);
+  background: var(--highlight-bg);
   font-weight: 600;
 }
 
 .pol-party-block {
   padding-top: 24px;
-  border-top: 1px solid var(--pol-rule);
+  border-top: 1px solid var(--line);
 }
 
 /* Confirmação em dois passos. */
@@ -156,7 +156,7 @@
   display: grid;
   gap: 8px;
   padding: 12px 0;
-  color: var(--pol-ink-2);
+  color: var(--ink);
   font-size: 14px;
 }
 
@@ -204,7 +204,7 @@
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: var(--pol-accent);
+  accent-color: var(--brand);
 }
 
 /* Caixa e Sede: trabalho à esquerda, poço à direita no desktop. */
@@ -256,7 +256,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 16px;
     padding: 14px 0;
-    border-bottom: 1px solid var(--pol-rule);
+    border-bottom: 1px solid var(--line);
   }
 
   .pol-rtable td {
@@ -276,7 +276,7 @@
   .pol-rtable td[data-label]::before {
     content: attr(data-label);
     display: block;
-    color: var(--pol-muted);
+    color: var(--ink-muted);
     font-size: 13px;
   }
 
@@ -313,7 +313,7 @@
 
 .pol-rules-well > div + div {
   padding-top: 16px;
-  border-top: 1px solid var(--pol-rule);
+  border-top: 1px solid var(--line);
 }
 
 @container (min-width: 760px) {
@@ -326,7 +326,7 @@
     padding-top: 0;
     padding-left: 24px;
     border-top: 0;
-    border-left: 1px solid var(--pol-rule);
+    border-left: 1px solid var(--line);
   }
 }
 
@@ -347,24 +347,24 @@
 }
 
 .pol-conditions > li.ok > svg {
-  color: var(--pol-accent);
+  color: var(--brand);
 }
 
 .pol-conditions > li.wait > svg {
-  color: var(--pol-warn);
+  color: var(--notice);
 }
 
 .pol-conditions > li.neutral > svg {
-  color: var(--pol-muted);
+  color: var(--ink-muted);
 }
 
 .pol-conditions > li.ok .pol-cond-state,
 .pol-conditions > li.neutral .pol-cond-state {
-  color: var(--pol-muted);
+  color: var(--ink-muted);
 }
 
 .pol-conditions > li.wait .pol-cond-state {
-  color: var(--pol-warn);
+  color: var(--notice);
 }
 
 .pol-settings-note {

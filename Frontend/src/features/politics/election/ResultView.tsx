@@ -184,7 +184,7 @@ export function ResultView({ me, rules, politics, previous, next, colors }: Prop
                             <span
                               style={{
                                 width: `${(candidate.votes * 100) / maxVotes}%`,
-                                background: candidate.valid ? colors.get(candidate.partyId) : "var(--pol-raised-2)",
+                                background: candidate.valid ? colors.get(candidate.partyId) : "var(--surface-200)",
                               }}
                             />
                           </span>

@@ -36,4 +36,15 @@ describe("Histórico econômico", () => {
     fireEvent.click(screen.getByRole("button", { name: "Saídas" }));
     expect(screen.getByText("Nenhum movimento nas últimas 48 horas.")).toBeInTheDocument();
   });
+
+  it("mostra o erro com Tentar de novo e carrega de novo", async () => {
+    const get = vi.fn().mockRejectedValueOnce(new Error("fora do ar")).mockResolvedValue(view);
+    render(<MoneyHistory api={{ get } as unknown as ApiClient} worldId="w1" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não deu para carregar o histórico.");
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+
+    expect(await screen.findByRole("list", { name: "Movimentos" })).toBeInTheDocument();
+    expect(get).toHaveBeenCalledTimes(2);
+  });
 });

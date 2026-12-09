@@ -5,6 +5,7 @@ import { PlayerLink } from "../profile/PlayerLink";
 import { cabinetLabel, governmentLabel, ideologyLabel, roleLabel } from "./labels";
 import { getParty, getPolitics, listParties } from "./politicsApi";
 import type { CabinetRole, PartySummary, PartyView, PoliticsView } from "./types";
+import { ErrorState } from "../states/States";
 
 function when(iso: string): string {
   return new Date(iso).toLocaleDateString("pt-BR");
@@ -29,20 +30,33 @@ export function CountryPage({
   const [politics, setPolitics] = useState<PoliticsView | null>(null);
   const [parties, setParties] = useState<PartySummary[]>([]);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     getPolitics(api, worldId, countryId).then(
-      (view) => setPolitics(view && view.countryId ? view : null),
+      (view) => {
+        const valid = view && view.countryId;
+        setPolitics(valid ? view : null);
+        setFailed(!valid);
+      },
       () => setFailed(true),
     );
     listParties(api, worldId, countryId).then(
       (found) => setParties(Array.isArray(found) ? found : []),
       () => setParties([]),
     );
-  }, [api, worldId, countryId]);
+  }, [api, worldId, countryId, attempt]);
 
   if (failed) {
-    return <p className="muted">Não deu para abrir este país.</p>;
+    return (
+      <ErrorState
+        message="Não deu para abrir este país."
+        onRetry={() => {
+          setFailed(false);
+          setAttempt((n) => n + 1);
+        }}
+      />
+    );
   }
   if (!politics) {
     return <p className="muted">Carregando o país...</p>;
@@ -142,16 +156,29 @@ export function CountryPage({
 export function PartyPage({ api, worldId, partyId }: { api: ApiClient; worldId: string; partyId: string }) {
   const [party, setParty] = useState<PartyView | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     getParty(api, worldId, partyId).then(
-      (view) => setParty(view && view.id ? view : null),
+      (view) => {
+        const valid = view && view.id;
+        setParty(valid ? view : null);
+        setFailed(!valid);
+      },
       () => setFailed(true),
     );
-  }, [api, worldId, partyId]);
+  }, [api, worldId, partyId, attempt]);
 
   if (failed) {
-    return <p className="muted">Não deu para abrir este partido.</p>;
+    return (
+      <ErrorState
+        message="Não deu para abrir este partido."
+        onRetry={() => {
+          setFailed(false);
+          setAttempt((n) => n + 1);
+        }}
+      />
+    );
   }
   if (!party) {
     return <p className="muted">Carregando o partido...</p>;

@@ -20,7 +20,9 @@ Origem: canvas "Warzation — Moldura e Início" e design system "Warzation" no 
 
 - CSS puro, um arquivo por área em `Frontend/src/styles/`, importado pelo componente. Sem Tailwind, sem CSS-in-JS, sem biblioteca de UI.
 - Cores, fontes e medidas só pelas variáveis de `tokens.css` (`var(--surface-100)`, `var(--font-mono)`, `var(--space-4)`…).
-- Os CSS antigos (`frame.css`, `politics*.css`…) ainda têm variáveis próprias (`--frame-*`, `--pol-*`). Ao refazer cada tela, troque essas pelas do `tokens.css`.
+- Não existem mais variáveis próprias por área (`--frame-*`, `--pol-*`): tudo usa direto as do `tokens.css`.
+- Tema: o botão **Tema claro / Tema escuro** fica no rodapé do menu lateral; a escolha fica em `localStorage` (`warzation.theme`) e é aplicada no `<html>` antes de montar o app (`Frontend/src/lib/theme.ts`).
+- Erro ao carregar: use `ErrorState` (`features/states/States.tsx`), a faixa com "Tentar de novo".
 - Celular primeiro (390 × 844); PC a partir de 1200px, com o menu lateral fixo de 240px.
 
 ## Como ler as telas
