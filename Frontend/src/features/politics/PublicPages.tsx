@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
+import { SpokesArticles } from "./party/SpokesArticles";
 import { PlayerLink } from "../profile/PlayerLink";
 import { cabinetLabel, governmentLabel, ideologyLabel, roleLabel } from "./labels";
 import { getParty, getPolitics, listParties } from "./politicsApi";
@@ -168,7 +169,16 @@ export function PartyPage({ api, worldId, partyId }: { api: ApiClient; worldId: 
           sede em {party.hqProvinceName} · fundado em {when(party.foundedAt)} ·{" "}
           {party.openAccess ? "entrada livre" : "entrada com aprovação"}
         </p>
-        {party.manifesto && <p className="public-manifesto">{party.manifesto}</p>}
+        {party.manifesto && (
+          <section className="pol-manifesto" aria-label="Manifesto">
+            <p className="lbl">Manifesto</p>
+            <p className="public-manifesto">{party.manifesto}</p>
+          </section>
+        )}
+      </div>
+      <div className="card">
+        <SpokesArticles api={api} worldId={worldId} partyId={partyId}
+          spokesName={members.find((m) => m.role === "PORTA_VOZ")?.name ?? null} />
       </div>
       <div className="card">
         <h3>Membros ({members.length})</h3>

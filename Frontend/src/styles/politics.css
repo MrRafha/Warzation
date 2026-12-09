@@ -589,3 +589,160 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Design system (design/telas: MeuPais, Parlamento, Eleicoes, MeuPartido, Diplomacia). */
+.pol {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pol-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pol h2,
+.pol h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.pol h2 {
+  font-size: 24px;
+  line-height: 28px;
+}
+
+.pol h3 {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.pol-subnav .pol-country {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+}
+
+.pol-tabs button[aria-selected="true"],
+.pol-tabs button[aria-current="page"] {
+  color: var(--brand);
+}
+
+.pol-button {
+  border-radius: var(--radius-sm);
+}
+
+.pol-button.accent {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 600;
+}
+
+.pol-button.accent:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.pol-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pol .card,
+.pol-card {
+  border-radius: var(--radius-sm);
+  background: var(--surface-100);
+}
+
+.pol table {
+  max-width: 100%;
+}
+
+/* O conteúdo do PC fica entre o trilho e o chat: as colunas dependem da largura dele, não da janela. */
+.frame-body {
+  container-type: inline-size;
+}
+
+@media (min-width: 1024px) {
+  .pol-layout,
+  .pol-layout.pol-wide-left,
+  .pol-layout.pol-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (min-width: 760px) {
+  .pol-layout {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .pol-layout.pol-wide-left {
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  }
+
+  .pol-layout.pol-three {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  .pol-layout.pol-three > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (min-width: 1100px) {
+  .pol-layout.pol-three {
+    grid-template-columns: 280px minmax(0, 1fr) 260px;
+  }
+
+  .pol-layout.pol-three > :last-child {
+    grid-column: auto;
+  }
+}
+
+.pol-column,
+.pol-section {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pol-column {
+  container-type: inline-size;
+}
+
+/* Manifesto e artigos do porta-voz (MeuPartido, OutroPartido). */
+.pol-manifesto {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-left: 2px solid var(--brand);
+  background: var(--highlight-bg);
+}
+
+.pol-manifesto p {
+  margin: 0;
+}
+
+.spokes {
+  margin-top: var(--space-4);
+}
+
+.spokes-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spokes-list li {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--line);
+}
+
+.spokes-list p {
+  margin: 0;
+}
+
+.spokes-title {
+  font-weight: 600;
+}
