@@ -1,0 +1,368 @@
+/* Mercado e Leilões (design/telas/escuro/MercadoCel, MercadoPC, LeiloesCel, LeiloesPC). */
+
+.mkt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.mkt p,
+.mkt h3 {
+  margin: 0;
+}
+
+.mkt .card {
+  border-radius: var(--radius-sm);
+  background: var(--surface-100);
+}
+
+.mkt h3.lbl {
+  font: 700 12px/16px var(--font-display);
+  letter-spacing: 0.08em;
+}
+
+.mkt .ink { color: var(--ink); }
+.mkt .pos { color: var(--positive); }
+.mkt .neg { color: var(--negative); }
+.mkt .notice { color: var(--notice); }
+
+.mkt-res {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mkt-res button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-100);
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.mkt-res button[aria-current="page"] {
+  border-color: var(--brand);
+  background: var(--highlight-bg);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.mkt-price {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.mkt-price-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.mkt-price-n {
+  font-size: 24px;
+  line-height: 28px;
+}
+
+.mkt-range {
+  display: flex;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.mkt-range button {
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: 500 12px var(--font-mono);
+  cursor: pointer;
+}
+
+.mkt-range button[aria-pressed="true"] {
+  background: var(--surface-300);
+  color: var(--ink);
+}
+
+.mkt-chart {
+  display: block;
+  width: 100%;
+  height: 96px;
+}
+
+.mkt-chart-line {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.mkt-chart-vol {
+  fill: var(--surface-300);
+}
+
+.mkt-chart-empty {
+  padding: var(--space-4) 0;
+}
+
+.mkt-price-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mkt-notice {
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid var(--positive);
+  background: var(--auto-bg);
+}
+
+.mkt-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+
+.mkt-tabs button {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.mkt-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--brand);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.mkt-table ul,
+.mkt-mine {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mkt-row {
+  display: grid;
+  grid-template-columns: 88px 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.mkt-row.head {
+  padding-top: var(--space-3);
+}
+
+.mkt-table li:last-child,
+.mkt-mine li:last-child {
+  border-bottom: 0;
+}
+
+.mkt-row > .sm.mut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mkt-buy {
+  display: flex;
+  gap: 6px;
+}
+
+.mkt-buy input,
+.mkt-fields input,
+.mkt-fields select {
+  width: 72px;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-200);
+  color: var(--ink);
+  font: inherit;
+}
+
+.mkt-buy .btn {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+}
+
+.mkt-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.mkt-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+
+.mkt-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.mkt-fields input,
+.mkt-fields select {
+  width: 100%;
+  min-height: 40px;
+}
+
+.mkt-mine li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.mkt-empty {
+  padding: var(--space-4);
+}
+
+.mkt-history summary {
+  color: var(--brand);
+  cursor: pointer;
+}
+
+.mkt-history table {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+}
+
+.mkt-history th,
+.mkt-history td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+@media (max-width: 420px) {
+  .mkt-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mkt-row.head {
+    display: none;
+  }
+
+  .mkt-buy {
+    grid-column: 1 / -1;
+  }
+
+  .mkt-buy input {
+    flex: 1;
+  }
+}
+
+@media (min-width: 1200px) {
+  .mkt {
+    max-width: 860px;
+  }
+}
+
+/* Leilões */
+.auc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.auc p,
+.auc h3 {
+  margin: 0;
+}
+
+.auc .card {
+  border-radius: var(--radius-sm);
+  background: var(--surface-100);
+}
+
+.auc h3.lbl {
+  font: 700 12px/16px var(--font-display);
+  letter-spacing: 0.08em;
+}
+
+.auc-lot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.auc-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.auc-field label {
+  width: 100%;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.auc-field input,
+.auc-field select {
+  flex: 1 1 120px;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-200);
+  color: var(--ink);
+  font: inherit;
+}
+
+.auc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auc-list > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.auc-list > li:last-child {
+  border-bottom: 0;
+}
+
+.mkt-table,
+.mkt-mine,
+.auc-list {
+  padding: 0 !important;
+}

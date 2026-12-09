@@ -54,9 +54,9 @@ export function AutoWorkCard({
   }
 
   return (
-    <div className="auto-work" aria-label="Trabalho automático">
-      <p className="small">
-        <strong>Automático</strong>{" "}
+    <div className="biz-auto" aria-label="Trabalho automático">
+      <p className="sm">
+        <span className="lbl">Automático</span>{" "}
         {auto.active
           ? `ligado: ${auto.turns} ${auto.turns === 1 ? "turno" : "turnos"} até agora${
               left != null && left > 0 ? `, termina em ${formatDuration(left)}` : ""
@@ -64,13 +64,13 @@ export function AutoWorkCard({
           : `trabalha sozinho por 24 h, a cada ${auto.everyMinutes} min, quando houver HP.`}
       </p>
       {!auto.active && auto.stoppedBy && (
-        <p className="muted small" role="status">
+        <p className="sm mut" role="status">
           O último automático parou: {STOPPED[auto.stoppedBy] ?? auto.stoppedBy}.
         </p>
       )}
       <button
         type="button"
-        className="link-button"
+        className="biz-link sm"
         disabled={busy || (!auto.active && blocked != null)}
         onClick={() => void toggle()}
       >

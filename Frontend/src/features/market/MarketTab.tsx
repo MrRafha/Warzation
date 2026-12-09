@@ -5,6 +5,8 @@ import { money, number, resourceName } from "../economy/format";
 import { ErrorLine, useCommand } from "../economy/useCommand";
 import type { PlayerView } from "../world/types";
 import { getMe } from "../world/worldApi";
+import { ResourceIcon, type ResourceId } from "../world/frame/Frame";
+import "../../styles/market.css";
 import {
   buyOffer,
   cancelOffer,
@@ -34,17 +36,19 @@ export function MarketTab({ api, worldId, onPlayer }: Props) {
   const [sellUnits, setSellUnits] = useState("");
   const [sellPrice, setSellPrice] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [days, setDays] = useState(1);
+  const [view, setView] = useState<"comprar" | "vender" | "minhas">("comprar");
   const { busy, error, run } = useCommand();
   const now = useNow();
 
   const load = useCallback(async () => {
     const [view, points] = await Promise.all([
       run(() => getMarket(api, worldId, resource)),
-      run(() => getChart(api, worldId, resource, 1)),
+      run(() => getChart(api, worldId, resource, days)),
     ]);
     setMarket(view);
     setChart(points);
-  }, [api, worldId, resource, run]);
+  }, [api, worldId, resource, days, run]);
 
   useEffect(() => {
     void load();
@@ -84,117 +88,184 @@ export function MarketTab({ api, worldId, onPlayer }: Props) {
       ? `Novo anúncio de ${name} em ${formatDuration(wait)}.`
       : null;
 
+  const points = chart?.points ?? [];
+  const prices = points.map((point) => point.price).filter((value): value is number => value != null);
+  const first = prices[0];
+  const change = first && market.price != null ? Math.round(((market.price - first) / first) * 100) : null;
+  const bestBuy = market.offers.find((offer) => !offer.mine)?.price ?? null;
+
   return (
-    <section className="tab-panel" aria-label="Mercado">
+    <section className="tab-panel mkt" aria-label="Mercado">
       <h2 className="screen-title">Mercado</h2>
-      <nav className="tab-bar" aria-label="Recursos do mercado">
+      <nav className="mkt-res" aria-label="Recursos do mercado">
         {RESOURCES.map((item) => (
           <button
             key={item}
             type="button"
-            className="tab-button"
             aria-current={item === resource ? "page" : undefined}
             onClick={() => {
               setNotice(null);
               setResource(item);
             }}
           >
-            {resourceName[item]}
+            <ResourceIcon id={RES_ID[item]} />
+            {RES_LABEL[item]}
           </button>
         ))}
       </nav>
-      <p className="small">
-        Preço de {name}: {market.price == null ? "sem anúncios" : `${money.format(market.price)} por unidade`}{" "}
-        <span className="muted">(média ponderada dos 10 anúncios mais baratos). Sem taxa.</span>
-      </p>
-      <p className="muted small">
-        Você tem {money.format(market.money)}, {number.format(market.stock[resource])} de {name} e cabem mais{" "}
-        {number.format(market.room)} unidades no armazém.
+
+      <section className="card mkt-price" aria-label={`Preço de ${name}`}>
+        <div className="mkt-price-head">
+          <span className="fig mkt-price-n">{market.price == null ? "—" : money.format(market.price)}</span>
+          {change != null && (
+            <span className={change >= 0 ? "fig sm pos" : "fig sm neg"}>
+              {change >= 0 ? "+" : ""}
+              {change}% em {days === 1 ? "24 h" : `${days} d`}
+            </span>
+          )}
+          <span className="mkt-range" role="group" aria-label="Período do gráfico">
+            {[1, 7, 30].map((value) => (
+              <button key={value} type="button" aria-pressed={days === value} onClick={() => setDays(value)}>
+                {value === 1 ? "24 h" : `${value} d`}
+              </button>
+            ))}
+          </span>
+        </div>
+        <PriceChart points={points} />
+        <p className="sm mkt-price-foot">
+          <span className="mut">
+            Menor venda <span className="fig ink">{bestBuy == null ? "—" : money.format(bestBuy)}</span>
+          </span>
+          <span className="mut">Média dos 10 mais baratos · sem taxa</span>
+        </p>
+      </section>
+
+      <p className="sm mut">
+        Você tem <span className="fig ink">{money.format(market.money)}</span>,{" "}
+        <span className="fig ink">{number.format(market.stock[resource])}</span> de {name} e cabem mais{" "}
+        <span className="fig ink">{number.format(market.room)}</span> no armazém.
       </p>
       {notice && (
-        <p className="small" role="status">
+        <p className="sm mkt-notice" role="status">
           {notice}
         </p>
       )}
       <ErrorLine message={error} />
 
-      <h3>Anúncios</h3>
-      {market.offers.length === 0 ? (
-        <p className="muted small">Ninguém está vendendo {name}.</p>
-      ) : (
-        <ul className="rows" aria-label="Anúncios">
-          {market.offers.map((offer) => (
-            <OfferRow
-              key={offer.id}
-              offer={offer}
-              amount={amounts[offer.id] ?? ""}
-              busy={busy}
-              onAmount={(value) => setAmounts((all) => ({ ...all, [offer.id]: value }))}
-              onBuy={(count) =>
-                void apply(
-                  () => buyOffer(api, worldId, offer.id, count),
-                  `Comprou ${number.format(count)} de ${name} por ${money.format(count * offer.price)}.`,
-                )
-              }
-            />
-          ))}
-        </ul>
+      <div className="mkt-tabs" role="tablist" aria-label="Operação">
+        <button type="button" role="tab" aria-selected={view === "comprar"} onClick={() => setView("comprar")}>
+          Comprar
+        </button>
+        <button type="button" role="tab" aria-selected={view === "vender"} onClick={() => setView("vender")}>
+          Vender
+        </button>
+        <button type="button" role="tab" aria-selected={view === "minhas"} onClick={() => setView("minhas")}>
+          Minhas ofertas
+          {market.myOffers.length > 0 && <span className="fig"> {market.myOffers.length}</span>}
+        </button>
+      </div>
+
+      {view === "comprar" &&
+        (market.offers.length === 0 ? (
+          <p className="card mkt-empty mut">Ninguém está vendendo {name}.</p>
+        ) : (
+          <div className="card mkt-table">
+            <div className="mkt-row head">
+              <span className="lbl">Preço</span>
+              <span className="lbl">Qtd</span>
+              <span className="lbl">Vendedor</span>
+              <span />
+            </div>
+            <ul aria-label="Anúncios">
+              {market.offers.map((offer) => (
+                <OfferRow
+                  key={offer.id}
+                  offer={offer}
+                  amount={amounts[offer.id] ?? ""}
+                  busy={busy}
+                  onAmount={(value) => setAmounts((all) => ({ ...all, [offer.id]: value }))}
+                  onBuy={(count) =>
+                    void apply(
+                      () => buyOffer(api, worldId, offer.id, count),
+                      `Comprou ${number.format(count)} de ${name} por ${money.format(count * offer.price)}.`,
+                    )
+                  }
+                />
+              ))}
+            </ul>
+          </div>
+        ))}
+
+      {view === "vender" && (
+        <section className="card mkt-form" aria-label={`Vender ${name}`}>
+          <h3 className="lbl">Vender {name}</h3>
+          <div className="mkt-fields">
+            <label className="sm mut" htmlFor="mk-units">
+              Quantidade
+              <input
+                id="mk-units"
+                type="number"
+                min={1}
+                max={market.maxUnits}
+                value={sellUnits}
+                onChange={(event) => setSellUnits(event.target.value)}
+              />
+            </label>
+            <label className="sm mut" htmlFor="mk-price">
+              Preço por unidade
+              <input
+                id="mk-price"
+                type="number"
+                min={market.minPrice}
+                max={market.maxPrice}
+                value={sellPrice}
+                onChange={(event) => setSellPrice(event.target.value)}
+              />
+            </label>
+          </div>
+          <button
+            type="button"
+            className="btn"
+            disabled={busy || sellProblem != null || !(units >= 1) || !(price >= market.minPrice)}
+            onClick={() =>
+              void apply(
+                () => sellOffer(api, worldId, resource, units, price),
+                `Anunciou ${number.format(units)} de ${name} a ${money.format(price)}.`,
+              ).then(() => {
+                setSellUnits("");
+                setSellPrice("");
+                setView("minhas");
+              })
+            }
+          >
+            Anunciar
+          </button>
+          {sellProblem && <p className="sm notice">{sellProblem}</p>}
+          <p className="sm mut">
+            O recurso sai do armazém ao anunciar e o dinheiro entra a cada compra. Até{" "}
+            {number.format(market.maxUnits)} unidades, de {money.format(market.minPrice)} a{" "}
+            {money.format(market.maxPrice)} cada.
+          </p>
+        </section>
       )}
 
-      <h3>Vender {name}</h3>
-      <div className="pol-field">
-        <label htmlFor="mk-units">Quantidade</label>
-        <input
-          id="mk-units"
-          type="number"
-          min={1}
-          max={market.maxUnits}
-          value={sellUnits}
-          onChange={(event) => setSellUnits(event.target.value)}
-        />
-        <label htmlFor="mk-price">Preço por unidade</label>
-        <input
-          id="mk-price"
-          type="number"
-          min={market.minPrice}
-          max={market.maxPrice}
-          value={sellPrice}
-          onChange={(event) => setSellPrice(event.target.value)}
-        />
-        <button
-          type="button"
-          className="pol-button"
-          disabled={busy || sellProblem != null || !(units >= 1) || !(price >= market.minPrice)}
-          onClick={() =>
-            void apply(
-              () => sellOffer(api, worldId, resource, units, price),
-              `Anunciou ${number.format(units)} de ${name} a ${money.format(price)}.`,
-            ).then(() => {
-              setSellUnits("");
-              setSellPrice("");
-            })
-          }
-        >
-          Anunciar
-        </button>
-        {sellProblem && <span className="muted small"> {sellProblem}</span>}
-      </div>
-      <p className="muted small">
-        O recurso sai do armazém ao anunciar e o dinheiro entra a cada compra. Até {number.format(market.maxUnits)}{" "}
-        unidades, de {money.format(market.minPrice)} a {money.format(market.maxPrice)} cada.
-      </p>
-
-      {market.myOffers.length > 0 && (
-        <>
-          <h3>Meus anúncios</h3>
-          <ul className="rows" aria-label="Meus anúncios">
+      {view === "minhas" &&
+        (market.myOffers.length === 0 ? (
+          <p className="card mkt-empty mut">Você não tem anúncios abertos.</p>
+        ) : (
+          <ul className="card mkt-mine" aria-label="Meus anúncios">
             {market.myOffers.map((offer) => (
-              <li key={offer.id} className="small">
-                {resourceName[offer.resource]}: {number.format(offer.unitsLeft)} de {number.format(offer.units)} a{" "}
-                {money.format(offer.price)}{" "}
+              <li key={offer.id} className="sm">
+                <span>
+                  {resourceName[offer.resource]}:{" "}
+                  <span className="fig">
+                    {number.format(offer.unitsLeft)}/{number.format(offer.units)}
+                  </span>{" "}
+                  a <span className="fig">{money.format(offer.price)}</span>
+                </span>
                 <button
                   type="button"
-                  className="link-button"
+                  className="btn2"
                   disabled={busy}
                   onClick={() =>
                     void apply(
@@ -208,13 +279,12 @@ export function MarketTab({ api, worldId, onPlayer }: Props) {
               </li>
             ))}
           </ul>
-        </>
-      )}
+        ))}
 
-      {chart && chart.points.length > 0 && (
-        <>
-          <h3>Últimas 24 horas</h3>
-          <table className="small" aria-label="Histórico do mercado">
+      {points.length > 0 && (
+        <details className="mkt-history">
+          <summary className="sm">Ver tabela do período</summary>
+          <table className="sm" aria-label="Histórico do mercado">
             <thead>
               <tr>
                 <th>Hora</th>
@@ -225,23 +295,57 @@ export function MarketTab({ api, worldId, onPlayer }: Props) {
               </tr>
             </thead>
             <tbody>
-              {chart.points
+              {points
                 .slice()
                 .reverse()
                 .map((point) => (
                   <tr key={point.at}>
-                    <td>{new Date(point.at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</td>
-                    <td>{point.price == null ? "—" : money.format(point.price)}</td>
-                    <td>{point.saleAverage == null ? "—" : money.format(point.saleAverage)}</td>
-                    <td>{number.format(point.volume)}</td>
-                    <td>{point.trades}</td>
+                    <td>{new Date(point.at).toLocaleString("pt-BR", { day: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
+                    <td className="fig">{point.price == null ? "—" : money.format(point.price)}</td>
+                    <td className="fig">{point.saleAverage == null ? "—" : money.format(point.saleAverage)}</td>
+                    <td className="fig">{number.format(point.volume)}</td>
+                    <td className="fig">{point.trades}</td>
                   </tr>
                 ))}
             </tbody>
           </table>
-        </>
+        </details>
       )}
     </section>
+  );
+}
+
+const RES_LABEL: Record<MarketResource, string> = { COURO: "Couro", TRM: "TRM", PETROLEO: "Petróleo", OURO: "Ouro" };
+
+const RES_ID: Record<MarketResource, ResourceId> = { COURO: "couro", TRM: "trm", PETROLEO: "petroleo", OURO: "ouro" };
+
+/** Linha do preço no período, com barras de volume embaixo. */
+function PriceChart({ points }: { points: ChartView["points"] }) {
+  const priced = points.filter((point) => point.price != null);
+  if (priced.length < 2) {
+    return <p className="sm mut mkt-chart-empty">Sem vendas suficientes para o gráfico.</p>;
+  }
+  const width = 320;
+  const height = 96;
+  const values = priced.map((point) => point.price as number);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const step = width / (priced.length - 1);
+  const line = priced
+    .map((point, i) => `${i === 0 ? "M" : "L"}${(i * step).toFixed(1)} ${(8 + (1 - ((point.price as number) - min) / span) * (height - 32)).toFixed(1)}`)
+    .join(" ");
+  const maxVolume = Math.max(1, ...points.map((point) => point.volume));
+  const barW = width / points.length;
+  return (
+    <svg className="mkt-chart" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img"
+      aria-label={`Preço de ${new Intl.NumberFormat("pt-BR").format(min)} a ${new Intl.NumberFormat("pt-BR").format(max)} no período`}>
+      {points.map((point, i) => {
+        const h = (point.volume / maxVolume) * 18;
+        return <rect key={point.at} x={i * barW + 1} y={height - h} width={Math.max(1, barW - 2)} height={h} className="mkt-chart-vol" />;
+      })}
+      <path d={line} className="mkt-chart-line" />
+    </svg>
   );
 }
 
@@ -260,31 +364,32 @@ function OfferRow({
 }) {
   const count = Number(amount);
   return (
-    <li className="small">
-      <strong>{money.format(offer.price)}</strong> · {number.format(offer.unitsLeft)} unidades ·{" "}
-      {offer.sellerName ?? offer.sellerId}
+    <li className="mkt-row">
+      <span className="fig">{money.format(offer.price)}</span>
+      <span className="fig sm">{number.format(offer.unitsLeft)} unidades</span>
+      <span className="sm mut">{offer.sellerName ?? offer.sellerId}</span>
       {offer.mine ? (
-        <span className="muted"> (seu)</span>
+        <span className="sm mut">seu</span>
       ) : (
-        <>
-          {" "}
+        <span className="mkt-buy">
           <input
             aria-label={`Quantidade a comprar de ${offer.sellerName ?? offer.sellerId}`}
             type="number"
             min={1}
             max={offer.unitsLeft}
+            placeholder="Qtd"
             value={amount}
             onChange={(event) => onAmount(event.target.value)}
           />
           <button
             type="button"
-            className="link-button"
+            className="btn"
             disabled={busy || !(count >= 1) || count > offer.unitsLeft}
             onClick={() => onBuy(count)}
           >
             Comprar
           </button>
-        </>
+        </span>
       )}
     </li>
   );

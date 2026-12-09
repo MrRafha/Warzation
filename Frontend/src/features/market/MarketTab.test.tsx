@@ -78,7 +78,8 @@ describe("MarketTab", () => {
       market: market({ myOffers: [offer({ id: "o2", mine: true, sellerId: "jogador-1", units: 50, unitsLeft: 50 })] }),
     });
     render(<MarketTab api={api(post)} worldId="w1" me={playerView()} onPlayer={vi.fn()} />);
-    fireEvent.change(await screen.findByLabelText("Quantidade"), { target: { value: "50" } });
+    fireEvent.click(await screen.findByRole("tab", { name: "Vender" }));
+    fireEvent.change(screen.getByLabelText("Quantidade"), { target: { value: "50" } });
     fireEvent.change(screen.getByLabelText("Preço por unidade"), { target: { value: "12" } });
     fireEvent.click(screen.getByRole("button", { name: "Anunciar" }));
     expect(await screen.findByText(/Anunciou 50 de couro/)).toBeTruthy();

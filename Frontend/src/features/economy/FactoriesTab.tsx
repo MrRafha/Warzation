@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import type { PlayerView } from "../world/types";
 import { buildFactory, deposit, myFactories, setWage, upgradeFactory, withdraw } from "./economyApi";
+import { FactoryIcon } from "./FactoryIcon";
 import { factoryLabel, money, wageLabel } from "./format";
 import type { FactoryCommandResult, FactoryView, RulesView } from "./types";
 import { ErrorLine, useCommand } from "./useCommand";
@@ -41,9 +42,11 @@ export function FactoriesTab({ api, worldId, me, rules, onPlayer }: Props) {
   }
 
   return (
-    <section className="tab-panel" aria-labelledby="factories-title">
-      <h2 id="factories-title">Minhas fábricas</h2>
-      {factories && factories.length === 0 && <p className="muted">Você ainda não tem fábricas.</p>}
+    <section className="tab-panel biz" aria-labelledby="factories-title">
+      <h2 id="factories-title" className="screen-title">
+        Minhas fábricas
+      </h2>
+      {factories && factories.length === 0 && <p className="card biz-empty mut">Você ainda não tem fábricas.</p>}
       {factories?.map((factory) => (
         <FactoryCard key={factory.id} factory={factory} me={me} busy={busy} onAction={(action) => void apply(action)}
           api={api} worldId={worldId} />
@@ -73,45 +76,57 @@ function FactoryCard({ api, worldId, factory, me, busy, onAction }: CardProps) {
   const title = `${factoryLabel[factory.type] ?? factory.type} em ${factory.province.name}`;
 
   return (
-    <article className="card" aria-label={title}>
-      <h3>
-        {title} · nível {factory.level}
-      </h3>
-      <dl className="facts">
-        <dt>Caixa</dt>
-        <dd>{money.format(factory.cash)}</dd>
-        <dt>Salário</dt>
-        <dd>{wageLabel(factory.wage)}</dd>
-        <dt>Trabalhadores</dt>
-        <dd>
-          {factory.workers}/{factory.slots}
-        </dd>
+    <article className="card biz-factory" aria-label={title}>
+      <div className="biz-job-row">
+        <FactoryIcon type={factory.type} />
+        <div className="biz-job-info">
+          <p>
+            {factoryLabel[factory.type] ?? factory.type} · Nv {factory.level}
+          </p>
+          <p className="sm mut">{factory.province.name}</p>
+        </div>
+      </div>
+      <dl className="biz-facts sm">
+        <div>
+          <dt className="mut">Caixa</dt>
+          <dd className="fig">{money.format(factory.cash)}</dd>
+        </div>
+        <div>
+          <dt className="mut">Pagamento</dt>
+          <dd className="fig">{wageLabel(factory.wage)}</dd>
+        </div>
+        <div>
+          <dt className="mut">Funcionários</dt>
+          <dd className="fig">
+            {factory.workers}/{factory.slots}
+          </dd>
+        </div>
       </dl>
-      <div className="actions">
+      <div className="biz-inline">
         <input aria-label="Valor do caixa" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
-        <button type="button" className="primary-button" disabled={busy || !validAmount || parsed > me.money}
+        <button type="button" className="btn2" disabled={busy || !validAmount || parsed > me.money}
           onClick={() => onAction(() => deposit(api, worldId, factory.id, parsed))}>
           Depositar
         </button>
-        <button type="button" className="primary-button" disabled={busy || !validAmount || parsed > factory.cash}
+        <button type="button" className="btn2" disabled={busy || !validAmount || parsed > factory.cash}
           onClick={() => onAction(() => withdraw(api, worldId, factory.id, parsed))}>
           Sacar
         </button>
       </div>
-      <div className="actions">
+      <div className="biz-inline">
         <select aria-label="Tipo de salário" value={mode} onChange={(e) => setMode(e.target.value)}>
           <option value="FIXED">Fixo (R$ por turno)</option>
           <option value="PERCENT">Porcentagem da produção</option>
         </select>
         <input aria-label="Valor do salário" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} />
-        <button type="button" className="primary-button" disabled={busy || value.trim() === ""}
+        <button type="button" className="btn2" disabled={busy || value.trim() === ""}
           onClick={() => onAction(() => setWage(api, worldId, factory.id, mode, Number(value)))}>
           Mudar salário
         </button>
       </div>
-      <button type="button" className="primary-button" disabled={busy || me.diamonds < factory.upgradeDiamonds}
+      <button type="button" className="btn" disabled={busy || me.diamonds < factory.upgradeDiamonds}
         onClick={() => onAction(() => upgradeFactory(api, worldId, factory.id))}>
-        Subir ao nível {factory.level + 1} ({factory.upgradeDiamonds} diamantes)
+        Melhorar para Nv {factory.level + 1} · {factory.upgradeDiamonds} diamantes
       </button>
     </article>
   );
@@ -142,9 +157,9 @@ function OpenFactory({ me, rules, busy, onOpen }: OpenProps) {
   }
 
   return (
-    <div className="card" aria-label="Abrir fábrica">
-      <h3>Abrir fábrica em {me.location.name}</h3>
-      <div className="actions">
+    <section className="card biz-box" aria-label="Abrir fábrica">
+      <h3 className="lbl">Abrir fábrica em {me.location.name}</h3>
+      <div className="biz-inline">
         <select aria-label="Tipo de fábrica" value={type} onChange={(e) => setType(e.target.value)}>
           {FACTORY_TYPES.map((option) => (
             <option key={option} value={option}>
@@ -159,16 +174,16 @@ function OpenFactory({ me, rules, busy, onOpen }: OpenProps) {
         <input aria-label="Salário inicial" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} />
       </div>
       {rule && (
-        <p className="muted small">
+        <p className="sm mut">
           Custo {money.format(rule.buildCost)}
           {rule.scientistRequired > 0 && ` · exige Cientista ${rule.scientistRequired}`}
         </p>
       )}
-      <button type="button" className="primary-button" disabled={busy || !!blocked || value.trim() === ""}
+      <button type="button" className="btn" disabled={busy || !!blocked || value.trim() === ""}
         onClick={() => onOpen(type, mode, Number(value))}>
         Abrir fábrica
       </button>
-      {blocked && rule && <p className="muted small">{blocked}</p>}
-    </div>
+      {blocked && rule && <p className="sm mut">{blocked}</p>}
+    </section>
   );
 }

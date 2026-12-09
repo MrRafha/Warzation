@@ -1,3 +1,4 @@
+import "../../styles/business.css";
 import { useEffect, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { money } from "./format";
