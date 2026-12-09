@@ -1105,3 +1105,5 @@
     letter-spacing: 0.02em;
   }
 }
+
+.frame-top-note { margin-left: auto; padding-right: var(--space-3); }

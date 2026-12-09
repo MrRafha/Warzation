@@ -61,15 +61,15 @@ export function SkillsTab({ api, worldId, me, rules, onPlayer }: Props) {
   }
 
   return (
-    <section className="tab-panel" aria-labelledby="skills-title">
-      <h2 id="skills-title" className="screen-title">Habilidades</h2>
+    <section className="tab-panel prof" aria-labelledby="skills-title">
+      <h2 id="skills-title" className="lbl prof-h">Habilidades</h2>
       {upgrade && (
-        <p className="card" role="status">
+        <p className="card prof-upgrading sm" role="status">
           {skillLabel[upgrade.skill]} subindo para o nível {upgrade.toLevel}
           {remaining != null && `: termina em ${formatDuration(remaining)}`}
         </p>
       )}
-      <ul className="rows" aria-label="Habilidades">
+      <ul className="card prof-skills" aria-label="Habilidades">
         {me.skills.levels.map((level) => {
           const max = level.nextCost == null;
           let blocked: string | null = null;
@@ -81,21 +81,23 @@ export function SkillsTab({ api, worldId, me, rules, onPlayer }: Props) {
             blocked = `Faltam ${money.format((level.nextCost ?? 0) - me.money)}`;
           }
           return (
-            <li key={level.skill} className="card" aria-label={skillLabel[level.skill]}>
-              <div>
-                <strong>{skillLabel[level.skill]}</strong> · nível {level.level}
-                {rules && <p className="muted small">Agora: {skillEffect(level.skill, level.level, rules)}</p>}
+            <li key={level.skill} aria-label={skillLabel[level.skill]}>
+              <div className="prof-skill-text">
+                <p>
+                  {skillLabel[level.skill]} <span className="lbl brand">Nv {level.level}</span>
+                </p>
+                {rules && <p className="sm mut">Agora: {skillEffect(level.skill, level.level, rules)}</p>}
                 {rules && !max && (
-                  <p className="muted small">No nível {level.level + 1}: {skillEffect(level.skill, level.level + 1, rules)}</p>
+                  <p className="sm mut">No nível {level.level + 1}: {skillEffect(level.skill, level.level + 1, rules)}</p>
                 )}
+                {blocked && !upgrade && <p className="sm mut">{blocked}</p>}
               </div>
               {!max && (
-                <button type="button" className="primary-button" disabled={busy || !!blocked}
+                <button type="button" className="btn prof-up" disabled={busy || !!blocked}
                   onClick={() => void apply(() => upgradeSkill(api, worldId, level.skill))}>
                   Subir · {money.format(level.nextCost ?? 0)} · {formatDuration(level.nextSeconds ?? 0)}
                 </button>
               )}
-              {blocked && !upgrade && <p className="muted small">{blocked}</p>}
             </li>
           );
         })}
@@ -104,15 +106,15 @@ export function SkillsTab({ api, worldId, me, rules, onPlayer }: Props) {
         onChoose={(value) => void apply(() => chooseClass(api, worldId, value))} />
       <PassivesForm me={me} rules={rules} busy={busy}
         onSave={(values) => void apply(() => setPassives(api, worldId, values))} />
-      <div className="card" aria-label="Carreira acadêmica">
-        <h3>Carreira acadêmica</h3>
+      <div className="card prof-box" aria-label="Carreira acadêmica">
+        <h3 className="lbl">Carreira acadêmica</h3>
         {me.skills.academic ? (
           <>
             <p>
               Em {me.skills.academic.province.name}: Educação {me.skills.academic.educationIndex}, −
               {percentOf(me.skills.academic.reductionBp)} no tempo das habilidades.
             </p>
-            <button type="button" className="link-button" disabled={busy}
+            <button type="button" className="btn2" disabled={busy}
               onClick={() => void apply(() => setAcademic(api, worldId, null))}>
               Cancelar carreira
             </button>
@@ -144,11 +146,11 @@ function PassivesForm({ me, rules, busy, onSave }: PassivesProps) {
   const outOfRange = PASSIVES.some((p) => values[p] < 0 || values[p] > saved.max[p] || !Number.isInteger(values[p]));
 
   return (
-    <div className="card" aria-label="Passivas">
-      <h3>
+    <div className="card prof-box" aria-label="Passivas">
+      <h3 className="lbl">
         Passivas · {used}/{saved.points} pontos
       </h3>
-      <p className="muted small">1 ponto por nível. Redistribuir é grátis.</p>
+      <p className="sm mut">1 ponto por nível. Redistribuir é grátis.</p>
       {PASSIVES.map((passive) => (
         <label key={passive} className="passive-row">
           <span>
@@ -160,7 +162,7 @@ function PassivesForm({ me, rules, busy, onSave }: PassivesProps) {
         </label>
       ))}
       {tooMany && <p className="lobby-error">Você distribuiu mais pontos do que tem.</p>}
-      <button type="button" className="primary-button" disabled={busy || tooMany || outOfRange}
+      <button type="button" className="btn" disabled={busy || tooMany || outOfRange}
         onClick={() => onSave(values)}>
         Salvar passivas
       </button>

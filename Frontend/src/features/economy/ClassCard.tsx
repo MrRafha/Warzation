@@ -48,8 +48,8 @@ export function ClassCard({ me, rules, busy, onChoose }: Props) {
   const choice = picked && info.available.includes(picked) ? picked : null;
 
   return (
-    <div className="card" aria-label="Classe">
-      <h3>Classe{info.current && ` · ${classLabel[info.current]}`}</h3>
+    <div className="card prof-box" aria-label="Classe">
+      <h3 className="lbl">Classe{info.current && ` · ${classLabel[info.current]}`}</h3>
       {info.current && rules ? (
         <p>{classEffect(info.current, rules)}.</p>
       ) : (
@@ -78,7 +78,7 @@ export function ClassCard({ me, rules, busy, onChoose }: Props) {
               </label>
             );
           })}
-          <button type="button" className="primary-button" disabled={busy || !choice}
+          <button type="button" className="btn" disabled={busy || !choice}
             onClick={() => choice && onChoose(choice)}>
             {first ? "Escolher classe" : "Trocar de classe"}
           </button>

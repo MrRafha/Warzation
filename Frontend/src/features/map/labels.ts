@@ -23,16 +23,19 @@ export const terrainColor: Record<string, string> = {
 
 export const DEFAULT_TERRAIN_COLOR = "#4a5560";
 
-export const NEUTRAL_COLOR = "#4a5560";
+/** Província sem dono: token surface-300. */
+export const NEUTRAL_COLOR = "#28332e";
 /** Uma cor por país, na ordem dos estados do cenário (9 no Nordeste). */
+/** Cores dos países: tokens country-1..10 do design system (tema escuro). */
 export const COUNTRY_COLORS = [
-  "#3f8f73",
-  "#c78a3b",
-  "#5b7fc7",
-  "#b0566a",
-  "#8a6fc2",
-  "#6b9e3a",
-  "#c2603f",
-  "#3f9bb0",
-  "#a8923a",
+  "#6b4f8a",
+  "#a8643a",
+  "#3f7f8c",
+  "#7d7436",
+  "#4f6fa8",
+  "#9c4a4a",
+  "#5f8a3f",
+  "#8f6f8a",
+  "#3f6a5a",
+  "#6a6f6c",
 ];

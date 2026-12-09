@@ -361,6 +361,11 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       content = <PoliticsTab key={section} {...props} initialSection={section} />;
     }
   } else if (tab === "mapa") {
+    top = (
+      <TopBar title="Mapa">
+        {!wide && map && <span className="sm mut frame-top-note">{map.provinces.length} províncias</span>}
+      </TopBar>
+    );
     content = (
       <MapScreen
         key={mapFocus ?? "mapa"}
@@ -446,7 +451,7 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, realti
       top = <TopBar title="Perfil" />;
       content = (
         <>
-          <ProfileTab me={me} />
+          <ProfileTab me={me} onCountry={() => open("pais")} onParty={() => open("partido")} />
           <SkillsTab {...props} />
           <ProfileSettings api={api} worldId={worldId} accountId={me.accountId} />
           <TransferCard api={api} worldId={worldId} onPlayer={setMe} />
