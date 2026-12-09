@@ -437,7 +437,10 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, onSign
                 rules={rules}
                 onPlayer={setMe}
               />
-              <IndependenceCard api={api} worldId={worldId} provinceId={provinceId} onPlayer={setMe} />
+              {/* A declaração é de quem está na província (Docs/01, independência). */}
+              {me.location.id === provinceId && (
+                <IndependenceCard api={api} worldId={worldId} provinceId={provinceId} onPlayer={setMe} />
+              )}
             </>
           )
         }

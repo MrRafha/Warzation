@@ -157,15 +157,8 @@ h1 {
 
 .map-screen {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
-  gap: 1.5rem;
-  align-items: start;
-}
-
-@media (max-width: 860px) {
-  .map-screen {
-    grid-template-columns: 1fr;
-  }
+  gap: 1rem;
+  min-width: 0;
 }
 
 .map-column,
@@ -183,7 +176,8 @@ h1 {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 80vh;
+  max-height: calc(100vh - 220px);
+  margin: 0 auto;
 }
 
 .map-column {

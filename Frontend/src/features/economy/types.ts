@@ -107,7 +107,21 @@ export type RulesView = {
     vooRapidoBpPerPoint: number;
     armazemGrandeBpPerPoint: number;
   };
-  buildings: { maxPerAction: number };
+  buildings: {
+    maxPerAction: number;
+    /** Efeito de cada ponto de índice (pontos-base) e o do "10+" (topo do ranking). */
+    educationBpPerPoint: number;
+    educationTopBp: number;
+    militaryBpPerPoint: number;
+    militaryTopBp: number;
+    developmentDiamondBpPerPoint: number;
+    developmentDiamondTopBp: number;
+    developmentResourceBpPerPoint: number;
+    developmentResourceTopBp: number;
+    /** HP a cada 6 minutos por índice de Saúde (0 a 10) e no "10+". */
+    healthRegenByIndex: number[];
+    healthRegenTop: number;
+  };
   economy: {
     workHpCost: number;
     scientistIncomeBp: number;
