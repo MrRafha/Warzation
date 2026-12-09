@@ -8,9 +8,9 @@ const CATEGORIES: BadgeCategory[] = ["SOCIAL", "ECONOMIA", "POLITICA", "GUERRA"]
 export function BadgesCard({ honors }: { honors: PlayerView["honors"] }) {
   const earned = honors.badges;
   return (
-    <div className="card" aria-label="Insígnias">
-      <h3>Insígnias · {earned.length}</h3>
-      <p className="muted small">
+    <section className="prof-badges" aria-label="Insígnias">
+      <h3 className="lbl">Insígnias · {earned.length}</h3>
+      <p className="sm mut">
         {CATEGORIES.map((category) => {
           const count = earned.filter((b) => b.category === category).length;
           return `${badgeCategoryLabel[category]} ${count}`;
@@ -18,17 +18,23 @@ export function BadgesCard({ honors }: { honors: PlayerView["honors"] }) {
         {` · Vitórias ${number.format(honors.warWins)}`}
       </p>
       {earned.length === 0 ? (
-        <p className="muted">Nenhuma ainda.</p>
+        <p className="sm mut">Nenhuma ainda.</p>
       ) : (
-        <ul className="player-card" aria-label="Insígnias ganhas">
+        <ul className="prof-badge-list" aria-label="Insígnias ganhas">
           {earned.map((b) => (
-            <li key={b.badge} title={badgeLabel[b.badge].how}>
-              <span>{badgeLabel[b.badge].name}</span> {new Date(b.earnedAt).toLocaleDateString("pt-BR")}
+            <li key={b.badge} title={badgeLabel[b.badge].how} className={`badge-${b.category.toLowerCase()}`}>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+              </svg>
+              <span>
+                <span>{badgeLabel[b.badge].name}</span>{" "}
+                <span className="sm mut">{new Date(b.earnedAt).toLocaleDateString("pt-BR")}</span>
+              </span>
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </section>
   );
 }
 

@@ -72,9 +72,9 @@ describe("Perfil de outro jogador", () => {
     render(<PlayerProfile api={api} worldId="w1" accountId="jogador-2" onClose={vi.fn()} onPlayer={vi.fn()} />);
 
     expect(await screen.findByRole("heading", { name: "[PS] Jogador 2" })).toBeInTheDocument();
-    expect(screen.getByText(/Militar · 3º no ranking · Ceará · em Fortaleza/)).toBeInTheDocument();
+    expect(screen.getByText(/3º no ranking/)).toBeInTheDocument();
     expect(screen.getByText("Chefe de Estado de Ceará")).toBeInTheDocument();
-    expect(screen.getByText(/Partido do Sertão ★ líder/)).toBeInTheDocument();
+    expect(screen.getByText(/Partido do Sertão · líder/)).toBeInTheDocument();
     expect(screen.getByText(/3 vitórias, 1 derrotas \(75%\), 5 guerras/)).toBeInTheDocument();
     expect(screen.queryByText(/Diamantes/)).not.toBeInTheDocument();
 

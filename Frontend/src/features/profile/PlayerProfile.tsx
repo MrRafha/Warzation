@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { sendMessage } from "../chat/chatApi";
 import { getTransfers, sendMoney, type TransfersView } from "../diplomacy/diplomacyApi";
+import { Avatar } from "./Avatar";
 import { BadgesCard } from "../economy/Badges";
 import { classLabel, money, number, passiveLabel, skillLabel } from "../economy/format";
 import { ProgressBar } from "../economy/ProgressBar";
@@ -66,9 +67,13 @@ export function PlayerProfile({ api, worldId, accountId, onClose, onPlayer }: Pr
     ? Math.round((profile.war.wins * 100) / (profile.war.wins + profile.war.losses))
     : null;
   return (
-    <section className="tab-panel" aria-labelledby="player-profile-title">
+    <section className="tab-panel prof" aria-labelledby="player-profile-title">
       {back}
-      <div className="card">
+      <div className="card prof-head">
+        <div className="prof-id">
+        <Avatar id={profile.accountId} name={profile.name} size="lg" />
+        <div className="prof-id-text">
+        <div className="prof-name">
         <h2 id="player-profile-title">
           {profile.partyPrefix ? `[${profile.partyPrefix}] ` : ""}
           {profile.name}
@@ -78,23 +83,42 @@ export function PlayerProfile({ api, worldId, accountId, onClose, onPlayer }: Pr
             </span>
           )}
         </h2>
+        <span className="lbl brand">Nv {profile.level}</span>
+        </div>
+        <p className="sm mut">
+          desde {new Date(profile.joinedAt).toLocaleDateString("pt-BR", { month: "short", year: "numeric" })} ·{" "}
+          {number.format(profile.rank)}º no ranking
+        </p>
+        </div>
+        </div>
         {profile.king && (
           <p className="small">
             ♛ Rei de {profile.king.country.name}
             {profile.king.days != null && ` há ${profile.king.days} ${profile.king.days === 1 ? "dia" : "dias"}`}
           </p>
         )}
-        <p className="muted">
-          {profile.playerClass ? classLabel[profile.playerClass] : "Sem classe"} · {number.format(profile.rank)}º no
-          ranking · {profile.citizenship.name} · em {profile.location.name}
-        </p>
+        <div className="prof-links sm">
+          <span>
+            <span className="mut">Classe</span> {profile.playerClass ? classLabel[profile.playerClass] : "Sem classe"}
+          </span>
+          <span>
+            <span className="mut">Cidadania</span> {profile.citizenship.name}
+          </span>
+          <span>
+            <span className="mut">Partido</span>{" "}
+            {profile.party ? `${profile.party.name}${profile.party.leader ? " · líder" : ""}` : "nenhum"}
+          </span>
+          <span>
+            <span className="mut">Em</span> {profile.location.name}
+          </span>
+        </div>
         {profile.bio && <p className="profile-bio">{profile.bio}</p>}
         <ProgressBar label={`Nível ${profile.level}`} value={profile.xp} max={profile.xpToNextLevel}
           text={`${number.format(profile.xp)}/${number.format(profile.xpToNextLevel)} XP`} />
       </div>
 
-      <div className="card" aria-label="Posição política">
-        <h3>Política</h3>
+      <div className="card prof-box" aria-label="Posição política">
+        <h3 className="lbl">Política</h3>
         {profile.offices.length === 0 ? (
           <p className="muted">Sem cargo.</p>
         ) : (
@@ -104,13 +128,10 @@ export function PlayerProfile({ api, worldId, accountId, onClose, onPlayer }: Pr
             ))}
           </ul>
         )}
-        <p>
-          Partido: {profile.party ? `${profile.party.name}${profile.party.leader ? " ★ líder" : ""}` : "nenhum"}
-        </p>
       </div>
 
-      <div className="card" aria-label="Habilidades do jogador">
-        <h3>Habilidades</h3>
+      <div className="card prof-box" aria-label="Habilidades do jogador">
+        <h3 className="lbl">Habilidades</h3>
         <ul className="player-card">
           {(Object.keys(profile.skills) as SkillName[]).map((skill) => (
             <li key={skill}>
@@ -118,7 +139,7 @@ export function PlayerProfile({ api, worldId, accountId, onClose, onPlayer }: Pr
             </li>
           ))}
         </ul>
-        <h4>Passivas</h4>
+        <h3 className="lbl">Passivas</h3>
         <ul className="player-card">
           {(Object.keys(profile.passives) as PassiveName[]).map((passive) => (
             <li key={passive}>
@@ -131,7 +152,7 @@ export function PlayerProfile({ api, worldId, accountId, onClose, onPlayer }: Pr
         </p>
       </div>
 
-      <dl className="facts card" aria-label="Informações">
+      <dl className="facts card prof-box prof-facts" aria-label="Informações">
         <dt>XP total</dt>
         <dd>{number.format(profile.totalXp)}</dd>
         <dt>Fábricas</dt>
