@@ -70,6 +70,12 @@ public final class GameRulesValidator {
             atLeast("profile.historyLimit", file.profile().historyLimit(), 1, problems);
             atLeast("profile.warHistoryLimit", file.profile().warHistoryLimit(), 1, problems);
             atLeast("profile.recentDamageDays", file.profile().recentDamageDays(), 1, problems);
+            atLeast("profile.renameDiamonds", file.profile().renameDiamonds(), 0, problems);
+            atLeast("profile.photoEveryHours", file.profile().photoEveryHours(), 0, problems);
+            atLeast("profile.photoMaxBytes", file.profile().photoMaxBytes(), 1, problems);
+            if (file.profile().photoMaxBytes() != null && file.profile().photoMaxBytes() > 2_000_000) {
+                problems.add("profile.photoMaxBytes não pode passar de 2000000 (tamanho da coluna)");
+            }
         }
         return problems;
     }

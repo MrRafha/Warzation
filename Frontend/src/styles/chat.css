@@ -42,3 +42,80 @@
 .chat-msg .pol-grow {
   min-width: 0;
 }
+
+/* Escrita do chat: campo e botão lado a lado. */
+.chat-composer {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.chat-composer-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.chat-composer-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+
+.chat-composer textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap-min);
+  max-height: 120px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-200);
+  color: var(--ink);
+  font: inherit;
+  resize: none;
+}
+
+.chat-composer textarea:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+
+/* No painel do chat (PC à direita e janela flutuante): mensagens rolam,
+   a escrita fica presa embaixo e a mais nova aparece por último. */
+.frame-dock-body:has(> .chat),
+.frame-chat-body:has(> .chat) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.frame-dock .chat,
+.frame-chat .chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.frame-dock .chat-list,
+.frame-chat .chat-list {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+
+.frame-dock .chat > .pol-muted,
+.frame-chat .chat > .pol-muted {
+  flex: 1;
+}
+
+.frame-dock .chat-composer,
+.frame-chat .chat-composer {
+  margin-top: auto;
+}

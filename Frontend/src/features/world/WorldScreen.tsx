@@ -7,7 +7,6 @@ import { MoneyHistory } from "../economy/MoneyHistory";
 import { ProvincePeople } from "../map/ProvincePeople";
 import { CountryPage, PartyPage } from "../politics/PublicPages";
 import { PressTab } from "../press/PressTab";
-import { TransferCard } from "../diplomacy/TransferCard";
 import { ArmyTab } from "../military/ArmyTab";
 import { getInbox } from "../chat/chatApi";
 import { MessagesTab } from "../chat/MessagesTab";
@@ -25,6 +24,7 @@ import { FactoriesTab } from "../economy/FactoriesTab";
 import { NewBadgeNotice } from "../economy/Badges";
 import { PlayerProfile } from "../profile/PlayerProfile";
 import { ProfileOpener } from "../profile/PlayerLink";
+import { IdentityCard } from "../profile/IdentityCard";
 import { ProfileSettings } from "../profile/ProfileSettings";
 import { TasksCard } from "../tasks/TasksCard";
 import { getTasks, markExplored } from "../tasks/tasksApi";
@@ -437,7 +437,10 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, onSign
                 rules={rules}
                 onPlayer={setMe}
               />
-              <IndependenceCard api={api} worldId={worldId} provinceId={provinceId} onPlayer={setMe} />
+              {/* A declaração é de quem está na província (Docs/01, independência). */}
+              {me.location.id === provinceId && (
+                <IndependenceCard api={api} worldId={worldId} provinceId={provinceId} onPlayer={setMe} />
+              )}
             </>
           )
         }
@@ -495,8 +498,8 @@ export function WorldScreen({ api, worldId, loadScenario, onBack, onLeft, onSign
         <>
           <ProfileTab me={me} onCountry={() => open("pais")} onParty={() => open("partido")} />
           <SkillsTab {...props} />
+          <IdentityCard api={api} worldId={worldId} me={me} rules={rules} onPlayer={setMe} />
           <ProfileSettings api={api} worldId={worldId} accountId={me.accountId} />
-          <TransferCard api={api} worldId={worldId} onPlayer={setMe} />
         </>
       );
     } else {

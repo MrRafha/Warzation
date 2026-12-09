@@ -3,6 +3,7 @@ import { ApiError, type ApiClient } from "../../lib/apiClient";
 import { money, number } from "../economy/format";
 import type { WorldView } from "../world/types";
 import {
+  adjustDiamonds,
   adjustMoney,
   banAccount,
   finishWorld,
@@ -287,10 +288,12 @@ function WorldsView({
             </div>
           )}
         </section>
-        {chosen && (
-          <WorldPlayers key={chosen.id} api={api} call={call} world={chosen} onFinished={onChanged} />
-        )}
       </div>
+      {chosen && (
+        <div className="admin-full">
+          <WorldPlayers key={chosen.id} api={api} call={call} world={chosen} onFinished={onChanged} />
+        </div>
+      )}
     </div>
   );
 }
@@ -363,6 +366,8 @@ function OpenWorldForm({ api, call, onOpened }: { api: ApiClient; call: Call; on
   );
 }
 
+type Kind = "kick" | "ban" | "money" | "diamonds";
+
 function WorldPlayers({
   api,
   call,
@@ -379,7 +384,7 @@ function WorldPlayers({
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   /** Ação de moderação esperando confirmação, sobre um jogador. */
-  const [pending, setPending] = useState<{ kind: "kick" | "ban" | "money"; player: AdminPlayer } | null>(null);
+  const [pending, setPending] = useState<{ kind: Kind; player: AdminPlayer } | null>(null);
   const [reason, setReason] = useState("");
   const [amount, setAmount] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
@@ -424,6 +429,13 @@ function WorldPlayers({
         setNotice(
           `${value > 0 ? "Deu" : "Tirou"} ${money.format(Math.abs(value))} ${value > 0 ? "para" : "de"} ${player.name}. Saldo: ${money.format(updated.money)}.`,
         );
+      } else if (kind === "diamonds") {
+        const value = Number(amount);
+        const updated = await call((token) => adjustDiamonds(api, token, world.id, player.accountId, value, reason));
+        setPlayers((current) => current?.map((row) => (row.accountId === updated.accountId ? updated : row)) ?? null);
+        setNotice(
+          `${value > 0 ? "Deu" : "Tirou"} ${number.format(Math.abs(value))} diamantes ${value > 0 ? "para" : "de"} ${player.name}. Agora tem ${number.format(updated.diamonds)}.`,
+        );
       } else if (kind === "kick") {
         setPlayers(await call((token) => kickPlayer(api, token, world.id, player.accountId)));
         setNotice(`${player.name} foi expulso do mundo. Pode voltar pelo Entrar no jogo.`);
@@ -444,6 +456,7 @@ function WorldPlayers({
   }
 
   const active = players?.filter((player) => !player.leftAt).length ?? 0;
+  const adjusting = pending?.kind === "money" || pending?.kind === "diamonds";
   return (
     <section className="pol-section" aria-labelledby="admin-jogadores">
       <div className="pol-section-head">
@@ -469,6 +482,7 @@ function WorldPlayers({
             <thead>
               <tr>
                 <th scope="col">Jogador</th>
+                <th scope="col">Ações</th>
                 <th scope="col">País</th>
                 <th scope="col">Província</th>
                 <th scope="col">Nível</th>
@@ -476,24 +490,12 @@ function WorldPlayers({
                 <th scope="col">Diamantes</th>
                 <th scope="col">Visto por último</th>
                 <th scope="col">Situação</th>
-                <th scope="col">
-                  <span className="admin-sr-only">Moderação</span>
-                </th>
               </tr>
             </thead>
             <tbody>
               {players.map((player) => (
                 <tr key={player.accountId}>
                   <td>{player.name}</td>
-                  <td>{player.countryId}</td>
-                  <td>{player.provinceId}</td>
-                  <td>{number.format(player.level)}</td>
-                  <td>{money.format(player.money)}</td>
-                  <td>{number.format(player.diamonds)}</td>
-                  <td>{when(player.lastSeenAt)}</td>
-                  <td>
-                    {player.banned ? "Banido" : player.leftAt ? `Saiu em ${when(player.leftAt)}` : "No mundo"}
-                  </td>
                   <td className="admin-row-actions">
                     <button
                       type="button"
@@ -502,6 +504,14 @@ function WorldPlayers({
                       onClick={() => setPending({ kind: "money", player })}
                     >
                       Dinheiro
+                    </button>
+                    <button
+                      type="button"
+                      className="pol-button ghost"
+                      aria-label={`Ajustar diamantes de ${player.name}`}
+                      onClick={() => setPending({ kind: "diamonds", player })}
+                    >
+                      Diamantes
                     </button>
                     {!player.leftAt && (
                       <button
@@ -524,6 +534,15 @@ function WorldPlayers({
                       </button>
                     )}
                   </td>
+                  <td>{player.countryId}</td>
+                  <td>{player.provinceId}</td>
+                  <td>{number.format(player.level)}</td>
+                  <td>{money.format(player.money)}</td>
+                  <td>{number.format(player.diamonds)}</td>
+                  <td>{when(player.lastSeenAt)}</td>
+                  <td>
+                    {player.banned ? "Banido" : player.leftAt ? `Saiu em ${when(player.leftAt)}` : "No mundo"}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -536,14 +555,16 @@ function WorldPlayers({
           <p>
             {pending.kind === "money"
               ? `Dinheiro de ${pending.player.name} (saldo ${money.format(pending.player.money)}). Valor negativo tira.`
+              : pending.kind === "diamonds"
+                ? `Diamantes de ${pending.player.name} (tem ${number.format(pending.player.diamonds)}). Valor negativo tira.`
               : pending.kind === "kick"
                 ? `Expulsar ${pending.player.name} do mundo? O personagem fica guardado e a pessoa pode voltar.`
                 : `Banir ${pending.player.name}? Sai do mundo agora e não entra em nenhum até você liberar.`}
           </p>
-          {pending.kind === "money" && (
+          {(pending.kind === "money" || pending.kind === "diamonds") && (
             <>
               <div className="pol-field">
-                <label htmlFor="admin-valor">Valor (R$)</label>
+                <label htmlFor="admin-valor">{pending.kind === "money" ? "Valor (R$)" : "Diamantes"}</label>
                 <input
                   id="admin-valor"
                   type="number"
@@ -572,15 +593,15 @@ function WorldPlayers({
           <div className="pol-actions">
             <button
               type="button"
-              className={pending.kind === "money" ? "pol-button primary" : "pol-button danger"}
+              className={adjusting ? "pol-button primary" : "pol-button danger"}
               disabled={
                 busy ||
-                (pending.kind === "money" &&
+                (adjusting &&
                   (!Number.isInteger(Number(amount)) || Number(amount) === 0 || !reason.trim()))
               }
               onClick={() => void moderate()}
             >
-              {pending.kind === "money"
+              {adjusting
                 ? "Confirmar ajuste"
                 : pending.kind === "kick"
                   ? "Confirmar expulsão"

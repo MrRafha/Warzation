@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ApiError, type ApiClient } from "../../lib/apiClient";
 import { secondsUntil, useNow } from "../../lib/time";
 import { ErrorLine, useCommand } from "../economy/useCommand";
@@ -34,6 +34,16 @@ export function CountryChat({ api, worldId, me, rules, signal = 0 }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const { busy, error, run } = useCommand();
   const now = useNow();
+  const listRef = useRef<HTMLOListElement>(null);
+  const lastId = chat?.messages[chat.messages.length - 1]?.id;
+
+  // Mensagem nova aparece embaixo: a lista desce até a última.
+  useEffect(() => {
+    const list = listRef.current;
+    if (list) {
+      list.scrollTop = list.scrollHeight;
+    }
+  }, [lastId]);
 
   const load = useCallback(() => {
     getChat(api, worldId, countryId).then(
@@ -134,7 +144,7 @@ export function CountryChat({ api, worldId, me, rules, signal = 0 }: Props) {
       {chat.messages.length === 0 ? (
         <p className="pol-muted">Ninguém escreveu ainda. Comece a conversa.</p>
       ) : (
-        <ol className="pol-list chat-list" aria-label="Mensagens">
+        <ol ref={listRef} className="pol-list chat-list" aria-label="Mensagens">
           {chat.messages.map((message) => {
             const mine = message.author.accountId === me.accountId;
             return (
@@ -185,7 +195,7 @@ export function CountryChat({ api, worldId, me, rules, signal = 0 }: Props) {
       )}
 
       <form
-        className="pol-field"
+        className="chat-composer"
         onSubmit={(event) => {
           event.preventDefault();
           if (blocked) {
@@ -194,18 +204,33 @@ export function CountryChat({ api, worldId, me, rules, signal = 0 }: Props) {
           void apply(() => postChat(api, worldId, countryId, text)).then((result) => result && setDraft(""));
         }}
       >
-        <label htmlFor={`${ids}-mensagem`}>Mensagem</label>
-        <textarea id={`${ids}-mensagem`} value={draft} onChange={(event) => setDraft(event.target.value)} />
-        <span className="pol-help">
-          Só cidadãos de {me.citizenship.name} veem este chat. O governo pode apagar mensagens denunciadas.
-          {max != null ? ` ${text.length} de ${max} caracteres.` : ""}
-        </span>
-        <div className="pol-actions">
-          <button type="submit" className="pol-button primary" disabled={busy || blocked != null}>
+        <label htmlFor={`${ids}-mensagem`} className="chat-composer-label">
+          Mensagem
+        </label>
+        <div className="chat-composer-row">
+          <textarea
+            id={`${ids}-mensagem`}
+            rows={2}
+            value={draft}
+            placeholder={`Escreva para ${me.citizenship.name}`}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              // Enter envia; Shift+Enter quebra a linha.
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+          />
+          <button type="submit" className="btn" disabled={busy || blocked != null}>
             Enviar
           </button>
-          {blocked && <span className="pol-help">{blocked}</span>}
         </div>
+        {blocked && text && <span className="pol-help chat-blocked">{blocked}</span>}
+        <span className="pol-help">
+          Só cidadãos de {me.citizenship.name} veem este chat.
+          {max != null ? ` ${text.length}/${max}` : ""}
+        </span>
         <ErrorLine message={error} />
       </form>
     </section>

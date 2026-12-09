@@ -18,6 +18,7 @@
 | 06/12/2026 | Política levantada na wiki do Diplomacia (seção 8). Governador é nomeado, não eleito. No mundo de teste, a primeira eleição abre na criação do mundo. |
 | 06/12/2026 | Prédios levantados na wiki do Diplomacia: custo, preço por faixa, índice por ranking e efeitos. Quem paga é o **tesouro da província**, não o do país. |
 | 09/12/2026 | **Primeiro trabalho do jogador novo** (desvio da Fase A, com produção no ar): cada província ganha uma **fábrica do Estado** (seção 5.2) e a transferência de dinheiro libera no **nível 5**, não no 20. Saldo inicial e preço das fábricas não mudam. A fábrica com sócios ("vaquinha") ficou de molho. |
+| 09/12/2026 | **Nome e foto do jogador:** trocar o nome custa **250 diamantes** (de graça na tela de boas-vindas, antes da classe) e precisa ser único; a foto (JPG, PNG ou WEBP até 5 MB, reduzida no navegador para 256×256) troca **no máximo a cada 2 dias**. Vale para a conta, em todos os mundos. Valores em `profile` no `game-rules.json`. |
 
 **Regra da Fase A:** regras e números são os do Diplomacia. Número desconhecido fica **a levantar** e é medido no jogo antes de implementar; não se inventa valor. Toda diferença em relação ao original é uma melhoria da Fase B, registrada na análise.
 

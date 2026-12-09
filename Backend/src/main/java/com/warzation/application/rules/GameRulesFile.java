@@ -66,7 +66,13 @@ public record GameRulesFile(
             /** Guerras no histórico de guerras. */
             Integer warHistoryLimit,
             /** Dias do "dano recente". */
-            Integer recentDamageDays) {
+            Integer recentDamageDays,
+            /** Diamantes para trocar o nome (de graça na tela de boas-vindas, antes da classe). */
+            Integer renameDiamonds,
+            /** Horas entre trocas de foto. */
+            Integer photoEveryHours,
+            /** Bytes da foto guardada (o navegador reduz antes de enviar). */
+            Integer photoMaxBytes) {
     }
 
     /**

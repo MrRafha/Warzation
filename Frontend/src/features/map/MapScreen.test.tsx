@@ -10,7 +10,7 @@ async function renderMap() {
 }
 
 function panel() {
-  return within(screen.getByRole("complementary", { name: "Província selecionada" }));
+  return within(screen.getByRole("dialog", { name: "Província selecionada" }));
 }
 
 function mapProvince(name: RegExp) {
@@ -23,7 +23,8 @@ describe("MapScreen", () => {
 
     const provinces = within(screen.getByRole("group", { name: /Mapa/ })).getAllByRole("button");
     expect(provinces).toHaveLength(24);
-    expect(panel().getByText(/Selecione uma província/)).toBeInTheDocument();
+    expect(screen.getByText(/Toque numa província/)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("mostra os dados da província clicada", async () => {
@@ -37,6 +38,18 @@ describe("MapScreen", () => {
     expect(panel().getByText("Pedra (alta)")).toBeInTheDocument();
     expect(panel().getByText("— (entre num mundo)")).toBeInTheDocument();
     expect(mapProvince(/^Petrolina/)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("fecha o pop-up no X e no Esc", async () => {
+    await renderMap();
+
+    fireEvent.click(mapProvince(/^Recife/));
+    fireEvent.click(panel().getByRole("button", { name: "Fechar Recife" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    fireEvent.click(mapProvince(/^Recife/));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("marca as capitais dos estados", async () => {

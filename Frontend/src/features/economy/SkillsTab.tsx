@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { formatDuration, secondsUntil, useNow } from "../../lib/time";
 import type { PassiveName, PlayerView, SkillName } from "../world/types";
@@ -130,6 +130,29 @@ export function SkillsTab({ api, worldId, me, rules, onPlayer }: Props) {
 
 const PASSIVES: PassiveName[] = ["PROPAGANDA", "IMPOSTOS", "VOO_RAPIDO", "ARMAZEM_GRANDE"];
 
+/** Megafone, calculadora, avião e galpão, desenhados em traço. */
+const PASSIVE_ICONS: Record<PassiveName, ReactNode> = {
+  PROPAGANDA: (
+    <>
+      <path d="M3 10v4h3l7 4V6L6 10z" />
+      <path d="M17 9a4 4 0 0 1 0 6M6 14l1 5h3l-1-4" />
+    </>
+  ),
+  IMPOSTOS: (
+    <>
+      <rect x="5" y="2" width="14" height="20" rx="2" />
+      <path d="M8 6h8v3H8zM8 13h1M11.5 13h1M15 13h1M8 17h1M11.5 17h1M15 17h1" />
+    </>
+  ),
+  VOO_RAPIDO: <path d="M21 12l-7-2-4-7H8l2 7-5 1-2-2H2l1 3-1 3h1l2-2 5 1-2 7h2l4-7z" />,
+  ARMAZEM_GRANDE: (
+    <>
+      <path d="M2 10l10-6 10 6v11H2z" />
+      <path d="M6 21v-8h12v8M6 16h12" />
+    </>
+  ),
+};
+
 type PassivesProps = {
   me: PlayerView;
   rules: RulesView | null;
@@ -151,16 +174,48 @@ function PassivesForm({ me, rules, busy, onSave }: PassivesProps) {
         Passivas · {used}/{saved.points} pontos
       </h3>
       <p className="sm mut">1 ponto por nível. Redistribuir é grátis.</p>
-      {PASSIVES.map((passive) => (
-        <label key={passive} className="passive-row">
-          <span>
-            {passiveLabel[passive]} (até {saved.max[passive]})
-            {rules && values[passive] > 0 && <small className="muted"> · {passiveEffect(passive, values[passive], rules)}</small>}
-          </span>
-          <input type="number" min={0} max={saved.max[passive]} value={values[passive]}
-            onChange={(e) => setValues({ ...values, [passive]: Number(e.target.value) })} />
-        </label>
-      ))}
+      <div className="passive-grid">
+        {PASSIVES.map((passive) => {
+          const value = values[passive] || 0;
+          const max = saved.max[passive];
+          const full = value >= max || used >= saved.points;
+          return (
+            <div key={passive} className={`passive-tile passive-${passive.toLowerCase()}`}>
+              <svg className="passive-icon" viewBox="0 0 24 24" aria-hidden="true">
+                {PASSIVE_ICONS[passive]}
+              </svg>
+              <button
+                type="button"
+                className="passive-add"
+                disabled={busy || full}
+                aria-label={`Pôr um ponto em ${passiveLabel[passive]}`}
+                onClick={() => setValues({ ...values, [passive]: value + 1 })}
+              >
+                <span className="passive-name">{passiveLabel[passive]}</span>
+                <span className="passive-level fig">
+                  {value}/{max}
+                </span>
+                {rules && (
+                  <span className="passive-effect sm">
+                    {value > 0 ? `Agora: ${passiveEffect(passive, value, rules)}` : "Sem pontos"}
+                    <br />
+                    <span className="mut">Cada ponto: {passiveEffect(passive, 1, rules)}</span>
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                className="passive-minus"
+                disabled={busy || value <= 0}
+                aria-label={`Tirar um ponto de ${passiveLabel[passive]}`}
+                onClick={() => setValues({ ...values, [passive]: value - 1 })}
+              >
+                −
+              </button>
+            </div>
+          );
+        })}
+      </div>
       {tooMany && <p className="lobby-error">Você distribuiu mais pontos do que tem.</p>}
       <button type="button" className="btn" disabled={busy || tooMany || outOfRange}
         onClick={() => onSave(values)}>

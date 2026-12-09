@@ -260,65 +260,85 @@ function ProfileActions({ api, worldId, profile, onPlayer, onProfile }: ActionsP
   };
 
   return (
-    <div className="card" aria-label="Ações">
-      <div className="history-kinds">
-        {profile.telegram ? (
-          <a className="link-button" href={`https://t.me/${encodeURIComponent(profile.telegram)}`} target="_blank"
-            rel="noreferrer">
-            Telegram (@{profile.telegram})
-          </a>
-        ) : (
-          <button type="button" className="link-button" disabled={busy} onClick={() => void telegram()}>
-            Pedir Telegram
-          </button>
-        )}
-        <button type="button" className="link-button" disabled={busy} onClick={() => void toggleBlock()}>
-          {profile.blockedByMe ? "Desbloquear" : "Bloquear"}
-        </button>
-      </div>
-      <h3>Mensagem</h3>
-      <label htmlFor="perfil-mensagem" className="muted small">
-        Para {profile.name}
-      </label>
-      <textarea id="perfil-mensagem" value={text} onChange={(event) => setText(event.target.value)} />
-      <button type="button" className="link-button" disabled={busy || text.trim() === ""}
-        onClick={() => void message()}>
-        Enviar mensagem
-      </button>
-
-      <h3>Enviar dinheiro</h3>
-      {transfers && (
-        <p className="muted small">
-          Chega na hora e não volta. Nível {transfers.minLevel}+, de {money.format(transfers.min)} a{" "}
-          {money.format(transfers.max)} por vez.
-        </p>
-      )}
-      {transfers?.problem ? (
-        <p className="muted small">Não dá: {transfers.problem}.</p>
-      ) : confirming ? (
-        <p>
-          Enviar {money.format(value)} para {profile.name}?{" "}
-          <button type="button" className="primary-button" disabled={busy} onClick={() => void send()}>
-            Confirmar
-          </button>{" "}
-          <button type="button" className="link-button" onClick={() => setConfirming(false)}>
-            Cancelar
-          </button>
-        </p>
-      ) : (
-        <div className="pol-field">
-          <label htmlFor="perfil-valor">Valor</label>
-          <input id="perfil-valor" type="number" min={transfers?.min} max={transfers?.max} value={amount}
-            onChange={(event) => setAmount(event.target.value)} />
-          <button type="button" className="link-button"
-            disabled={!transfers || !(value >= transfers.min) || value > transfers.max || value > transfers.money}
-            onClick={() => setConfirming(true)}>
-            Continuar
+    <div className="prof-actions" aria-label="Ações">
+      <section className="card prof-panel" aria-label="Contato">
+        <h3 className="lbl">Contato</h3>
+        <div className="prof-row">
+          {profile.telegram ? (
+            <a className="btn2 sm" href={`https://t.me/${encodeURIComponent(profile.telegram)}`} target="_blank"
+              rel="noreferrer">
+              Telegram (@{profile.telegram})
+            </a>
+          ) : (
+            <button type="button" className="btn2 sm" disabled={busy} onClick={() => void telegram()}>
+              Pedir Telegram
+            </button>
+          )}
+          <button type="button" className={`btn2 sm${profile.blockedByMe ? "" : " prof-danger"}`} disabled={busy}
+            onClick={() => void toggleBlock()}>
+            {profile.blockedByMe ? "Desbloquear" : "Bloquear"}
           </button>
         </div>
-      )}
+
+        <div className="prof-field">
+          <label htmlFor="perfil-mensagem">Mensagem para {profile.name}</label>
+          <div className="prof-compose">
+            <textarea id="perfil-mensagem" className="prof-input" rows={2} value={text}
+              placeholder="Escreva sua mensagem" onChange={(event) => setText(event.target.value)} />
+            <button type="button" className="btn" disabled={busy || text.trim() === ""}
+              onClick={() => void message()}>
+              Enviar mensagem
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="card prof-panel prof-money" aria-label="Enviar dinheiro">
+        <h3 className="lbl">Enviar dinheiro</h3>
+        {transfers && (
+          <p className="sm mut">
+            Chega na hora e não volta. A partir do nível {transfers.minLevel}, de {money.format(transfers.min)} a{" "}
+            {money.format(transfers.max)} por vez. Você tem{" "}
+            <span className="fig prof-ink">{money.format(transfers.money)}</span>.
+          </p>
+        )}
+        {transfers?.problem ? (
+          <p className="sm notice">Não dá: {transfers.problem}.</p>
+        ) : confirming ? (
+          <div className="prof-confirm" role="group" aria-label="Confirmar envio">
+            <p>
+              Enviar <strong className="fig">{money.format(value)}</strong> para <strong>{profile.name}</strong>?
+            </p>
+            <div className="prof-row">
+              <button type="button" className="btn" disabled={busy} onClick={() => void send()}>
+                Confirmar
+              </button>
+              <button type="button" className="btn2" onClick={() => setConfirming(false)}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="prof-field">
+            <label htmlFor="perfil-valor">Valor</label>
+            <div className="prof-compose">
+              <div className="prof-money-input">
+                <span aria-hidden="true">R$</span>
+                <input id="perfil-valor" type="number" inputMode="numeric" min={transfers?.min} max={transfers?.max}
+                  value={amount} placeholder={transfers ? String(transfers.min) : ""}
+                  onChange={(event) => setAmount(event.target.value)} />
+              </div>
+              <button type="button" className="btn2"
+                disabled={!transfers || !(value >= transfers.min) || value > transfers.max || value > transfers.money}
+                onClick={() => setConfirming(true)}>
+                Continuar
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
       {notice && (
-        <p className="small" role="status">
+        <p className="sm prof-ok" role="status">
           {notice}
         </p>
       )}

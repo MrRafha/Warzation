@@ -162,15 +162,20 @@ describe("Habilidades", () => {
     me.skills.passives.points = 3;
     render(<SkillsTab api={api} worldId="w1" me={me} rules={rulesView()} onPlayer={vi.fn()} />);
     const passives = within(screen.getByLabelText("Passivas"));
-    const [propaganda, , voo] = passives.getAllByRole("spinbutton");
+    const addVoo = passives.getByRole("button", { name: "Pôr um ponto em Voo Rápido" });
+    const addPropaganda = passives.getByRole("button", { name: "Pôr um ponto em Propaganda" });
 
-    fireEvent.change(voo, { target: { value: "4" } });
-    expect(passives.getByText("Você distribuiu mais pontos do que tem.")).toBeInTheDocument();
-    expect(passives.getByRole("button", { name: "Salvar passivas" })).toBeDisabled();
-
-    fireEvent.change(voo, { target: { value: "2" } });
-    fireEvent.change(propaganda, { target: { value: "1" } });
-    expect(passives.getByText(/−4% no tempo de viagem/)).toBeInTheDocument();
+    // Todo botão diz o bônus de cada ponto, mesmo sem pontos.
+    expect(addVoo).toHaveTextContent("Cada ponto: −2% no tempo de viagem");
+    expect(addVoo).toHaveTextContent("0/25");
+    fireEvent.click(addVoo);
+    fireEvent.click(addVoo);
+    fireEvent.click(addPropaganda);
+    expect(addVoo).toHaveTextContent("Agora: −4% no tempo de viagem");
+    // Os 3 pontos acabaram: nenhum botão de pôr fica ativo.
+    expect(passives.getByRole("button", { name: "Pôr um ponto em Armazém Grande" })).toBeDisabled();
+    fireEvent.click(passives.getByRole("button", { name: "Tirar um ponto de Propaganda" }));
+    fireEvent.click(addPropaganda);
     fireEvent.click(passives.getByRole("button", { name: "Salvar passivas" }));
     await vi.waitFor(() =>
       expect(post).toHaveBeenCalledWith(`${W}/me/passives`, {
@@ -217,10 +222,12 @@ describe("Província", () => {
     );
     render(<ProvinceActions api={api} worldId="w1" provinceId="pi-teresina" me={playerView()} rules={rulesView()} onPlayer={vi.fn()} />);
 
-    const table = within(await screen.findByRole("table"));
-    const hospital = table.getByText("Hospital").closest("tr")!;
+    const buildings = within(await screen.findByRole("list", { name: "Índices e prédios" }));
+    const hospital = buildings.getByRole("listitem", { name: "Hospital" });
     expect(hospital).toHaveTextContent("Saúde 10+");
-    expect(screen.getByRole("list", { name: "Bônus da região" })).toHaveTextContent(/Diamante \+10%/);
+    expect(hospital).toHaveTextContent("7 HP a cada 6 minutos");
+    expect(screen.getByRole("region", { name: "Carreira acadêmica" })).toHaveTextContent(/Educação 0.*−0% no tempo/);
+    expect(screen.getByRole("list", { name: "Bônus da região" })).toHaveTextContent(/Diamante\s?\+10%/);
     expect(screen.getByLabelText("Tesouro")).toHaveTextContent(/R\$\s?250\.000/);
 
     fireEvent.change(screen.getByRole("combobox", { name: "Prédio" }), { target: { value: "HOSPITAL" } });
@@ -234,7 +241,7 @@ describe("Província", () => {
     );
     expect(await screen.findByText(/R\$\s?150\.000/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Pedir carreira acadêmica aqui/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Pedir carreira acadêmica aqui" }));
     await vi.waitFor(() =>
       expect(post).toHaveBeenCalledWith(`${W}/me/academic`, { commandId: expect.any(String), provinceId: "pi-teresina" }),
     );
@@ -258,9 +265,12 @@ describe("Província", () => {
     render(<ProvinceActions api={api} worldId="w1" provinceId="pe-recife" me={playerView()} rules={rulesView()} onPlayer={vi.fn()} />);
 
     expect(await screen.findByText("Constroem aqui o governador, o chefe de Estado e o Ministro de Urbanismo de Pernambuco.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Ver custo da viagem" }));
-    expect(await screen.findByText(/1 fronteira\(s\) · R\$\s?200 · 10 min 00 s/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Viajar para Recife" }));
+    const confirm = within(await screen.findByRole("group", { name: "Confirmar viagem" }));
+    expect(confirm.getByText(/R\$\s?200/)).toBeInTheDocument();
+    expect(confirm.getByText("10 min 00 s")).toBeInTheDocument();
+    expect(post).not.toHaveBeenCalled();
+    fireEvent.click(confirm.getByRole("button", { name: "Confirmar viagem" }));
     await vi.waitFor(() =>
       expect(post).toHaveBeenCalledWith(`${W}/me/travel`, { commandId: expect.any(String), provinceId: "pe-recife" }),
     );

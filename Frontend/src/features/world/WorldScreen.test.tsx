@@ -62,7 +62,7 @@ async function renderScreen(realtime: RealtimeClient | null = null) {
 }
 
 function panel() {
-  return within(screen.getByRole("complementary", { name: "Província selecionada" }));
+  return within(screen.getByRole("dialog", { name: "Província selecionada" }));
 }
 
 describe("WorldScreen", () => {
@@ -119,11 +119,11 @@ describe("WorldScreen", () => {
 
     fireEvent.click(teresina);
     expect(panel().getByText("Piauí", { selector: "dd" })).toBeInTheDocument();
-    expect(panel().getByText("está aqui")).toBeInTheDocument();
+    expect(panel().getByText("Você está aqui")).toBeInTheDocument();
 
     fireEvent.click(salvador);
     expect(panel().getByText("Bahia", { selector: "dd" })).toBeInTheDocument();
-    expect(panel().queryByText("está aqui")).not.toBeInTheDocument();
+    expect(panel().queryByText("Você está aqui")).not.toBeInTheDocument();
   });
 
   it("sai do mundo e avisa quem abriu a tela", async () => {

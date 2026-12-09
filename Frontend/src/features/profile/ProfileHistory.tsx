@@ -103,11 +103,11 @@ export function ProfileHistory({ api, worldId, accountId }: { api: ApiClient; wo
   };
 
   return (
-    <div className="card" aria-label="Históricos">
-      <h3>Históricos</h3>
-      <div className="history-kinds">
+    <div className="card prof-panel" aria-label="Históricos">
+      <h3 className="lbl">Históricos</h3>
+      <div className="prof-segments" role="group" aria-label="Escolha o histórico">
         {KINDS.map((item) => (
-          <button key={item.kind} type="button" className="link-button" disabled={busy}
+          <button key={item.kind} type="button" className="prof-segment" disabled={busy}
             aria-pressed={view?.kind === item.kind} onClick={() => void open(item.kind)}>
             {item.label}
           </button>

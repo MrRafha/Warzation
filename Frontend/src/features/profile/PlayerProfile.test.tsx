@@ -81,7 +81,9 @@ describe("Perfil de outro jogador", () => {
     const actions = within(screen.getByLabelText("Ações"));
     fireEvent.change(await actions.findByLabelText("Valor"), { target: { value: "1000" } });
     fireEvent.click(actions.getByRole("button", { name: "Continuar" }));
-    expect(actions.getByText(/Enviar R\$\s?1\.000(,00)? para Jogador 2\?/)).toBeInTheDocument();
+    expect(actions.getByRole("group", { name: "Confirmar envio" })).toHaveTextContent(
+      /Enviar R\$\s?1\.000(,00)? para Jogador 2\?/,
+    );
     expect(post).not.toHaveBeenCalled();
     fireEvent.click(actions.getByRole("button", { name: "Confirmar" }));
     await vi.waitFor(() =>
@@ -92,7 +94,7 @@ describe("Perfil de outro jogador", () => {
       }),
     );
 
-    fireEvent.change(actions.getByLabelText("Para Jogador 2"), { target: { value: "Oi" } });
+    fireEvent.change(actions.getByLabelText("Mensagem para Jogador 2"), { target: { value: "Oi" } });
     fireEvent.click(actions.getByRole("button", { name: "Enviar mensagem" }));
     await vi.waitFor(() => expect(post).toHaveBeenCalledWith(`${W}/messages`, expect.objectContaining({ body: "Oi" })));
   });

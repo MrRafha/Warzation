@@ -2,18 +2,22 @@ import { lazy, Suspense, useState, type FormEvent, type ReactNode } from "react"
 import { ApiError, type ApiClient } from "../../lib/apiClient";
 import type { WorldView } from "../world/types";
 import { loginWithPassword, registerAccount, requestPasswordReset } from "./authApi";
+import logo from "../../assets/logo.svg";
+import logoDark from "../../assets/logo-borda-branca.svg";
 import "../../styles/auth.css";
 
 const Globe = lazy(() => import("./Globe").then((module) => ({ default: module.Globe })));
 
-/** Capacete com caneta: o ícone do jogo (design/design-system/assets/Marca). */
-export function BrandMark({ size = 56 }: { size?: number }) {
+/**
+ * Logo do jogo. No tema escuro (o padrão) vai a versão de borda branca; no
+ * claro, a normal. O CSS escolhe qual das duas aparece pelo tema.
+ */
+export function BrandMark({ size = 96 }: { size?: number }) {
   return (
-    <svg className="auth-mark" viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" focusable="false">
-      <path d="M8 44a22 22 0 0 1 44 0z" fill="var(--brand)" />
-      <rect x="3" y="44" width="54" height="7" rx="2" fill="var(--brand)" />
-      <path d="M38 6l14 14-17 17-11 2 2-11z" fill="var(--ink)" stroke="var(--bg)" strokeWidth="2" />
-    </svg>
+    <span className="auth-mark" style={{ width: size, height: size }}>
+      <img className="auth-mark-dark" src={logoDark} width={size} height={size} alt="" />
+      <img className="auth-mark-light" src={logo} width={size} height={size} alt="" />
+    </span>
   );
 }
 
@@ -192,6 +196,7 @@ export function LoginScreen({
     <div className="auth auth-pc">
       <section className="auth-hero">
         <div className="auth-hero-text">
+          <BrandMark size={128} />
           <h1>Warzation</h1>
           <p>Trabalhe, vote, escreva e lute pelo seu estado. {worldLine}</p>
         </div>

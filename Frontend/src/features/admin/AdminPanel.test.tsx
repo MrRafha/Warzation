@@ -324,6 +324,25 @@ describe("AdminPanel (Docs/06, seção 8, partes 1 a 4)", () => {
     );
   });
 
+  it("dá diamantes com motivo e mostra quantos o jogador tem", async () => {
+    const post = vi.fn().mockResolvedValue({ ...players[0], diamonds: 300 });
+    const { api } = fakeApi({ post });
+    render(<AdminPanel api={api} />);
+    await signIn();
+    fireEvent.click(screen.getByRole("button", { name: `Ver jogadores de ${worldView().name}` }));
+    await screen.findByRole("table", { name: `Jogadores de ${worldView().name}` });
+    fireEvent.click(screen.getByRole("button", { name: "Ajustar diamantes de Ana" }));
+    fireEvent.change(screen.getByLabelText("Diamantes"), { target: { value: "300" } });
+    fireEvent.change(screen.getByLabelText(/Motivo \(fica/), { target: { value: "prêmio do evento" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar ajuste" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Deu 300 diamantes para Ana. Agora tem 300.");
+    expect(post).toHaveBeenCalledWith(
+      `/api/v1/admin/worlds/${worldView().id}/players/jogador-1/diamonds`,
+      { amount: 300, reason: "prêmio do evento" },
+      TOKEN,
+    );
+  });
+
   it("publica e tira o aviso para todos", async () => {
     const withNotice = { ...worldView(), notice: { text: "Manutenção às 22h", at: "2026-12-08T20:00:00Z" } };
     let current = worldView();
