@@ -12,6 +12,7 @@ import {
   type ArticleView,
   type PressResult,
 } from "./pressApi";
+import { Avatar } from "../profile/Avatar";
 import { PlayerLink } from "../profile/PlayerLink";
 
 type Props = { api: ApiClient; worldId: string; articleId: string; onBack: () => void };
@@ -58,12 +59,13 @@ export function ArticleScreen({ api, worldId, articleId, onBack }: Props) {
   const byId = new Map(view.comments.map((item) => [item.id, item]));
 
   return (
-    <section className="tab-panel" aria-label="Artigo">
+    <section className="tab-panel press press-article" aria-label="Artigo">
       <button type="button" className="link-button" onClick={onBack}>
         Voltar
       </button>
-      <h2>{article.title}</h2>
-      <p className="muted small">
+      <h2 className="press-article-title">{article.title}</h2>
+      <p className="sm mut press-byline">
+        <Avatar id={article.authorId} name={article.authorName ?? "?"} size="md" />
         <PlayerLink accountId={article.authorId}>{article.authorName ?? article.authorId}</PlayerLink> ·{" "}
         {LANGUAGE_NAMES[article.language] ?? article.language} ·{" "}
         {new Date(article.createdAt).toLocaleString("pt-BR")}
@@ -72,7 +74,7 @@ export function ArticleScreen({ api, worldId, articleId, onBack }: Props) {
       </p>
       {editing ? (
         <div className="card" aria-label="Editar artigo">
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="art-titulo">Título</label>
             <input
               id="art-titulo"
@@ -80,7 +82,7 @@ export function ArticleScreen({ api, worldId, articleId, onBack }: Props) {
               onChange={(event) => setEditing({ ...editing, title: event.target.value })}
             />
           </div>
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="art-texto">Texto</label>
             <textarea
               id="art-texto"
@@ -91,7 +93,7 @@ export function ArticleScreen({ api, worldId, articleId, onBack }: Props) {
           </div>
           <button
             type="button"
-            className="pol-button"
+            className="btn"
             disabled={busy}
             onClick={() =>
               void apply(() => editArticle(api, worldId, article.id, editing.title, editing.body)).then(
@@ -120,7 +122,7 @@ export function ArticleScreen({ api, worldId, articleId, onBack }: Props) {
         <p>
           <button
             type="button"
-            className="pol-button"
+            className="btn"
             disabled={busy}
             onClick={() => void apply(() => voteArticle(api, worldId, article.id, true))}
           >
@@ -128,7 +130,7 @@ export function ArticleScreen({ api, worldId, articleId, onBack }: Props) {
           </button>{" "}
           <button
             type="button"
-            className="pol-button"
+            className="btn"
             disabled={busy}
             onClick={() => void apply(() => voteArticle(api, worldId, article.id, false))}
           >
@@ -180,7 +182,7 @@ export function ArticleScreen({ api, worldId, articleId, onBack }: Props) {
           </li>
         ))}
       </ul>
-      <div className="pol-field">
+      <div className="press-field">
         <label htmlFor="art-comentario">
           {replyTo ? `Resposta a ${replyTo.authorName ?? replyTo.authorId}` : "Comentário"}
         </label>
@@ -193,7 +195,7 @@ export function ArticleScreen({ api, worldId, articleId, onBack }: Props) {
         />
         <button
           type="button"
-          className="pol-button"
+          className="btn"
           disabled={busy || comment.trim() === ""}
           onClick={() =>
             void apply(() => commentArticle(api, worldId, article.id, comment.trim(), replyTo?.id ?? null)).then(

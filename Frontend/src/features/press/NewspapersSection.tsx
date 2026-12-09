@@ -109,13 +109,13 @@ export function NewspapersSection({ api, worldId, onOpen }: Props) {
       {list.createProblem ? (
         <p className="muted small">Criar jornal: {list.createProblem}.</p>
       ) : (
-        <button type="button" className="pol-button" onClick={() => setCreating(!creating)}>
+        <button type="button" className="btn" onClick={() => setCreating(!creating)}>
           {creating ? "Fechar" : `Criar jornal (${money.format(list.cost)})`}
         </button>
       )}
       {creating && !list.createProblem && (
         <div className="card" aria-label="Novo jornal">
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="jornal-nome">Nome do jornal</label>
             <input
               id="jornal-nome"
@@ -124,7 +124,7 @@ export function NewspapersSection({ api, worldId, onOpen }: Props) {
               onChange={(event) => setDraft({ ...draft, name: event.target.value })}
             />
           </div>
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="jornal-lema">Lema (opcional)</label>
             <input
               id="jornal-lema"
@@ -133,7 +133,7 @@ export function NewspapersSection({ api, worldId, onOpen }: Props) {
               onChange={(event) => setDraft({ ...draft, slogan: event.target.value })}
             />
           </div>
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="jornal-idioma">Idioma do jornal</label>
             <select
               id="jornal-idioma"
@@ -152,7 +152,7 @@ export function NewspapersSection({ api, worldId, onOpen }: Props) {
           </p>
           <button
             type="button"
-            className="pol-button"
+            className="btn"
             disabled={busy || draft.name.trim().length < list.nameMin}
             onClick={() =>
               void run(() => createNewspaper(api, worldId, draft.name, draft.slogan, draft.language)).then(

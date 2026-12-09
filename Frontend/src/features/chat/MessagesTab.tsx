@@ -1,3 +1,4 @@
+import { Avatar } from "../profile/Avatar";
 import { useCallback, useEffect, useId, useState } from "react";
 import type { ApiClient } from "../../lib/apiClient";
 import { secondsUntil, useNow } from "../../lib/time";
@@ -188,7 +189,8 @@ export function MessagesTab({ api, worldId, me, rules, signal = 0, onUnread }: P
             {inbox.messages.map((message) => {
               const received = message.from.accountId !== me.accountId;
               return (
-                <li key={message.id}>
+                <li key={message.id} className="chat-msg">
+                  <Avatar id={message.from.accountId} name={message.from.name} size="md" />
                   <div className="pol-grow">
                     <p className="chat-meta">
                       <strong>{sender(message)}</strong>{" "}

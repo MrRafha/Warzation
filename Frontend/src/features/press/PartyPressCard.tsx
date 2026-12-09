@@ -33,7 +33,7 @@ export function PartyPressCard({ api, worldId, onPublished }: Props) {
         <p className="muted small">Não dá: {status.problem}.</p>
       ) : (
         <>
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="partido-idioma">Idioma da nota</label>
             <select
               id="partido-idioma"
@@ -47,7 +47,7 @@ export function PartyPressCard({ api, worldId, onPublished }: Props) {
               ))}
             </select>
           </div>
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="partido-titulo">Título da nota</label>
             <input
               id="partido-titulo"
@@ -55,7 +55,7 @@ export function PartyPressCard({ api, worldId, onPublished }: Props) {
               onChange={(event) => setDraft({ ...draft, title: event.target.value })}
             />
           </div>
-          <div className="pol-field">
+          <div className="press-field">
             <label htmlFor="partido-corpo">Texto da nota</label>
             <textarea
               id="partido-corpo"
@@ -66,7 +66,7 @@ export function PartyPressCard({ api, worldId, onPublished }: Props) {
           </div>
           <button
             type="button"
-            className="pol-button"
+            className="btn"
             disabled={busy || draft.title.trim() === "" || draft.body.trim() === ""}
             onClick={() =>
               void run(() => publishForParty(api, worldId, draft.language, draft.title, draft.body)).then((result) => {

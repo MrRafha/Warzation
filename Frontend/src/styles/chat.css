@@ -21,3 +21,24 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.chat {
+  border-radius: var(--radius-sm);
+  background: var(--surface-100);
+}
+
+.frame-dock .chat,
+.frame-chat .chat {
+  padding: 0;
+  background: none;
+}
+
+.chat-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.chat-msg .pol-grow {
+  min-width: 0;
+}

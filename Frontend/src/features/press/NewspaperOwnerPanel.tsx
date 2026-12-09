@@ -39,12 +39,12 @@ export function NewspaperOwnerPanel({ api, worldId, view, busy, apply }: Props) 
     <div className="card" aria-label="Administração do jornal">
       <h3>Administração</h3>
       <p className="small">Caixa: {money.format(view.treasury)}</p>
-      <div className="pol-field">
+      <div className="press-field">
         <label htmlFor="jornal-saque">Sacar do caixa</label>
         <input id="jornal-saque" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
         <button
           type="button"
-          className="pol-button"
+          className="btn"
           disabled={busy || !(Number(amount) > 0)}
           onClick={() => void apply(() => withdrawTreasury(api, worldId, id, Number(amount))).then(() => setAmount(""))}
         >
@@ -53,7 +53,7 @@ export function NewspaperOwnerPanel({ api, worldId, view, busy, apply }: Props) 
       </div>
 
       <h4>Anúncios</h4>
-      <div className="pol-field">
+      <div className="press-field">
         <label htmlFor="jornal-preco-anuncio">Preço por 24 horas</label>
         <input
           id="jornal-preco-anuncio"
@@ -63,7 +63,7 @@ export function NewspaperOwnerPanel({ api, worldId, view, busy, apply }: Props) 
         />
         <button
           type="button"
-          className="pol-button"
+          className="btn"
           disabled={busy}
           onClick={() => void apply(() => setAdPolicy(api, worldId, id, Number(price), view.adsPaused))}
         >
@@ -84,7 +84,7 @@ export function NewspaperOwnerPanel({ api, worldId, view, busy, apply }: Props) 
         Pago do caixa na virada do dia, nesta ordem; quando o caixa não cobre, quem sobrou não recebe.
       </p>
       {PAY_ORDER.map((role) => (
-        <div className="pol-field" key={role}>
+        <div className="press-field" key={role}>
           <label htmlFor={`salario-${role}`}>{ROLE_NAMES[role]}</label>
           <input
             id={`salario-${role}`}
@@ -96,7 +96,7 @@ export function NewspaperOwnerPanel({ api, worldId, view, busy, apply }: Props) 
       ))}
       <button
         type="button"
-        className="pol-button"
+        className="btn"
         disabled={busy}
         onClick={() =>
           void apply(() =>
@@ -113,7 +113,7 @@ export function NewspaperOwnerPanel({ api, worldId, view, busy, apply }: Props) 
       ) : (
         <button
           type="button"
-          className="pol-button"
+          className="btn"
           disabled={busy}
           onClick={() => void apply(() => moveNewspaper(api, worldId, id))}
         >

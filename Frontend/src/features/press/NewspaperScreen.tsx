@@ -162,7 +162,7 @@ export function NewspaperScreen({ api, worldId, newspaperId, myId, onBack, onOpe
           ) : (
             <button
               type="button"
-              className="pol-button"
+              className="btn"
               disabled={busy}
               onClick={() => void apply(() => subscribeNewspaper(api, worldId, card.id, true))}
             >
@@ -238,7 +238,7 @@ export function NewspaperScreen({ api, worldId, newspaperId, myId, onBack, onOpe
           ) : (
             <>
               {general && (
-                <div className="pol-field">
+                <div className="press-field">
                   <label htmlFor="jornal-texto-idioma">Idioma do texto</label>
                   <select
                     id="jornal-texto-idioma"
@@ -253,7 +253,7 @@ export function NewspaperScreen({ api, worldId, newspaperId, myId, onBack, onOpe
                   </select>
                 </div>
               )}
-              <div className="pol-field">
+              <div className="press-field">
                 <label htmlFor="jornal-texto-titulo">Título do texto</label>
                 <input
                   id="jornal-texto-titulo"
@@ -261,7 +261,7 @@ export function NewspaperScreen({ api, worldId, newspaperId, myId, onBack, onOpe
                   onChange={(event) => setDraft({ ...draft, title: event.target.value })}
                 />
               </div>
-              <div className="pol-field">
+              <div className="press-field">
                 <label htmlFor="jornal-texto-corpo">Texto do jornal</label>
                 <textarea
                   id="jornal-texto-corpo"
@@ -273,7 +273,7 @@ export function NewspaperScreen({ api, worldId, newspaperId, myId, onBack, onOpe
               <p className="muted small">Cada membro publica 1 texto por dia; retirar não devolve a vez.</p>
               <button
                 type="button"
-                className="pol-button"
+                className="btn"
                 disabled={busy || draft.title.trim() === "" || draft.body.trim() === ""}
                 onClick={() =>
                   void run(() =>
@@ -329,7 +329,7 @@ export function NewspaperScreen({ api, worldId, newspaperId, myId, onBack, onOpe
             </p>
           )}
           {roles.length > 0 && (
-            <div className="pol-field">
+            <div className="press-field">
               <label htmlFor="jornal-convidar">Convidar</label>
               <select
                 id="jornal-convidar"
@@ -357,7 +357,7 @@ export function NewspaperScreen({ api, worldId, newspaperId, myId, onBack, onOpe
               </select>
               <button
                 type="button"
-                className="pol-button"
+                className="btn"
                 disabled={busy || invite.accountId === ""}
                 onClick={() =>
                   void apply(() =>
@@ -392,7 +392,7 @@ export function NewspaperScreen({ api, worldId, newspaperId, myId, onBack, onOpe
               </p>
               <button
                 type="button"
-                className="pol-button"
+                className="btn"
                 disabled={busy}
                 onClick={() => void apply(() => closeNewspaper(api, worldId, card.id))}
               >

@@ -10,6 +10,7 @@ import type { ChatResult, ChatView } from "./types";
 import "../../styles/politics.css";
 import "../../styles/chat.css";
 import { PlayerLink } from "../profile/PlayerLink";
+import { Avatar } from "../profile/Avatar";
 
 type Props = {
   api: ApiClient;
@@ -137,7 +138,8 @@ export function CountryChat({ api, worldId, me, rules, signal = 0 }: Props) {
           {chat.messages.map((message) => {
             const mine = message.author.accountId === me.accountId;
             return (
-              <li key={message.id}>
+              <li key={message.id} className="chat-msg">
+                <Avatar id={message.author.accountId} name={message.author.name} size="md" />
                 <div className="pol-grow">
                   <p className="chat-meta">
                     <strong>
