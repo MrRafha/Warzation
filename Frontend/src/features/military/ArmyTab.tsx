@@ -6,6 +6,7 @@ import type { PlayerView } from "../world/types";
 import { getMe } from "../world/worldApi";
 import { dismissUnits, getArmy, moveUnits, trainUnits } from "./armyApi";
 import { WarsPanel } from "./WarsPanel";
+import "../../styles/military.css";
 import type { ArmyResult, ArmyTarget, ArmyView, UnitType, UnitView } from "./types";
 
 export const unitLabel: Record<UnitType, string> = {
@@ -138,31 +139,57 @@ export function ArmyTab({ api, worldId, me, onPlayer, mode = "quartel", onOpenQu
     moveBlocked = "O exército principal está cheio.";
   }
 
-  const summary = (
-      <div className="card" aria-label="Resumo do exército">
-        <p>
-          <strong>Poder militar {number.format(army.power)}</strong> · Quartel nível {army.quartelLevel}
-        </p>
-        <p className="muted small">
-          Exército principal {number.format(army.mainUnits)} de {number.format(army.capacity)} · reserva{" "}
-          {number.format(army.reserveUnits)} de {number.format(army.reserveCapacity)}
-          {army.discountBp > 0 ? ` · Suprimento: ${percentOf(army.discountBp)} a menos no treino` : ""}
-        </p>
-        <p className="muted small">
+  const summary =
+    mode === "guerras" && onOpenQuartel ? (
+      <button type="button" className="card army-link" aria-label="Abrir o quartel" onClick={onOpenQuartel}>
+        <span>
+          <span className="lbl">Quartel</span>
+          <span className="sm">
+            Poder militar <span className="fig">{number.format(army.power)}</span> ·{" "}
+            <span className="mut">
+              {number.format(army.mainUnits)}/{number.format(army.capacity)} vagas
+            </span>
+          </span>
+        </span>
+        <span className="mut" aria-hidden="true">
+          ›
+        </span>
+      </button>
+    ) : (
+      <section className="card army-summary" aria-label="Resumo do exército">
+        <div>
+          <p className="lbl">Força total</p>
+          <p className="army-power fig">
+            <span className="frame-sr-only">Poder militar </span>
+            {number.format(army.power)}
+          </p>
+          <p className="sm mut">Quartel nível {army.quartelLevel}</p>
+        </div>
+        <div className="army-cap">
+          <p className="lbl">Capacidade</p>
+          <p className="fig sm">
+            {number.format(army.mainUnits)} / {number.format(army.capacity)}
+          </p>
+          <div className="army-bar">
+            <div style={{ width: `${army.capacity > 0 ? Math.min(100, (army.mainUnits / army.capacity) * 100) : 0}%` }} />
+          </div>
+          <p className="sm mut">
+            Reserva {number.format(army.reserveUnits)} / {number.format(army.reserveCapacity)}
+          </p>
+        </div>
+        {army.discountBp > 0 && (
+          <p className="sm mut army-note">Suprimento: {percentOf(army.discountBp)} a menos no treino.</p>
+        )}
+        <p className="sm mut army-note">
           Só o exército principal luta. A reserva repõe as baixas do mesmo tipo. Cada nível de Quartel dá +1 de
           capacidade.
         </p>
-        {mode === "guerras" && onOpenQuartel && (
-          <button type="button" className="link-button" onClick={onOpenQuartel}>
-            Abrir o quartel
-          </button>
-        )}
-      </div>
-  );
+      </section>
+    );
 
   if (mode === "guerras") {
     return (
-      <section className="tab-panel" aria-label="Guerras">
+      <section className="tab-panel army" aria-label="Guerras">
         {summary}
         <WarsPanel api={api} worldId={worldId} me={me} onPlayer={onPlayer} />
       </section>
@@ -170,87 +197,105 @@ export function ArmyTab({ api, worldId, me, onPlayer, mode = "quartel", onOpenQu
   }
 
   return (
-    <section className="tab-panel" aria-labelledby="army-title">
+    <section className="tab-panel army" aria-labelledby="army-title">
       <h2 id="army-title" className="screen-title">Quartel</h2>
       {summary}
 
-      <ul className="rows" aria-label="Unidades">
-        {army.units.map((item) => (
-          <li key={item.unit} className="card" aria-label={unitLabel[item.unit]}>
-            <div>
-              <strong>{unitLabel[item.unit]}</strong> · poder {item.power}
-              <p className="muted small">
-                {item.unlocked ? `Cada uma: ${cost(item, 1)}` : `Libera com Quartel nível ${item.quartelLevel}`}
-              </p>
-            </div>
-            <p className="small">
-              {number.format(item.main)} no principal · {number.format(item.reserve)} na reserva
-            </p>
-          </li>
-        ))}
-      </ul>
-
-      <div className="card" aria-label="Treinar">
-        <h3>Treinar</h3>
-        <label>
-          Unidade{" "}
-          <select value={unit} onChange={(event) => setUnit(event.target.value as UnitType)}>
-            {army.units.map((item) => (
-              <option key={item.unit} value={item.unit}>
+      <section className="card army-units" aria-label="Unidades">
+        <div className="army-row head">
+          <span className="lbl">Unidade</span>
+          <span className="lbl">Principal</span>
+          <span className="lbl">Reserva</span>
+          <span className="lbl">Força</span>
+        </div>
+        <ul>
+          {army.units.map((item) => (
+            <li key={item.unit} className="army-row" aria-label={unitLabel[item.unit]}>
+              <span>
                 {unitLabel[item.unit]}
-              </option>
-            ))}
-          </select>
-        </label>{" "}
-        <label>
-          Quantidade <input type="number" min={1} value={amount} onChange={(event) => setAmount(event.target.value)} />
-        </label>{" "}
-        <label>
-          Para{" "}
-          <select value={target} onChange={(event) => setTarget(event.target.value as ArmyTarget)}>
-            <option value="MAIN">o exército principal</option>
-            <option value="RESERVE">a reserva</option>
-          </select>
-        </label>
-        {count >= 1 && chosen.unlocked && <p className="muted small">Custo: {cost(chosen, count)}</p>}
+                <span className="sm mut">
+                  {item.unlocked ? `Cada uma: ${cost(item, 1)}` : `Libera com Quartel nível ${item.quartelLevel}`}
+                </span>
+              </span>
+              <span className="fig">{number.format(item.main)}</span>
+              <span className="fig mut">{number.format(item.reserve)}</span>
+              <span className="fig sm mut">{item.unlocked ? number.format(item.power * item.main) : "—"}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="card army-form" aria-label="Treinar">
+        <h3 className="lbl">Treinar</h3>
+        <div className="army-fields">
+          <label className="sm mut">
+            Unidade
+            <select value={unit} onChange={(event) => setUnit(event.target.value as UnitType)}>
+              {army.units.map((item) => (
+                <option key={item.unit} value={item.unit}>
+                  {unitLabel[item.unit]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="sm mut">
+            Quantidade
+            <input type="number" min={1} value={amount} onChange={(event) => setAmount(event.target.value)} />
+          </label>
+          <label className="sm mut">
+            Para
+            <select value={target} onChange={(event) => setTarget(event.target.value as ArmyTarget)}>
+              <option value="MAIN">o exército principal</option>
+              <option value="RESERVE">a reserva</option>
+            </select>
+          </label>
+        </div>
+        {count >= 1 && chosen.unlocked && (
+          <p className="sm army-cost">
+            <span className="mut">Custo</span>
+            <span className="fig">{cost(chosen, count)}</span>
+          </p>
+        )}
         <button
           type="button"
-          className="primary-button"
+          className="btn"
           disabled={busy || blocked != null}
           onClick={() => void apply(() => trainUnits(api, worldId, unit, count, target), true)}
         >
           Treinar
         </button>
-        {blocked && <p className="muted small">{blocked}</p>}
-      </div>
+        {blocked && <p className="sm mut">{blocked}</p>}
+      </section>
 
-      <div className="card" aria-label="Mover ou dispensar">
-        <h3>Mover ou dispensar</h3>
-        <label>
-          Unidade{" "}
-          <select value={moveUnit} onChange={(event) => setMoveUnit(event.target.value as UnitType)}>
-            {army.units.map((item) => (
-              <option key={item.unit} value={item.unit}>
-                {unitLabel[item.unit]}
-              </option>
-            ))}
-          </select>
-        </label>{" "}
-        <label>
-          Quantidade{" "}
-          <input type="number" min={1} value={moveAmount} onChange={(event) => setMoveAmount(event.target.value)} />
-        </label>{" "}
-        <label>
-          Ação{" "}
-          <select value={move} onChange={(event) => setMove(event.target.value as Move)}>
-            <option value="RESERVE">Mandar para a reserva</option>
-            <option value="MAIN">Trazer para o exército principal</option>
-            <option value="DISMISS">Dispensar (não devolve o custo)</option>
-          </select>
-        </label>{" "}
+      <section className="card army-form" aria-label="Mover ou dispensar">
+        <h3 className="lbl">Mover ou dispensar</h3>
+        <div className="army-fields">
+          <label className="sm mut">
+            Unidade
+            <select value={moveUnit} onChange={(event) => setMoveUnit(event.target.value as UnitType)}>
+              {army.units.map((item) => (
+                <option key={item.unit} value={item.unit}>
+                  {unitLabel[item.unit]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="sm mut">
+            Quantidade
+            <input type="number" min={1} value={moveAmount} onChange={(event) => setMoveAmount(event.target.value)} />
+          </label>
+          <label className="sm mut">
+            Ação
+            <select value={move} onChange={(event) => setMove(event.target.value as Move)}>
+              <option value="RESERVE">Mandar para a reserva</option>
+              <option value="MAIN">Trazer para o exército principal</option>
+              <option value="DISMISS">Dispensar (não devolve o custo)</option>
+            </select>
+          </label>
+        </div>
         <button
           type="button"
-          className="link-button"
+          className="btn2"
           disabled={busy || moveBlocked != null}
           onClick={() =>
             void apply(
@@ -264,8 +309,8 @@ export function ArmyTab({ api, worldId, me, onPlayer, mode = "quartel", onOpenQu
         >
           Aplicar
         </button>
-        {moveBlocked && <p className="muted small">{moveBlocked}</p>}
-      </div>
+        {moveBlocked && <p className="sm mut">{moveBlocked}</p>}
+      </section>
       <ErrorLine message={error} />
     </section>
   );

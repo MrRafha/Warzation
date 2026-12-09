@@ -66,14 +66,16 @@ describe("ArmyTab", () => {
     });
     const onPlayer = vi.fn();
     render(<ArmyTab api={{ get, post } as unknown as ApiClient} worldId="w1" me={me} onPlayer={onPlayer} />);
-    expect(await screen.findByText("Poder militar 600")).toBeTruthy();
+    expect(await screen.findByRole("region", { name: "Resumo do exército" })).toHaveTextContent("Poder militar 600");
     expect(screen.getByText("Libera com Quartel nível 5")).toBeTruthy();
 
     fireEvent.change(screen.getAllByLabelText("Quantidade")[0], { target: { value: "5" } });
     expect(screen.getByText("Falta couro no armazém.")).toBeTruthy();
     fireEvent.change(screen.getAllByLabelText("Quantidade")[0], { target: { value: "2" } });
     fireEvent.click(screen.getByRole("button", { name: "Treinar" }));
-    expect(await screen.findByText("Poder militar 602")).toBeTruthy();
+    await vi.waitFor(() =>
+      expect(screen.getByRole("region", { name: "Resumo do exército" })).toHaveTextContent("Poder militar 602"),
+    );
     expect(post).toHaveBeenCalledWith(
       `${A}/train`,
       expect.objectContaining({ unit: "INFANTARIA", amount: 2, target: "MAIN" }),

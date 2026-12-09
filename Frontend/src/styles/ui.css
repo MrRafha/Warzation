@@ -86,3 +86,9 @@ progress.bar.atk::-webkit-progress-value { background: var(--attack); }
 progress.bar.atk::-moz-progress-bar { background: var(--attack); }
 progress.bar.def::-webkit-progress-value { background: var(--defense); }
 progress.bar.def::-moz-progress-bar { background: var(--defense); }
+
+/* Botão pequeno da barra de cima (ex.: "+ Declarar"). */
+.frame-top .btn.sm,
+.frame-top .btn2.sm {
+  min-height: 36px;
+}
