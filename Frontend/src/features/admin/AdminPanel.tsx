@@ -20,6 +20,7 @@ import {
   type ScenarioSummary,
 } from "./adminApi";
 import { isLive, messageOf, when } from "./adminFormat";
+import { AccountsView } from "./AdminAccounts";
 import { MetricsView } from "./AdminMetrics";
 import { ModerationView } from "./AdminModeration";
 import { NoticeView } from "./AdminNotice";
@@ -28,7 +29,7 @@ import "../../styles/admin.css";
 import { ObserverScreen } from "./ObserverScreen";
 
 type Props = { api: ApiClient };
-type View = "mundos" | "metricas" | "moderacao" | "aviso" | "evento" | "observar";
+type View = "mundos" | "contas" | "metricas" | "moderacao" | "aviso" | "evento" | "observar";
 
 const STATUS_LABEL: Record<WorldView["status"], string> = {
   SCHEDULED: "Agendado",
@@ -120,6 +121,9 @@ export function AdminPanel({ api }: Props) {
           <button type="button" role="tab" aria-selected={view === "mundos"} onClick={() => setView("mundos")}>
             Mundos e jogadores
           </button>
+          <button type="button" role="tab" aria-selected={view === "contas"} onClick={() => setView("contas")}>
+            Contas
+          </button>
           <button type="button" role="tab" aria-selected={view === "metricas"} onClick={() => setView("metricas")}>
             Métricas
           </button>
@@ -144,6 +148,8 @@ export function AdminPanel({ api }: Props) {
         <p className="pol-muted">Carregando mundos…</p>
       ) : view === "mundos" ? (
         <WorldsView api={api} call={call} worlds={worlds} onChanged={reloadWorlds} />
+      ) : view === "contas" ? (
+        <AccountsView api={api} call={call} />
       ) : view === "metricas" ? (
         <MetricsView api={api} call={call} worlds={worlds} />
       ) : view === "moderacao" ? (

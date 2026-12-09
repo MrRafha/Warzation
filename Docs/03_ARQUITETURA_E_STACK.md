@@ -555,33 +555,48 @@ O dia do mundo avança no servidor, com ou sem jogadores conectados.
 - Todo cálculo de tempo usa o `Clock` do servidor, e os testes o substituem
   por um relógio controlado.
 
-### Identificação de jogadores (provisória)
+### Contas e sessões
 
-O protótipo **não tem login**. Existem jogadores de teste configurados no
-Backend (`application.players.test-players`), cada um com um token definido
-por variável de ambiente (`PLAYER_1_TOKEN`, `PLAYER_2_TOKEN`) ou em
-`application-local.yml`. Nenhum token real é versionado; só o perfil `test` tem
-tokens fixos, usados pelos testes automatizados. A conta (`accounts`) de cada
-jogador de teste é criada no primeiro comando.
+O jogador entra com **e-mail e senha** (`AuthController`, `AuthService`). Não
+há jogadores de teste nem tokens fixos fora dos testes automatizados.
 
-- **HTTP:** `Authorization: Bearer <token>`. Rotas de ordem usam `@CurrentPlayer`;
-  sem token válido, a resposta é `401 UNAUTHENTICATED`. Leituras públicas
-  (health, mapa, mundos) não exigem identificação.
+- **Rotas:** `POST /api/v1/auth/register` `{ name, email, password }` → `201 { token }`;
+  `POST /api/v1/auth/login` `{ email, password }` → `200 { token }`;
+  `POST /api/v1/auth/logout` (com o `Bearer`) → `204`;
+  `POST /api/v1/auth/forgot-password` `{ email }` → `204` sempre.
+- **Regras:** nome de 3 a 50 caracteres e único (sem diferenciar maiúsculas);
+  e-mail guardado em minúsculas e único; senha de 8 a 72 caracteres, guardada com
+  BCrypt (`spring-security-crypto`, sem o filtro do Spring Security). Erros:
+  `400` com o campo em `fields`, `409 EMAIL_TAKEN`/`NAME_TAKEN`, `401` para
+  e-mail ou senha errados (mesma resposta e mesmo tempo nos dois casos).
+- **Limite:** 5 senhas erradas em 15 min travam o e-mail por 15 min
+  (`429 TOO_MANY_ATTEMPTS` com `Retry-After`; `LoginThrottle`, em memória).
+- **Sessão:** o token é aleatório (32 bytes, base64url). O banco guarda só o
+  hash SHA-256 em `account_sessions`; o token nunca vai para o log. Vale 30 dias
+  desde o último uso (renovado no máximo uma vez por hora).
+- **Esqueci minha senha:** não há envio de e-mail. O pedido vai para
+  `password_reset_requests` e aparece no painel do admin, que gera uma senha
+  provisória (`POST /api/v1/admin/accounts/{id}/credentials`, que também derruba
+  as sessões da conta). A mesma rota, com `{ email }`, liga e-mail e senha a uma
+  conta antiga (ex.: `jogador-1` do protótipo) sem perder o progresso.
+  `GET /api/v1/admin/accounts` e `GET /api/v1/admin/password-requests` listam
+  contas e pedidos.
+- **HTTP:** `Authorization: Bearer <token>`. Rotas de ordem usam `@CurrentPlayer`
+  (`PlayerDirectory` resolve a sessão); sem sessão válida, a resposta é
+  `401 UNAUTHENTICATED`. Leituras públicas (health, mapa, mundos) não exigem
+  identificação.
 - **WebSocket:** navegadores não enviam cabeçalhos no handshake, então a
-  identificação é a mensagem `AUTHENTICATE`. Sem ela, `JOIN_WORLD` é recusado.
-  Três tokens inválidos seguidos fecham a conexão, e uma conexão não pode
-  trocar de jogador.
+  identificação é a mensagem `AUTHENTICATE` com o mesmo token. Sem ela,
+  `JOIN_WORLD` é recusado. Três tokens inválidos seguidos fecham a conexão, e
+  uma conexão não pode trocar de jogador.
 - **O jogador sempre vem do token**, nunca do corpo da mensagem: um campo
   `playerId` enviado pelo cliente é ignorado. Cada comando registra a conta de
   quem o enviou.
-- Tokens precisam ter ao menos 16 caracteres e ser diferentes entre si. Ficam
-  em memória só como hash SHA-256 e nunca vão para o log. Jogador com token
-  vazio fica desativado.
-- **Frontend:** o token é digitado na tela e guardado por aba
-  (`sessionStorage`), então duas abas podem ser dois jogadores.
-
-Quando houver login de verdade, `PlayerDirectory` e `CurrentPlayerArgumentResolver`
-são os pontos a substituir.
+- **Frontend:** o token do login fica em `localStorage`, então a sessão vale
+  entre abas e depois de fechar o navegador; **Sair da conta** chama o logout.
+- **Testes automatizados:** `src/test/resources/db/test-seed/R__contas_de_teste.sql`
+  (só no classpath dos testes, ligado em `application-test.yml`) cria as contas
+  `jogador-1..3` com sessões de token fixo `token-de-teste-jogador-N`.
 
 ### Contrato do WebSocket
 

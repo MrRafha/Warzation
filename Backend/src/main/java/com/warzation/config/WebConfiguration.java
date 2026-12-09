@@ -9,7 +9,7 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
-@EnableConfigurationProperties({WebProperties.class, PlayersProperties.class})
+@EnableConfigurationProperties(WebProperties.class)
 public class WebConfiguration implements WebMvcConfigurer {
 
     private final WebProperties webProperties;

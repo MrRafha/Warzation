@@ -66,14 +66,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Tokens aleatórios por execução: nada fixo no repositório.
-      - name: Gerar tokens dos jogadores de teste
+      # Token do admin aleatório por execução; os jogadores criam conta com e-mail e senha no smoke.
+      - name: Gerar token do admin
         run: |
-          for n in 1 2; do
-            token=$(openssl rand -hex 24)
-            echo "::add-mask::$token"
-            echo "PLAYER_${n}_TOKEN=$token" >> "$GITHUB_ENV"
-          done
           token=$(openssl rand -hex 24)
           echo "::add-mask::$token"
           echo "ADMIN_TOKEN=$token" >> "$GITHUB_ENV"

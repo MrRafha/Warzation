@@ -51,6 +51,11 @@ admin_post() { # caminho, corpo -> como post_as, com o token do admin
     -H "X-Admin-Token: $ADMIN_TOKEN" -d "$2" "$API$1"
 }
 uuid() { cat /proc/sys/kernel/random/uuid; }
+auth_post() { # caminho, corpo -> como post_as, sem token
+  curl -sS -o /tmp/resp.json -w '%{http_code}' -H 'Content-Type: application/json' -d "$2" "$API$1"
+}
+# Senha aleatória por execução, para as duas contas do smoke.
+PASSWORD=$(openssl rand -hex 12)
 days_processed() { curl -fsS "$API/api/v1/worlds/$WORLD_ID" | jq .clock.daysProcessed; }
 
 start_backend
@@ -60,6 +65,13 @@ expect_eq "$(curl -fsS "$API/api/v1/scenarios/nordeste-teste" | jq -r '.scenario
   "pi-teresina" "capitais dos estados no cenário"
 expect_eq "$(curl -fsS "$API/api/v1/rules" | jq '.world.seasonDays')" "45" "regras v0 empacotadas no jar"
 expect_eq "$(curl -sS -o /dev/null -w '%{http_code}' "$API/api/v1/rooms/dev")" "404" "sala de teste removida"
+
+# Contas com e-mail e senha: o cadastro devolve o token da sessão.
+expect_eq "$(auth_post /api/v1/auth/register "{\"name\":\"Jogador Um\",\"email\":\"um@smoke.local\",\"password\":\"$PASSWORD\"}")" "201" "conta 1 criada"
+PLAYER_1_TOKEN=$(jq -r .token /tmp/resp.json)
+expect_eq "$(auth_post /api/v1/auth/register "{\"name\":\"Jogador Dois\",\"email\":\"dois@smoke.local\",\"password\":\"$PASSWORD\"}")" "201" "conta 2 criada"
+PLAYER_2_TOKEN=$(jq -r .token /tmp/resp.json)
+expect_eq "$(auth_post /api/v1/auth/login "{\"email\":\"um@smoke.local\",\"password\":\"errada-errada\"}")" "401" "senha errada é recusada"
 
 # Portão da Etapa 0: um mundo com duas contas em países diferentes.
 # Só o admin abre mundo (Docs/06, E1).
@@ -94,7 +106,8 @@ echo "ok: virada do dia retomou após reinício ($DAYS_BEFORE -> $DAYS_AFTER dia
 expect_eq "$(curl -fsS "$API/api/v1/worlds/$WORLD_ID" | jq .players)" "2" "jogadores do mundo persistiram após reinício"
 expect_eq "$(curl -fsS "$API/api/v1/worlds/$WORLD_ID/map")" "$WORLD_MAP_BEFORE" "mapa do mundo igual após reinício"
 expect_eq "$(curl -fsS -H "Authorization: Bearer $PLAYER_2_TOKEN" "$API/api/v1/worlds/$WORLD_ID/me" | jq -r .citizenship.id)" \
-  "BA" "cidadania do jogador 2 persistiu"
+  "BA" "cidadania do jogador 2 persistiu (sessão continua valendo após reinício)"
+expect_eq "$(auth_post /api/v1/auth/login "{\"email\":\"dois@smoke.local\",\"password\":\"$PASSWORD\"}")" "200" "login com e-mail e senha após reinício"
 # A virada do dia acrescenta eventos do calendário político (eleições abertas e
 # fechadas), então só o começo do histórico é fixo.
 expect_eq "$(curl -fsS "$API/api/v1/worlds/$WORLD_ID/events" | jq -c '[.[].type][0:3]')" \

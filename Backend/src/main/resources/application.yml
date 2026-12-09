@@ -39,16 +39,6 @@ application:
   admin:
     # Token do admin (cabeçalho X-Admin-Token), provisório até existir o painel. Vazio desliga as rotas /api/v1/admin.
     token: ${ADMIN_TOKEN:}
-  players:
-    # Jogadores de teste do protótipo (provisório, sem contas). Defina os tokens no
-    # ambiente ou em application-local.yml; token vazio desativa o jogador.
-    test-players:
-      - id: jogador-1
-        name: Jogador 1
-        token: ${PLAYER_1_TOKEN:}
-      - id: jogador-2
-        name: Jogador 2
-        token: ${PLAYER_2_TOKEN:}
 
 management:
   endpoints:

@@ -63,6 +63,27 @@ public class Account {
         return banReason;
     }
 
+    /** E-mail do login, já em minúsculas; nulo nas contas antigas até o admin ligar um. */
+    @Column(name = "email", length = 254)
+    private String email;
+
+    /** Hash BCrypt da senha; nulo enquanto a conta não tem senha. */
+    @Column(name = "password_hash", length = 100)
+    private String passwordHash;
+
+    public void setCredentials(String email, String passwordHash) {
+        this.email = email;
+        this.passwordHash = passwordHash;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
     public void enterWorld(String worldId) {
         this.activeWorldId = worldId;
     }
