@@ -132,6 +132,13 @@ export function ProvinceActions({ api, worldId, provinceId, me, rules, onPlayer 
   const t = province.treasury;
   const bonuses = Object.entries(province.factoryBonus);
   const bestBonus = Math.max(0, ...bonuses.map(([, percent]) => percent));
+  // Produção própria por dia: tantas unidades por ponto de bônus, sem o diamante.
+  const income = rules?.provinceIncome;
+  const produced = income
+    ? bonuses
+        .filter(([type, percent]) => type !== "DIAMANTE" && percent > 0)
+        .map(([type, percent]) => [type, percent * income.unitsPerBonusPercent] as const)
+    : [];
   const education = province.buildings.find((b) => b.type === "ESCOLA")?.index ?? "0";
   const educationBp = educationReductionBp(education, rules?.buildings);
   const academicHere = me.skills.academic?.province.id === province.id;
@@ -286,6 +293,15 @@ export function ProvinceActions({ api, worldId, provinceId, me, rules, onPlayer 
             <span className="fig">{number.format(t.ouro)}</span> ouro
           </li>
         </ul>
+        {income && (
+          <p className="sm mut" aria-label="Renda própria da província">
+            Produz por dia:{" "}
+            {produced.length > 0
+              ? produced.map(([type, units]) => `${number.format(units)} de ${resourceName[type] ?? type}`).join(", ")
+              : "nada (sem bônus de recurso)"}
+            . Ganha também {income.marketPercent}% das vendas no mercado de quem está aqui.
+          </p>
+        )}
         {citizen ? (
           <div className="prov-row-buttons" title="Só com cargo: governador, chefe de Estado ou Ministro de Urbanismo">
             <select className="prov-input" aria-label="Prédio" value={buildType} onChange={(e) => setBuildType(e.target.value)}>

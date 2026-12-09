@@ -241,6 +241,10 @@ describe("Província", () => {
     const hospital = buildings.getByRole("listitem", { name: "Hospital" });
     expect(hospital).toHaveTextContent("Saúde 10+");
     expect(hospital).toHaveTextContent("7 HP a cada 6 minutos");
+    // Renda própria: 10 unidades por 1% de bônus, sem o diamante.
+    expect(screen.getByLabelText("Renda própria da província")).toHaveTextContent(
+      "Produz por dia: 60 de couro, 30 de TRM, 30 de petróleo, 30 de ouro. Ganha também 10% das vendas",
+    );
     expect(screen.getByRole("region", { name: "Carreira acadêmica" })).toHaveTextContent(/Educação 0.*−0% no tempo/);
     expect(screen.getByRole("list", { name: "Bônus da região" })).toHaveTextContent(/Diamante\s?\+10%/);
     expect(screen.getByLabelText("Tesouro")).toHaveTextContent(/R\$\s?250\.000/);

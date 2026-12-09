@@ -141,6 +141,8 @@ export type RulesView = {
   politics: PoliticsRules;
   /** Nome e foto: diamantes da troca de nome, horas entre fotos. */
   profile?: { renameDiamonds: number; photoEveryHours: number; photoMaxBytes: number };
+  /** Renda própria da província: unidades por 1% de bônus por dia e % das vendas no mercado. */
+  provinceIncome?: { unitsPerBonusPercent: number; marketPercent: number };
   classes: {
     changeLockDays: number;
     startSkillPoints: number;
