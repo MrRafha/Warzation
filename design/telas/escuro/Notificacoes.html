@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Notificações — celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0;background:#0f1412}
+a{color:#d4a62a}a:hover{color:#f0c34e}
+.lbl{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#9aa39c;margin:0}
+.fig{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.card{background:#161d1a;border:1px solid #2e3a35;border-radius:2px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#e8e4d8;position:relative;padding:0;cursor:pointer;text-decoration:none}
+.badge{position:absolute;top:6px;right:4px;min-width:18px;height:18px;border-radius:999px;background:#d4a62a;color:#14110a;font:500 11px/18px 'IBM Plex Mono',monospace;text-align:center;padding:0 4px;box-sizing:border-box}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9aa39c;text-decoration:none;font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-top:2px solid transparent}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:#d4a62a;color:#14110a;border:0;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:none;color:#e8e4d8;border:1px solid #55635c;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.atk{color:#f07a2d}.def{color:#5b9bd5}.mut{color:#9aa39c}
+.sm{font-size:13px;line-height:18px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;overflow:hidden;position:relative;background:#0f1412;color:#e8e4d8;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:22px;display:flex;flex-direction:column">
+  <header style="height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:0 4px 0 4px;background:#161d1a;border-bottom:1px solid #2e3a35;box-sizing:border-box">
+    <a href="#" class="iconbtn" aria-label="Voltar" style="margin-left:-12px;font-size:24px">‹</a><h1 style="margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:24px;line-height:28px">Notificações</h1>
+    <button class="iconbtn" aria-label="Buscar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button class="iconbtn" aria-label="Notificações, 3 novas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="badge">3</span></button>
+    <button class="iconbtn" aria-label="Abrir menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </header>
+  <main style="flex:1;overflow:hidden;display:flex;flex-direction:column;padding-bottom:64px">
+    <div style="display:flex;align-items:center;gap:8px;padding:12px 16px"><div style="display:flex;gap:6px;align-items:center"><a href="#" style="padding:4px 12px;border-radius:999px;text-decoration:none;font-size:13px;background:#28332e;color:#e8e4d8">Todas</a><a href="#" style="padding:4px 12px;border-radius:999px;text-decoration:none;font-size:13px;border:1px solid #2e3a35;color:#9aa39c">Não lidas 3</a><a href="#" style="padding:4px 12px;border-radius:999px;text-decoration:none;font-size:13px;border:1px solid #2e3a35;color:#9aa39c">Guerra</a><a href="#" style="padding:4px 12px;border-radius:999px;text-decoration:none;font-size:13px;border:1px solid #2e3a35;color:#9aa39c">Dinheiro</a></div></div>
+    <div style="display:flex;align-items:center;padding:0 16px 4px"><span class="sm mut" style="flex:1">3 não lidas</span><a href="#" class="sm" style="text-decoration:none">Marcar todas como lidas</a></div>
+    <div style="border-top:1px solid #2e3a35"><p class="lbl" style="padding:10px 16px 6px;margin:0">hoje</p><div style="display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid #2e3a35;background:#161d1a;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#1f2824;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#f07a2d;stroke-width:1.6"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:600">Ceará atacou Picos</b><span aria-label="não lida" style="width:8px;height:8px;border-radius:999px;background:#d4a62a;flex:none"></span></div><span class="sm mut">O ataque passou a defesa: 182 mil × 152 mil. Faltam 5 h.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">há 12 min</span><a href="#" class="btn2" style="min-height:28px;padding:0 10px;font-size:12px;margin-left:auto">Ir para a guerra</a></span></div>
+    </div><div style="display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid #2e3a35;background:#161d1a;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#1f2824;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#e8e4d8;stroke-width:1.6"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:600">Lia Monte te mandou uma mensagem</b><span aria-label="não lida" style="width:8px;height:8px;border-radius:999px;background:#d4a62a;flex:none"></span></div><span class="sm mut">“Fechado. Te espero na sala às 21h30.”</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">há 24 min</span></span></div>
+    </div><div style="display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid #2e3a35;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#1f2824;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#7cc47f;stroke-width:1.6"><rect x="2" y="6" width="20" height="12"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:500">Salário recebido</b></div><span class="sm mut">+ R$ 1.250 da Fábrica de couro de Ana Prado.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">há 31 min</span></span></div>
+    </div><div style="display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid #2e3a35;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#1f2824;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#d4a62a;stroke-width:1.6"><path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6z"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:500">Lei aprovada no Parlamento</b></div><span class="sm mut">Embargo a Ceará: 11 × 2.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">há 2 h</span></span></div>
+    </div><div style="display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid #2e3a35;background:#161d1a;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#1f2824;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#7cc47f;stroke-width:1.6"><path d="M4 10h16v10H4zM2 7h20v3H2zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:600">Missão completa</b><span aria-label="não lida" style="width:8px;height:8px;border-radius:999px;background:#d4a62a;flex:none"></span></div><span class="sm mut">Trabalhe 5 turnos. Recompensa: R$ 2.000.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">há 3 h</span><a href="#" class="btn2" style="min-height:28px;padding:0 10px;font-size:12px;margin-left:auto">Receber</a></span></div>
+    </div><p class="lbl" style="padding:10px 16px 6px;margin:0">ontem</p><div style="display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid #2e3a35;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#1f2824;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#ec6a62;stroke-width:1.6"><path d="M14 4l6 6M10 8l6 6M4 20l7-7M12 6l6 6-3 3-6-6z"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:500">Seu lance foi coberto</b></div><span class="sm mut">Bené ofereceu R$ 23.500 por 20 diamantes. Faltam 2 h 40.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">ontem 22:10</span><a href="#" class="btn2" style="min-height:28px;padding:0 10px;font-size:12px;margin-left:auto">Dar lance</a></span></div>
+    </div><div style="display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid #2e3a35;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#1f2824;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#7fd3e0;stroke-width:1.6"><path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:500">Comentaram seu artigo</b></div><span class="sm mut">Caio R. em “Picos precisa de estrada”.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">ontem 19:02</span></span></div>
+    </div><div style="display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid #2e3a35;">
+      <span style="width:36px;height:36px;flex:none;border-radius:4px;background:#1f2824;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#ab9ddb;stroke-width:1.6"><path d="M5 21V4M5 4h12l-3 4 3 4H5"/></svg></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;font-weight:500">Convite para fundar partido</b></div><span class="sm mut">Pietra Lins te chamou para a Frente Sertaneja.</span><span class="sm mut" style="display:flex;gap:10px;align-items:center"><span class="fig" style="font-size:12px">ontem 14:30</span></span></div>
+    </div></div>
+  </main>
+
+  <nav aria-label="Seções" style="position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;background:#161d1a;border-top:1px solid #2e3a35;z-index:5"><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Início</a><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>Guerras</a><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Mapa</a><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18"/></svg>Negócios</a><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/></svg>Imprensa</a><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

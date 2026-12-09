@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel de chat — celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#d4a62a}a:hover{color:#f0c34e}
+.tb{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;color:#9aa39c;text-decoration:none;font-size:13px;border-bottom:2px solid transparent}
+.m{display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:22px}
+.m b{font-weight:600}
+.m span{color:#9aa39c;font-size:13px;font-family:'IBM Plex Mono',monospace}
+.badge{min-width:18px;height:18px;border-radius:999px;background:#d4a62a;color:#14110a;font:500 11px/18px 'IBM Plex Mono',monospace;text-align:center;padding:0 4px;box-sizing:border-box}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#0f1412;color:#e8e4d8;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:22px">
+  <div aria-hidden="true" style="position:absolute;inset:0">
+    <div style="height:52px;background:#161d1a;border-bottom:1px solid #2e3a35"></div>
+    <div style="margin:16px;height:160px;background:#161d1a;border:1px solid #2e3a35"></div>
+  </div>
+  <div aria-hidden="true" style="position:absolute;inset:0;background:rgba(6,8,7,.72)"></div>
+
+  <section aria-label="Chat" style="position:absolute;left:0;right:0;bottom:0;height:720px;background:#161d1a;border-top:1px solid #55635c;border-radius:4px 4px 0 0;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;padding:4px 4px 0 16px">
+      <h2 style="margin:0;flex:1;font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:24px;line-height:28px">Chat</h2>
+      <button aria-label="Fechar chat" style="width:44px;height:44px;background:none;border:0;color:#e8e4d8;cursor:pointer"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <nav aria-label="Salas" style="display:flex;overflow-x:auto;border-bottom:1px solid #2e3a35;padding:0 4px">
+      <a href="#" class="tb" aria-current="page" style="color:#d4a62a;border-bottom-color:#d4a62a;font-weight:600">Piauí</a>
+      <a href="#" class="tb">Guerra em Picos<span class="badge">4</span></a>
+      <a href="#" class="tb">FSE<span class="badge">1</span></a>
+      <a href="#" class="tb">Mundial</a>
+    </nav>
+    <div style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;justify-content:flex-end">
+      <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:4px;background:#5a4a3e;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 14px/1 'IBM Plex Sans',sans-serif">B</span><div class="m" style="flex:1;min-width:0"><div><b>Bené</b> <span>20:51</span></div>Alguém vende couro? Pago 42 cada.</div></div>
+      <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:4px;background:#5a4a3e;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 14px/1 'IBM Plex Sans',sans-serif">AP</span><div class="m" style="flex:1;min-width:0"><div><b>Ana Prado</b> <span>20:58</span></div>Vaga aberta na minha fábrica de couro em Picos, R$ 1.250 por turno.</div></div>
+      <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:4px;background:#6b4f8a;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 14px/1 'IBM Plex Sans',sans-serif">LM</span><div class="m" style="flex:1;min-width:0"><div><b>Lia Monte</b> <span>21:02</span></div>Quem vai na votação do imposto hoje?</div></div>
+      <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:4px;background:#8a3561;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 14px/1 'IBM Plex Sans',sans-serif">CR</span><div class="m" style="flex:1;min-width:0"><div><b>Caio R.</b> <span>21:05</span></div>Eu. Precisamos segurar Picos antes da guerra.</div></div>
+      <div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:4px;background:#5a4a3e;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 14px/1 'IBM Plex Sans',sans-serif">B</span><div class="m" style="flex:1;min-width:0"><div><b>Bené</b> <span>21:07</span></div>Fábrica de petróleo em Parnaíba pagando 40%.</div></div>
+      <div class="m" style="align-items:flex-end;text-align:right"><div><span>21:09</span> <b style="color:#d4a62a">Você</b></div>Vou pra Picos agora, chego em 12 min.</div>
+    </div>
+    <div style="display:flex;gap:8px;padding:12px 16px 20px;border-top:1px solid #2e3a35">
+      <input type="text" aria-label="Mensagem para o chat de Piauí" placeholder="Mensagem para Piauí" style="flex:1;min-width:0;height:44px;padding:0 12px;background:#1f2824;border:1px solid #55635c;border-radius:4px;color:#e8e4d8;font:inherit">
+      <button style="height:44px;padding:0 16px;background:#d4a62a;color:#14110a;border:0;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;cursor:pointer">Enviar</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Início — celular (tema claro)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0;background:#f3efe6}
+a{color:#7d5f08}a:hover{color:#80600c}
+.lbl{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#5c6360;margin:0}
+.fig{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.card{background:#fbf8f1;border:1px solid #d6cebd;border-radius:2px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:miter}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#1b1f1c;position:relative;padding:0;cursor:pointer}
+.badge{position:absolute;top:6px;right:4px;min-width:18px;height:18px;border-radius:999px;background:#7d5f08;color:#fbf8f1;font:500 11px/18px 'IBM Plex Mono',monospace;text-align:center;padding:0 4px;box-sizing:border-box}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#5c6360;text-decoration:none;font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-top:2px solid transparent}
+</style>
+</helmet>
+<div style="width:390px;height:844px;overflow:hidden;background:#f3efe6;color:#1b1f1c;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:22px;position:relative;display:flex;flex-direction:column">
+
+  <header style="height:52px;display:flex;align-items:center;padding:0 4px 0 16px;background:#fbf8f1;border-bottom:1px solid #d6cebd">
+    <h1 style="margin:0;flex:1;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:24px;line-height:28px;letter-spacing:.01em">Início</h1>
+    <button class="iconbtn" aria-label="Buscar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button class="iconbtn" aria-label="Notificações, 3 novas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="badge">3</span></button>
+    <button class="iconbtn" aria-label="Mensagens, 2 novas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="badge">2</span></button>
+    <button class="iconbtn" aria-label="Abrir menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </header>
+
+  <main style="flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 16px 76px">
+
+    <section class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:baseline;gap:8px">
+        <h2 style="margin:0;flex:1;min-width:0;font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:24px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Rafhael</h2>
+        <span class="lbl" style="color:#7d5f08">Nv 14</span>
+        <span class="fig" style="font-size:13px;color:#5c6360">2.340/3.000</span>
+      </div>
+      <div style="height:4px;background:#e0d8c7"><div style="width:78%;height:4px;background:#7d5f08"></div></div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;line-height:18px">
+        <a href="#" aria-label="Saldo e diamantes, abrir Histórico econômico" style="display:flex;gap:6px;text-decoration:none;color:#1b1f1c">
+          <span style="display:flex;align-items:center;gap:6px;background:#ebe5d8;border-radius:999px;padding:4px 10px"><span style="width:8px;height:8px;border-radius:999px;background:#3f6f2e"></span><span class="fig">R$ 48.320</span></span>
+          <span style="display:flex;align-items:center;gap:6px;background:#ebe5d8;border-radius:999px;padding:4px 10px"><span style="width:7px;height:7px;transform:rotate(45deg);background:#136a77"></span><span class="fig">27</span></span>
+        </a>
+        <a href="#" style="margin-left:auto;color:#5c6360;text-decoration:none;text-align:right">Nº <span class="fig" style="color:#1b1f1c">4</span>/37 · <span style="color:#1b1f1c;font-weight:600">Piauí ›</span></a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="padding:12px 16px;display:flex;align-items:center;gap:12px">
+        <div style="flex:1;min-width:0">
+          <p class="lbl" style="margin-bottom:2px">Emprego</p>
+          <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Couro Nv 3 · Picos</div>
+          <div style="font-size:13px;line-height:18px;color:#5c6360"><span class="fig" style="color:#1b1f1c">R$ 1.250</span> por turno</div>
+        </div>
+        <a href="#" style="flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;padding:0 16px;background:#7d5f08;color:#fbf8f1;border-radius:2px;font-weight:600;text-decoration:none;line-height:18px">Trabalhar<span style="font-size:12px;font-weight:400">−10 de vida</span></a>
+      </div>
+      <a href="#" style="display:flex;flex-direction:column;gap:6px;padding:10px 16px 12px;border-top:1px solid #d6cebd;text-decoration:none;color:#1b1f1c">
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:18px"><span><span style="color:#5c6360">Fundando</span> <span style="font-weight:600">FSE</span> <span style="color:#5c6360">· 3/5</span></span><span class="fig" style="color:#7a5a0a">1 d 04 h</span></div>
+        <div style="height:4px;background:#e0d8c7"><div style="width:60%;height:4px;background:#7d5f08"></div></div>
+      </a>
+    </section>
+
+    <section aria-label="Situação mundial" style="display:flex;flex-direction:column;gap:6px">
+      <p class="lbl">Situação mundial</p>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+        <a href="#" style="position:relative;overflow:hidden;height:64px;box-sizing:border-box;padding:8px 10px;background:#f6dcd6;border:1px solid #e6b8ae;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:64px;height:64px;fill:none;stroke:#b3261e;stroke-width:2.5;opacity:.4"><path d="M8 8l28 28M40 8L12 36M30 38l8-8M10 30l8 8M36 34l5 5M12 34l-5 5"/></svg><span class="fig" style="position:relative;font-size:20px;line-height:22px">3</span><span style="position:relative;font-size:12px;line-height:16px;color:#3b403c;white-space:nowrap">guerras</span></a>
+        <a href="#" style="position:relative;overflow:hidden;height:64px;box-sizing:border-box;padding:8px 10px;background:#dcebdc;border:1px solid #b9d6bb;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:64px;height:64px;fill:none;stroke:#2e6b31;stroke-width:2.5;opacity:.4"><path d="M6 30l10-14 12 4 12-8 4 20-14 10-18-4z"/><path d="M24 10c-4 0-7 3-7 7 0 5 7 12 7 12s7-7 7-12c0-4-3-7-7-7z" fill="#2e6b31" stroke="none"/></svg><span class="fig" style="position:relative;font-size:20px;line-height:22px">22</span><span style="position:relative;font-size:12px;line-height:16px;color:#3b403c;white-space:nowrap">províncias</span></a>
+        <a href="#" style="position:relative;overflow:hidden;height:64px;box-sizing:border-box;padding:8px 10px;background:#f1e5c0;border:1px solid #dcc98a;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:64px;height:64px;fill:none;stroke:#7d5f08;stroke-width:2.5;opacity:.4"><path d="M10 44V6" /><path d="M10 8c8-4 14 4 22 0s8 0 8 0v18s-2-4-8 0-14-4-22 0z" fill="#7d5f08" stroke="none"/></svg><span class="fig" style="position:relative;font-size:20px;line-height:22px">7</span><span style="position:relative;font-size:12px;line-height:16px;color:#3b403c;white-space:nowrap">países</span></a>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+        <a href="#" style="position:relative;overflow:hidden;height:52px;box-sizing:border-box;padding:8px 10px;background:#e5e0f2;border:1px solid #c8bfe3;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:52px;height:52px;fill:none;stroke:#4b3f86;stroke-width:2.5;opacity:.4"><circle cx="24" cy="20" r="10"/><path d="M18 28l-4 14 10-5 10 5-4-14"/></svg><span class="fig" style="position:relative;font-size:16px;line-height:18px">14</span><span style="position:relative;font-size:12px;line-height:16px;color:#3b403c;white-space:nowrap">partidos</span></a>
+        <a href="#" style="position:relative;overflow:hidden;height:52px;box-sizing:border-box;padding:8px 10px;background:#d9e6f2;border:1px solid #b3cbe3;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:52px;height:52px;fill:none;stroke:#1f5f9e;stroke-width:2.5;opacity:.4"><circle cx="17" cy="16" r="6"/><circle cx="33" cy="18" r="5"/><path d="M5 40c2-9 7-13 12-13s10 4 12 13M28 30c4 0 9 3 11 10"/></svg><span class="fig" style="position:relative;font-size:16px;line-height:18px">412</span><span style="position:relative;font-size:12px;line-height:16px;color:#3b403c;white-space:nowrap">jogadores</span></a>
+        <a href="#" style="position:relative;overflow:hidden;height:52px;box-sizing:border-box;padding:8px 10px;background:#efdfd0;border:1px solid #d9bfa6;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:52px;height:52px;fill:none;stroke:#7a4a22;stroke-width:2.5;opacity:.4"><path d="M4 42V22l10 6v-6l10 6v-6l10 6V8h8v34z"/></svg><span class="fig" style="position:relative;font-size:16px;line-height:18px">96</span><span style="position:relative;font-size:12px;line-height:16px;color:#3b403c;white-space:nowrap">fábricas</span></a>
+        <a href="#" style="position:relative;overflow:hidden;height:52px;box-sizing:border-box;padding:8px 10px;background:#d5ecea;border:1px solid #a9d4d0;border-radius:2px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#1b1f1c"><svg viewBox="0 0 48 48" aria-hidden="true" style="position:absolute;right:-6px;top:-4px;width:52px;height:52px;fill:none;stroke:#136a77;stroke-width:2.5;opacity:.4"><path d="M2 26h10l5-12 8 24 6-16 4 4h11"/></svg><span class="fig" style="position:relative;font-size:16px;line-height:18px">138</span><span style="position:relative;font-size:12px;line-height:16px;color:#3b403c;white-space:nowrap">ativos hoje</span></a>
+      </div>
+    </section>
+
+    <a href="#" class="card" style="display:flex;align-items:center;gap:12px;padding:10px 16px;text-decoration:none;color:#1b1f1c">
+      <span aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:4px;background:#5a4a3e;color:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 13px/1 'IBM Plex Sans',sans-serif">B</span><div style="flex:1;min-width:0;font-size:13px;line-height:18px">
+        <p class="lbl">Chat · Piauí</p>
+        <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font-weight:600">Bené:</span> Fábrica de petróleo em Parnaíba pagando 40%.</div>
+      </div>
+      <span class="fig" style="flex:none;min-width:20px;height:20px;border-radius:999px;background:#7d5f08;color:#fbf8f1;font-size:11px;line-height:20px;text-align:center">5</span>
+    </a>
+
+    <section class="card" style="display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #d6cebd"><p class="lbl">Notícias</p><a href="#" style="font-size:13px;text-decoration:none">Ver todas</a></div>
+      <a href="#" style="display:flex;flex-direction:column;gap:2px;padding:10px 16px;border-bottom:1px solid #d6cebd;text-decoration:none;color:#1b1f1c"><div style="display:flex;gap:8px;align-items:center"><span class="lbl" style="color:#b4520f">Guerra declarada</span><span style="font-size:12px;color:#5c6360">há 3 h</span></div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Ceará declarou guerra a Piauí (Picos)</div></a>
+      <a href="#" style="display:flex;flex-direction:column;gap:2px;padding:10px 16px;border-bottom:1px solid #d6cebd;text-decoration:none;color:#1b1f1c"><div style="display:flex;gap:8px;align-items:center"><span class="lbl" style="color:#1b1f1c">Eleição</span><span style="font-size:12px;color:#5c6360">há 5 h</span></div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Rui Matos eleito presidente da Bahia</div></a>
+      <a href="#" style="display:flex;flex-direction:column;gap:2px;padding:10px 16px;text-decoration:none;color:#1b1f1c"><div style="display:flex;gap:8px;align-items:center"><span class="lbl" style="color:#7d5f08">Partido fundado</span><span style="font-size:12px;color:#5c6360">há 8 h</span></div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">União do Agreste (UNA) fundado em Caruaru</div></a>
+    </section>
+  </main>
+
+  <nav aria-label="Seções" style="position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;background:#fbf8f1;border-top:1px solid #d6cebd">
+    <a href="#" class="tab" aria-current="page" style="color:#7d5f08;border-top-color:#7d5f08"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Início</a>
+    <a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>Guerras</a>
+    <a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Mapa</a>
+    <a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18"/></svg>Negócios</a>
+    <a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/></svg>Imprensa</a>
+    <a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mercado — celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0;background:#0f1412}
+a{color:#d4a62a}a:hover{color:#f0c34e}
+.lbl{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#9aa39c;margin:0}
+.fig{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.card{background:#161d1a;border:1px solid #2e3a35;border-radius:2px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#e8e4d8;position:relative;padding:0;cursor:pointer;text-decoration:none}
+.badge{position:absolute;top:6px;right:4px;min-width:18px;height:18px;border-radius:999px;background:#d4a62a;color:#14110a;font:500 11px/18px 'IBM Plex Mono',monospace;text-align:center;padding:0 4px;box-sizing:border-box}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9aa39c;text-decoration:none;font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-top:2px solid transparent}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:#d4a62a;color:#14110a;border:0;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:none;color:#e8e4d8;border:1px solid #55635c;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.atk{color:#f07a2d}.def{color:#5b9bd5}.mut{color:#9aa39c}
+.sm{font-size:13px;line-height:18px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;overflow:hidden;position:relative;background:#0f1412;color:#e8e4d8;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:22px;display:flex;flex-direction:column">
+  <header style="height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:0 4px 0 4px;background:#161d1a;border-bottom:1px solid #2e3a35;box-sizing:border-box">
+    <a href="#" class="iconbtn" aria-label="Voltar" style="margin-left:-12px;font-size:24px">‹</a><h1 style="margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:24px;line-height:28px">Mercado</h1>
+    <button class="iconbtn" aria-label="Buscar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button class="iconbtn" aria-label="Notificações, 3 novas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="badge">3</span></button>
+    <button class="iconbtn" aria-label="Abrir menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </header>
+  <main style="flex:1;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:12px 16px 76px">
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"><a href="#" aria-current="true" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:2px;text-decoration:none;font-size:11px;line-height:14px;background:#28332e;color:#e8e4d8;border:1px solid #d4a62a"><svg viewBox="0 0 24 24" role="img" aria-label="Petróleo" style="width:18px;height:18px;flex:none;fill:none;stroke:#5b9bd5;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"><path d="M5 7h9l5 4v10H5z"/><path d="M8 7V4h4v3"/><path d="M9 13l6 5M15 13l-6 5"/></svg>Petróleo</a><a href="#" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:2px;text-decoration:none;font-size:11px;line-height:14px;color:#9aa39c;border:1px solid #2e3a35"><svg viewBox="0 0 24 24" role="img" aria-label="Ouro" style="width:18px;height:18px;flex:none;fill:none;stroke:#f0c34e;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"><path d="M3 19l3-8h12l3 8z"/><path d="M8 11l2-5h4l2 5"/></svg>Ouro</a><a href="#" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:2px;text-decoration:none;font-size:11px;line-height:14px;color:#9aa39c;border:1px solid #2e3a35"><svg viewBox="0 0 24 24" role="img" aria-label="Couro" style="width:18px;height:18px;flex:none;fill:none;stroke:#f08a3c;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"><path d="M6 3c3 2 9 2 12 0l2 5-2 4 2 4-2 5c-3-2-9-2-12 0l-2-5 2-4-2-4z"/></svg>Couro</a><a href="#" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:2px;text-decoration:none;font-size:11px;line-height:14px;color:#9aa39c;border:1px solid #2e3a35"><svg viewBox="0 0 24 24" role="img" aria-label="TRM" style="width:18px;height:18px;flex:none;fill:none;stroke:#ab9ddb;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"><path d="M9 3h6M10 3v6l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3"/><path d="M7 15h10"/></svg>TRM</a></div>
+    <section class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;align-items:baseline;gap:8px"><span class="fig" style="font-size:20px;line-height:24px">R$ 312</span><span class="fig sm" style="color:#7cc47f">+ 4% em 7 d</span><span style="margin-left:auto"><div style="display:flex;gap:4px"><a href="#" style="padding:2px 8px;border-radius:999px;font-size:12px;text-decoration:none;color:#9aa39c">24 h</a><a href="#" style="padding:2px 8px;border-radius:999px;font-size:12px;text-decoration:none;background:#28332e;color:#e8e4d8">7 d</a><a href="#" style="padding:2px 8px;border-radius:999px;font-size:12px;text-decoration:none;color:#9aa39c">30 d</a></div></span></div>
+      <svg viewBox="0 0 334 96" role="img" aria-label="Preço do petróleo nos últimos 7 dias, de R$ 296 a R$ 315, e volume vendido" style="width:100%;height:auto;display:block"><line x1="0" x2="334" y1="46.7" y2="46.7" stroke="#2e3a35" stroke-width="1"/><text x="334" y="43.7" text-anchor="end" font-size="10" fill="#9aa39c" font-family="IBM Plex Mono, monospace">300</text><line x1="0" x2="334" y1="23.3" y2="23.3" stroke="#2e3a35" stroke-width="1"/><text x="334" y="20.3" text-anchor="end" font-size="10" fill="#9aa39c" font-family="IBM Plex Mono, monospace">310</text><rect x="1.0" y="90.0" width="21.9" height="6.0" fill="#55635c"/><rect x="24.9" y="87.8" width="21.9" height="8.2" fill="#55635c"/><rect x="48.7" y="91.5" width="21.9" height="4.5" fill="#55635c"/><rect x="72.6" y="86.7" width="21.9" height="9.3" fill="#55635c"/><rect x="96.4" y="84.0" width="21.9" height="12.0" fill="#55635c"/><rect x="120.3" y="89.4" width="21.9" height="6.6" fill="#55635c"/><rect x="144.1" y="90.3" width="21.9" height="5.7" fill="#55635c"/><rect x="168.0" y="88.5" width="21.9" height="7.5" fill="#55635c"/><rect x="191.9" y="85.5" width="21.9" height="10.5" fill="#55635c"/><rect x="215.7" y="82.5" width="21.9" height="13.5" fill="#55635c"/><rect x="239.6" y="78.0" width="21.9" height="18.0" fill="#55635c"/><rect x="263.4" y="83.2" width="21.9" height="12.8" fill="#55635c"/><rect x="287.3" y="86.1" width="21.9" height="9.9" fill="#55635c"/><rect x="311.1" y="84.9" width="21.9" height="11.1" fill="#55635c"/><polyline points="0.0,56.0 25.7,44.3 51.4,49.0 77.1,35.0 102.8,23.3 128.5,37.3 154.2,46.7 179.8,51.3 205.5,39.7 231.2,25.7 256.9,11.7 282.6,21.0 308.3,28.0 334.0,18.7" fill="none" stroke="#d4a62a" stroke-width="2" stroke-linejoin="round"/><circle cx="334.0" cy="18.7" r="3" fill="#d4a62a"/></svg>
+      <div class="sm" style="display:flex;gap:12px"><span class="mut">Menor venda <span class="fig" style="color:#e8e4d8">R$ 312</span></span><span class="mut">Maior compra <span class="fig" style="color:#e8e4d8">R$ 298</span></span><span class="mut" style="margin-left:auto">volume ▮</span></div>
+    </section>
+    <div role="tablist" style="display:flex;border:1px solid #2e3a35;border-radius:2px">
+      <a href="#" role="tab" aria-selected="true" style="flex:1;text-align:center;padding:10px;background:#28332e;color:#e8e4d8;text-decoration:none;font-weight:600;font-size:13px">Comprar</a>
+      <a href="#" role="tab" style="flex:1;text-align:center;padding:10px;color:#9aa39c;text-decoration:none;font-size:13px">Vender</a>
+      <a href="#" role="tab" style="flex:1;text-align:center;padding:10px;color:#9aa39c;text-decoration:none;font-size:13px">Minhas ofertas <span class="fig">2</span></a>
+    </div>
+    <div>
+      <div style="display:flex;gap:10px;padding-bottom:6px;border-bottom:1px solid #2e3a35"><span class="lbl" style="width:76px">Preço</span><span class="lbl" style="width:56px;text-align:right">Qtd</span><span class="lbl" style="flex:1">Vendedor</span></div>
+      <div style="display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid #2e3a35"><span class="fig" style="width:76px">R$ 312</span><span class="fig sm" style="width:56px;text-align:right">40</span><span class="sm mut" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Bené</span><a href="#" class="btn" style="min-height:36px;padding:0 12px;font-size:13px">Comprar</a></div><div style="display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid #2e3a35"><span class="fig" style="width:76px">R$ 315</span><span class="fig sm" style="width:56px;text-align:right">120</span><span class="sm mut" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Ana Prado</span><a href="#" class="btn" style="min-height:36px;padding:0 12px;font-size:13px">Comprar</a></div><div style="display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid #2e3a35"><span class="fig" style="width:76px">R$ 318</span><span class="fig sm" style="width:56px;text-align:right">25</span><span class="sm mut" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Pio Sampaio</span><a href="#" class="btn" style="min-height:36px;padding:0 12px;font-size:13px">Comprar</a></div><div style="display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid #2e3a35"><span class="fig" style="width:76px">R$ 320</span><span class="fig sm" style="width:56px;text-align:right">300</span><span class="sm mut" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Cel. Iracema</span><a href="#" class="btn" style="min-height:36px;padding:0 12px;font-size:13px">Comprar</a></div>
+    </div>
+    <section class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:8px;margin-top:auto">
+      <p class="lbl">Comprar petróleo</p>
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <label class="sm mut" style="flex:1;display:flex;flex-direction:column;gap:4px">Quantidade<input type="number" value="20" style="height:44px;background:#1f2824;border:1px solid #55635c;border-radius:4px;color:#e8e4d8;font:500 15px 'IBM Plex Mono',monospace;padding:0 8px;box-sizing:border-box;width:100%"></label>
+        <button class="btn" style="flex:1.3">Comprar · R$ 6.240</button>
+      </div>
+      <span class="sm mut">Pega as ofertas mais baratas primeiro. Cabe no armazém: 380.</span>
+    </section>
+  </main>
+
+  <nav aria-label="Seções" style="position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;background:#161d1a;border-top:1px solid #2e3a35;z-index:5"><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Início</a><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>Guerras</a><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Mapa</a><a href="#" class="tab" aria-current="page" style="color:#d4a62a;border-top-color:#d4a62a"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18"/></svg>Negócios</a><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/></svg>Imprensa</a><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

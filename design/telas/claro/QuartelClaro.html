@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Quartel — celular (tema claro)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0;background:#f3efe6}
+a{color:#7d5f08}a:hover{color:#80600c}
+.lbl{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#5c6360;margin:0}
+.fig{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.card{background:#fbf8f1;border:1px solid #d6cebd;border-radius:2px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#1b1f1c;position:relative;padding:0;cursor:pointer;text-decoration:none}
+.badge{position:absolute;top:6px;right:4px;min-width:18px;height:18px;border-radius:999px;background:#7d5f08;color:#fbf8f1;font:500 11px/18px 'IBM Plex Mono',monospace;text-align:center;padding:0 4px;box-sizing:border-box}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#5c6360;text-decoration:none;font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-top:2px solid transparent}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:#7d5f08;color:#fbf8f1;border:0;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:none;color:#1b1f1c;border:1px solid #8f8776;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.atk{color:#b4520f}.def{color:#1f5f9e}.mut{color:#5c6360}
+.sm{font-size:13px;line-height:18px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;overflow:hidden;position:relative;background:#f3efe6;color:#1b1f1c;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:22px;display:flex;flex-direction:column">
+  <header style="height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:0 4px 0 4px;background:#fbf8f1;border-bottom:1px solid #d6cebd;box-sizing:border-box">
+    <a href="#" class="iconbtn" aria-label="Voltar" style="margin-left:-12px;font-size:24px">‹</a><h1 style="margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:24px;line-height:28px">Quartel</h1>
+    <button class="iconbtn" aria-label="Buscar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button class="iconbtn" aria-label="Notificações, 3 novas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="badge">3</span></button>
+    <button class="iconbtn" aria-label="Abrir menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </header>
+  <main style="flex:1;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:12px 16px 76px">
+    <section class="card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:flex-end">
+      <div><p class="lbl">Força total</p><div style="font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:36px;line-height:36px">18.640</div></div>
+      <div style="text-align:right;min-width:120px"><p class="lbl">Capacidade</p><div class="fig sm">156 / 200</div><div style="height:4px;background:#e0d8c7;margin-top:4px"><div style="width:78%;height:4px;background:#7d5f08"></div></div></div>
+    </section>
+    <section class="card">
+      <div style="display:flex;padding:10px 16px;border-bottom:1px solid #d6cebd" class="lbl"><span class="lbl" style="flex:1">Unidade</span><span class="lbl" style="width:44px;text-align:right">Qtd</span><span class="lbl" style="width:76px;text-align:right">Força</span></div>
+      <div style="display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 16px;border-bottom:1px solid #d6cebd;color:#1b1f1c"><span style="flex:1">Infantaria</span><span class="fig" style="width:44px;text-align:right">120</span><span class="fig sm mut" style="width:64px;text-align:right">1.200</span></div><div style="display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 16px;border-bottom:1px solid #d6cebd;color:#1b1f1c"><span style="flex:1">Artilharia</span><span class="fig" style="width:44px;text-align:right">22</span><span class="fig sm mut" style="width:64px;text-align:right">3.600</span></div><div style="display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 16px;border-bottom:1px solid #d6cebd;color:#1b1f1c"><span style="flex:1">Blindados</span><span class="fig" style="width:44px;text-align:right">14</span><span class="fig sm mut" style="width:64px;text-align:right">7.840</span></div><div style="display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 16px;border-bottom:1px solid #d6cebd;color:#5c6360"><span style="flex:1">Caças<span class="sm mut" style="display:block">Libera no nível 25</span></span><span class="fig" style="width:44px;text-align:right">0</span><span class="fig sm mut" style="width:64px;text-align:right">—</span></div><div style="display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 16px;border-bottom:1px solid #d6cebd;color:#5c6360"><span style="flex:1">Mísseis guiados<span class="sm mut" style="display:block">Libera no nível 30</span></span><span class="fig" style="width:44px;text-align:right">0</span><span class="fig sm mut" style="width:64px;text-align:right">—</span></div>
+      <div style="display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;background:#ebe5d8"><span style="flex:1">Exército de reserva <span class="sm mut">· em Teresina</span></span><span class="fig">40</span><a href="#" class="sm" style="text-decoration:none">Mover</a></div>
+    </section>
+    <section class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+      <p class="lbl">Treinar</p>
+      <div style="display:flex;gap:8px">
+        <label style="flex:1;display:flex;flex-direction:column;gap:4px" class="sm mut">Unidade<select style="height:44px;background:#ebe5d8;border:1px solid #8f8776;border-radius:4px;color:#1b1f1c;font:inherit;font-size:15px;padding:0 8px"><option>Infantaria</option><option>Artilharia</option><option>Blindados</option></select></label>
+        <label style="width:110px;display:flex;flex-direction:column;gap:4px" class="sm mut">Quantidade<input type="number" value="10" style="height:44px;background:#ebe5d8;border:1px solid #8f8776;border-radius:4px;color:#1b1f1c;font:500 15px 'IBM Plex Mono',monospace;padding:0 8px;box-sizing:border-box;width:100%"></label>
+      </div>
+      <div class="sm" style="display:flex;justify-content:space-between"><span class="mut">Custo</span><span class="fig">R$ 4.000 · 20 petróleo · 2 h</span></div>
+      <button class="btn">Treinar 10 infantaria</button>
+    </section>
+  </main>
+
+  <nav aria-label="Seções" style="position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;background:#fbf8f1;border-top:1px solid #d6cebd;z-index:5"><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Início</a><a href="#" class="tab" aria-current="page" style="color:#7d5f08;border-top-color:#7d5f08"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>Guerras</a><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Mapa</a><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18"/></svg>Negócios</a><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/></svg>Imprensa</a><a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

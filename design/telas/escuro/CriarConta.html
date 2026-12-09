@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Criar conta — celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+body{margin:0;background:#0f1412}
+a{color:#d4a62a}a:hover{color:#f0c34e}
+.lbl{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#9aa39c;margin:0}
+.fig{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.card{background:#161d1a;border:1px solid #2e3a35;border-radius:2px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#e8e4d8;position:relative;padding:0;cursor:pointer;text-decoration:none}
+.badge{position:absolute;top:6px;right:4px;min-width:18px;height:18px;border-radius:999px;background:#d4a62a;color:#14110a;font:500 11px/18px 'IBM Plex Mono',monospace;text-align:center;padding:0 4px;box-sizing:border-box}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9aa39c;text-decoration:none;font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-top:2px solid transparent}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:#d4a62a;color:#14110a;border:0;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:none;color:#e8e4d8;border:1px solid #55635c;border-radius:2px;font:600 15px 'IBM Plex Sans',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.atk{color:#f07a2d}.def{color:#5b9bd5}.mut{color:#9aa39c}
+.sm{font-size:13px;line-height:18px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;overflow:hidden;position:relative;background:#0f1412;color:#e8e4d8;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:22px">
+  <div style="padding:28px 24px 24px;display:flex;flex-direction:column;gap:16px;height:100%;box-sizing:border-box">
+    <div style="display:flex;flex-direction:column;gap:8px"><svg viewBox="0 0 64 64" role="img" aria-label="Warzation: capacete com caneta" style="width:64px;height:64px">
+  <path d="M38 6l14 14-17 17-11 2 2-11z" fill="#e8e4d8" stroke="#0f1412" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M34 10l14 14" stroke="#0f1412" stroke-width="2"/>
+  <path d="M24 39l2-11 9 9z" fill="#d4a62a" stroke="#0f1412" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M8 44a22 22 0 0 1 44 0z" fill="#d4a62a" stroke="#0f1412" stroke-width="2"/>
+  <path d="M15 33c3-6 8-9 14-10" fill="none" stroke="#f0c34e" stroke-width="2" stroke-linecap="round"/>
+  <rect x="3" y="44" width="54" height="7" rx="2" fill="#d4a62a" stroke="#0f1412" stroke-width="2"/>
+</svg><h1 style="margin:0;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:48px;line-height:46px">Warzation</h1><p class="sm mut" style="margin:0">Estratégia política no Nordeste. Mundo atual: <span style="color:#e8e4d8">Nordeste #3</span> · <span class="fig">412</span> jogadores</p></div>
+    <div role="tablist" aria-label="Entrar ou criar conta" style="display:flex;border:1px solid #2e3a35;border-radius:2px;overflow:hidden"><button role="tab" aria-selected="false" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;background:none;color:#9aa39c;font:400 14px 'IBM Plex Sans',sans-serif;border:0;border-bottom:2px solid transparent;cursor:pointer">Entrar</button><button role="tab" aria-selected="true" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;background:#28332e;color:#e8e4d8;font:600 14px 'IBM Plex Sans',sans-serif;border:0;border-bottom:2px solid #d4a62a;cursor:pointer">Criar conta</button></div>
+    <form style="display:flex;flex-direction:column;gap:14px" onsubmit="return false"><label class="sm mut" style="display:flex;flex-direction:column;gap:4px">Nome de usuário<input type="text" value="rafhael" style="height:44px;background:#1f2824;border:1px solid #55635c;border-radius:4px;color:#e8e4d8;font:inherit;font-size:15px;padding:0 12px;box-sizing:border-box;width:100%"></label><label class="sm mut" style="display:flex;flex-direction:column;gap:4px">E-mail<input type="email" value="rafhael@email.com" style="height:44px;background:#1f2824;border:1px solid #55635c;border-radius:4px;color:#e8e4d8;font:inherit;font-size:15px;padding:0 12px;box-sizing:border-box;width:100%"></label><label class="sm mut" style="display:flex;flex-direction:column;gap:4px">Senha<input type="password" value="••••••••" style="height:44px;background:#1f2824;border:1px solid #55635c;border-radius:4px;color:#e8e4d8;font:inherit;font-size:15px;padding:0 12px;box-sizing:border-box;width:100%"></label><label class="sm mut" style="display:flex;flex-direction:column;gap:4px">Confirmar senha<input type="password" value="••••••••" style="height:44px;background:#1f2824;border:1px solid #55635c;border-radius:4px;color:#e8e4d8;font:inherit;font-size:15px;padding:0 12px;box-sizing:border-box;width:100%"></label><button class="btn">Criar conta e entrar</button><span class="sm mut">Contas novas entram no mundo mais recente: <b style="color:#e8e4d8">Nordeste #3</b>.</span></form>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
