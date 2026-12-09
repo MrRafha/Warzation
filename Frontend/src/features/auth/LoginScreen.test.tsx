@@ -34,6 +34,23 @@ describe("LoginScreen", () => {
     fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "a@b.com" } });
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "x" } });
     fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(/token de teste/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/ainda não está neste servidor/);
+    expect(screen.queryByText(/token de teste/i)).not.toBeInTheDocument();
+  });
+
+  it("mostra a trava de tentativas e o pedido de senha nova", async () => {
+    const post = vi
+      .fn()
+      .mockRejectedValueOnce(new ApiError("http", "Muitas tentativas erradas. Tente de novo em 15 min.", 429))
+      .mockResolvedValueOnce(undefined);
+    render(<LoginScreen api={api(post)} world={null} wide={false} onToken={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "a@b.com" } });
+    fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "x" } });
+    fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Tente de novo em 15 min.");
+
+    fireEvent.click(screen.getByRole("button", { name: "Esqueci minha senha" }));
+    expect(await screen.findByRole("status")).toHaveTextContent(/senha provisória/);
+    expect(post).toHaveBeenLastCalledWith("/api/v1/auth/forgot-password", { email: "a@b.com" });
   });
 });

@@ -94,6 +94,9 @@ export function createApiClient(
         errorBody,
       );
     }
+    if (response.status === 204) {
+      return undefined as T;
+    }
     if (payload === undefined) {
       throw new ApiError("invalid-response", "Resposta do Backend sem JSON válido", response.status);
     }

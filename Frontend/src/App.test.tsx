@@ -17,6 +17,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  localStorage.clear();
   sessionStorage.clear();
 });
 
@@ -28,8 +29,18 @@ function mockFetch(implementation: (url: string, init?: RequestInit) => Promise<
 
 /** Backend no ar: responde o health e o cenário do mapa. */
 const PLAYER_TOKEN = "token-valido-do-jogador-1";
+const PASSWORD = crypto.randomUUID();
 
 async function onlineBackend(url: string, init?: RequestInit): Promise<Response> {
+  if (url.endsWith("/api/v1/auth/login")) {
+    const body = JSON.parse(String(init?.body ?? "{}")) as { email?: string; password?: string };
+    return body.password === PASSWORD
+      ? Response.json({ token: body.email === "um@exemplo.com" ? PLAYER_TOKEN : "token-sem-conta" })
+      : Response.json({ code: "UNAUTHENTICATED", message: "E-mail ou senha incorretos." }, { status: 401 });
+  }
+  if (url.endsWith("/api/v1/auth/logout")) {
+    return new Response(null, { status: 204 });
+  }
   if (url.endsWith("/api/v1/scenarios/nordeste-teste")) {
     return Response.json(scenarioResponseFixture());
   }
@@ -48,9 +59,10 @@ async function onlineBackend(url: string, init?: RequestInit): Promise<Response>
   return Response.json(health);
 }
 
-async function loginAs(token: string) {
-  fireEvent.change(await screen.findByLabelText("Token do jogador de teste"), { target: { value: token } });
-  fireEvent.click(screen.getByRole("button", { name: "Entrar como jogador" }));
+async function loginAs(email: string, password = PASSWORD) {
+  fireEvent.change(await screen.findByLabelText("E-mail"), { target: { value: email } });
+  fireEvent.change(screen.getByLabelText("Senha"), { target: { value: password } });
+  fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
 }
 
 it("consulta o endpoint de saúde configurado e mostra o Backend conectado", async () => {
@@ -80,7 +92,7 @@ it("sem mundo aberto, mostra o mapa e o lobby depois de entrar", async () => {
   const fetchMock = mockFetch(onlineBackend);
 
   render(<App />);
-  await loginAs(PLAYER_TOKEN);
+  await loginAs("um@exemplo.com");
 
   const map = await screen.findByRole("group", { name: /Mapa/ });
   expect(map.querySelectorAll("path.province")).toHaveLength(24);
@@ -93,7 +105,7 @@ it("sem mundo aberto, mostra o mapa e o lobby depois de entrar", async () => {
 });
 
 it("mostra erro se o mapa não vier da API", async () => {
-  sessionStorage.setItem("warzation.playerToken", PLAYER_TOKEN);
+  localStorage.setItem("warzation.playerToken", PLAYER_TOKEN);
   mockFetch(async (url, init) =>
     url.endsWith("/api/v1/health") || url.endsWith("/api/v1/players/me") || url.endsWith("/api/v1/accounts/me")
       ? onlineBackend(url, init)
@@ -164,7 +176,7 @@ it("abre direto o mundo ativo da conta e entra no canal dele", async () => {
   });
   render(<App />);
 
-  await loginAs(PLAYER_TOKEN);
+  await loginAs("um@exemplo.com");
 
   expect(await screen.findByRole("heading", { name: "Início" })).toBeInTheDocument();
   expect(await screen.findByRole("region", { name: "Seu jogador" })).toBeInTheDocument();
@@ -175,11 +187,11 @@ it("abre direto o mundo ativo da conta e entra no canal dele", async () => {
   expect(socket.sent[1]).toMatchObject({ payload: { worldId: "w1" } });
 });
 
-it("entra como jogador de teste validando o token no servidor", async () => {
+it("entra com e-mail e senha e confirma a sessão no servidor", async () => {
   const fetchMock = mockFetch(onlineBackend);
   render(<App />);
 
-  await loginAs(PLAYER_TOKEN);
+  await loginAs("um@exemplo.com");
 
   expect(await screen.findByText("Jogador 1")).toBeInTheDocument();
   expect(screen.getByText(/Jogando como/)).toBeInTheDocument();
@@ -187,35 +199,58 @@ it("entra como jogador de teste validando o token no servidor", async () => {
     "http://api.test/api/v1/players/me",
     expect.objectContaining({ headers: expect.objectContaining({ Authorization: `Bearer ${PLAYER_TOKEN}` }) }),
   );
-  expect(sessionStorage.getItem("warzation.playerToken")).toBe(PLAYER_TOKEN);
+  expect(localStorage.getItem("warzation.playerToken")).toBe(PLAYER_TOKEN);
 });
 
-it("recusa token que o servidor não reconhece", async () => {
+it("recusa senha errada e não guarda nada", async () => {
   mockFetch(onlineBackend);
   render(<App />);
 
-  await loginAs("token-qualquer-errado");
+  await loginAs("um@exemplo.com", crypto.randomUUID());
 
-  expect(await screen.findByText("Token não reconhecido pelo servidor")).toBeInTheDocument();
+  expect(await screen.findByText("E-mail ou senha incorretos.")).toBeInTheDocument();
   expect(screen.queryByText(/Jogando como/)).not.toBeInTheDocument();
-  expect(sessionStorage.getItem("warzation.playerToken")).toBeNull();
+  expect(localStorage.getItem("warzation.playerToken")).toBeNull();
 });
 
-it("mantém o jogador da aba ao recarregar e permite sair", async () => {
+it("sessão que o servidor não reconhece volta ao login com aviso", async () => {
+  localStorage.setItem("warzation.playerToken", "token-vencido");
+  mockFetch(onlineBackend);
+  render(<App />);
+
+  expect(await screen.findByText("Sua sessão expirou. Entre de novo.")).toBeInTheDocument();
+  expect(localStorage.getItem("warzation.playerToken")).toBeNull();
+});
+
+it("mantém a conta ao recarregar e sai da conta no servidor", async () => {
+  localStorage.setItem("warzation.playerToken", PLAYER_TOKEN);
+  const fetchMock = mockFetch(onlineBackend);
+  render(<App />);
+
+  expect(await screen.findByText("Jogador 1")).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "Sair da conta" }));
+  expect(await screen.findByLabelText("E-mail")).toBeInTheDocument();
+  expect(localStorage.getItem("warzation.playerToken")).toBeNull();
+  expect(fetchMock).toHaveBeenCalledWith(
+    "http://api.test/api/v1/auth/logout",
+    expect.objectContaining({ headers: expect.objectContaining({ Authorization: `Bearer ${PLAYER_TOKEN}` }) }),
+  );
+});
+
+it("traz o token antigo guardado por aba para o localStorage", async () => {
   sessionStorage.setItem("warzation.playerToken", PLAYER_TOKEN);
   mockFetch(onlineBackend);
   render(<App />);
 
   expect(await screen.findByText("Jogador 1")).toBeInTheDocument();
-
-  fireEvent.click(screen.getByRole("button", { name: "Sair" }));
-  expect(await screen.findByLabelText("Token do jogador de teste")).toBeInTheDocument();
+  expect(localStorage.getItem("warzation.playerToken")).toBe(PLAYER_TOKEN);
   expect(sessionStorage.getItem("warzation.playerToken")).toBeNull();
 });
 
 
 it("não apaga o jogador salvo quando o servidor não responde na confirmação", async () => {
-  sessionStorage.setItem("warzation.playerToken", PLAYER_TOKEN);
+  localStorage.setItem("warzation.playerToken", PLAYER_TOKEN);
   mockFetch(async (url, init) => {
     if (url.endsWith("/api/v1/players/me")) {
       throw new TypeError("Failed to fetch");
@@ -225,6 +260,6 @@ it("não apaga o jogador salvo quando o servidor não responde na confirmação"
 
   render(<App />);
 
-  expect(await screen.findByText("Não foi possível confirmar o jogador agora")).toBeInTheDocument();
-  expect(sessionStorage.getItem("warzation.playerToken")).toBe(PLAYER_TOKEN);
+  expect(await screen.findByText("Não foi possível confirmar a conta agora.")).toBeInTheDocument();
+  expect(localStorage.getItem("warzation.playerToken")).toBe(PLAYER_TOKEN);
 });

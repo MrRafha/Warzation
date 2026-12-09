@@ -3,8 +3,8 @@
 # A JVM é limitada pelos scripts em Backend/scripts (dev-leve.ps1 / dev-leve.sh).
 spring:
   main:
-    # Cria componentes só quando usados. ScenarioCatalog e PlayerDirectory
-    # continuam no startup (@Lazy(false)) para validar cenário e jogadores.
+    # Cria componentes só quando usados. ScenarioCatalog continua no startup
+    # (@Lazy(false)) para validar o cenário.
     lazy-initialization: true
   datasource:
     hikari:

@@ -174,7 +174,7 @@ function ConnectedApp({ config }: { config: AppConfig }) {
       status={
         <div className="status-column">
           <ConnectionStatus health={health} onRetry={retry} />
-          {online && <PlayerBar session={session} onLogin={login} onLogout={logout} />}
+          {online && <PlayerBar session={session} onLogout={logout} />}
         </div>
       }
       main={
@@ -187,6 +187,7 @@ function ConnectedApp({ config }: { config: AppConfig }) {
               loadScenario={loadScenario}
               onBack={() => setOpenWorldId(null)}
               onLeft={leftWorld}
+              onSignOut={logout}
               realtime={worldRealtime}
             />
           ) : (

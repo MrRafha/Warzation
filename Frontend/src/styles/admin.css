@@ -87,3 +87,12 @@
   margin-left: 8px;
   color: var(--notice);
 }
+
+.admin-temp-password {
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-200);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  user-select: all;
+}
